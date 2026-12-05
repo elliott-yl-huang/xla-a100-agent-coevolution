@@ -1,0 +1,120 @@
+{
+ "wid": "v2c_wgrad2d_f16/32x56x56x64x64x3x3x1x1/scaled",
+ "family": "v2c_wgrad2d_f16",
+ "shape": [
+  32,
+  56,
+  56,
+  64,
+  64,
+  3,
+  3,
+  1,
+  1
+ ],
+ "kind": "scaled",
+ "utc_start": "2026-11-28T15:28:53Z",
+ "xla_snapshot": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/snapshots/v2",
+ "gpu_timing_backend": "ncu",
+ "ncu_clock_control": "base",
+ "bytes_min": 25763840,
+ "xla": {
+  "compiler_sha256": "5ce79ea7ffc2b3f6fca1ec67062188e884fadada31305f18803095d0d5589e7d",
+  "program_sha256": "c47110960dd47005a320fa9e6dc6344ba19ba7b540daff242215ccd2024e8e91",
+  "compile_key": "e0af9049a55609a7e704f8dfa61f4bcfca7e8ce70793f993081a78a2816db81a",
+  "G3_compile": true,
+  "compile_error": null,
+  "compile_wall_s": 11.9,
+  "G4_oracle": true,
+  "check": {
+   "passed": true,
+   "per_output": [
+    {
+     "max_abs_err": 0.12872838084149407,
+     "bound": 0.3520105710888654,
+     "ratio": 0.3656946450309768,
+     "finite": true,
+     "passed": true
+    }
+   ],
+   "max_ratio_to_bound": 0.3656946450309768
+  },
+  "chose": {
+   "library_calls": [
+    "__cudnn$convBackwardFilter"
+   ],
+   "fusion_kinds": [],
+   "n_fusions": 0,
+   "backend_configs": [
+    "{\"cudnn_conv_backend_config\":{\"activation_mode\":\"kNone\",\"algorithm\":{\"algo_id\":\"10\",\"is_cudnn_frontend\":false,\"math_type\":\"DEFAULT_MATH\",\"tuning_knobs\":{\"12\":\"8\",\"13\":\"1\",\"14\":\"4\",\"15\":\"0\",\"17\":\"9\",\"18\":\"1\",\"2\":\"8\",\"23\":\"0\"}"
+   ]
+  }
+ },
+ "not_built": [],
+ "sides": {
+  "V_torch_cudnn": {
+   "kind": "vendor",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "per_output": [
+     {
+      "max_abs_err": 0.1760002855444327,
+      "bound": 0.3520105710888654,
+      "ratio": 0.49998579588111647,
+      "finite": true,
+      "passed": true
+     }
+    ],
+    "max_ratio_to_bound": 0.49998579588111647
+   }
+  },
+  "E_K0477": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "unit-test kernel type, harness-instantiated (inputs/expert_wrappers/v2/cutlass_conv_v2c_wgrad2d_f16.cu)",
+   "corpus": "CUTLASS test/unit/conv/device (inputs/expert_wrappers/v2/cutlass_conv_units.json: K0477)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/expert_builds/cutlass_v2/libcutlass_conv_v2c_wgrad2d_f16.so",
+   "oracle_passed": false,
+   "check": {
+    "passed": false,
+    "per_output": [
+     {
+      "max_abs_err": 11.96710941803508,
+      "bound": 0.3520105710888654,
+      "ratio": 33.996448973158735,
+      "finite": true,
+      "passed": false
+     }
+    ],
+    "max_ratio_to_bound": 33.996448973158735
+   }
+  },
+  "E_K0478": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "unit-test kernel type, harness-instantiated (inputs/expert_wrappers/v2/cutlass_conv_v2c_wgrad2d_f16.cu)",
+   "corpus": "CUTLASS test/unit/conv/device (inputs/expert_wrappers/v2/cutlass_conv_units.json: K0478)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/expert_builds/cutlass_v2/libcutlass_conv_v2c_wgrad2d_f16.so",
+   "oracle_passed": false,
+   "check": {
+    "passed": false,
+    "per_output": [
+     {
+      "max_abs_err": 11.96710941803508,
+      "bound": 0.3520105710888654,
+      "ratio": 33.996448973158735,
+      "finite": true,
+      "passed": false
+     }
+    ],
+    "max_ratio_to_bound": 33.996448973158735
+   }
+  }
+ },
+ "timing": {},
+ "timing_skipped": "correctness-only kind (scaled adverse inputs)",
+ "utc_end": "2026-11-28T15:30:54Z"
+}

@@ -1,0 +1,11 @@
+# The cost-model statistics pass (GpuCostModelStatsCollection, xla_gpu_collect_cost_model_stats, xla/xla.proto line 675 at v1) on the fam20 modules, without a device,
+# with v1's compiler (control) and the frozen candidate's. On the A100 the option makes the compile fail in the GEMM autotuner with both compilers (flag_consumers/*/cost_model_stats),
+# before the pass reaches the main module; without a device nothing is autotuned. name<TAB>snapshot<TAB>input<TAB>stage<TAB>flags (tacc/hlo_opt_cpu.slurm).
+v1stats_hlobackend_fam20_1x8x139x139x128	v1	/work/11944/elliott_yl_huang/ls6/xla_a100/repo/rounds/r01/inspect/fam20/xla_v1/1x8x139x139x128/before_optimizations.txt	hlo-backend	--xla_gpu_collect_cost_model_stats=true
+v1stats_ptx_fam20_1x8x139x139x128	v1	/work/11944/elliott_yl_huang/ls6/xla_a100/repo/rounds/r01/inspect/fam20/xla_v1/1x8x139x139x128/before_optimizations.txt	ptx	--xla_gpu_collect_cost_model_stats=true
+c1stats_hlobackend_fam20_1x8x139x139x128	r01-c1-gate	/work/11944/elliott_yl_huang/ls6/xla_a100/repo/rounds/r01/inspect/fam20/xla_v1/1x8x139x139x128/before_optimizations.txt	hlo-backend	--xla_gpu_collect_cost_model_stats=true
+c1stats_ptx_fam20_1x8x139x139x128	r01-c1-gate	/work/11944/elliott_yl_huang/ls6/xla_a100/repo/rounds/r01/inspect/fam20/xla_v1/1x8x139x139x128/before_optimizations.txt	ptx	--xla_gpu_collect_cost_model_stats=true
+v1stats_hlobackend_fam20_2x8x571x571x128	v1	/work/11944/elliott_yl_huang/ls6/xla_a100/repo/rounds/r01/inspect/fam20/xla_v1/2x8x571x571x128/before_optimizations.txt	hlo-backend	--xla_gpu_collect_cost_model_stats=true
+v1stats_ptx_fam20_2x8x571x571x128	v1	/work/11944/elliott_yl_huang/ls6/xla_a100/repo/rounds/r01/inspect/fam20/xla_v1/2x8x571x571x128/before_optimizations.txt	ptx	--xla_gpu_collect_cost_model_stats=true
+c1stats_hlobackend_fam20_2x8x571x571x128	r01-c1-gate	/work/11944/elliott_yl_huang/ls6/xla_a100/repo/rounds/r01/inspect/fam20/xla_v1/2x8x571x571x128/before_optimizations.txt	hlo-backend	--xla_gpu_collect_cost_model_stats=true
+c1stats_ptx_fam20_2x8x571x571x128	r01-c1-gate	/work/11944/elliott_yl_huang/ls6/xla_a100/repo/rounds/r01/inspect/fam20/xla_v1/2x8x571x571x128/before_optimizations.txt	ptx	--xla_gpu_collect_cost_model_stats=true

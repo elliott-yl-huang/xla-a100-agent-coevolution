@@ -1,0 +1,268 @@
+{
+ "wid": "v2f_trmm_f32/2048x2048x0x0x0x0x1x1/normal",
+ "family": "v2f_trmm_f32",
+ "shape": [
+  2048,
+  2048,
+  0,
+  0,
+  0,
+  0,
+  1,
+  1
+ ],
+ "kind": "normal",
+ "utc_start": "2026-12-02T13:59:47Z",
+ "xla_snapshot": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/snapshots/v4",
+ "gpu_timing_backend": "ncu",
+ "ncu_clock_control": "base",
+ "bytes_min": 50331648,
+ "xla": {
+  "compiler_sha256": "9b6e57c909f15c8810c37add2621cd5d14dad4d3c19f7bbe1346b8a865552c7c",
+  "program_sha256": "d93523fda45b7ecde409e2b0cbf72865a038fc06948e233b0e79c6c8e70bd38c",
+  "compile_key": "5b28b6961fe6534f109fb67c00a683bb73158fdbf4a675643c208025bc5d1355",
+  "G3_compile": true,
+  "compile_error": null,
+  "compile_wall_s": 7.0,
+  "G4_oracle": true,
+  "check": {
+   "passed": true,
+   "per_output": [
+    {
+     "passed": true,
+     "finite": true,
+     "rel_frobenius": 6.616662079083028e-07,
+     "tol": 0.0001,
+     "max_abs_err": 7.854826066022724e-06
+    }
+   ],
+   "max_ratio_to_bound": 0.006616662079083028
+  },
+  "chose": {
+   "library_calls": [],
+   "fusion_kinds": [
+    "kCustom",
+    "kLoop"
+   ],
+   "n_fusions": 2,
+   "backend_configs": [
+    "{\"device_type\":\"DEVICE_TYPE_INVALID\",\"force_earliest_schedule\":false,\"native_emitter_backend_config\":{\"type\":\"NATIVE_EMITTER_TYPE_INVALID\",\"unroll_factor\":0}",
+    "{\"sizes\":[\"32\"]}"
+   ]
+  }
+ },
+ "not_built": [],
+ "sides": {
+  "V_torch": {
+   "kind": "vendor",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "per_output": [
+     {
+      "passed": true,
+      "finite": true,
+      "rel_frobenius": 6.616662079083028e-07,
+      "tol": 0.0001,
+      "max_abs_err": 7.854826066022724e-06
+     }
+    ],
+    "max_ratio_to_bound": 0.006616662079083028
+   }
+  },
+  "E_K0367": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "unit-test kernel type, harness-instantiated (inputs/expert_wrappers/v2/cutlass_b5_v2f_trmm_f32.cu)",
+   "corpus": "CUTLASS test/unit/gemm/device/trmm_tf32n_tf32t_f32t_tensor_op_f32_rs_sm80.cu:93-118 (inputs/expert_wrappers/v2/cutlass_b5_units.json: K0367)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/expert_builds/cutlass_v2/libcutlass_b5_v2f_trmm_f32.so",
+   "oracle_passed": false,
+   "check": {
+    "passed": false,
+    "per_output": [
+     {
+      "passed": false,
+      "finite": true,
+      "rel_frobenius": 0.00029334391209088047,
+      "tol": 0.0001,
+      "max_abs_err": 0.001393559717951437
+     }
+    ],
+    "max_ratio_to_bound": 2.9334391209088047
+   }
+  },
+  "E_K0960": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "unit-test kernel type, harness-instantiated (inputs/expert_wrappers/v2/cutlass_b5_v2f_trmm_f32.cu)",
+   "corpus": "CUTLASS test/unit/gemm/device/trmm_f32n_f32t_f32t_tensor_op_fast_f32_ls_sm80.cu:181-214 (inputs/expert_wrappers/v2/cutlass_b5_units.json: K0960)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/expert_builds/cutlass_v2/libcutlass_b5_v2f_trmm_f32.so",
+   "oracle_passed": false,
+   "check": {
+    "passed": false,
+    "error": "side failed rc=1: RuntimeError: v2trmm_K0960 returned 1 (1: the kernel refuses this problem)"
+   }
+  }
+ },
+ "timing": {
+  "cold": {
+   "halves": {
+    "xla": {
+     "a": [
+      2561.632,
+      2564.992,
+      2571.168,
+      2569.632,
+      2568.192,
+      2563.712,
+      2716.128,
+      2563.072,
+      2563.104,
+      2741.792
+     ],
+     "b": [
+      2742.976,
+      2740.7039999999997,
+      2739.4880000000003,
+      2722.976,
+      2567.456,
+      2560.32,
+      2569.4719999999998,
+      2722.016,
+      2562.5280000000002,
+      2568.576
+     ]
+    },
+    "V_torch": {
+     "a": [
+      1842.1760000000002,
+      1842.3999999999999,
+      1842.5600000000002,
+      1841.0240000000001,
+      1842.528,
+      1842.496,
+      1841.728,
+      1843.904,
+      1842.8799999999999,
+      1842.368
+     ],
+     "b": [
+      1842.3680000000002,
+      1841.824,
+      1841.216,
+      1841.344,
+      1842.112,
+      1842.9440000000002,
+      1841.44,
+      1841.7920000000001,
+      1842.016,
+      1842.272
+     ]
+    }
+   },
+   "failed": [],
+   "order_a": [
+    "xla",
+    "V_torch"
+   ]
+  },
+  "warm": {
+   "halves": {
+    "xla": {
+     "a": [
+      2565.184,
+      2564.608,
+      2566.944,
+      2558.2400000000002,
+      2555.968,
+      2559.68,
+      2566.4320000000002,
+      2567.8080000000004,
+      2565.056,
+      2562.304
+     ],
+     "b": [
+      2571.808,
+      2564.3520000000003,
+      2722.272,
+      2563.9680000000003,
+      2558.656,
+      2565.824,
+      2731.904,
+      2563.6800000000003,
+      2560.96,
+      2722.016
+     ]
+    },
+    "V_torch": {
+     "a": [
+      1844.256,
+      1842.2400000000002,
+      1841.44,
+      1841.248,
+      1841.632,
+      1840.448,
+      1841.024,
+      1840.928,
+      1840.928,
+      1841.376
+     ],
+     "b": [
+      1843.2640000000001,
+      1841.952,
+      1842.656,
+      1841.696,
+      1840.7359999999999,
+      1840.576,
+      1841.3120000000001,
+      1840.128,
+      1840.896,
+      1840.48
+     ]
+    }
+   },
+   "failed": [],
+   "order_a": [
+    "xla",
+    "V_torch"
+   ]
+  }
+ },
+ "kernels_per_call": {
+  "xla": 2,
+  "V_torch": 2
+ },
+ "ratios_cold": {
+  "t_us": {
+   "xla": 2569.024,
+   "V_torch": 1842.2240000000002
+  },
+  "t_fast_ref": "V_torch",
+  "t_fast_us": 1842.2240000000002,
+  "r_fast_cold": 1.394523141594073,
+  "r_fast_cold_halves": [
+   1.3930336161454762,
+   1.4364054899235579
+  ],
+  "gap": true,
+  "label": "gap, unreadable"
+ },
+ "ratios_warm": {
+  "t_us": {
+   "xla": 2564.8320000000003,
+   "V_torch": 1841.2800000000002
+  },
+  "t_fast_ref": "V_torch",
+  "t_fast_us": 1841.2800000000002,
+  "r_fast_cold": 1.3929614181438998,
+  "r_fast_cold_halves": [
+   1.392937209989399,
+   1.393233625042366
+  ],
+  "gap": true,
+  "label": "gap, unreadable"
+ },
+ "utc_end": "2026-12-02T14:02:48Z"
+}

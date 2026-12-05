@@ -1,0 +1,96 @@
+{
+ "wid": "v2_bmm_merge_f16/8x12x384x64x384/scaled",
+ "family": "v2_bmm_merge_f16",
+ "shape": [
+  8,
+  12,
+  384,
+  64,
+  384
+ ],
+ "kind": "scaled",
+ "utc_start": "2026-11-26T17:27:06Z",
+ "xla_snapshot": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/snapshots/v1",
+ "gpu_timing_backend": "ncu",
+ "ncu_clock_control": "base",
+ "bytes_min": 37748736,
+ "xla": {
+  "compiler_sha256": "fdea05d68916ff779f3f6b92f80585ca8a29f1516ae8a7ee0378199ac6bc2cbb",
+  "program_sha256": "b94e159965fbf409a3d811ee907a20ba2938f09e75f3e226f1acde7c36299df4",
+  "compile_key": "ebf2586cc492859a751f645491dbd2e176ae79da3aa6debd675be7ac8a0d2751",
+  "G3_compile": true,
+  "compile_error": null,
+  "compile_wall_s": 3.4,
+  "G4_oracle": true,
+  "check": {
+   "passed": true,
+   "per_output": [
+    {
+     "max_abs_err": 0.12525347992777824,
+     "bound": 0.25030382295906545,
+     "ratio": 0.5004057806510696,
+     "finite": true,
+     "passed": true
+    }
+   ],
+   "max_ratio_to_bound": 0.5004057806510696
+  },
+  "chose": {
+   "library_calls": [],
+   "fusion_kinds": [
+    "kCustom",
+    "kLoop"
+   ],
+   "n_fusions": 2,
+   "backend_configs": [
+    "{\"device_type\":\"DEVICE_TYPE_INVALID\",\"force_earliest_schedule\":false,\"native_emitter_backend_config\":{\"type\":\"NATIVE_EMITTER_TYPE_INVALID\",\"unroll_factor\":0}",
+    "{\"sizes\":[\"64\"]}"
+   ]
+  }
+ },
+ "not_built": [],
+ "sides": {
+  "V_torch": {
+   "kind": "vendor",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "per_output": [
+     {
+      "max_abs_err": 0.12514691147953272,
+      "bound": 0.25030382295906545,
+      "ratio": 0.49998002427633387,
+      "finite": true,
+      "passed": true
+     }
+    ],
+    "max_ratio_to_bound": 0.49998002427633387
+   }
+  },
+  "E_cutlass39": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "harness-instantiated template (inputs/expert_wrappers/v2/cutlass39_bmm_merge.cu)",
+   "corpus": "A50 examples/39_gemm_permute/gemm_permute.cu TTTGemmBatchedPermuteD (Tensor4DPermuteBMM0213RowMajor<12>, Sm80)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/expert_builds/cutlass_v2/libcutlass39_bmm_merge.so",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "per_output": [
+     {
+      "max_abs_err": 0.12525347992777824,
+      "bound": 0.25030382295906545,
+      "ratio": 0.5004057806510696,
+      "finite": true,
+      "passed": true
+     }
+    ],
+    "max_ratio_to_bound": 0.5004057806510696
+   }
+  }
+ },
+ "timing": {},
+ "timing_skipped": "correctness-only kind (scaled adverse inputs)",
+ "utc_end": "2026-11-26T17:27:31Z"
+}

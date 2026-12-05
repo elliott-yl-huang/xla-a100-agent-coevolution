@@ -1,0 +1,232 @@
+{
+ "candidate": "rounds/r05/candidates/c1",
+ "gate_run": 1,
+ "gate_dir": "rounds/r05/candidates/c1",
+ "freeze": {
+  "frozen_utc": "2026-12-03T05:36:03Z",
+  "round": "r05",
+  "candidate": "c1",
+  "run": "v2",
+  "v_r": {
+   "version": "v4",
+   "sha": "e605e44b25f81ae6caa0b95e47798a0f9d6f0b22"
+  },
+  "candidate_commit": "ff1db3aa21bed894640ad79923353c931bc0352d",
+  "branch": "r05/c1-int8-requant-epilogue",
+  "commits": [
+   "28babb5 [XLA:GPU] Int8 requantization stays in its producer",
+   "ff1db3a [XLA:GPU] gemm_fusion_test: converted epilogue inputs computed outside the fusion"
+  ],
+  "patch": {
+   "file": "rounds/r05/candidates/c1/c1_frozen.patch",
+   "sha256": "9da4ad1ed79d19dc48a17b287726ab26bb42a370732e77bd40be49b934225448",
+   "diffstat": "4 files changed, 354 insertions(+), 4 deletions(-)",
+   "format": "git diff e605e44b ff1db3aa"
+  },
+  "changed_files": [
+   "xla/backends/gpu/transforms/cudnn_fused_conv_rewriter.cc",
+   "xla/backends/gpu/transforms/cudnn_fused_conv_rewriter_test.cc",
+   "xla/backends/gpu/transforms/gemm_fusion.cc",
+   "xla/backends/gpu/transforms/gemm_fusion_test.cc"
+  ],
+  "gap": [
+   "r05-g2",
+   "r05-g3"
+  ],
+  "mechanism": "(A) CudnnFusedConvRewriter::FuseConvertToS8 also folds convert<s8>(clamp(-128, round-nearest-even(gte(conv)), 127)) and convert<s8>(round-nearest-even(gte(conv))) into an s8-output cuDNN convolution, under the existing pattern's conditions (CUDA, operands losslessly convertible to s8, one use of the round): cuDNN's int8 output conversion is a saturating round to nearest even, so the fold is exact; (B) GemmFusion's ShouldFuseUser also accepts, as another input of an epilogue op, a convert of an effective parameter and a broadcast of such a convert (the Triton emitter supports the convert); in GemmFusion's search space a value computed outside the fusion is such a parameter",
+  "changes_autotuning": false,
+  "changes_autotuning_reason": "no autotuner code, backend, configuration table, search space or cost model changes; the changed instructions (s8-output convolutions, GEMM fusions with the requantization in the epilogue) are new instructions autotuned like any other, and unchanged instructions keep their fingerprints and, under decision reuse, their decisions (S6: tuned_here 0 on the 23 unchanged workloads)",
+  "development_snapshot": {
+   "name": "r05-c1",
+   "commit": "28babb57172777eca4c65286817baeba1614287e",
+   "source_dirty": false,
+   "plugin_sha256": "a0fd306ddfe21892a316223dd2255f9bcfd164c419414f9e028d783c1c8c02a4",
+   "note": "built from 28babb5; ff1db3a, the frozen commit, changes gemm_fusion_test.cc only, so the plugin's sources are the same; M1 rebuilds from ff1db3a as r05-c1-gate and compares it with r05-c1"
+  },
+  "design_review": {
+   "proposal": "rounds/r05/proposals/c1.json",
+   "design": "rounds/r05/proposals/c1_design.md",
+   "review": "rounds/r05/proposals/c1.review.json",
+   "review_sha256": "f5355868e4c19ee7224fe0299742d1f2ed1304ef4bd38041f001880ff562555d",
+   "decision": "READY_FOR_IMPLEMENTATION",
+   "final_rescore": "candidates/c1/proposal_final.json at the gate (PLANNED gates G2, G3, G5, G6 set from their logs)"
+  },
+  "build_fix_attempts": 1,
+  "build_fix_detail": [
+   "attempt 1: dev step test_gemm_fusion_test failed (exit 3) at 28babb5: the test BroadcastsOfConvertsOfNonParametersAreNotFused expected a reduce's convert to stay outside the fusion, but GemmFusion's search space treats a value computed outside the fusion as a parameter (the code was right, the test wrong); ff1db3a corrects the test (ConvertsOfValuesComputedOutsideTheFusionAreFused) and adds BroadcastsOfConvertsOfComputedValuesAreNotFused; test_gemm_fusion_test_attempt2 exit 0"
+  ],
+  "s6_harness_mistakes": [
+   "263a: the build cap refused the S6 build on a 63 GB gpu-a100-small node, no build ran (ledger harness_mistake 2026-12-02T19:48:13Z)",
+   "263c and 264a: the GPU test step script ended under set -u in `module load tacc-apptainer` before any step ran; fixed, re-run as 264b (ledger harness_mistake 2026-12-03T05:11:02Z)",
+   "264b: its build completed from the disk cache, but `bazel run` refused the sharded test target without --test_sharding_strategy=disabled (dev record gpu_build_cudnn_fused_conv_rewriter_test, exit 2); script fixed, re-run as 264c with step names ..._rerun2 (ledger harness_mistake of 264b)",
+   "264c: build exit 0 from the disk cache; the test binary aborted (134) in its first fixture because Bazel's launcher set the test's LD_LIBRARY_PATH to /.singularity.d/libs only (CUDA libraries not loadable); script fixed with --test_env values, re-run as 264d with step names ..._rerun3 (ledger harness_mistake of 264c)"
+  ],
+  "design_revisions": 0,
+  "config_sha256": {
+   "config/experiment.json": "0abdb214cf1f8f255aed782ede1f7773a061126de006b89178d57dbe67d98d8b"
+  },
+  "inputs_sha256": {
+   "inputs/batches.json": "ed60f7598c94b6e01b75d42a0ede86fee9de3d431bbc50e52a16d57f35d8dd44",
+   "inputs/pairing_table.json": "c74f9d3812a0863a6406e5ee55c23b4fed8fce93e7c0a61c3726304deb98f8d3",
+   "inputs/model_suite.json": "e2b45795b54324e3a8e263970f2106583deb17085a00bc22948864e9c0df0ff8",
+   "inputs/expert_corpus_a100/batches.json": "1e985de7176185c98d573206ab3637dd6a53abaf1aad69d11aaff52dca6a2a80",
+   "inputs/expert_corpus_a100/corpus.json": "ef2c6c4fa072d1f410dfcda7b2cf4d021cd3604e0af97316adb555924bb6e6eb",
+   "inputs/expert_corpus_a100/families.json": "61d0ff94908e83a022f9c678a6a124c7f6f96f790de6216e1bce13b151dfb060",
+   "inputs/expert_corpus_a100/pool_summary.json": "9ef2e323a1f6dda40993f5234a2efe2dd96b326fbca046aa9edf9239a176f02d",
+   "inputs/expert_corpus_a100/top250/round_workloads_v2.json": "cd33caa6b156b09c161fd7c8538b61e7d25d7a5e8865bcf67a46e05deca72acd",
+   "inputs/expert_corpus_a100/top250/batches_v2.json": "aa95ef733507c3a28c6cc5389e56d4a4b7c2d4baeb96b4a391670ab3473e367a"
+  },
+  "manifest_sha256": {
+   "rounds/r05/manifest.json": "ff20731f13e3affd3b2a488e38f81d4e76c16bb6a1fb819f5659852e7daa84c2"
+  },
+  "s6_evidence": [
+   "s6_dev/build_and_tests",
+   "s6_dev/runs"
+  ],
+  "s6_dev_steps": {
+   "build": [
+    0,
+    "2026-12-02T20:27:24Z"
+   ],
+   "gpu_build_cudnn_fused_conv_rewriter_test": [
+    0,
+    "2026-12-03T05:29:39Z"
+   ],
+   "gpu_test_cudnn_fused_conv_rewriter_test": [
+    0,
+    "2026-12-03T05:31:53Z"
+   ],
+   "test_cudnn_pad_for_convolutions_test": [
+    0,
+    "2026-12-02T23:26:41Z"
+   ],
+   "test_cudnn_simplify_padding_test": [
+    0,
+    "2026-12-02T23:24:46Z"
+   ],
+   "test_gemm_fusion_test": [
+    0,
+    "2026-12-02T21:46:08Z"
+   ],
+   "test_triton_fusion_analysis_test": [
+    0,
+    "2026-12-02T23:21:01Z"
+   ],
+   "test_triton_tiling_propagation_test": [
+    0,
+    "2026-12-02T23:22:52Z"
+   ]
+  },
+  "evaluation_set": "sealed until this record exists; opened next by tools/suite.py make-eval r05 --candidate c1 (seed offset 0)",
+  "data_used": "r05 training workloads, their pairing records and triage experiments I1, X1, X2, X2D, X3A-X3C; no evaluation data",
+  "note": "from here on the candidate does not change; a fix is a new candidate with a new round evaluation set"
+ },
+ "M1": {
+  "status": "PASS",
+  "steps": 8,
+  "failed_steps": [],
+  "before_freeze": [],
+  "dev_steps": 12,
+  "dev_failed_steps": [
+   "test_gemm_fusion_test",
+   "gpu_build_cudnn_fused_conv_rewriter_test",
+   "gpu_test_cudnn_fused_conv_rewriter_test_rerun2"
+  ]
+ },
+ "M2": {
+  "status": "PASS",
+  "n": 930,
+  "new_failures": [],
+  "known_failures_excluded": [
+   "v2_gather_gemm_f16/8192x4096x4096x2048/scaled",
+   "v2a_dec_f16/11x16x4x8x14892x32x0x0x22/normal",
+   "v2b_bwd_f16/2x16x16x2048x192x0x0/normal"
+  ],
+  "failing_at_vr_excluded": [
+   "v2f_b2b_grouped_f16/15x2048x1024x64x128/scaled"
+  ],
+  "missing": []
+ },
+ "M3": {
+  "status": "PASS",
+  "changed_families": [
+   "v2f_b2b2d_s8",
+   "v2f_b2b_gemm_s8"
+  ],
+  "changed_eval_shapes": 11,
+  "changed_workloads": 15,
+  "unchanged_workloads": 915
+ },
+ "M4": {
+  "status": "PASS",
+  "passed_by": [
+   "speed"
+  ],
+  "speed_status": "PASS",
+  "capability": {
+   "status": "FAIL",
+   "new_passing_eval": [],
+   "required": 2
+  },
+  "n": 11,
+  "geomean": 2.0121702885474266,
+  "ci": [
+   1.599127085116485,
+   2.5282879297444714
+  ],
+  "speedup_vs_vr": {
+   "v2f_b2b2d_s8/10x112x112x64x64x128x12x9/normal": 3.538978035734608,
+   "v2f_b2b2d_s8/12x28x28x64x64x128x12x9/normal": 2.5241116751269033,
+   "v2f_b2b2d_s8/2x28x28x64x64x256x12x9/normal": 2.82716049382716,
+   "v2f_b2b2d_s8/3x28x28x64x64x128x12x9/normal": 2.8518111964873762,
+   "v2f_b2b2d_s8/55x14x14x64x64x128x12x9/normal": 2.5203600514359192,
+   "v2f_b2b2d_s8/6x56x56x64x64x256x12x9/normal": 2.7980604677695378,
+   "v2f_b2b_gemm_s8/2176x64x64x256x11x9/normal": 1.1465451784358391,
+   "v2f_b2b_gemm_s8/2944x896x64x128x13x9/normal": 1.25645872715816,
+   "v2f_b2b_gemm_s8/6528x128x64x128x11x9/normal": 1.490328006728343,
+   "v2f_b2b_gemm_s8/6528x704x64x128x13x9/normal": 1.3719745222929935,
+   "v2f_b2b_gemm_s8/9984x320x64x128x12x9/normal": 1.4634146341463414
+  },
+  "speedup_lower_bounds": [],
+  "reduced_protocol": [],
+  "no_speed_claim": {}
+ },
+ "M5": {
+  "status": "PASS",
+  "timed": 15,
+  "untimed_changed": [],
+  "reproduced": [],
+  "cleared_by_remeasure": [],
+  "pending_remeasure": [],
+  "warm_only_for_review": [],
+  "bounded_by_lower_bound_ok": [],
+  "bounded_by_lower_bound_open": [],
+  "no_usable_times": [],
+  "no_claim_failed_side": [],
+  "worst_vs_vr": {
+   "ratio": 0.8721854304635761,
+   "workload": "v2f_b2b_gemm_s8/2176x64x64x256x11x9/normal"
+  },
+  "worst_vs_v1": {
+   "ratio": 0.39676870748299325,
+   "workload": "v2f_b2b2d_s8/55x14x14x64x64x128x12x9/normal"
+  }
+ },
+ "M6": {
+  "status": "PASS",
+  "reviewed_ok": [],
+  "needs_review": [],
+  "known_regressions_worsened": [],
+  "known_regressions_unmeasured": []
+ },
+ "M7": {
+  "status": "PENDING_USER"
+ },
+ "timing_conditions": {
+  "timing_backend": "ncu",
+  "ncu_clock_control": "base",
+  "records": 30
+ },
+ "timing_warnings": [],
+ "decision": "ELIGIBLE_FOR_HUMAN_REVIEW"
+}

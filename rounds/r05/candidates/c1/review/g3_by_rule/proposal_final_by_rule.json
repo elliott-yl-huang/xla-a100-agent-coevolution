@@ -1,0 +1,183 @@
+{
+ "change_id": "r05-c1-int8-requant-in-producer",
+ "change_type": "pass",
+ "summary": "Keep the int8 requantization sat8(rne(relu(alpha acc + b))) in its producer's epilogue. (A) CudnnFusedConvRewriter::FuseConvertToS8 also folds convert<s8>(clamp(-128, round-nearest-even(gte(conv)), 127)) and convert<s8>(round-nearest-even(gte(conv))) into an s8-output cuDNN convolution: cuDNN's int8 output conversion is exactly a saturating round half to even, so the fold is exact, and the s8-output convolution runs on cuDNN's IMMA kernels instead of the f32-output int8x4 ones. (B) GemmFusion's ShouldFuseUser also accepts, as another input of an epilogue op, a convert of an effective parameter and a broadcast of such a convert, so that an epilogue whose bias or scale arrives in a narrower type stays in the Triton GEMM fusion instead of going through an f32 intermediate.",
+ "target_component": "xla/backends/gpu/transforms/cudnn_fused_conv_rewriter.cc (FuseConvertToS8) and its test; xla/backends/gpu/transforms/gemm_fusion.cc (ShouldFuseUser) and its test",
+ "workload_contract": "rounds/r05/manifest.json",
+ "hardware_contract": "A: FuseConvertToS8's existing gate (CUDA, not ROCm or oneAPI) and cuDNN's int8 convolution support; B: no new condition (GemmFusion runs where Triton GEMMs do; CanFuse refuses what the Triton emitter cannot tile). Read from se::GpuComputeCapability; never a GPU name",
+ "gap_ids": [
+  "r05-g2",
+  "r05-g3"
+ ],
+ "motivating_train_workloads": [
+  "v2f_b2b2d_s8/32x56x56x64x64x128x12x9/normal",
+  "v2f_b2b2d_s8/32x56x56x64x64x256x12x9/normal",
+  "v2f_b2b_gemm_s8/81920x576x64x128x12x9/normal",
+  "v2f_b2b_gemm_s8/81920x576x64x256x12x9/normal"
+ ],
+ "expert_mechanism": "CUTLASS e13f5cd example 13 (examples/13_two_tensor_op_fusion): fused_two_convs_s8_sm80_rf.cu and fused_two_convs_s8_sm80_shmem.cu:145-183, fused_two_gemms_s8_sm80_rf.cu:137-161 and fused_two_gemms_s8_sm80_shmem.cu:136-160: int8 IMMA (mma.sync m16n8k32) producers whose LinearCombinationRelu epilogues requantize in registers with cvt.rni.sat.s8.f32 (include/cutlass/numeric_conversion.h:168) and pass s8 data on, never an f32 intermediate. The change lets XLA's own producers (cuDNN's IMMA convolution, the Triton GEMM) keep the requantization in their epilogue.",
+ "predicted_reach": {
+  "families": [
+   "v2f_b2b2d_s8",
+   "v2f_b2b_gemm_s8"
+  ],
+  "changed_workloads": [
+   "v2f_b2b2d_s8/32x56x56x64x64x128x12x9/normal",
+   "v2f_b2b2d_s8/32x56x56x64x64x256x12x9/normal",
+   "v2f_b2b_gemm_s8/81920x576x64x128x12x9/normal",
+   "v2f_b2b_gemm_s8/81920x576x64x256x12x9/normal",
+   "the two families' 12 round-evaluation shapes"
+  ],
+  "must_not_change": [
+   "every other r05 training workload (19 families)",
+   "the 730 workloads of suite/cumulative.json (no int8 convolution; GEMM epilogues with parameter side inputs), with one site to confirm in S6: v2a_dec_f16/1x16x16x4x32768x32x1x0x2/normal",
+   "the model suite"
+  ]
+ },
+ "change_layer": "P2/P4 (A: library-call formation for convolutions) and P3 (B: Triton GEMM fusion formation)",
+ "alternative_layers_considered": [
+  "P0 frontend (fixed; the explicit round is the contract's rounding and legitimate HLO)",
+  "P3 priority fusion (it never sees the requantization as an epilogue of the GEMM fusion: GemmFusion decides first, X2D)",
+  "P5 a fused b2b emitter or custom call (example 13's kernel): not needed, X2 shows XLA's two cuDNN convolutions beating the fused expert once the requantization folds",
+  "a canonicalization that moves the round (none is semantics-preserving: removing it changes the HLO's value)"
+ ],
+ "alternatives": {
+  "existing_constructs": "No debug option or configuration reaches either rule. A widens the existing pattern list of FuseConvertToS8 (the existing patterns already fold the clamp and convert; the round is the case they miss). B widens the side-input rule of ShouldFuseUser (broadcasts of parameters are accepted today; their converts are not).",
+  "why_insufficient": "No new opcode, fusion kind, emitter, custom call or backend. Only two predicates of existing passes."
+ },
+ "changes_autotuning": {
+  "value": false,
+  "explanation": "No autotuner code, backend, configuration space or cost model changes. The changed instructions (an s8-output convolution, a GEMM fusion with a longer epilogue) are new instructions autotuned as any other; unchanged instructions keep their fingerprints and, under decision reuse, their decisions."
+ },
+ "serialized_artifacts": "None: no GpuExecutableProto, ThunkProto, custom-call target or runtime-read DebugOptions field changes (the s8-output __cudnn$convBiasActivationForward exists today), so XLA's GPU AOT compatibility rules are not engaged.",
+ "semantic_contract": {
+  "input_output_invariants": "A: for every finite f32 x, convert<s8>(clamp(-128, rne(x), 127)) = sat8(rne(x)) = cuDNN's int8 output conversion (evidence: X2, 0 mismatches of 38,535,168 outputs with frequent ties; XLA's TestFusedConvInt8RoundingDifference documents the round-to-nearest conversion); without the clamp, XLA's float-to-s8 convert saturates (lowering_utils.cc:143-160) as cuDNN's does; +-inf saturate in both; NaN cannot arise from s8 operands with a finite scale and bias (0 in both). Any other rounding (round-nearest-afz, none, floor) or other bounds keep today's path. B: the same HLO ops on the same values; only their placement changes (no f32 intermediate).",
+  "side_effects_and_aliases": "Unchanged: pure ops only; no buffer aliasing or donation changes.",
+  "target_legality": "A under FuseConvertToS8's existing CUDA gate and conditions (operands losslessly convertible to s8, single use) plus a single-use round; B without new conditions: CanFuse refuses an epilogue the Triton emitter cannot tile, as today.",
+  "lowering_mapping": "A: the existing s8-output rewrite (CloneWithNewOperands with an s8 result, GTE replacing the convert); CudnnVectorizeConvolutions and the conv algorithm picker see an s8 -> s8 convolution as for today's patterns. B: FuseUserAndOperands and FuseOperandsBFS unchanged (the convert and broadcast are fused or become fusion parameters by the existing operand rules); SymbolicTileAnalysis, NestGemmFusion and the Triton emitter already handle converts and broadcasts in epilogues (GEMM 0 of the same workload). Consumers audited in proposals/c1_design.md section 3."
+ },
+ "principles": {
+  "P1": {
+   "score": 3,
+   "rationale": "Two pattern additions of a few lines each in existing passes; no interface",
+   "evidence": [
+    "proposals/c1_design.md"
+   ]
+  },
+  "P2": {
+   "score": 3,
+   "rationale": "Both effects are visible in the optimized HLO (an s8-output cudnn custom call; the epilogue inside the GEMM fusion) and in the passes' existing VLOG lines",
+   "evidence": [
+    "proposals/c1_design.md",
+    "diagnosis.md"
+   ]
+  },
+  "P3": {
+   "score": 3,
+   "rationale": "No new representation: XLA's existing s8-output convolution and Triton GEMM fusion",
+   "evidence": [
+    "proposals/c1_design.md"
+   ]
+  },
+  "P4": {
+   "score": 3,
+   "rationale": "A admits only round-nearest-even with the existing -128/127 bounds and single uses; B admits only a convert of an effective parameter, optionally broadcast; a unit test per accepted and per refused form",
+   "evidence": [
+    "proposals/c1_design.md"
+   ]
+  },
+  "P5": {
+   "score": 3,
+   "rationale": "Data dependences unchanged; the fused ops are the same element-wise ops; nothing is hidden from later analyses (tiling, buffer assignment see an ordinary fusion or custom call)",
+   "evidence": [
+    "proposals/c1_design.md"
+   ]
+  },
+  "P6": {
+   "score": 3,
+   "rationale": "HLO tests for both rules and their refusals, a GPU test with an exact ErrorSpec for A, the S6 check on the four training workloads (exact integer rule) and the identity check on the rest",
+   "evidence": [
+    "proposals/c1_design.md",
+    "diagnosis.md"
+   ]
+  },
+  "P7": {
+   "score": 3,
+   "rationale": "Every consumer of an s8-output convolution and of a longer Triton GEMM epilogue audited (verifier, vectorization, algorithm picker, tiling, nesting, emitter, autotuner, priority fusion, serialized artifacts)",
+   "evidence": [
+    "proposals/c1_design.md"
+   ]
+  },
+  "P8": {
+   "score": 3,
+   "rationale": "Grounded in A100 measurements: cuDNN's IMMA NHWC kernels and exact rounding under X2; the Triton IMMA GEMM with an s8 epilogue is GEMM 0 of the same workload",
+   "evidence": [
+    "diagnosis.md",
+    "inspect/v2f_b2b2d_s8/expert.md",
+    "inspect/v2f_b2b_gemm_s8/expert.md"
+   ]
+  }
+ },
+ "hard_gates": {
+  "G0": {
+   "status": "PASS",
+   "evidence": "manifest.json"
+  },
+  "G1": {
+   "status": "PASS",
+   "evidence": "proposals/c1_design.md"
+  },
+  "G2": {
+   "status": "PASS",
+   "evidence": "candidates/c1/correctness.json",
+   "plan": "HloVerifier on every unit-test module; S6 GPU check with tools/run_workload.py --steps check (vr = v4, cand) on the four motivating training workloads (exact integer rule: any mismatch is a failure), on one training workload of each other r05 family and on one workload of each r04 int8 family and v2a_dec_f16/1x16x16x4x32768x32x1x0x2/normal (identity.json: any change outside the two families is reported and explained before the freeze); gate M2 on every workload of tools/suite.py required r05",
+   "result": "HloVerifier: c1's nine HLO test modules are parsed with ParseAndReturnVerifiedModule (gate M1: gemm_fusion_test 120 passed, cudnn_fused_conv_rewriter_test_a100 93 passed). S6 check (step 263b, ledger s6_check 2026-12-02T23:07:23Z): the four motivating training workloads pass the exact integer rule on v4 and c1; 23 others (one normal workload of each of the 19 other r05 families, v2a_dec_f16/1x16x16x4x32768x32x1x0x2/normal and r04's three int8 families) compile to v4's programs. Gate identity on all 930 required workloads (62 training, 126 evaluation, 730 cumulative, 12 models): 15 changed, all in v2f_b2b2d_s8 and v2f_b2b_gemm_s8 (4 training, 11 evaluation); 915 identical to v4's, every model included. Gate M2: 0 new failures; excluded and reported: 3 known failures of v4, and v2f_b2b_grouped_f16/15x2048x1024x64x128/scaled (gap r05-g1, the frontend: one program on v1, v4 and c1, max abs error 0.4685 against the bound 0.4091 on all three); the 15 changed workloads are exact (0 mismatches) on v1, v4 and c1"
+  },
+  "G3": {
+   "status": "UNKNOWN",
+   "evidence": "candidates/c1/build_and_tests/test_gemm_fusion_test.log",
+   "plan": "cudnn_fused_conv_rewriter_test (xla_cc_test): the s8 conv with scale, bias, ReLU, round-nearest-even, clamp(-128, 127), convert s8 becomes an s8-output __cudnn$convBiasActivationForward, with and without the clamp; kept: round-nearest-afz, a round with a second user, other bounds. GPU test: the round-nearest-even module against the reference with an exact ErrorSpec. gemm_fusion_test (xla_cc_test): the int8 requantizing epilogue with add(broadcast(convert(s8 param))) fused whole; an f32 dot with add(broadcast(convert(f16 param))) fused; kept: add(broadcast(exponential(param))), add(broadcast(convert(reduce(...)))). Existing tests of both files pass. Any kept case that changes or fused case that does not is a failure",
+   "result": "Ran at the gate (M1). cudnn_fused_conv_rewriter_test_a100: 93 passed, none skipped, among them c1's FuseToS8WithRoundNearestEvenAndClamp and FuseToS8WithRoundNearestEvenNoClamp (fused to an s8-output convolution), DontFuseToS8WithRoundNearestAfz and DontFuseToS8IfRoundHasMultipleUsers (kept), and the GPU test TestFusedConvInt8ToInt8RoundNearestEven (exact). gemm_fusion_test: 120 passed (per-test lines in logs/bazel_test.3635644.1.log), among them Int8RequantizationWithConvertedBiasIsFusedInEpilogue and BroadcastsOfConvertedParametersAreFusedAsEpilogueInputs (fused), BroadcastsOfOtherUnaryOpsOfParametersAreNotFused (kept: add(broadcast(exponential(param)))) and BroadcastsOfConvertsOfComputedValuesAreNotFused (kept: add(broadcast(convert(exponential(param))))). The fifth, ConvertsOfValuesComputedOutsideTheFusionAreFused, asserts that add(broadcast(convert(reduce(...)))), a case the plan lists as kept, is fused: GemmFusion presents the reduction's result as a parameter, so the add and the convert enter the GEMM fusion and the reduction stays outside as an operand; at v4 the add stays outside. The test was changed to this in S6 (build-fix attempt 1, commit ff1db3a) instead of going back to S5 with a revised design (ledger gate_finding 2026-12-03T05:58:09Z). Second, the plan's convolution kept case 'other bounds' (a clamp with bounds other than -128 and 127, c1_design.md) has no test: none of c1's tests and none of the existing tests of cudnn_fused_conv_rewriter_test at ff1db3a converts a clamp with other bounds to s8 after a convolution, and S6's tests_added lists none (found at the gate re-score, ledger gate_finding of this date). That part of the plan never ran. FuseConvertToS8 matches the bounds as the constants -128 and 127 in both its patterns (read from the frozen source, not run). Read by the design's rule: the convert(reduce) case is what section 1 B says (a convert of an effective parameter, with the predicate the existing broadcast rule uses; the plan's parenthesis '(the convert's operand is no parameter)' was wrong about it), the fused form computes the same values, it fires on none of the 930 gate workloads (review/g3_g6_evidence.json), and no type, effect or analysis incoherence is observed. The 'other bounds' case still has no test, and a test that has not run is never PASS: UNKNOWN by this reading.",
+   "reading": "by the design's rule (the alternative for the user's decision; not the gate record)"
+  },
+  "G4": {
+   "status": "PASS",
+   "evidence": "proposals/c1_design.md"
+  },
+  "G5": {
+   "status": "PASS",
+   "evidence": "candidates/c1/build_and_tests/summary.json",
+   "plan": "S6 build and tests with tools/build_and_test.py --phase dev (records under rounds/r05/candidates/c1/s6_dev/); gate M1 rebuild from the frozen commit with the pinned v4 SHA and bazel flags of config/experiment.json",
+   "result": "S6 (s6_dev/build_and_tests): the first build at 28babb5 exit 0 (CPU job 3633058); one build-fix attempt (test_gemm_fusion_test, the G3 case); the related existing tests (triton_fusion_analysis, triton_tiling_propagation, cudnn_simplify_padding, cudnn_pad_for_convolutions) exit 0 at ff1db3a (job 3633703); the GPU conv test passed at ff1db3a (step 264d) after three failures of the agent's step script, with no change to c1 (ledger harness_mistake 2026-12-03T05:11:02Z, 05:19:20Z, 05:28:33Z). Gate M1 (ledger m1 2026-12-03T05:54:21Z): build from the frozen commit ff1db3a exit 0 (CPU job 3635644), snapshot r05-c1-gate with a plugin identical to the development snapshot r05-c1 (sha256 a0fd306d...); with --nocache_test_results --test_output=all: gemm_fusion_test 120, triton_fusion_analysis_test 19, triton_tiling_propagation_test 7, cudnn_simplify_padding_test 12, cudnn_pad_for_convolutions_test 19; cudnn_fused_conv_rewriter_test_a100 on the A100 93, none skipped; all 8 gate steps exit 0"
+  },
+  "G6": {
+   "status": "PASS",
+   "evidence": "candidates/c1/review/g3_g6_evidence.json",
+   "plan": "No kernel code is added (cuDNN's kernels; the existing Triton emitter). On the c1 development snapshot: the four motivating workloads must match the oracle exactly (the training shapes are the family's largest: 81920 rows, 32x56x56 pixels); read the GEMM 1 fusion's PTX: the s32 accumulators converted, scaled, biased, rounded (cvt.rni) and stored once as s8, no f32 store of [M, N1]; read the convolution custom calls: s8 results, cuDNN IMMA kernels in the ncu kernel list. Failure: any mismatch, an f32 store of the GEMM output, or an int8x4 kernel left",
+   "result": "No kernel code is added. The four motivating workloads pass the exact integer rule (0 mismatches) on v4 and c1, in S6 and at the gate. GEMM 1 (the pair's second GEMM, gemm_fusion_dot_3; the design counts from GEMM 0) of v2f_b2b_gemm_s8/81920x576x64x128x12x9/normal: c1's PTX converts the s32 accumulators (cvt.rn.f32.s32), rounds them (cvt.rni.f32.f32) and narrows them (cvt.rzi.s16.f32) before 128-bit stores of the packed s8 result (st.global.v4.b32), with mma.sync.aligned.m16n8k32.row.col.satfinite.s32.s8.s8.s32; its fusion returns s8[81920,128]; v4's f32[81920,128] result and its loop_convert_fusion are gone (3 kernels per call to 2). Every changed GEMM fusion of the gate returns s8, and every changed convolution is a __cudnn$convBiasActivationForward with an s8 result. ncu kernel lists (cold): c1 runs cuDNN's sm80_xmma_fprop_implicit_gemm_i8i8_i8i32_f32_nhwckrsc_nhwc_..._tensor16x8x32 kernels (int8 IMMA) where v4 ran _5x_cudnn_ampere_fp32_icudnn_int8x4_* with computeOffsetsKernel and two loop fusions (7 kernels per call to 3 on the training shapes); no int8x4 kernel is left in any changed workload"
+  },
+  "G7": {
+   "status": "PASS",
+   "evidence": "proposals/c1_design.md"
+  },
+  "G8": {
+   "status": "PASS",
+   "evidence": "diagnosis.md"
+  }
+ },
+ "final_rescore": {
+  "stage": "final",
+  "utc": "2026-12-03T13:59:45Z",
+  "by": "the agent, S7 (xla-validation-gate step 9)",
+  "changes": [
+   "G2 PLANNED -> PASS (candidates/c1/correctness.json, gate_identity, s6_dev/)",
+   "G3 PLANNED -> UNKNOWN read by the design's rule: the convert(reduce) deviation is acceptable by that rule, but the planned 'other bounds' kept case never ran (as the plan is written: FAIL, proposal_final.json)",
+   "G5 PLANNED -> PASS (build_and_tests/summary.json)",
+   "G6 PLANNED -> PASS (review/g3_g6_evidence.json: exact results, PTX, result types, ncu kernel lists)"
+  ],
+  "kept": "P1-P8 keep their S5 scores. P6 stays 3: of the planned test matrix, one kept case became a fused case in S6 without a design revision and another never got a test, so the matrix that ran is not the one planned. P4 stays 3: the accepted and refused forms are each tested, but the S5 rationale described the refused set wrongly for a convert of a value computed outside the fusion. P7 stays 3: the consumers of an s8-output convolution and of a longer Triton epilogue were audited from source; only the tests above ran. P8 stays 3: measured on the A100 (compute capability 8.0) only, with no capability matrix. P1-P3 and P5: the gate adds nothing beyond S5's evidence",
+  "alternative_reading": "review/g3_by_rule/proposal_final_by_rule.json (G3 UNKNOWN, everything else identical) and its review",
+  "superseded": "review/superseded_1/: the first re-score of this step (2026-12-03), which missed the untested 'other bounds' case and set G3 PASS in the by-rule alternative"
+ },
+ "note": "Alternative reading of G3 for the user's decision (ledger gate_finding 2026-12-03T05:58:09Z and the second finding of this date); the gate's record is candidates/c1/proposal_final.json"
+}

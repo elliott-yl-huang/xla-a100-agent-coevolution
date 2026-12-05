@@ -1,0 +1,135 @@
+[
+ {
+  "gap_id": "r05-g1",
+  "class": "numerical",
+  "readable": false,
+  "readable_note": "not a performance gap: XLA's output on one training workload fails the oracle; the cause is in the exported module (the frontend's rounding order), which XLA's Triton path computes as written",
+  "families": [
+   "v2f_b2b_grouped_f16"
+  ],
+  "workloads": [
+   "v2f_b2b_grouped_f16/15x2048x1024x64x128/scaled"
+  ],
+  "corpus_units": [],
+  "phase": "P0 (frontend: the exported StableHLO)",
+  "pass": "none: the module rounds each layer twice (dot -> f16, then the bias add in f16); XLA's Triton GEMM path computes that; its cuBLASLt path folds the bias into the BIAS_RELU epilogue before one rounding",
+  "rung": "none (frontend; no compiler patch: references/XLA_INTEGRATION.md section 2)",
+  "rule": "none",
+  "predicted_changed": "none",
+  "predicted_unchanged": "all",
+  "experiment": "I1 (node step 260a): v1 and v4 fail identically (1.145x the bound, max abs err 0.468457), normal kind passes (0.727x), plain fp16 pair passes; X1 (xla_gpu_enable_triton_gemm=false): 30 __cublas$lt$matmul with epilogue BIAS_RELU, passes at 0.500x (torch 0.500x)",
+  "changes_autotuning": false,
+  "candidate": null,
+  "status": "recorded and reported to the user; a pre-existing failure of v4 for the gate (not in versions/v4/known_failures.json, written before r05); passes or fails with XLA's backend choice",
+  "source": "rounds/r05/diagnosis.md section 1"
+ },
+ {
+  "gap_id": "r05-g2",
+  "class": "lowering/target",
+  "readable": true,
+  "readable_note": "CUTLASS example 13's fused int8 conv pairs (sm80-native, IMMA m16n8k32, requantization in registers with cvt.rni.sat.s8.f32) are the fastest side on both training shapes and pass the exact rule; XLA's own cuDNN path reaches IMMA once the requantization folds into the convolution (X2)",
+  "families": [
+   "v2f_b2b2d_s8"
+  ],
+  "workloads": [
+   "v2f_b2b2d_s8/32x56x56x64x64x128x12x9/normal",
+   "v2f_b2b2d_s8/32x56x56x64x64x256x12x9/normal"
+  ],
+  "corpus_units": [
+   "cutlass13_s8_conv_rf",
+   "cutlass13_s8_conv_shmem"
+  ],
+  "phase": "P2/P4 (library-call formation for convolutions)",
+  "pass": "CudnnFusedConvRewriter::FuseConvertToS8 (xla/backends/gpu/transforms/cudnn_fused_conv_rewriter.cc:1457, e605e44) folds convert<s8>(clamp(-128, gte(conv), 127)) or convert<s8>(gte(conv)) into an s8-output convolution; the requantization's round-nearest-even between the convolution and the clamp makes it fall to the s8->f32 case: f32-output cuDNN int8x4 kernels (232.1 + 85.9 us) and two requantizing loop fusions (26.6 + 49.7 us)",
+  "rung": "3 (an existing pass's predicate)",
+  "rule": "FuseConvertToS8 also folds convert<s8>(clamp(-128, round-nearest-even(gte(conv)), 127)) and convert<s8>(round-nearest-even(gte(conv))) into an s8-output convolution, under the existing pattern's conditions (CUDA, operands losslessly convertible to s8, one use): cuDNN's int8 output conversion is sat8(rne(.)), so the fold is exact for these",
+  "predicted_changed": "v2f_b2b2d_s8: both training workloads and its 6 round-evaluation shapes",
+  "predicted_unchanged": "every other r05 training workload; the whole cumulative suite (730 workloads, 24 convolution families, none int8); the model suite",
+  "experiment": "X2 (node step 260b): the module without its two round_nearest_even, compiled by v4: s8-output convolutions on cuDNN's IMMA kernels (sm80_xmma_fprop_implicit_gemm_i8i8_i8i32_f32_nhwckrsc_nhwc_*_tensor16x8x32, 62.3 + 49.2 us), 3 kernels instead of 7; v1 408.4 -> 115.7 us (3.530x) and 522.6 -> 147.4 us (3.545x); exact (0 mismatches of 12845056 and 25690112): cuDNN rounds half to even",
+  "changes_autotuning": false,
+  "candidate": null,
+  "source": "rounds/r05/diagnosis.md section 2"
+ },
+ {
+  "gap_id": "r05-g3",
+  "class": "graph/fusion",
+  "readable": true,
+  "readable_note": "CUTLASS example 13's fused int8 GEMM pairs (sm80-native, IMMA, both requantizations in registers) are faster on both training shapes (RF unit 100.5 us at N1 128; shared-memory unit 192.3 us at N1 256) and pass the exact rule",
+  "families": [
+   "v2f_b2b_gemm_s8"
+  ],
+  "workloads": [
+   "v2f_b2b_gemm_s8/81920x576x64x128x12x9/normal",
+   "v2f_b2b_gemm_s8/81920x576x64x256x12x9/normal"
+  ],
+  "corpus_units": [
+   "cutlass13_s8_gemm_rf",
+   "cutlass13_s8_gemm_shmem"
+  ],
+  "phase": "P3 (fusion: Triton GEMM fusion formation)",
+  "pass": "GemmFusion's ShouldFuseUser (xla/backends/gpu/transforms/gemm_fusion.cc:1104-1146, e605e44) accepts as the other input of a non-unary epilogue op only an effective parameter (hlo_query.cc:208: a parameter through bitcast or get-tuple-element), its broadcast, or a broadcast scalar; GEMM 1's bias is broadcast(convert(s8 parameter)), so its epilogue stops before the add: an f32 [M, N1] output and a requantizing loop fusion (41.8 / 79.2 us)",
+  "rung": "3 (an existing pass's predicate)",
+  "rule": "ShouldFuseUser also accepts, as another input of an epilogue op, a convert of an effective parameter and a broadcast of such a convert, when the Triton emitter supports the convert",
+  "predicted_changed": "v2f_b2b_gemm_s8: both training workloads and its 6 round-evaluation shapes; at most one cumulative workload (scan: v2a_dec_f16/1x16x16x4x32768x32x1x0x2/normal, to check in S6)",
+  "predicted_unchanged": "every GEMM epilogue whose side inputs are parameters or their broadcasts (the other r05 families, the cumulative suite's GEMM, grouped and attention families); convolutions; the model suite",
+  "experiment": "X2D (node step 260b): every pass dumped and priority fusion's decisions logged; the split precedes priority fusion and is GemmFusion's ShouldFuseUser rule; no existing option or input edit reaches it (the bias's type is the contract's): the effect is measured in S6",
+  "changes_autotuning": false,
+  "candidate": null,
+  "source": "rounds/r05/diagnosis.md section 3"
+ },
+ {
+  "gap_id": "r05-g4",
+  "class": "numerical",
+  "readable": true,
+  "readable_note": "CUTLASS example 29 (3xTF32 complex GEMM, OpMultiplyAddComplexFastF32) is the fastest side on one training shape and passes the f32 rule",
+  "families": [
+   "v2f_cgemm_c64"
+  ],
+  "workloads": [
+   "v2f_cgemm_c64/3456x4096x4096x0x1x1x0x0/normal"
+  ],
+  "corpus_units": [
+   "cutlass29_3xtf32"
+  ],
+  "phase": "P4 (backend and algorithm)",
+  "pass": "the c64 dot at precision HIGHEST goes to cuBLASLt (ampere_gcgemm_64x32_nt, f32 on CUDA cores); XLA cannot run ALG_DOT_TF32_TF32_F32_X3 on a complex dot (IsSupportedDotAlgorithmOnGpu, xla/service/algorithm_util.cc:268, lists no complex types)",
+  "rung": "2 (target-gated policy) plus a capability (complex dot algorithms); needs the user's decision on what HIGHEST computes (gap r04-g3)",
+  "rule": "as r04-g3, on complex dots: an f32 (complex64) dot at precision HIGHEST computed as three TF32 products",
+  "predicted_changed": "v2f_cgemm_c64 (one training shape with a passing expert)",
+  "predicted_unchanged": "everything else",
+  "experiment": "none this round (the policy is the user's decision, declined in r04 as strategy B)",
+  "changes_autotuning": false,
+  "candidate": null,
+  "source": "rounds/r05/diagnosis.md section 4"
+ },
+ {
+  "gap_id": "r05-g5",
+  "class": "measurement",
+  "readable": false,
+  "readable_note": "no expert mechanism: the evidence is XLA's own autotuner profiles against its timed runs (gap r04-g2's cause)",
+  "families": [
+   "v2f_trmm_f32",
+   "v2f_syrk_f32",
+   "v2f_mixed_bf16",
+   "v2f_sparse_f16"
+  ],
+  "workloads": [
+   "v2f_trmm_f32/2048x2048x0x0x0x0x1x1/normal",
+   "v2f_syrk_f32/2048x4096x0x1x1/normal",
+   "v2f_mixed_bf16/4096x4096x4096x1x0x1x1x1/normal",
+   "v2f_sparse_f16/2048x2048x8192x0x0x1/normal"
+  ],
+  "corpus_units": [],
+  "phase": "P4 (the autotuner's profiler)",
+  "pass": "the autotuner compares candidates profiled at different GPU clocks (765 MHz sustained, up to ~1.4 GHz in bursts on these A100-PCIE nodes): the same kernel's profile varies up to 1.8x between compiles (trmm_f32 cuBLASLt 1784.1 us in X3A, 976.0 us in X3C), and the choice follows which candidates were profiled in a burst",
+  "rung": "2-4 (a profiler change; changes_autotuning true); not chosen this round",
+  "rule": "profile all candidates of an instruction at one clock state (warm-up past the boost window and interleaved rounds, or normalization by a reference kernel measured in the same round)",
+  "predicted_changed": "GEMMs whose Triton and cuBLAS candidates lie within the clock ratio (either direction)",
+  "predicted_unchanged": "GEMMs where one backend wins by more than ~1.8x; any GPU that sustains its clock",
+  "experiment": "X3A (260c): profiled Triton 1416.9 us vs emitted 2622.7 us for the same configuration; X3B: cuBLAS forced 1.428x / 1.054x faster on f32, 0.877x / 0.439x slower where Triton is right; X3C (260d, 200 timed runs): f32 flips to cuBLAS (1.428x, 1.055x), fp16 flips to Triton (0.877x)",
+  "changes_autotuning": true,
+  "candidate": null,
+  "status": "reported to the user; no candidate this round",
+  "source": "rounds/r05/triage_addendum_backend.md"
+ }
+]

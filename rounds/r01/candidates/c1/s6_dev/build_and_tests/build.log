@@ -1,0 +1,20 @@
+CAPPED start utc=2026-11-26T13:56:01Z cap=200G cmd=apptainer exec --bind /work --bind /scratch --bind /tmp /work/11944/elliott_yl_huang/ls6/xla_a100_v2/containers/ml-build.sif bash /tmp/elliott_yl_huang/cand_build.sh
+ERROR: /work/11944/elliott_yl_huang/ls6/xla_a100_v2/src/xla/xla/backends/gpu/transforms/BUILD:5067:11: Compiling xla/backends/gpu/transforms/fused_attention_rewriter.cc failed: (Exit 1): clang failed: error executing CppCompile command (from target //xla/backends/gpu/transforms:fused_attention_rewriter) 
+xla/backends/gpu/transforms/fused_attention_rewriter.cc:70:3: error: unknown type name 'BlockLevelParameters'; did you mean 'xtile::BlockLevelParameters'?
+ERROR: /work/11944/elliott_yl_huang/ls6/xla_a100_v2/src/xla/xla/backends/gpu/transforms/BUILD:5067:11: Compiling xla/backends/gpu/transforms/fused_attention_rewriter.cc failed: (Exit 1): clang failed: error executing CppCompile command (from target //xla/backends/gpu/transforms:fused_attention_rewriter) 
+xla/backends/gpu/transforms/fused_attention_rewriter.cc:70:3: error: unknown type name 'BlockLevelParameters'; did you mean 'xtile::BlockLevelParameters'?
+ERROR: Build did NOT complete successfully
+xla/backends/gpu/transforms/fused_attention_rewriter.cc:70:3: error: unknown type name 'BlockLevelParameters'; did you mean 'xtile::BlockLevelParameters'?
+   70 |   BlockLevelParameters params;
+      |   ^~~~~~~~~~~~~~~~~~~~
+      |   xtile::BlockLevelParameters
+./xla/codegen/xtile/block_level_parameters.h:30:8: note: 'xtile::BlockLevelParameters' declared here
+   30 | struct BlockLevelParameters {
+      |        ^
+8 warnings and 1 error generated.
+INFO: Found 4 targets...
+INFO: Elapsed time: 982.356s, Critical Path: 72.72s
+INFO: 34079 processes: 16 disk cache hit, 9285 internal, 24778 local.
+ERROR: Build did NOT complete successfully
+BAZEL_BUILD rc=1
+CAPPED cap=200G enforced=no exit_code=1 mem_peak_bytes=166305792 wall_s=990.9

@@ -1,0 +1,8 @@
+--- v2a_prefill_f16/7x8x4x950x128x1x50/normal: candidate program artifacts/compile/4c2629c7eb8849df99afb491b740cc1d/program
+    fused_attention (module_0000.jit_jax_func.1.ptx): reqntid 128, 1, 1, mma.sync 256, ldmatrix 96, cp.async 32, cp.async commit/wait 6, bar.sync 10, ex2.approx 68, tanh.approx 64
+    racecheck rc=0 | ========= RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings) 
+    memcheck rc=0 | ========= ERROR SUMMARY: 0 errors 
+--- v2a_prefill_bf16/4x8x1x507x128x1x0/normal: candidate program artifacts/compile/d40194ad902202955ee1e815b1cb0cc1/program
+    fused_attention (module_0000.jit_jax_func.1.ptx): reqntid 128, 1, 1, mma.sync 256, ldmatrix 96, cp.async 32, cp.async commit/wait 6, bar.sync 10, ex2.approx 68, tanh.approx 0
+    racecheck rc=0 | ========= RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings) 
+    memcheck rc=0 | ========= ERROR SUMMARY: 0 errors 

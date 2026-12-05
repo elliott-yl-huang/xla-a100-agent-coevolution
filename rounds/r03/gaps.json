@@ -1,0 +1,50 @@
+[
+ {
+  "gap_id": "r03-g1",
+  "class": "lowering/target",
+  "readable": false,
+  "readable_note": "the fastest reference on v2d_fprop3d_f16f32 is torch's cuDNN path (the unit K0269 is weak), so the pairing label is 'gap, unreadable'; v2d_ssr_fprop3d_f16 is 'parity' only because torch runs the prologue unfused. The mechanism was read in XLA's own program (7 kernels, the layout kernels around cuDNN's channels-last kernel) and tested by a controlled A/B (L3D); both experts are channels-last end to end. Same mechanism as r02-g2 (3-D gradients), here in the forward direction",
+  "families": ["v2d_fprop3d_f16f32", "v2d_ssr_fprop3d_f16"],
+  "workloads": [
+   "v2d_fprop3d_f16f32/4x16x28x28x64x64x3x3x3x1x1x0/normal",
+   "v2d_fprop3d_f16f32/4x16x28x28x64x64x3x3x3x1x1x0/scaled",
+   "v2d_ssr_fprop3d_f16/4x16x28x28x32x32x3x3x3x1x1/normal",
+   "v2d_ssr_fprop3d_f16/4x16x28x28x32x32x3x3x3x1x1/scaled"
+  ],
+  "corpus_units": ["K0269", "K0432"],
+  "phase": "P2 HLO optimization (layout assignment)",
+  "pass": "layout-assignment: GpuLayoutAssignment's HeuristicLayoutAssignment (xla/backends/gpu/transforms/layout_assignment.cc:169-176 at v3) gives NHWC on CUDA before Hopper only to 16-bit convolutions of rank 4",
+  "rung": "2 (target-gated policy)",
+  "rule": "on CUDA compute capability 8.x (Ampere and Ada, below Hopper), a 16-bit (f16/bf16) convolution with 3 spatial dimensions gets the channels-last layouts (NDHWC, ODHWI) that 2-D ones already get; f32 convolutions and other GPUs keep their layouts (round r02's candidate c1, unchanged)",
+  "predicted_changed": "the 16-bit 3-D convolution training workloads (v2d_fprop3d_f16f32, v2d_ssr_fprop3d_f16, normal and scaled) and their evaluation shapes; in the cumulative suite r02's v2c_dgrad3d_f16f32 and v2c_wgrad3d_f16f32 workloads and their r02 evaluation shapes; any 16-bit 3-D convolution of the model suite",
+  "predicted_unchanged": "every f32 convolution (2-D and 3-D, forward, deconvolution, gradients), every 2-D 16-bit convolution (already NHWC), attention and GEMM workloads",
+  "experiment": "L3D: xla_gpu_force_conv_nhwc=true (xla.proto 146) on the training workloads (node step 150cz): fprop3d_f16f32 185.1 -> 122.5 us (1.511x, 7 -> 2 kernels), ssr_fprop3d_f16 112.6 -> 74.3 us (1.515x, 7 -> 3), oracle passes (normal and scaled); f32 3-D counterexamples 0.911x, 0.998x, 0.920x (the option must not reach f32); 2-D f16 program identical",
+  "changes_autotuning": false,
+  "candidate": "c1 (branch r03/c1-conv3d-nhwc, 68895ee: r02 c1 cherry-picked onto v3, patch byte-identical)",
+  "source": "rounds/r03/diagnosis.md section 1"
+ },
+ {
+  "gap_id": "r03-g2",
+  "class": "numerical",
+  "readable": true,
+  "readable_note": "CUTLASS example 28 (unit K0891, sm80-native) is the fastest side on three training shapes and passes the oracle; its mechanism (3xTF32 split arithmetic on tensor cores, OpMultiplyAddFastF32) is read in the source. Closing the gap changes the arithmetic of precision HIGHEST, which XLA maps to full f32",
+  "families": ["v2d_fprop2d_f32"],
+  "workloads": [
+   "v2d_fprop2d_f32/16x28x28x64x64x3x3x1x1x0/normal",
+   "v2d_fprop2d_f32/16x56x56x64x128x3x3x2x1x0/normal",
+   "v2d_fprop2d_f32/16x56x56x64x64x3x3x1x1x0/normal",
+   "v2d_fprop2d_f32/16x56x56x64x64x3x3x1x1x0/scaled"
+  ],
+  "corpus_units": ["K0891"],
+  "phase": "P4 backend and configuration",
+  "pass": "the cuDNN conv autotuner allows TF32 only when every operand precision is at most HIGH (xla/backends/gpu/autotuner/cudnn.cc:335-340), so a HIGHEST f32 convolution gets CUDA-core (FMA) engines only; cuDNN has no split-precision engine, and XLA's split-precision rewrite exists for dots only, on request (DotAlgorithmRewriter, ALG_DOT_TF32_TF32_F32_X3)",
+  "rung": "3 (a pass, the convolution analog of DotAlgorithmRewriter) if the user accepts the precision change; rung 5 for a fused kernel like example 28's. Blocked: changing the arithmetic of precision HIGHEST is a semantics change (CLAUDE.md stop condition), no candidate without the user's decision",
+  "rule": "on compute capability >= 8.0, an f32 convolution whose operand precisions are HIGHEST becomes three TF32 convolutions of TF32-split operands (lo*hi + hi*lo + hi*hi) summed in f32, with the dot rewriter's guard for non-finite partial sums",
+  "predicted_changed": "every HIGHEST f32 convolution: v2d_fprop2d_f32, v2d_fprop3d_f32, v2d_deconv2d_f32 in r03; r02's f32 gradient families in the cumulative suite",
+  "predicted_unchanged": "16-bit convolutions, f16->f32 convolutions (16-bit operands), attention and GEMM workloads",
+  "experiment": "X3T (node step 161): the 3xTF32 decomposition stated in StableHLO (rounds/r03/inspect/experiments/inputs/x3t_tf32x3/), exp side v3 against v1, on the three gap shapes, the family's other shapes, one deconvolution, one 3-D convolution and two scaled kinds; results in diagnosis section 2.1",
+  "changes_autotuning": false,
+  "candidate": null,
+  "source": "rounds/r03/diagnosis.md section 2"
+ }
+]

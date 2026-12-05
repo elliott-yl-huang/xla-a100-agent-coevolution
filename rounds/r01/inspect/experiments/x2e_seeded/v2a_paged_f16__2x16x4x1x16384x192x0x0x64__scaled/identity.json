@@ -1,0 +1,74 @@
+{
+ "wid": "v2a_paged_f16/2x16x4x1x16384x192x0x0x64/scaled",
+ "sides": {
+  "v1": {
+   "program_sha256": "e14dcae385bbbac20cfadba9418b1d4866b3404b696abda442f679ced7d677c5",
+   "xla_sha256": "23794fac9027b7314664bbbd40272077d6c323f0f858d83027c580c1df48c283",
+   "executables": {
+    "hlo::fused_transpose": "2b1a41f8f1df1274d836c0d2a6d4aed9479f715954854a674b6f3073690fb0b9",
+    "hlo::region_1.2": "5964836a5b4fdc31df87869ce15f122f89ed0ef517a860454281ccd7c42c682f",
+    "hlo::fused_reduce": "a38dd652871136ab1f2933d1a33fc64206dc36f6f4ecd091a7deb45b60df4f63",
+    "hlo::region_1.2.clone": "8f57f0c974daadb0263af3c62702d84af1b6aece29dd557f01dcda9dfb93e389",
+    "hlo::region_0.1": "e979bfe8477649255a1b28f4d86246c3a15a10e004bf2054893d491ada3b5e81",
+    "hlo::fused_computation.11": "11c39afa3ac19883d631f471b59f88ae2282441c8eac348a9f7ef35506eaca8e",
+    "hlo::region_1.2.clone.1": "9c15b5f48e6a242a6b530939572d97a5bdeaa5d18c5596be5362cc5dd7dbdb42",
+    "hlo::fused_reduce.1": "24682cf2f628e1c4ce51428c3b48ca42c762a7bdfec4c9200fa7d9cc83051d65",
+    "hlo::fused_multiply": "883c6d69e3f32cba000a49ba0bd940978ebe13fcee86302d50b34f35f52f497c",
+    "hlo::ENTRY": "4bdffe9a233beb4c43468b5f79a3320f808896a70aae1ba2f392cea6269a6264",
+    "ptx::loop_multiply_fusion": "a5012f944e9d108d75bf450186ad6896ec1b42cf409d0efc74455e31e3c5d0bf",
+    "ptx::input_reduce_fusion": "f58a74958783adce99296e94d8e095562ca87f1cf21c4d4a08102d39185b9f06",
+    "ptx::input_reduce_fusion_1": "ab113aef46693ce629bbe1b76923c25034a54bde4786b3cca38f937b1d8e4c1a",
+    "ptx::input_transpose_fusion": "c329c89b5cc512b2bea5b9bd8e963a99572648fb6c884198fa75b4474568b3ac",
+    "ptx::fusion_15": "7b122293ab0d44d26a7339c8a227b9bbae76c09d0c27efc21be6323a9a8544fa"
+   }
+  },
+  "exp": {
+   "program_sha256": "c4fbf0ae34a1a945add718ae53c3943f482e4a34d2423bc074ee27c5db4358b5",
+   "xla_sha256": "3065aaea9d1bd29d29d6b8d687cc9c0525bd469192900a4d23f1f4a350c83573",
+   "executables": {
+    "hlo::fused_computation.gemm_fusion_dot_computation": "06a654ce324c8103b29475d7f14bb897cc74b013e42880c8c07039688efdc5dd",
+    "hlo::fused_computation.gemm_fusion_dot.5_computation": "95b9813e5f140470bbb49c867d5a4502f65daa483c2a63687ab27f2f1a7070b9",
+    "hlo::fused_transpose": "8f3b4a61d7add01231fb40eff20d19f34f49aadcc18c4beeb3464c9832455b6b",
+    "hlo::region_1.2": "5964836a5b4fdc31df87869ce15f122f89ed0ef517a860454281ccd7c42c682f",
+    "hlo::region_0.1": "e979bfe8477649255a1b28f4d86246c3a15a10e004bf2054893d491ada3b5e81",
+    "hlo::fused_computation.5": "3d4ee940a1bcc2be318a4da4caac02dfbd603aa909dd2ecfdeb47163774ecceb",
+    "hlo::dot.5.reduce_sub_computation": "c988dc31bd7eeec2b5766f8e45845681e5a5f625c39bfb9a678e4c583a4f58a6",
+    "hlo::fused_reduce": "dd9a27a907e580f2291c0496a41f1ec7499874f8df5b445bde5c2a942f6c60ec",
+    "hlo::ENTRY": "c4481b3b78b4fe922d3f5940dff741e44866cd6d81bfce3a30e80ecd47027c44",
+    "ptx::loop_transpose_fusion": "9498856c2c2954d907c49c49636bd406cbcb191c3b9d798b4a63ec3379bd556a",
+    "ptx::loop_reduce_fusion": "70ed96f05bd3dab4b73fa9474f7243baaeab92849239ff718c972eac54143e8e",
+    "ptx::gemm_fusion_dot_5": "c7f355d0f92a45616d3cf8df4e89b2a964ed00548c51e27603167dccd81847ab",
+    "ptx::gemm_fusion_dot": "164d4076ae5339c5dcc515471702ee6e953e7c40e02ba5bec9fce680a3d36798",
+    "ptx::fusion_11": "448bb4453df589251370a3c4a6a3c73ecdaf254f5ad95572416b15a0df9823ea"
+   }
+  }
+ },
+ "exp_program_identical_vs_v1": false,
+ "exp_both_failed_compile_vs_v1": false,
+ "exp_executables_identical_vs_v1": false,
+ "exp_changed_vs_v1": true,
+ "exp_changed_dispatches_vs_v1": [
+  "hlo::ENTRY",
+  "hlo::dot.5.reduce_sub_computation",
+  "hlo::fused_computation.11",
+  "hlo::fused_computation.5",
+  "hlo::fused_computation.gemm_fusion_dot.5_computation",
+  "hlo::fused_computation.gemm_fusion_dot_computation",
+  "hlo::fused_multiply",
+  "hlo::fused_reduce",
+  "hlo::fused_reduce.1",
+  "hlo::fused_transpose",
+  "hlo::region_1.2.clone",
+  "hlo::region_1.2.clone.1",
+  "ptx::fusion_11",
+  "ptx::fusion_15",
+  "ptx::gemm_fusion_dot",
+  "ptx::gemm_fusion_dot_5",
+  "ptx::input_reduce_fusion",
+  "ptx::input_reduce_fusion_1",
+  "ptx::input_transpose_fusion",
+  "ptx::loop_multiply_fusion",
+  "ptx::loop_reduce_fusion",
+  "ptx::loop_transpose_fusion"
+ ]
+}

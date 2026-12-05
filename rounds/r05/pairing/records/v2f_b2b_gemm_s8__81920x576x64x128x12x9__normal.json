@@ -1,0 +1,396 @@
+{
+ "wid": "v2f_b2b_gemm_s8/81920x576x64x128x12x9/normal",
+ "family": "v2f_b2b_gemm_s8",
+ "shape": [
+  81920,
+  576,
+  64,
+  128,
+  12,
+  9
+ ],
+ "kind": "normal",
+ "utc_start": "2026-12-02T14:46:19Z",
+ "xla_snapshot": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/snapshots/v4",
+ "gpu_timing_backend": "ncu",
+ "ncu_clock_control": "base",
+ "bytes_min": 57717120,
+ "xla": {
+  "compiler_sha256": "9b6e57c909f15c8810c37add2621cd5d14dad4d3c19f7bbe1346b8a865552c7c",
+  "program_sha256": "f9543bb7bb55b1e28f1589ae7563ee4f38cfb828c22b128331c4b19d356c49b8",
+  "compile_key": "e26122362ddd72170d52be6f3b3e1daa51fc448a844bf39cdf775d065ab0a2a9",
+  "G3_compile": true,
+  "compile_error": null,
+  "compile_wall_s": 3.5,
+  "G4_oracle": true,
+  "check": {
+   "passed": true,
+   "per_output": [
+    {
+     "n_mismatch": 0,
+     "numel": 10485760,
+     "max_abs_err": 0.0,
+     "finite": true
+    }
+   ],
+   "n_mismatch": 0
+  },
+  "chose": {
+   "library_calls": [],
+   "fusion_kinds": [
+    "kCustom",
+    "kLoop"
+   ],
+   "n_fusions": 3,
+   "backend_configs": [
+    "{\"device_type\":\"DEVICE_TYPE_INVALID\",\"force_earliest_schedule\":false,\"native_emitter_backend_config\":{\"type\":\"NATIVE_EMITTER_TYPE_INVALID\",\"unroll_factor\":0}",
+    "{\"sizes\":[\"32\"]}",
+    "{\"sizes\":[\"64\"]}"
+   ]
+  }
+ },
+ "not_built": [],
+ "sides": {
+  "V_torch_int_mm": {
+   "kind": "vendor",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "per_output": [
+     {
+      "n_mismatch": 0,
+      "numel": 10485760,
+      "max_abs_err": 0.0,
+      "finite": true
+     }
+    ],
+    "n_mismatch": 0
+   }
+  },
+  "E_cutlass13_s8_gemm_rf": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "harness-instantiated example (inputs/expert_wrappers/v2/cutlass13_b2b_s8_gemm.cu)",
+   "corpus": "A42 examples/13_two_tensor_op_fusion/fused_two_gemms_s8_sm80_rf.cu interleaved B2bGemm",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/expert_builds/cutlass_v2/libcutlass13_b2b_s8_gemm.so",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "per_output": [
+     {
+      "n_mismatch": 0,
+      "numel": 10485760,
+      "max_abs_err": 0.0,
+      "finite": true
+     }
+    ],
+    "n_mismatch": 0
+   }
+  },
+  "E_cutlass13_s8_gemm_shmem": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "harness-instantiated example (inputs/expert_wrappers/v2/cutlass13_b2b_s8_gemm.cu)",
+   "corpus": "A42 examples/13_two_tensor_op_fusion/fused_two_gemms_s8_sm80_shmem.cu interleaved B2bGemm",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/expert_builds/cutlass_v2/libcutlass13_b2b_s8_gemm.so",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "per_output": [
+     {
+      "n_mismatch": 0,
+      "numel": 10485760,
+      "max_abs_err": 0.0,
+      "finite": true
+     }
+    ],
+    "n_mismatch": 0
+   }
+  }
+ },
+ "timing": {
+  "cold": {
+   "halves": {
+    "xla": {
+     "a": [
+      160.192,
+      157.50400000000002,
+      156.256,
+      157.376,
+      157.28,
+      156.0,
+      156.864,
+      157.216,
+      156.576,
+      157.696
+     ],
+     "b": [
+      159.55200000000002,
+      157.792,
+      156.928,
+      157.216,
+      157.28,
+      157.344,
+      157.44,
+      156.896,
+      157.12,
+      157.344
+     ]
+    },
+    "E_cutlass13_s8_gemm_rf": {
+     "a": [
+      102.72,
+      100.896,
+      101.12,
+      99.744,
+      99.744,
+      101.152,
+      99.744,
+      99.328,
+      99.744,
+      99.648
+     ],
+     "b": [
+      102.496,
+      99.712,
+      100.768,
+      99.68,
+      100.32000000000001,
+      100.672,
+      100.512,
+      100.608,
+      100.544,
+      101.08800000000001
+     ]
+    },
+    "E_cutlass13_s8_gemm_shmem": {
+     "a": [
+      181.40800000000002,
+      176.864,
+      179.296,
+      176.544,
+      178.816,
+      178.816,
+      178.08,
+      179.008,
+      177.728,
+      177.40800000000002
+     ],
+     "b": [
+      180.096,
+      176.512,
+      177.15200000000002,
+      176.8,
+      178.43200000000002,
+      177.344,
+      177.568,
+      178.816,
+      178.016,
+      178.68800000000002
+     ]
+    },
+    "V_torch_int_mm": {
+     "a": [
+      1124.224,
+      1122.432,
+      1123.36,
+      1124.8,
+      1121.44,
+      1121.088,
+      1122.464,
+      1120.48,
+      1120.128,
+      1124.608
+     ],
+     "b": [
+      1122.496,
+      1124.064,
+      1121.6960000000001,
+      1123.232,
+      1122.432,
+      1121.3120000000001,
+      1123.136,
+      1123.584,
+      1122.88,
+      1121.824
+     ]
+    }
+   },
+   "failed": [],
+   "order_a": [
+    "xla",
+    "E_cutlass13_s8_gemm_rf",
+    "E_cutlass13_s8_gemm_shmem",
+    "V_torch_int_mm"
+   ]
+  },
+  "warm": {
+   "halves": {
+    "xla": {
+     "a": [
+      173.472,
+      170.78400000000002,
+      170.336,
+      170.816,
+      171.392,
+      170.816,
+      171.168,
+      170.592,
+      170.56,
+      170.27200000000002
+     ],
+     "b": [
+      172.864,
+      170.624,
+      170.52800000000002,
+      171.04000000000002,
+      171.008,
+      170.784,
+      170.368,
+      170.496,
+      171.68,
+      171.20000000000002
+     ]
+    },
+    "E_cutlass13_s8_gemm_rf": {
+     "a": [
+      103.488,
+      101.248,
+      100.70400000000001,
+      101.792,
+      101.024,
+      100.736,
+      100.48,
+      101.696,
+      100.44800000000001,
+      100.83200000000001
+     ],
+     "b": [
+      104.16,
+      100.96000000000001,
+      101.72800000000001,
+      100.992,
+      100.896,
+      101.824,
+      100.992,
+      101.504,
+      101.408,
+      101.92
+     ]
+    },
+    "E_cutlass13_s8_gemm_shmem": {
+     "a": [
+      181.824,
+      178.464,
+      179.072,
+      178.784,
+      178.752,
+      177.952,
+      179.264,
+      178.43200000000002,
+      177.792,
+      178.752
+     ],
+     "b": [
+      182.336,
+      180.544,
+      177.792,
+      179.104,
+      179.488,
+      178.976,
+      179.104,
+      179.264,
+      179.36,
+      178.272
+     ]
+    },
+    "V_torch_int_mm": {
+     "a": [
+      1175.328,
+      1172.448,
+      1173.344,
+      1173.632,
+      1175.936,
+      1172.48,
+      1174.624,
+      1171.648,
+      1172.512,
+      1173.376
+     ],
+     "b": [
+      1176.992,
+      1171.904,
+      1172.896,
+      1174.144,
+      1173.28,
+      1177.152,
+      1173.792,
+      1172.96,
+      1171.392,
+      1171.616
+     ]
+    }
+   },
+   "failed": [],
+   "order_a": [
+    "xla",
+    "E_cutlass13_s8_gemm_rf",
+    "E_cutlass13_s8_gemm_shmem",
+    "V_torch_int_mm"
+   ]
+  }
+ },
+ "kernels_per_call": {
+  "xla": 3,
+  "E_cutlass13_s8_gemm_rf": 1,
+  "E_cutlass13_s8_gemm_shmem": 1,
+  "V_torch_int_mm": 17
+ },
+ "ratios_cold": {
+  "t_us": {
+   "xla": 157.28,
+   "E_cutlass13_s8_gemm_rf": 100.52799999999999,
+   "E_cutlass13_s8_gemm_shmem": 178.048,
+   "V_torch_int_mm": 1122.48
+  },
+  "t_fast_ref": "E_cutlass13_s8_gemm_rf",
+  "t_fast_us": 100.52799999999999,
+  "r_fast_cold": 1.5645392328505492,
+  "r_fast_cold_halves": [
+   1.5765158806544755,
+   1.5641107222398984
+  ],
+  "t_expert_best_ref": "E_cutlass13_s8_gemm_rf",
+  "t_expert_best_us": 100.52799999999999,
+  "r_expert_cold": 1.5645392328505492,
+  "expert_weak": false,
+  "xla_beats_expert": false,
+  "gap": true,
+  "label": "gap, readable"
+ },
+ "ratios_warm": {
+  "t_us": {
+   "xla": 170.8,
+   "E_cutlass13_s8_gemm_rf": 101.136,
+   "E_cutlass13_s8_gemm_shmem": 179.024,
+   "V_torch_int_mm": 1173.312
+  },
+  "t_fast_ref": "E_cutlass13_s8_gemm_rf",
+  "t_fast_us": 101.136,
+  "r_fast_cold": 1.6888150609080843,
+  "r_fast_cold_halves": [
+   1.6922954977805962,
+   1.684434631761552
+  ],
+  "t_expert_best_ref": "E_cutlass13_s8_gemm_rf",
+  "t_expert_best_us": 101.136,
+  "r_expert_cold": 1.6888150609080843,
+  "expert_weak": false,
+  "xla_beats_expert": false,
+  "gap": true,
+  "label": "gap, readable"
+ },
+ "utc_end": "2026-12-02T14:51:04Z"
+}

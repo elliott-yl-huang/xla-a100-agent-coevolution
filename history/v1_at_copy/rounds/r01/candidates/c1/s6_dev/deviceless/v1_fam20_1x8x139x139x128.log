@@ -1,0 +1,19 @@
+CAPPED start utc=2026-11-25T16:03:47Z cap=32G cmd=/work/11944/elliott_yl_huang/ls6/xla_a100/snapshots/v1/bin/hlo-opt --platform=gpu --stage=hlo --xla_gpu_target_config_filename=/work/11944/elliott_yl_huang/ls6/xla_a100/repo/rounds/r01/inspect/a100_gpu_target_config.pbtxt --xla_gpu_autotune_level=0 --xla_gpu_cuda_data_dir=/work/11944/elliott_yl_huang/ls6/xla_a100/venvs/xla/lib/python3.12/site-packages/nvidia/cuda_nvcc --o=/work/11944/elliott_yl_huang/ls6/xla_a100/repo/rounds/r01/candidates/c1/s6_dev/deviceless/v1_fam20_1x8x139x139x128.hlo.txt /work/11944/elliott_yl_huang/ls6/xla_a100/repo/rounds/r01/inspect/fam20/xla_v1/1x8x139x139x128/before_optimizations.txt
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+E0000 00:00:1795622627.344728 3852827 cuda_platform.cc:57] failed call to cuInit: INTERNAL: CUDA error: Failed call to cuInit: UNKNOWN ERROR (303)
+=== Source Location Trace: ===
+xla/stream_executor/cuda/cuda_status.cc:50
+
+I0000 00:00:1795622627.371423 3852827 multi_output_fusion.cc:435] Considering fusion.1
+I0000 00:00:1795622627.372576 3852827 multi_output_fusion.cc:435] Considering fusion.1
+I0000 00:00:1795622627.393964 3852827 multi_output_fusion.cc:278] Looking at producer bitcast.27.0 and its consumer gemm_fusion_dot.5
+I0000 00:00:1795622627.393998 3852827 multi_output_fusion.cc:278] Looking at producer bitcast.27.0 and its consumer gemm_fusion_dot.8
+I0000 00:00:1795622627.394014 3852827 multi_output_fusion.cc:278] Looking at producer bitcast.26.0 and its consumer gemm_fusion_dot.5
+I0000 00:00:1795622627.394027 3852827 multi_output_fusion.cc:278] Looking at producer bitcast.26.0 and its consumer gemm_fusion_dot.9
+I0000 00:00:1795622627.394040 3852827 multi_output_fusion.cc:278] Looking at producer bitcast.28.0 and its consumer gemm_fusion_dot.7
+I0000 00:00:1795622627.394052 3852827 multi_output_fusion.cc:278] Looking at producer bitcast.28.0 and its consumer gemm_fusion_dot.6
+I0000 00:00:1795622627.810051 3852827 subprocess_compilation.cc:349] ptxas warning : Registers are spilled to local memory in function 'gemm_fusion_dot_9', 8 bytes spill stores, 4 bytes spill loads
+
+I0000 00:00:1795622628.076758 3852827 subprocess_compilation.cc:349] ptxas warning : Registers are spilled to local memory in function 'gemm_fusion_dot_6', 8 bytes spill stores, 4 bytes spill loads
+
+CAPPED cap=32G enforced=no exit_code=0 mem_peak_bytes=102416384 wall_s=1.0

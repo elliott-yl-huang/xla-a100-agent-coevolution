@@ -1,0 +1,130 @@
+peaks at base clock: 169.2 TFLOP/s, 1555 GB/s, ridge 109 FLOP/byte
+
+== strategy A
+K0333  v2a_prefill_bf16/4x32x32x2048x32x1x0/normal   S 5.391
+   v1         4148.7 us    8.3 TFLOP/s   5%
+   strategy    769.5 us   44.7 TFLOP/s  26%
+   own exp     536.7 us   64.0 TFLOP/s  38%  (E_fa2_fwd)
+   fastest     536.7 us   64.0 TFLOP/s  38%  (E_fa2_fwd)
+K0328  v2a_prefill_f16/4x32x32x2048x64x1x0/normal    S 4.516
+   v1         4422.4 us   15.5 TFLOP/s   9%
+   strategy    979.3 us   70.2 TFLOP/s  41%
+   own exp     793.6 us   86.6 TFLOP/s  51%  (E_fa2_fwd)
+   fastest     786.7 us   87.4 TFLOP/s  52%  (E_fa3_fwd)
+K0311  v2a_prefill_f16/4x32x8x2048x64x1x0/normal     S 4.497
+   v1         4414.2 us   15.6 TFLOP/s   9%
+   strategy    981.6 us   70.0 TFLOP/s  41%
+   own exp     718.4 us   95.7 TFLOP/s  57%  (E_fa3_fwd)
+   fastest     718.4 us   95.7 TFLOP/s  57%  (E_fa3_fwd)
+K0312  v2a_prefill_f16/4x32x8x2048x96x1x50/normal    S 3.076
+   v1         5743.6 us   18.0 TFLOP/s  11%
+   strategy   1866.9 us   55.2 TFLOP/s  33%
+   own exp    1108.7 us   93.0 TFLOP/s  55%  (E_fa3_fwd)
+   fastest    1108.7 us   93.0 TFLOP/s  55%  (E_fa3_fwd)
+K0331  v2a_prefill_bf16/2x32x8x2048x128x1x0/normal   S 2.963
+   v1         2967.9 us   23.2 TFLOP/s  14%
+   strategy   1001.7 us   68.6 TFLOP/s  41%
+   own exp     620.8 us  110.8 TFLOP/s  65%  (E_fa3_fwd)
+   fastest     620.8 us  110.8 TFLOP/s  65%  (E_fa3_fwd)
+K0287  v2a_prefill_f16/16x12x12x1024x64x0x0/normal   S 2.954
+   v1         1852.8 us   27.8 TFLOP/s  16%
+   strategy    627.2 us   82.2 TFLOP/s  49%
+   own exp    1110.2 us   46.4 TFLOP/s  27%  (E_cutlass41_fixed)
+   fastest     558.0 us   92.4 TFLOP/s  55%  (E_fa2_fwd)
+K0307  v2a_paged_bf16/4x32x8x512x4096x64x1x0x64/normal S 2.932
+   v1         2846.7 us   22.6 TFLOP/s  13%
+   strategy    971.0 us   66.4 TFLOP/s  39%
+   own exp     746.3 us   86.3 TFLOP/s  51%  (E_fa3_paged)
+   fastest     746.3 us   86.3 TFLOP/s  51%  (E_fa3_paged)
+K0308  v2a_prefill_f16/4x32x8x2048x96x0x0/normal     S 1.942
+   v1         5976.1 us   34.5 TFLOP/s  20%
+   strategy   3076.6 us   67.0 TFLOP/s  40%
+   own exp    1730.5 us  119.1 TFLOP/s  70%  (E_fa3_fwd)
+   fastest    1716.2 us  120.1 TFLOP/s  71%  (E_fa2_fwd)
+
+== strategy B
+K0303  v2a_dec_f16/2x32x8x1x16384x96x0x0x4/normal    S 5.938  (FLOP/byte 4.0)
+   v1         2176.1 us     46 GB/s   3%
+   strategy    366.5 us    275 GB/s  18%
+   own exp     179.9 us    560 GB/s  36%  (E_fa3_kvcache)
+   fastest     123.3 us    817 GB/s  53%  (E_fa2_kvcache)
+K0324  v2a_dec_bf16/2x32x8x1x16384x64x0x50x4/normal  S 5.424  (FLOP/byte 4.0)
+   v1         1411.7 us     48 GB/s   3%
+   strategy    260.3 us    258 GB/s  17%
+   own exp     180.0 us    373 GB/s  24%  (E_fa3_kvcache)
+   fastest      91.8 us    731 GB/s  47%  (E_fa2_kvcache)
+K0301  v2a_dec_bf16/1x32x8x1x16384x128x0x50x2/normal S 3.957  (FLOP/byte 4.0)
+   v1          634.1 us    106 GB/s   7%
+   strategy    160.3 us    419 GB/s  27%
+   own exp     144.8 us    464 GB/s  30%  (E_fa3_kvcache)
+   fastest      95.2 us    705 GB/s  45%  (E_fa2_kvcache)
+K0304  v2a_dec_bf16/1x16x4x1x16384x192x0x50x2/normal S 3.790  (FLOP/byte 4.0)
+   v1          467.0 us    108 GB/s   7%
+   strategy    123.2 us    409 GB/s  26%
+   own exp     102.1 us    493 GB/s  32%  (E_fa3_kvcache)
+   fastest     101.2 us    498 GB/s  32%  (E_fa2_kvcache)
+K0643  v2a_dec_f16/8x32x32x1x4096x128x0x0x16/normal  S 2.518  (FLOP/byte 1.0)
+   v1         2973.1 us    181 GB/s  12%
+   strategy   1180.9 us    455 GB/s  29%
+   own exp     552.5 us    972 GB/s  63%  (E_fa2_kvcache)
+   fastest     552.5 us    972 GB/s  63%  (E_fa2_kvcache)
+K0622  v2a_dec_bf16/8x32x32x1x4096x96x0x0x16/normal  S 2.506  (FLOP/byte 1.0)
+   v1         2276.8 us    177 GB/s  11%
+   strategy    908.4 us    443 GB/s  29%
+   own exp     341.0 us   1181 GB/s  76%  (E_fa2_kvcache)
+   fastest     341.0 us   1181 GB/s  76%  (E_fa2_kvcache)
+K0628  v2a_dec_f16/16x32x32x1x4096x64x0x0x32/normal  S 2.348  (FLOP/byte 1.0)
+   v1         2833.8 us    189 GB/s  12%
+   strategy   1207.1 us    445 GB/s  29%
+   own exp     465.8 us   1153 GB/s  74%  (E_fa2_kvcache)
+   fastest     465.8 us   1153 GB/s  74%  (E_fa2_kvcache)
+K0631  v2a_dec_f16/16x32x32x1x8192x32x0x0x32/normal  S 2.319  (FLOP/byte 1.0)
+   v1         2822.1 us    190 GB/s  12%
+   strategy   1217.0 us    441 GB/s  28%
+   own exp     609.1 us    881 GB/s  57%  (E_fa2_kvcache)
+   fastest     609.1 us    881 GB/s  57%  (E_fa2_kvcache)
+K0639  v2a_dec_f16/8x32x32x1x2048x256x0x0x16/normal  S 2.124  (FLOP/byte 1.0)
+   v1         2494.2 us    215 GB/s  14%
+   strategy   1174.1 us    457 GB/s  29%
+   own exp     476.4 us   1127 GB/s  73%  (E_fa2_kvcache)
+   fastest     476.4 us   1127 GB/s  73%  (E_fa2_kvcache)
+K0641  v2a_dec_bf16/8x32x32x1x2048x192x0x0x16/normal S 2.012  (FLOP/byte 1.0)
+   v1         1822.7 us    221 GB/s  14%
+   strategy    905.9 us    445 GB/s  29%
+   own exp     439.1 us    917 GB/s  59%  (E_fa2_kvcache)
+   fastest     439.1 us    917 GB/s  59%  (E_fa2_kvcache)
+K0310  v2a_paged_f16/2x32x8x1x16384x96x0x0x64/normal S 1.466  (FLOP/byte 4.0)
+   v1          557.7 us    181 GB/s  12%
+   strategy    380.4 us    265 GB/s  17%
+   own exp     196.5 us    512 GB/s  33%  (E_fa3_paged)
+   fastest     196.5 us    512 GB/s  33%  (E_fa3_paged)
+K0321  v2a_paged_f16/2x32x8x1x16384x64x0x50x64/normal S 1.287  (FLOP/byte 4.0)
+   v1          339.0 us    198 GB/s  13%
+   strategy    263.3 us    255 GB/s  16%
+   own exp     190.2 us    353 GB/s  23%  (E_fa3_paged)
+   fastest     190.2 us    353 GB/s  23%  (E_fa3_paged)
+K0305  v2a_paged_f16/2x16x4x1x16384x192x0x0x64/normal S 1.186  (FLOP/byte 4.0)
+   v1          428.0 us    235 GB/s  15%
+   strategy    360.9 us    279 GB/s  18%
+   own exp     166.0 us    607 GB/s  39%  (E_fa3_paged)
+   fastest     166.0 us    607 GB/s  39%  (E_fa3_paged)
+K0627  v2a_dec_f16/1x16x16x1x16384x192x0x0x2/normal  S 1.114  (FLOP/byte 1.0)
+   v1          211.8 us    951 GB/s  61%
+   strategy    190.2 us   1059 GB/s  68%
+   own exp     179.1 us   1124 GB/s  72%  (E_fa2_kvcache)
+   fastest     179.1 us   1124 GB/s  72%  (E_fa2_kvcache)
+K0621  v2a_dec_f16/1x16x16x1x16384x128x0x0x2/normal  S 1.109  (FLOP/byte 1.0)
+   v1          141.1 us    952 GB/s  61%
+   strategy    127.2 us   1055 GB/s  68%
+   own exp     146.1 us    919 GB/s  59%  (E_fa2_kvcache)
+   fastest     146.1 us    919 GB/s  59%  (E_fa2_kvcache)
+K0632  v2a_dec_f16/1x16x16x1x16384x96x0x0x2/normal   S 1.093  (FLOP/byte 1.0)
+   v1          119.2 us    844 GB/s  54%
+   strategy    109.1 us    922 GB/s  59%
+   own exp     119.8 us    841 GB/s  54%  (E_fa2_kvcache)
+   fastest     119.8 us    841 GB/s  54%  (E_fa2_kvcache)
+K0616  v2a_dec_f16/1x16x16x1x16384x256x0x0x2/normal  S 1.063  (FLOP/byte 1.0)
+   v1          235.1 us   1142 GB/s  73%
+   strategy    221.2 us   1214 GB/s  78%
+   own exp     247.6 us   1084 GB/s  70%  (E_fa2_kvcache)
+   fastest     247.6 us   1084 GB/s  70%  (E_fa2_kvcache)

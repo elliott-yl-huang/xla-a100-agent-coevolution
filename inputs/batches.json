@@ -1,0 +1,156 @@
+{
+ "rule": "v2: one round per batch of inputs/expert_corpus_a100/top250/batches_v2.json, in batch order; eval_seed is the seed tools/suite.py make-eval uses for that round",
+ "run": "v2",
+ "rounds": [
+  {
+   "round": "r01",
+   "corpus_batch": "v2-B1",
+   "theme": "transformer forward: attention prefill and decode, and the fused patterns of a transformer block",
+   "n_units": 50,
+   "eval_seed": 20262226,
+   "families": [
+    "fam16",
+    "v2_bmm_merge_f16",
+    "v2_gather_gemm_f16",
+    "v2_ln_gemm_f16",
+    "v2_swiglu_bf16",
+    "v2a_dec_bf16",
+    "v2a_dec_f16",
+    "v2a_paged_bf16",
+    "v2a_paged_f16",
+    "v2a_prefill_bf16",
+    "v2a_prefill_f16",
+    "v2a_varlen_f16"
+   ],
+   "contracts_written": true,
+   "units_without_workload": []
+  },
+  {
+   "round": "r02",
+   "corpus_batch": "v2-B2",
+   "theme": "training backward: attention backward, convolution data and weight gradients",
+   "n_units": 50,
+   "eval_seed": 20263226,
+   "families": [
+    "v2b_bwd_bf16",
+    "v2b_bwd_f16",
+    "v2c_dgrad2d_f16",
+    "v2c_dgrad2d_f16f32",
+    "v2c_dgrad2d_f32",
+    "v2c_dgrad3d_f16f32",
+    "v2c_dgrad3d_f32",
+    "v2c_wgrad2d_f16",
+    "v2c_wgrad2d_f16f32",
+    "v2c_wgrad2d_f32",
+    "v2c_wgrad3d_f16f32",
+    "v2c_wgrad3d_f32"
+   ],
+   "contracts_written": false,
+   "units_without_workload": [
+    "K0645",
+    "K0764",
+    "K0996"
+   ]
+  },
+  {
+   "round": "r03",
+   "corpus_batch": "v2-B3",
+   "theme": "convolution forward: 2-D, 3-D, transposed, depthwise, grouped, small-channel, int8/int4, fused",
+   "n_units": 50,
+   "eval_seed": 20264226,
+   "families": [
+    "v2c_ssr_wgrad2d_f16",
+    "v2d_b2b2d_f16",
+    "v2d_deconv2d_f16",
+    "v2d_deconv2d_f32",
+    "v2d_depthwise2d_f16",
+    "v2d_fprop2d_f16",
+    "v2d_fprop2d_f16f32",
+    "v2d_fprop2d_f32",
+    "v2d_fprop3d_f16f32",
+    "v2d_fprop3d_f32",
+    "v2d_group2d_f16",
+    "v2d_group2d_f16f32",
+    "v2d_ssr_fprop2d_f16",
+    "v2d_ssr_fprop3d_f16"
+   ],
+   "contracts_written": false,
+   "units_without_workload": [
+    "K0208",
+    "K0210",
+    "K0217",
+    "K0221",
+    "K0225",
+    "K0236"
+   ]
+  },
+  {
+   "round": "r04",
+   "corpus_batch": "v2-B4",
+   "theme": "dense GEMM: every precision, tile shape and schedule, GEMM epilogue and operand reductions",
+   "n_units": 50,
+   "eval_seed": 20265226,
+   "families": [
+    "v2e_gemm_bf16",
+    "v2e_gemm_bf16f32",
+    "v2e_gemm_bias_gelu_f16",
+    "v2e_gemm_bias_res2_f16",
+    "v2e_gemm_f16",
+    "v2e_gemm_f16f32",
+    "v2e_gemm_f32",
+    "v2e_gemm_f64",
+    "v2e_gemm_kreduce_bf16",
+    "v2e_gemm_s8",
+    "v2e_gemm_s8f16",
+    "v2e_gemm_s8s32",
+    "v2e_grouped_f16",
+    "v2e_grouped_f32",
+    "v2e_grouped_f64"
+   ],
+   "contracts_written": false,
+   "units_without_workload": [
+    "K0811",
+    "K0817",
+    "K0821",
+    "K0822"
+   ]
+  },
+  {
+   "round": "r05",
+   "corpus_batch": "v2-B5",
+   "theme": "beyond dense GEMM: mixed-input, sparse, complex, BLAS-3, back-to-back GEMM fusions",
+   "n_units": 50,
+   "eval_seed": 20266226,
+   "families": [
+    "v2f_b2b2d_s8",
+    "v2f_b2b_gemm_f16",
+    "v2f_b2b_gemm_s8",
+    "v2f_b2b_grouped_f16",
+    "v2f_cgemm_c128",
+    "v2f_cgemm_c64",
+    "v2f_cgemm_planar_f16",
+    "v2f_ell_f16",
+    "v2f_gather_conv3d_f32",
+    "v2f_mixed_bf16",
+    "v2f_mixed_bf16f32",
+    "v2f_mixed_f16",
+    "v2f_sparse_f16",
+    "v2f_sparse_f16f32",
+    "v2f_sparse_f32",
+    "v2f_sparse_s8s32",
+    "v2f_symm_f32",
+    "v2f_syrk_f32",
+    "v2f_syrk_f64",
+    "v2f_trmm_f32",
+    "v2f_trmm_f64"
+   ],
+   "contracts_written": false,
+   "units_without_workload": [
+    "K0278",
+    "K0280",
+    "K0334",
+    "K0352"
+   ]
+  }
+ ]
+}

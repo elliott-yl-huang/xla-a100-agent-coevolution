@@ -1,0 +1,334 @@
+{
+ "wid": "v2f_symm_f32/4096x4096x1x1x0x0x0/normal",
+ "family": "v2f_symm_f32",
+ "shape": [
+  4096,
+  4096,
+  1,
+  1,
+  0,
+  0,
+  0
+ ],
+ "kind": "normal",
+ "utc_start": "2026-12-02T13:55:35Z",
+ "xla_snapshot": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/snapshots/v4",
+ "gpu_timing_backend": "ncu",
+ "ncu_clock_control": "base",
+ "bytes_min": 201326592,
+ "xla": {
+  "compiler_sha256": "9b6e57c909f15c8810c37add2621cd5d14dad4d3c19f7bbe1346b8a865552c7c",
+  "program_sha256": "2f71cd8275888f80f82c27a0d606931e91bf381783ff98187c2e3ccf166d4d25",
+  "compile_key": "f33bb5273bf21a44948fd4cd2bedec8244f02dd4356df1371025c8cd05a18b02",
+  "G3_compile": true,
+  "compile_error": null,
+  "compile_wall_s": 7.7,
+  "G4_oracle": true,
+  "check": {
+   "passed": true,
+   "per_output": [
+    {
+     "passed": true,
+     "finite": true,
+     "rel_frobenius": 8.10968454048529e-07,
+     "tol": 0.0001,
+     "max_abs_err": 1.0148955779776259e-05
+    }
+   ],
+   "max_ratio_to_bound": 0.00810968454048529
+  },
+  "chose": {
+   "library_calls": [
+    "__cublas$lt$matmul"
+   ],
+   "fusion_kinds": [
+    "kInput"
+   ],
+   "n_fusions": 2,
+   "backend_configs": [
+    "{\"device_type\":\"DEVICE_TYPE_INVALID\",\"force_earliest_schedule\":false,\"native_emitter_backend_config\":{\"type\":\"NATIVE_EMITTER_TYPE_INVALID\",\"unroll_factor\":0}"
+   ]
+  }
+ },
+ "not_built": [],
+ "sides": {
+  "V_torch": {
+   "kind": "vendor",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "per_output": [
+     {
+      "passed": true,
+      "finite": true,
+      "rel_frobenius": 1.1454820795438176e-06,
+      "tol": 0.0001,
+      "max_abs_err": 1.5964111347965826e-05
+     }
+    ],
+    "max_ratio_to_bound": 0.011454820795438175
+   }
+  },
+  "E_K0082": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "unit-test kernel type, harness-instantiated (inputs/expert_wrappers/v2/cutlass_b5_v2f_symm_f32.cu)",
+   "corpus": "CUTLASS test/unit/gemm/device/symm_tf32n_f32n_tensor_op_f32_rs_sm80.cu:97-126 (inputs/expert_wrappers/v2/cutlass_b5_units.json: K0082)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/expert_builds/cutlass_v2/libcutlass_b5_v2f_symm_f32.so",
+   "oracle_passed": false,
+   "check": {
+    "passed": false,
+    "error": "side failed rc=1: RuntimeError: v2symm_K0082 returned 1 (1: the kernel refuses this problem)"
+   }
+  },
+  "E_cutlass33_symm": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "harness-instantiated example (inputs/expert_wrappers/v2/cutlass33_symm.cu)",
+   "corpus": "A18 examples/33_ampere_3xtf32_tensorop_symm Symm_3xTF32",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/expert_builds/cutlass_v2/libcutlass33_symm.so",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "per_output": [
+     {
+      "passed": true,
+      "finite": true,
+      "rel_frobenius": 3.9931414856233644e-07,
+      "tol": 0.0001,
+      "max_abs_err": 4.070184398852206e-06
+     }
+    ],
+    "max_ratio_to_bound": 0.003993141485623364
+   }
+  }
+ },
+ "timing": {
+  "cold": {
+   "halves": {
+    "xla": {
+     "a": [
+      13552.895999999999,
+      13552.16,
+      13551.423999999999,
+      13551.552,
+      13550.591999999999,
+      13551.584,
+      13550.848000000002,
+      13551.744,
+      13551.776,
+      13550.848000000002
+     ],
+     "b": [
+      13552.768,
+      13551.072000000002,
+      13552.032000000001,
+      13550.655999999999,
+      13550.271999999999,
+      13551.039999999999,
+      13551.04,
+      13550.592,
+      13551.68,
+      13552.160000000002
+     ]
+    },
+    "E_cutlass33_symm": {
+     "a": [
+      10885.184000000001,
+      10865.056,
+      10885.408,
+      10887.616,
+      10860.736,
+      10866.272,
+      10883.36,
+      10870.912,
+      10865.472,
+      10872.096
+     ],
+     "b": [
+      10882.048,
+      10904.736,
+      10879.104,
+      10881.344000000001,
+      10877.856,
+      10908.288,
+      10864.608,
+      10874.56,
+      10882.816,
+      10886.976
+     ]
+    },
+    "V_torch": {
+     "a": [
+      14680.576000000001,
+      14678.848,
+      14679.423999999999,
+      14679.648000000001,
+      14679.584,
+      14678.496000000001,
+      14677.536,
+      14678.208,
+      14677.76,
+      14677.984
+     ],
+     "b": [
+      14679.807999999999,
+      14678.72,
+      14677.792,
+      14678.752,
+      14678.816,
+      14677.984,
+      14679.648,
+      14679.488000000001,
+      14679.104,
+      14679.52
+     ]
+    }
+   },
+   "failed": [],
+   "order_a": [
+    "xla",
+    "E_cutlass33_symm",
+    "V_torch"
+   ]
+  },
+  "warm": {
+   "halves": {
+    "xla": {
+     "a": [
+      13562.752,
+      13561.792,
+      13560.064,
+      13559.904,
+      13561.056,
+      13559.616,
+      13561.536000000002,
+      13560.384000000002,
+      13560.288,
+      13560.704
+     ],
+     "b": [
+      13562.848,
+      13560.448,
+      13561.792000000001,
+      13561.28,
+      13561.536,
+      13559.904,
+      13560.8,
+      13561.184000000001,
+      13560.96,
+      13560.992
+     ]
+    },
+    "E_cutlass33_symm": {
+     "a": [
+      10867.584,
+      10896.800000000001,
+      10888.576000000001,
+      10911.52,
+      10890.368,
+      10881.632,
+      10871.296,
+      10867.072,
+      10898.592,
+      10874.496000000001
+     ],
+     "b": [
+      10893.152,
+      10888.800000000001,
+      10871.264000000001,
+      10871.296,
+      10872.032000000001,
+      10878.304,
+      10869.184000000001,
+      10888.832,
+      10866.336,
+      10878.4
+     ]
+    },
+    "V_torch": {
+     "a": [
+      14680.352,
+      14674.592,
+      14677.216,
+      14676.256,
+      14676.672,
+      14675.36,
+      14676.992,
+      14675.68,
+      14675.104000000001,
+      14677.92
+     ],
+     "b": [
+      14679.712,
+      14676.096000000001,
+      14676.096,
+      14675.872,
+      14675.84,
+      14674.24,
+      14675.136,
+      14676.096,
+      14674.816,
+      14675.264000000001
+     ]
+    }
+   },
+   "failed": [],
+   "order_a": [
+    "xla",
+    "E_cutlass33_symm",
+    "V_torch"
+   ]
+  }
+ },
+ "kernels_per_call": {
+  "xla": 3,
+  "E_cutlass33_symm": 1,
+  "V_torch": 5
+ },
+ "ratios_cold": {
+  "t_us": {
+   "xla": 13551.488,
+   "E_cutlass33_symm": 10880.224,
+   "V_torch": 14678.832
+  },
+  "t_fast_ref": "E_cutlass33_symm",
+  "t_fast_us": 10880.224,
+  "r_fast_cold": 1.245515533503722,
+  "r_fast_cold_halves": [
+   1.2465219163788193,
+   1.2453073491485152
+  ],
+  "t_expert_best_ref": "E_cutlass33_symm",
+  "t_expert_best_us": 10880.224,
+  "r_expert_cold": 1.245515533503722,
+  "expert_weak": false,
+  "xla_beats_expert": false,
+  "gap": false,
+  "label": "parity"
+ },
+ "ratios_warm": {
+  "t_us": {
+   "xla": 13560.975999999999,
+   "E_cutlass33_symm": 10878.351999999999,
+   "V_torch": 14675.984
+  },
+  "t_fast_ref": "E_cutlass33_symm",
+  "t_fast_us": 10878.351999999999,
+  "r_fast_cold": 1.2466020588412656,
+  "r_fast_cold_halves": [
+   1.2457891077568026,
+   1.246977334051299
+  ],
+  "t_expert_best_ref": "E_cutlass33_symm",
+  "t_expert_best_us": 10878.351999999999,
+  "r_expert_cold": 1.2466020588412656,
+  "expert_weak": false,
+  "xla_beats_expert": false,
+  "gap": false,
+  "label": "parity"
+ },
+ "utc_end": "2026-12-02T13:59:37Z"
+}

@@ -1,0 +1,527 @@
+{
+ "kind": "diagnostic for G3 and G6 of proposal c1 (reads the gate's check records, compile records and ncu kernel lists; no timing and no oracle code; written by tacc-side script r05_c1_rescore.sh)",
+ "utc": "2026-12-03T13:52:01Z",
+ "motivating_workloads_at_gate": {
+  "v2f_b2b2d_s8/32x56x56x64x64x128x12x9/normal": {
+   "v1": {
+    "passed": true,
+    "n_mismatch": 0,
+    "max_abs_err": 0.0
+   },
+   "vr": {
+    "passed": true,
+    "n_mismatch": 0,
+    "max_abs_err": 0.0
+   },
+   "cand": {
+    "passed": true,
+    "n_mismatch": 0,
+    "max_abs_err": 0.0
+   }
+  },
+  "v2f_b2b2d_s8/32x56x56x64x64x256x12x9/normal": {
+   "v1": {
+    "passed": true,
+    "n_mismatch": 0,
+    "max_abs_err": 0.0
+   },
+   "vr": {
+    "passed": true,
+    "n_mismatch": 0,
+    "max_abs_err": 0.0
+   },
+   "cand": {
+    "passed": true,
+    "n_mismatch": 0,
+    "max_abs_err": 0.0
+   }
+  },
+  "v2f_b2b_gemm_s8/81920x576x64x128x12x9/normal": {
+   "v1": {
+    "passed": true,
+    "n_mismatch": 0,
+    "max_abs_err": 0.0
+   },
+   "vr": {
+    "passed": true,
+    "n_mismatch": 0,
+    "max_abs_err": 0.0
+   },
+   "cand": {
+    "passed": true,
+    "n_mismatch": 0,
+    "max_abs_err": 0.0
+   }
+  },
+  "v2f_b2b_gemm_s8/81920x576x64x256x12x9/normal": {
+   "v1": {
+    "passed": true,
+    "n_mismatch": 0,
+    "max_abs_err": 0.0
+   },
+   "vr": {
+    "passed": true,
+    "n_mismatch": 0,
+    "max_abs_err": 0.0
+   },
+   "cand": {
+    "passed": true,
+    "n_mismatch": 0,
+    "max_abs_err": 0.0
+   }
+  }
+ },
+ "gemm_pair_ptx": {
+  "workload": "v2f_b2b_gemm_s8/81920x576x64x128x12x9/normal",
+  "note": "GEMM 1 of the plan is the pair's second GEMM (gemm_fusion_dot_3): the design counts from GEMM 0",
+  "per_side": {
+   "vr": {
+    "loop_convert_fusion": {
+     "cvt.rni.f32.f32": 4,
+     "cvt.rzi.s16.f32": 4,
+     "st.global.b32": 1
+    },
+    "gemm_fusion_dot_3": {
+     "cvt.rn.f32.s32": 32,
+     "st.global.v4.b32": 8,
+     "mma.sync.aligned.m16n8k32.row.col.satfinite.s32.s8.s8.s32": 16
+    },
+    "gemm_fusion_dot_2": {
+     "cvt.rn.f32.s32": 32,
+     "cvt.rni.f32.f32": 32,
+     "cvt.rzi.s16.f32": 32,
+     "st.global.v4.b32": 2,
+     "mma.sync.aligned.m16n8k32.row.col.satfinite.s32.s8.s8.s32": 16
+    }
+   },
+   "cand": {
+    "gemm_fusion_dot_2": {
+     "cvt.rn.f32.s32": 32,
+     "cvt.rni.f32.f32": 32,
+     "cvt.rzi.s16.f32": 32,
+     "st.global.v4.b32": 2,
+     "mma.sync.aligned.m16n8k32.row.col.satfinite.s32.s8.s8.s32": 16
+    },
+    "gemm_fusion_dot_3": {
+     "cvt.rn.f32.s32": 64,
+     "cvt.rni.f32.f32": 64,
+     "cvt.rzi.s16.f32": 64,
+     "st.global.v4.b32": 4,
+     "mma.sync.aligned.m16n8k32.row.col.satfinite.s32.s8.s8.s32": 32
+    }
+   }
+  }
+ },
+ "changed_result_types_cand": {
+  "v2f_b2b2d_s8/10x112x112x64x64x128x12x9/normal": [
+   [
+    "cudnn-conv-bias-activation.14",
+    "(s8[10,112,112,64]"
+   ],
+   [
+    "cudnn-conv-bias-activation.15",
+    "(s8[10,112,112,128]"
+   ]
+  ],
+  "v2f_b2b2d_s8/12x28x28x64x64x128x12x9/normal": [
+   [
+    "cudnn-conv-bias-activation.14",
+    "(s8[12,28,28,64]"
+   ],
+   [
+    "cudnn-conv-bias-activation.15",
+    "(s8[12,28,28,128]"
+   ]
+  ],
+  "v2f_b2b2d_s8/2x28x28x64x64x256x12x9/normal": [
+   [
+    "cudnn-conv-bias-activation.14",
+    "(s8[2,28,28,64]"
+   ],
+   [
+    "cudnn-conv-bias-activation.15",
+    "(s8[2,28,28,256]"
+   ]
+  ],
+  "v2f_b2b2d_s8/32x56x56x64x64x128x12x9/normal": [
+   [
+    "cudnn-conv-bias-activation.14",
+    "(s8[32,56,56,64]"
+   ],
+   [
+    "cudnn-conv-bias-activation.15",
+    "(s8[32,56,56,128]"
+   ]
+  ],
+  "v2f_b2b2d_s8/32x56x56x64x64x256x12x9/normal": [
+   [
+    "cudnn-conv-bias-activation.14",
+    "(s8[32,56,56,64]"
+   ],
+   [
+    "cudnn-conv-bias-activation.15",
+    "(s8[32,56,56,256]"
+   ]
+  ],
+  "v2f_b2b2d_s8/3x28x28x64x64x128x12x9/normal": [
+   [
+    "cudnn-conv-bias-activation.14",
+    "(s8[3,28,28,64]"
+   ],
+   [
+    "cudnn-conv-bias-activation.15",
+    "(s8[3,28,28,128]"
+   ]
+  ],
+  "v2f_b2b2d_s8/55x14x14x64x64x128x12x9/normal": [
+   [
+    "cudnn-conv-bias-activation.14",
+    "(s8[55,14,14,64]"
+   ],
+   [
+    "cudnn-conv-bias-activation.15",
+    "(s8[55,14,14,128]"
+   ]
+  ],
+  "v2f_b2b2d_s8/6x56x56x64x64x256x12x9/normal": [
+   [
+    "cudnn-conv-bias-activation.14",
+    "(s8[6,56,56,64]"
+   ],
+   [
+    "cudnn-conv-bias-activation.15",
+    "(s8[6,56,56,256]"
+   ]
+  ],
+  "v2f_b2b_gemm_s8/2176x64x64x256x11x9/normal": [
+   [
+    "gemm_fusion_dot.3",
+    "s8[2176,256]"
+   ]
+  ],
+  "v2f_b2b_gemm_s8/2944x896x64x128x13x9/normal": [
+   [
+    "gemm_fusion_dot.2",
+    "s8[2944,64]"
+   ],
+   [
+    "gemm_fusion_dot.3",
+    "s8[2944,128]"
+   ]
+  ],
+  "v2f_b2b_gemm_s8/6528x128x64x128x11x9/normal": [
+   [
+    "gemm_fusion_dot.2",
+    "s8[6528,64]"
+   ],
+   [
+    "gemm_fusion_dot.3",
+    "s8[6528,128]"
+   ]
+  ],
+  "v2f_b2b_gemm_s8/6528x704x64x128x13x9/normal": [
+   [
+    "gemm_fusion_dot.2",
+    "s8[6528,64]"
+   ],
+   [
+    "gemm_fusion_dot.3",
+    "s8[6528,128]"
+   ]
+  ],
+  "v2f_b2b_gemm_s8/81920x576x64x128x12x9/normal": [
+   [
+    "gemm_fusion_dot.2",
+    "s8[81920,64]"
+   ],
+   [
+    "gemm_fusion_dot.3",
+    "s8[81920,128]"
+   ]
+  ],
+  "v2f_b2b_gemm_s8/81920x576x64x256x12x9/normal": [
+   [
+    "gemm_fusion_dot.2",
+    "s8[81920,64]"
+   ],
+   [
+    "gemm_fusion_dot.3",
+    "s8[81920,256]"
+   ]
+  ],
+  "v2f_b2b_gemm_s8/9984x320x64x128x12x9/normal": [
+   [
+    "gemm_fusion_dot.2",
+    "s8[9984,64]"
+   ],
+   [
+    "gemm_fusion_dot.3",
+    "s8[9984,128]"
+   ]
+  ]
+ },
+ "kernel_names_cold": {
+  "v2f_b2b2d_s8/10x112x112x64x64x128x12x9/normal": {
+   "vr": [
+    "_5x_cudnn_ampere_fp32_icudnn_int8x4_128x128_relu_exp_interior_nhwc_tn_v1",
+    "_5x_cudnn_ampere_fp32_icudnn_int8x4_128x64_sliced1x2_ldg2_ldg1_relu_exp_medium_nhwc_tn_v1",
+    "loop_convert_fusion",
+    "loop_convert_fusion_1",
+    "void cask__5x_cudnn::computeOffsetsKernel<0, 0>(cask__5x_cudnn::ComputeOffsetsParams)",
+    "wrapped_convert"
+   ],
+   "cand": [
+    "sm80_xmma_fprop_implicit_gemm_i8i8_i8i32_f32_nhwckrsc_nhwc_tilesize128x128x64_stage4_warpsize2x2x1_g1_tensor16x8x32_wo_epi_swizzle_execute_kernel__5x_cudnn",
+    "sm80_xmma_fprop_implicit_gemm_i8i8_i8i32_f32_nhwckrsc_nhwc_tilesize256x64x64_stage4_warpsize2x2x1_g1_tensor16x8x32_wo_epi_swizzle_t1r3s3_execute_kernel__5x_cudnn",
+    "wrapped_convert"
+   ]
+  },
+  "v2f_b2b2d_s8/12x28x28x64x64x128x12x9/normal": {
+   "vr": [
+    "_5x_cudnn_ampere_fp32_icudnn_int8x4_128x128_relu_exp_medium_nhwc_tn_v1",
+    "_5x_cudnn_ampere_fp32_icudnn_int8x4_128x64_sliced1x2_ldg2_ldg1_relu_exp_medium_nhwc_tn_v1",
+    "loop_convert_fusion",
+    "loop_convert_fusion_1",
+    "void cask__5x_cudnn::computeOffsetsKernel<0, 0>(cask__5x_cudnn::ComputeOffsetsParams)",
+    "wrapped_convert"
+   ],
+   "cand": [
+    "sm80_xmma_fprop_implicit_gemm_i8i8_i8i32_f32_nhwckrsc_nhwc_tilesize128x64x64_stage6_warpsize2x2x1_g1_tensor16x8x32_wo_epi_swizzle_execute_kernel__5x_cudnn",
+    "wrapped_convert"
+   ]
+  },
+  "v2f_b2b2d_s8/2x28x28x64x64x256x12x9/normal": {
+   "vr": [
+    "_5x_cudnn_ampere_fp32_icudnn_int8x4_128x64_sliced1x2_ldg2_ldg1_relu_exp_medium_nhwc_tn_v1",
+    "loop_convert_fusion",
+    "loop_convert_fusion_1",
+    "void cask__5x_cudnn::computeOffsetsKernel<0, 0>(cask__5x_cudnn::ComputeOffsetsParams)",
+    "void convolve_common_engine_int8_NHWC<char, float, float, 128, 5, 6, 3, 3, 4, 1, 0, 1>(int, int, int, const T1 *, const T1 *, int, T2 *, conv_kernel_common_params, T3, T3, const T2 *, const T3 *, bool, bool)",
+    "wrapped_convert"
+   ],
+   "cand": [
+    "sm80_xmma_fprop_implicit_gemm_i8i8_i8i32_f32_nhwckrsc_nhwc_tilesize64x64x64_stage6_warpsize2x2x1_g1_tensor16x8x32_wo_epi_swizzle_execute_kernel__5x_cudnn",
+    "sm80_xmma_fprop_implicit_gemm_i8i8_i8i32_f32_nhwckrsc_nhwc_tilesize64x64x64_stage6_warpsize2x2x1_g1_tensor16x8x32_wo_epi_swizzle_t1r1s1_execute_kernel__5x_cudnn",
+    "wrapped_convert"
+   ]
+  },
+  "v2f_b2b2d_s8/32x56x56x64x64x128x12x9/normal": {
+   "vr": [
+    "_5x_cudnn_ampere_fp32_icudnn_int8x4_128x128_relu_exp_interior_nhwc_tn_v1",
+    "_5x_cudnn_ampere_fp32_icudnn_int8x4_128x64_sliced1x2_ldg2_ldg1_relu_exp_medium_nhwc_tn_v1",
+    "loop_convert_fusion",
+    "loop_convert_fusion_1",
+    "void cask__5x_cudnn::computeOffsetsKernel<0, 0>(cask__5x_cudnn::ComputeOffsetsParams)",
+    "wrapped_convert"
+   ],
+   "cand": [
+    "sm80_xmma_fprop_implicit_gemm_i8i8_i8i32_f32_nhwckrsc_nhwc_tilesize128x128x64_stage4_warpsize2x2x1_g1_tensor16x8x32_wo_epi_swizzle_execute_kernel__5x_cudnn",
+    "sm80_xmma_fprop_implicit_gemm_i8i8_i8i32_f32_nhwckrsc_nhwc_tilesize256x64x64_stage4_warpsize2x2x1_g1_tensor16x8x32_wo_epi_swizzle_execute_kernel__5x_cudnn",
+    "wrapped_convert"
+   ]
+  },
+  "v2f_b2b2d_s8/32x56x56x64x64x256x12x9/normal": {
+   "vr": [
+    "_5x_cudnn_ampere_fp32_icudnn_int8x4_128x128_relu_exp_interior_nhwc_tn_v1",
+    "_5x_cudnn_ampere_fp32_icudnn_int8x4_128x64_sliced1x2_ldg2_ldg1_relu_exp_medium_nhwc_tn_v1",
+    "loop_convert_fusion",
+    "loop_convert_fusion_1",
+    "void cask__5x_cudnn::computeOffsetsKernel<0, 0>(cask__5x_cudnn::ComputeOffsetsParams)",
+    "wrapped_convert"
+   ],
+   "cand": [
+    "sm80_xmma_fprop_implicit_gemm_i8i8_i8i32_f32_nhwckrsc_nhwc_tilesize128x128x64_stage4_warpsize2x2x1_g1_tensor16x8x32_wo_epi_swizzle_execute_kernel__5x_cudnn",
+    "sm80_xmma_fprop_implicit_gemm_i8i8_i8i32_f32_nhwckrsc_nhwc_tilesize256x64x64_stage4_warpsize2x2x1_g1_tensor16x8x32_wo_epi_swizzle_t1r3s3_execute_kernel__5x_cudnn",
+    "wrapped_convert"
+   ]
+  },
+  "v2f_b2b2d_s8/3x28x28x64x64x128x12x9/normal": {
+   "vr": [
+    "_5x_cudnn_ampere_fp32_icudnn_int8x4_128x64_sliced1x2_ldg2_ldg1_relu_exp_medium_nhwc_tn_v1",
+    "loop_convert_fusion",
+    "loop_convert_fusion_1",
+    "void cask__5x_cudnn::computeOffsetsKernel<0, 0>(cask__5x_cudnn::ComputeOffsetsParams)",
+    "void convolve_common_engine_int8_NHWC<char, float, float, 128, 5, 6, 3, 3, 4, 1, 0, 1>(int, int, int, const T1 *, const T1 *, int, T2 *, conv_kernel_common_params, T3, T3, const T2 *, const T3 *, bool, bool)",
+    "wrapped_convert"
+   ],
+   "cand": [
+    "sm80_xmma_fprop_implicit_gemm_i8i8_i8i32_f32_nhwckrsc_nhwc_tilesize64x64x64_stage6_warpsize2x2x1_g1_tensor16x8x32_wo_epi_swizzle_execute_kernel__5x_cudnn",
+    "sm80_xmma_fprop_implicit_gemm_i8i8_i8i32_f32_nhwckrsc_nhwc_tilesize64x64x64_stage6_warpsize2x2x1_g1_tensor16x8x32_wo_epi_swizzle_t1r1s1_execute_kernel__5x_cudnn",
+    "wrapped_convert"
+   ]
+  },
+  "v2f_b2b2d_s8/55x14x14x64x64x128x12x9/normal": {
+   "vr": [
+    "_5x_cudnn_ampere_fp32_icudnn_int8x4_128x128_relu_exp_medium_nhwc_tn_v1",
+    "_5x_cudnn_ampere_fp32_icudnn_int8x4_128x64_sliced1x2_ldg2_ldg1_relu_exp_medium_nhwc_tn_v1",
+    "loop_convert_fusion",
+    "loop_convert_fusion_1",
+    "void cask__5x_cudnn::computeOffsetsKernel<0, 0>(cask__5x_cudnn::ComputeOffsetsParams)",
+    "wrapped_convert"
+   ],
+   "cand": [
+    "sm80_xmma_fprop_implicit_gemm_i8i8_i8i32_f32_nhwckrsc_nhwc_tilesize128x64x64_stage6_warpsize2x2x1_g1_tensor16x8x32_wo_epi_swizzle_execute_kernel__5x_cudnn",
+    "wrapped_convert"
+   ]
+  },
+  "v2f_b2b2d_s8/6x56x56x64x64x256x12x9/normal": {
+   "vr": [
+    "_5x_cudnn_ampere_fp32_icudnn_int8x4_128x128_relu_exp_interior_nhwc_tn_v1",
+    "_5x_cudnn_ampere_fp32_icudnn_int8x4_128x64_sliced1x2_ldg2_ldg1_relu_exp_medium_nhwc_tn_v1",
+    "loop_convert_fusion",
+    "loop_convert_fusion_1",
+    "void cask__5x_cudnn::computeOffsetsKernel<0, 0>(cask__5x_cudnn::ComputeOffsetsParams)",
+    "wrapped_convert"
+   ],
+   "cand": [
+    "sm80_xmma_fprop_implicit_gemm_i8i8_i8i32_f32_nhwckrsc_nhwc_tilesize128x128x64_stage4_warpsize2x2x1_g1_tensor16x8x32_wo_epi_swizzle_execute_kernel__5x_cudnn",
+    "sm80_xmma_fprop_implicit_gemm_i8i8_i8i32_f32_nhwckrsc_nhwc_tilesize256x64x64_stage4_warpsize2x2x1_g1_tensor16x8x32_wo_epi_swizzle_t1r3s3_execute_kernel__5x_cudnn",
+    "wrapped_convert"
+   ]
+  },
+  "v2f_b2b_gemm_s8/2176x64x64x256x11x9/normal": {
+   "vr": [
+    "gemm_fusion_dot_3",
+    "input_reduce_fusion",
+    "loop_convert_fusion",
+    "loop_convert_fusion_1",
+    "wrapped_convert"
+   ],
+   "cand": [
+    "gemm_fusion_dot_3",
+    "input_reduce_fusion",
+    "loop_convert_fusion",
+    "wrapped_convert"
+   ]
+  },
+  "v2f_b2b_gemm_s8/2944x896x64x128x13x9/normal": {
+   "vr": [
+    "gemm_fusion_dot_2",
+    "gemm_fusion_dot_3",
+    "loop_convert_fusion"
+   ],
+   "cand": [
+    "gemm_fusion_dot_2",
+    "gemm_fusion_dot_3"
+   ]
+  },
+  "v2f_b2b_gemm_s8/6528x128x64x128x11x9/normal": {
+   "vr": [
+    "gemm_fusion_dot_2",
+    "gemm_fusion_dot_3",
+    "loop_convert_fusion"
+   ],
+   "cand": [
+    "gemm_fusion_dot_2",
+    "gemm_fusion_dot_3"
+   ]
+  },
+  "v2f_b2b_gemm_s8/6528x704x64x128x13x9/normal": {
+   "vr": [
+    "gemm_fusion_dot_2",
+    "gemm_fusion_dot_3",
+    "loop_convert_fusion"
+   ],
+   "cand": [
+    "gemm_fusion_dot_2",
+    "gemm_fusion_dot_3"
+   ]
+  },
+  "v2f_b2b_gemm_s8/81920x576x64x128x12x9/normal": {
+   "vr": [
+    "gemm_fusion_dot_2",
+    "gemm_fusion_dot_3",
+    "loop_convert_fusion"
+   ],
+   "cand": [
+    "gemm_fusion_dot_2",
+    "gemm_fusion_dot_3"
+   ]
+  },
+  "v2f_b2b_gemm_s8/81920x576x64x256x12x9/normal": {
+   "vr": [
+    "gemm_fusion_dot_2",
+    "gemm_fusion_dot_3",
+    "loop_convert_fusion"
+   ],
+   "cand": [
+    "gemm_fusion_dot_2",
+    "gemm_fusion_dot_3"
+   ]
+  },
+  "v2f_b2b_gemm_s8/9984x320x64x128x12x9/normal": {
+   "vr": [
+    "gemm_fusion_dot_2",
+    "gemm_fusion_dot_3",
+    "loop_convert_fusion"
+   ],
+   "cand": [
+    "gemm_fusion_dot_2",
+    "gemm_fusion_dot_3"
+   ]
+  }
+ },
+ "int8x4_kernels_left_in": [],
+ "g3_scan": {
+  "converts_of_fusion_parameters_in_gemm_fusions": {
+   "v2f_b2b_gemm_s8/2176x64x64x256x11x9/normal": [
+    {
+     "fusion": "gemm_fusion_dot.3",
+     "convert": "convert.26",
+     "entry_operand": "Arg_4.1",
+     "entry_operand_is_parameter": true
+    }
+   ],
+   "v2f_b2b_gemm_s8/2944x896x64x128x13x9/normal": [
+    {
+     "fusion": "gemm_fusion_dot.3",
+     "convert": "convert.7",
+     "entry_operand": "Arg_4.1",
+     "entry_operand_is_parameter": true
+    }
+   ],
+   "v2f_b2b_gemm_s8/6528x128x64x128x11x9/normal": [
+    {
+     "fusion": "gemm_fusion_dot.3",
+     "convert": "convert.7",
+     "entry_operand": "Arg_4.1",
+     "entry_operand_is_parameter": true
+    }
+   ],
+   "v2f_b2b_gemm_s8/6528x704x64x128x13x9/normal": [
+    {
+     "fusion": "gemm_fusion_dot.3",
+     "convert": "convert.7",
+     "entry_operand": "Arg_4.1",
+     "entry_operand_is_parameter": true
+    }
+   ],
+   "v2f_b2b_gemm_s8/81920x576x64x128x12x9/normal": [
+    {
+     "fusion": "gemm_fusion_dot.3",
+     "convert": "convert.7",
+     "entry_operand": "Arg_4.1",
+     "entry_operand_is_parameter": true
+    }
+   ],
+   "v2f_b2b_gemm_s8/81920x576x64x256x12x9/normal": [
+    {
+     "fusion": "gemm_fusion_dot.3",
+     "convert": "convert.7",
+     "entry_operand": "Arg_4.1",
+     "entry_operand_is_parameter": true
+    }
+   ],
+   "v2f_b2b_gemm_s8/9984x320x64x128x12x9/normal": [
+    {
+     "fusion": "gemm_fusion_dot.3",
+     "convert": "convert.7",
+     "entry_operand": "Arg_4.1",
+     "entry_operand_is_parameter": true
+    }
+   ]
+  },
+  "converts_of_computed_values": [],
+  "reading": "the case the plan listed as kept, a convert of a value computed outside the fusion, appears in none of the 15 changed programs; the other 915 required workloads compile to v4's programs, so it fires on none of the 930"
+ }
+}

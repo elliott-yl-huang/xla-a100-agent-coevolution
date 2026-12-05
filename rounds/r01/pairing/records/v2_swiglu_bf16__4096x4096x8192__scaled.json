@@ -1,0 +1,94 @@
+{
+ "wid": "v2_swiglu_bf16/4096x4096x8192/scaled",
+ "family": "v2_swiglu_bf16",
+ "shape": [
+  4096,
+  4096,
+  8192
+ ],
+ "kind": "scaled",
+ "utc_start": "2026-11-26T17:18:39Z",
+ "xla_snapshot": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/snapshots/v1",
+ "gpu_timing_backend": "ncu",
+ "ncu_clock_control": "base",
+ "bytes_min": 234897408,
+ "xla": {
+  "compiler_sha256": "fdea05d68916ff779f3f6b92f80585ca8a29f1516ae8a7ee0378199ac6bc2cbb",
+  "program_sha256": "a19f61a64ec220d5376a8ff7649925cbabf18b2c08d05d5047e109ad6df9746a",
+  "compile_key": "d1ac840f5842e77206f7a4ec52d937c557f453fd937b0246a28bfca782254b91",
+  "G3_compile": true,
+  "compile_error": null,
+  "compile_wall_s": 4.1,
+  "G4_oracle": true,
+  "check": {
+   "passed": true,
+   "per_output": [
+    {
+     "max_abs_err": 1217.8462915782147,
+     "bound": 1590.5310479046423,
+     "ratio": 0.7656853308098571,
+     "finite": true,
+     "passed": true
+    }
+   ],
+   "max_ratio_to_bound": 0.7656853308098571
+  },
+  "chose": {
+   "library_calls": [],
+   "fusion_kinds": [
+    "kCustom",
+    "kLoop"
+   ],
+   "n_fusions": 3,
+   "backend_configs": [
+    "{\"device_type\":\"DEVICE_TYPE_INVALID\",\"force_earliest_schedule\":false,\"native_emitter_backend_config\":{\"type\":\"NATIVE_EMITTER_TYPE_INVALID\",\"unroll_factor\":0}",
+    "{\"sizes\":[\"64\"]}"
+   ]
+  }
+ },
+ "not_built": [],
+ "sides": {
+  "V_torch": {
+   "kind": "vendor",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "per_output": [
+     {
+      "max_abs_err": 795.2655189523211,
+      "bound": 1590.5310479046423,
+      "ratio": 0.49999999685639585,
+      "finite": true,
+      "passed": true
+     }
+    ],
+    "max_ratio_to_bound": 0.49999999685639585
+   }
+  },
+  "E_cutlass45": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "harness-instantiated template (inputs/expert_wrappers/v2/cutlass45_swiglu.cu)",
+   "corpus": "A53 examples/45_dual_gemm/dual_gemm.cu run_fused_gemm_*_sm80_shmem (DualGemm, Sm80)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/expert_builds/cutlass_v2/libcutlass45_swiglu.so",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "per_output": [
+     {
+      "max_abs_err": 795.2655189523211,
+      "bound": 1590.5310479046423,
+      "ratio": 0.49999999685639585,
+      "finite": true,
+      "passed": true
+     }
+    ],
+    "max_ratio_to_bound": 0.49999999685639585
+   }
+  }
+ },
+ "timing": {},
+ "timing_skipped": "correctness-only kind (scaled adverse inputs)",
+ "utc_end": "2026-11-26T17:19:05Z"
+}

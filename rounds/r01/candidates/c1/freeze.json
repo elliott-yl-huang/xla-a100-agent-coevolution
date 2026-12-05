@@ -1,0 +1,107 @@
+{
+ "frozen_utc": "2026-11-26T19:15:43Z",
+ "round": "r01",
+ "candidate": "c1",
+ "run": "v2",
+ "v_r": {
+  "version": "v1",
+  "sha": "97b8433b3ed82b78b742f751d2c7f510e5d78d25"
+ },
+ "candidate_commit": "e8d799673c3047aaa96a632d40eeaef1a9947d9c",
+ "branch": "r01/c1-triton-fused-attention",
+ "commits": [
+  "e8d7996 r01/c1: match attention whose K is read transposed",
+  "838c9dd r01/c1: label the fused-attention option optional",
+  "49160dc r01/c1: turn the fused-attention option into a disable option",
+  "c645302 r01/c1: qualify BlockLevelParameters (xla::xtile) in FusedAttentionRewriter",
+  "35f5556 r01/c1: fused attention as one Triton kernel (FusedAttentionRewriter)"
+ ],
+ "patch": {
+  "file": "rounds/r01/candidates/c1/c1_frozen.patch",
+  "sha256": "c76c7e2a0ce4fa8fc6f3c792edb9b7ed05f732e97ef71cbeda53989a1a29c15a",
+  "diffstat": "19 files changed, 2301 insertions(+), 2 deletions(-)",
+  "format": "git diff 97b8433b e8d79967"
+ },
+ "changed_files": [
+  "xla/backends/gpu/codegen/triton/BUILD",
+  "xla/backends/gpu/codegen/triton/fused_attention.cc",
+  "xla/backends/gpu/codegen/triton/fused_attention.h",
+  "xla/backends/gpu/codegen/triton/fused_attention_test.cc",
+  "xla/backends/gpu/codegen/triton/fusion.cc",
+  "xla/backends/gpu/transforms/BUILD",
+  "xla/backends/gpu/transforms/fused_attention_rewriter.cc",
+  "xla/backends/gpu/transforms/fused_attention_rewriter.h",
+  "xla/backends/gpu/transforms/fused_attention_rewriter_test.cc",
+  "xla/backends/gpu/transforms/gpu_cost_model_stats_collection.cc",
+  "xla/backends/gpu/transforms/horizontal_fusion.cc",
+  "xla/debug_options_flags.cc",
+  "xla/service/gpu/BUILD",
+  "xla/service/gpu/gpu_compiler.cc",
+  "xla/service/gpu/gpu_float_support.cc",
+  "xla/service/gpu/gpu_float_support.h",
+  "xla/service/gpu/hlo_fusion_analysis.cc",
+  "xla/service/gpu/ir_emission_utils.h",
+  "xla/xla.proto"
+ ],
+ "changes_autotuning": false,
+ "changes_autotuning_reason": "design revision 1 (rounds/r01/proposals/c1_rev1.json, changes_autotuning.value): By the rubric's definition (backends, configuration tables, search space, cost model) c1 changes none of them: it removes the attention's GEMM and softmax fusions from the module, replacing them with one fusion whose tiling is a deterministic function of the HLO and the device and which no autotuner tunes; every remaining instruction reaches the autotuner unchanged. With decision reuse (the default, MEASUREMENT.md section 9) the candidate's compile reuses v1's decisions for instructions XLA fingerprints as identical, which is the clean A/B for this change; --fresh-autotune would only add autotune noise to unchanged workloads (S0 on the v2 node: the decode reduce fusion compiles to different programs from empty caches in 2 of 3 compiles), each needing a second compile to rule out a false 'changed'. The gate therefore uses decision reuse (MEASUREMENT section 9 rule 3), not --fresh-autotune.",
+ "development_snapshot": {
+  "name": "r01-c1-attempt3",
+  "plugin_sha256": "5ce79ea7ffc2b3f6fca1ec67062188e884fadada31305f18803095d0d5589e7d"
+ },
+ "design_review": {
+  "proposal": "rounds/r01/proposals/c1_rev1.json",
+  "proposal_sha256": "82b2e58baba70a2cfde9a64f8b1315b6830f128343e6216d41bde213f7f3ef95",
+  "review": "rounds/r01/proposals/c1_rev1.review.json",
+  "review_sha256": "eac4d0d0a1f8daa9044fdba43cda7152f43efdf4dba338bd4cc0582d2ec3f0c0",
+  "original_proposal": "rounds/r01/proposals/c1.json",
+  "original_sha256": "0c2a37c7ec12118b8e4839d2e38f9fe2681b794fe433c78514d88dc0c1b189e3"
+ },
+ "build_fix_attempts": 3,
+ "design_revisions": 1,
+ "option": "xla_gpu_experimental_disable_triton_fused_attention (optional bool, field 584, default false)",
+ "config_sha256": {
+  "config/experiment.json": "0abdb214cf1f8f255aed782ede1f7773a061126de006b89178d57dbe67d98d8b"
+ },
+ "inputs_sha256": {
+  "inputs/batches.json": "c7bd6fe69dadf3fe3cd0ac52dab8b85ed62428a904082d627d21336e03ec8485",
+  "inputs/expert_corpus_a100/batches.json": "1e985de7176185c98d573206ab3637dd6a53abaf1aad69d11aaff52dca6a2a80",
+  "inputs/expert_corpus_a100/corpus.json": "ef2c6c4fa072d1f410dfcda7b2cf4d021cd3604e0af97316adb555924bb6e6eb",
+  "inputs/expert_corpus_a100/families.json": "61d0ff94908e83a022f9c678a6a124c7f6f96f790de6216e1bce13b151dfb060",
+  "inputs/expert_corpus_a100/pool_summary.json": "9ef2e323a1f6dda40993f5234a2efe2dd96b326fbca046aa9edf9239a176f02d",
+  "inputs/expert_corpus_a100/top250/batches_v2.json": "aa95ef733507c3a28c6cc5389e56d4a4b7c2d4baeb96b4a391670ab3473e367a",
+  "inputs/expert_corpus_a100/top250/not_selected.json": "440e3ca738f4b6cbd55f2f549e2cd5e3e1c834e7c31e4cfe094847f18229d3c3",
+  "inputs/expert_corpus_a100/top250/round_workloads_v2.json": "5e347138943c9fe8d5cfb757841145ec81e501a2bafd277eddc40b0bc96366f9",
+  "inputs/expert_corpus_a100/top250/selection.json": "05b10eba1c42a21536f430e91e1ab9d403e06a4b768e7b451e2b7d29af778bf0",
+  "inputs/expert_corpus_a100/top250/summary.json": "5f1e545cb4490a2ea26fd9522f5218214e01d9c512de6e3dc6da496b825fa867",
+  "inputs/model_suite.json": "e2b45795b54324e3a8e263970f2106583deb17085a00bc22948864e9c0df0ff8",
+  "inputs/pairing_table.json": "d96efcb0c8ca53e6adee369384b9a90dff38f702151bec5a99cc8dd36e78abae"
+ },
+ "manifest_sha256": {
+  "rounds/r01/manifest.json": "bcd7caf2716a3d30a555143142a19845c1dc70a3ac1c12e17165702412bce095"
+ },
+ "inputs_note": "config/experiment.json equals the S0 manifest (versions/v1/inputs_manifest.json); inputs/batches.json and inputs/pairing_table.json are v2's own (the 250-unit selection in 5 batches, 2026-11-26; v1's were moved unopened to history/v1_at_copy/inputs/), top250/batches_v2.json equals v2's S0 record",
+ "s6_evidence": [
+  "s6_dev/build_and_tests",
+  "s6_dev/build_fix_2",
+  "s6_dev/build_fix_3",
+  "s6_dev/check",
+  "s6_dev/check_attempt2",
+  "s6_dev/check_attempt3",
+  "s6_dev/deviceless_attempt1",
+  "s6_dev/deviceless_attempt2",
+  "s6_dev/deviceless_runs.tsv",
+  "s6_dev/g6_ptx.md",
+  "s6_dev/identity",
+  "s6_dev/identity_attempt2",
+  "s6_dev/identity_attempt3",
+  "s6_dev/logs",
+  "s6_dev/logs_attempt2",
+  "s6_dev/logs_attempt3",
+  "s6_dev/wids_train.txt",
+  "s6_dev/wids_train_attempt2.txt",
+  "s6_dev/wids_train_attempt3.txt"
+ ],
+ "evaluation_set": "sealed until this record exists; opened next by tools/suite.py make-eval r01 --candidate c1",
+ "note": "from here on the candidate does not change; a fix is a new candidate with a new round evaluation set"
+}

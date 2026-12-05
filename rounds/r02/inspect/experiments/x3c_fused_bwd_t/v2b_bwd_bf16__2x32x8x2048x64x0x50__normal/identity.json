@@ -1,0 +1,78 @@
+{
+ "wid": "v2b_bwd_bf16/2x32x8x2048x64x0x50/normal",
+ "sides": {
+  "v1": {
+   "program_sha256": "eeae321a14314a5b57bf6e8e6335e917d53bb9fa0a04d2b1bf955676b0820f04",
+   "xla_sha256": "98a625a7780cd7d83e67f781eeac2e1dee45d6241972f6195ed3ea491846503c",
+   "executables": {
+    "hlo::fused_computation.2.gemm_fusion_dot.5_computation": "5c3912370f955797d4ec199ade7c74ff6fcf8851874ab24211e7e13f83b89b0c",
+    "hlo::fused_computation.gemm_fusion_dot.7_computation": "1347858bda2bf8e615e9d3af798ebf51fba8448e76423ccce171b71b3f439091",
+    "hlo::fused_computation.1.gemm_fusion_dot.8_computation": "4736d80467c10602d6cb0399323a313882c9bcb1a1d4efb4480bcf9b58728dee",
+    "hlo::fused_computation.1.gemm_fusion_dot.9_computation": "dad5d9f4dfb84254d698c3dbf39936ded790c940c5cffbf834892c0623b360bd",
+    "hlo::fused_computation.gemm_fusion_dot.6_computation": "feca5a4e0c57be67d06560d6ff6241c33df6c895272568352b9a4a24b7296ce7",
+    "hlo::region_1.2": "fcd500faee3b8aac969ea7755ca2e3c045d9d4e55fb9ff704b6aafef69f55af8",
+    "hlo::region_0.1": "d8884e1c47ced33e2d6dfc4b2f4c9219b123251374347f87933f691246e1ac54",
+    "hlo::fused_computation.11": "bc09ef44fe29fc62fcffcb05d43ba181f21ac8ac921ffe8fd3f89a41316c807d",
+    "hlo::region_1.2.clone": "35c106c25b5bd8510bd6616efe8dc6de82c55def3aa1b2442702ad5a56a9710c",
+    "hlo::fused_computation.12": "acbcc419850b44e5435749d0e952aadf7c0fa1dfbdad78f8b238eaaad4b5dd38",
+    "hlo::region_1.2.clone.2": "db768e7fc8d212901049970a812b8cc643d3d55c7d3387e0609ca84d4faababe",
+    "hlo::fused_reduce": "4cc24c2a72aaa57cf8d49d7b2bcafb88a3d34647c47543c750762281ba90f25b",
+    "hlo::region_1.2.clone.1": "df6f7ddee2ec9331be542a9127ee25dda35747fb22821556aa0a4a57964ddfb5",
+    "hlo::fused_reduce.1": "9e5e5c42b24c34b1be3e82b771850cc0e55895993900542e318a8719734f598f",
+    "hlo::ENTRY": "2e713a3724c554ebf2f46a9c49f4eecab6098b122865f48fc2f1d6c159dde98e",
+    "ptx::loop_reduce_fusion_1": "bad5f83a21bde1e7da3097c00dcb22ff17364f5db25f978a7876c1783e1839a2",
+    "ptx::gemm_fusion_dot_9": "13d5c9e3176cc34b39d77c5e115d98c0a9781b719ddf3863fe01285b245841c2",
+    "ptx::gemm_fusion_dot_6": "580811d9dafb959a3f1dd79c53e674ffe1d7d68538fb85cf6f9ffd93f0a551ab",
+    "ptx::gemm_fusion_dot_8": "0f2d6fdeffe0a1bb9d6cc37cdd52629620c4ce8ae58ef4a2aa5d1eab950963c0",
+    "ptx::fusion_20": "a7be83d467023ff7baec5b2ca22e75d6340020dcd158583d18c7dc678d843e57",
+    "ptx::fusion_21": "6e7a6551a933dc6305ecbbeba19026a0280b1fefe427a90e75f6a48bf321cad0",
+    "ptx::gemm_fusion_dot_7": "7f126fe8fb6b09a4acec92880ee0cef3787097fc894544667ce9048121668979",
+    "ptx::gemm_fusion_dot_5": "421a26a48874eacffb0057faa93f374411e2d21eb06e5d87db85f725b4fe3a97"
+   }
+  },
+  "exp": {
+   "program_sha256": "dff7c7583cea073bbae9a5fba84ead7fd23b7978f51c9bbc711dd53a6e59f426",
+   "xla_sha256": "abb69a5a98b43937c81b1936ff0ff5af66ce3a11cbcc05cece786e0ae5aa5d31",
+   "executables": {
+    "hlo::fused_convert": "5bdd698859b93670095627825bd2000e4fd3517bc492b33464802b0dedc6fdbe",
+    "hlo::ENTRY": "81de3d96b14d8253fb36be5de02cb8e37deb6a297083009d3145c9a286438da0",
+    "ptx::loop_convert_fusion": "0a2ba45e0d098958c0f48e909f0283919fda624d68fa5eb871af73455bcffa1c",
+    "ptx::x3c_stats_d64_softcap_g4": "d0777e908c5a5ece6f3ac733b5c1d8d450c704d55b421e687692346fe879cf02",
+    "ptx::x3c_dkdvq_d64_softcap_g4": "7e4c037564f5de1ae3eb6e1bd4dd359cfcd19791aa4cb646cbe05794b1fd8d09"
+   }
+  }
+ },
+ "exp_program_identical_vs_v1": false,
+ "exp_both_failed_compile_vs_v1": false,
+ "exp_executables_identical_vs_v1": false,
+ "exp_changed_vs_v1": true,
+ "exp_changed_dispatches_vs_v1": [
+  "hlo::ENTRY",
+  "hlo::fused_computation.1.gemm_fusion_dot.8_computation",
+  "hlo::fused_computation.1.gemm_fusion_dot.9_computation",
+  "hlo::fused_computation.11",
+  "hlo::fused_computation.12",
+  "hlo::fused_computation.2.gemm_fusion_dot.5_computation",
+  "hlo::fused_computation.gemm_fusion_dot.6_computation",
+  "hlo::fused_computation.gemm_fusion_dot.7_computation",
+  "hlo::fused_convert",
+  "hlo::fused_reduce",
+  "hlo::fused_reduce.1",
+  "hlo::region_0.1",
+  "hlo::region_1.2",
+  "hlo::region_1.2.clone",
+  "hlo::region_1.2.clone.1",
+  "hlo::region_1.2.clone.2",
+  "ptx::fusion_20",
+  "ptx::fusion_21",
+  "ptx::gemm_fusion_dot_5",
+  "ptx::gemm_fusion_dot_6",
+  "ptx::gemm_fusion_dot_7",
+  "ptx::gemm_fusion_dot_8",
+  "ptx::gemm_fusion_dot_9",
+  "ptx::loop_convert_fusion",
+  "ptx::loop_reduce_fusion_1",
+  "ptx::x3c_dkdvq_d64_softcap_g4",
+  "ptx::x3c_stats_d64_softcap_g4"
+ ]
+}

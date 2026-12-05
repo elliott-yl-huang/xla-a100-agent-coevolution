@@ -1,0 +1,99 @@
+{
+ "wid": "v2f_cgemm_c128/1024x1024x1024x1x1x0x1x0/scaled",
+ "family": "v2f_cgemm_c128",
+ "shape": [
+  1024,
+  1024,
+  1024,
+  1,
+  1,
+  0,
+  1,
+  0
+ ],
+ "kind": "scaled",
+ "utc_start": "2026-12-02T14:09:58Z",
+ "xla_snapshot": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/snapshots/v4",
+ "gpu_timing_backend": "ncu",
+ "ncu_clock_control": "base",
+ "bytes_min": 50331648,
+ "xla": {
+  "compiler_sha256": "9b6e57c909f15c8810c37add2621cd5d14dad4d3c19f7bbe1346b8a865552c7c",
+  "program_sha256": "6609b8805772cef1d4e2970e11c6b7ad0dbb291b3b170ad0d58940519215ba39",
+  "compile_key": "dc31496eadfb14cba5c837ef856b5cb86c097ded0311e9b8a98975baa3fea3c7",
+  "G3_compile": true,
+  "compile_error": null,
+  "compile_wall_s": 4.6,
+  "G4_oracle": true,
+  "check": {
+   "passed": true,
+   "per_output": [
+    {
+     "max_abs_err": 1.7053025658242404e-12,
+     "bound": 1.0000003979039321e-05,
+     "ratio": 1.705301887277914e-07,
+     "finite": true,
+     "passed": true
+    }
+   ],
+   "max_ratio_to_bound": 1.705301887277914e-07
+  },
+  "chose": {
+   "library_calls": [
+    "__cublas$lt$matmul"
+   ],
+   "fusion_kinds": [
+    "kLoop"
+   ],
+   "n_fusions": 1,
+   "backend_configs": [
+    "{\"device_type\":\"DEVICE_TYPE_INVALID\",\"force_earliest_schedule\":false,\"native_emitter_backend_config\":{\"type\":\"NATIVE_EMITTER_TYPE_INVALID\",\"unroll_factor\":0}"
+   ]
+  }
+ },
+ "not_built": [],
+ "sides": {
+  "V_torch": {
+   "kind": "vendor",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "per_output": [
+     {
+      "max_abs_err": 1.9895196601282805e-12,
+      "bound": 1.0000003979039321e-05,
+      "ratio": 1.9895188684908997e-07,
+      "finite": true,
+      "passed": true
+     }
+    ],
+    "max_ratio_to_bound": 1.9895188684908997e-07
+   }
+  },
+  "E_K0516": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "unit-test kernel type, harness-instantiated (inputs/expert_wrappers/v2/cutlass_b5_v2f_cgemm_c128.cu)",
+   "corpus": "CUTLASS test/unit/gemm/device/gemm_universal_cf64n_cf64t_cf64t_tensor_op_f64_gaussian_sm80.cu:127-155 (inputs/expert_wrappers/v2/cutlass_b5_units.json: K0516)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/expert_builds/cutlass_v2/libcutlass_b5_v2f_cgemm_c128.so",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "per_output": [
+     {
+      "max_abs_err": 1.7053025658242404e-12,
+      "bound": 1.0000003979039321e-05,
+      "ratio": 1.705301887277914e-07,
+      "finite": true,
+      "passed": true
+     }
+    ],
+    "max_ratio_to_bound": 1.705301887277914e-07
+   }
+  }
+ },
+ "timing": {},
+ "timing_skipped": "correctness-only kind (scaled adverse inputs)",
+ "utc_end": "2026-12-02T14:10:22Z"
+}

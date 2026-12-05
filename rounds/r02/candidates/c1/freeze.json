@@ -1,0 +1,59 @@
+{
+ "frozen_utc": "2026-11-28T18:13:38Z",
+ "round": "r02",
+ "candidate": "c1",
+ "run": "v2",
+ "v_r": {
+  "version": "v2",
+  "sha": "c385181a8b5806421f380a2e107c4dfb758677c4"
+ },
+ "candidate_commit": "5d9ffaa22a21de87b09acf8604743d2d6a917a49",
+ "branch": "r02/c1-conv3d-nhwc",
+ "commits": [
+  "5d9ffaa r02 c1: NHWC layouts for 16-bit 3-D convolutions on compute capability 8.x"
+ ],
+ "patch": {
+  "file": "rounds/r02/candidates/c1/c1_frozen.patch",
+  "sha256": "4b00671fde72a364a0b1c37bc273be23d8c1e15ed94d1359fbc7db865ac538f2",
+  "diffstat": "2 files changed, 114 insertions(+), 4 deletions(-)",
+  "format": "git diff c385181a 5d9ffaa2"
+ },
+ "changed_files": [
+  "xla/backends/gpu/transforms/layout_assignment.cc",
+  "xla/backends/gpu/transforms/layout_assignment_test.cc"
+ ],
+ "gap": "r02-g2",
+ "mechanism": "16-bit 3-D convolutions get channels-last (NDHWC) layouts on CUDA compute capability 8.x, as 2-D ones do (layout_assignment.cc HeuristicLayoutAssignment)",
+ "changes_autotuning": false,
+ "changes_autotuning_reason": "no autotuner code, backend, configuration table, search space or cost model changes; the convolutions whose layouts change are tuned as before (cuDNN algorithm choice) with their new layouts; every other instruction is fingerprinted as in v2, so decision reuse is the clean A/B (MEASUREMENT section 9)",
+ "development_snapshot": {
+  "name": "r02-c1",
+  "commit": "5d9ffaa22a21de87b09acf8604743d2d6a917a49",
+  "source_dirty": false,
+  "plugin_sha256": "384e6e2672d6942eb485293f0aec3d3557d9198504245de4d8afab1e3d15434d"
+ },
+ "design_review": "not run: rung 2, a local layout heuristic of one pass; no HLO opcode, op semantics, verifier, serialized proto or fusion kind changes (coevolution skill S5); the gate's design re-score does not apply",
+ "build_fix_attempts": 0,
+ "design_revisions": 0,
+ "config_sha256": {
+  "config/experiment.json": "0abdb214cf1f8f255aed782ede1f7773a061126de006b89178d57dbe67d98d8b"
+ },
+ "inputs_sha256": {
+  "inputs/batches.json": "26e5f2745ca84581abe3e0dfe11ac572440ecd6c32b5b8a59a8827efdb2afc42",
+  "inputs/expert_corpus_a100/batches.json": "1e985de7176185c98d573206ab3637dd6a53abaf1aad69d11aaff52dca6a2a80",
+  "inputs/expert_corpus_a100/corpus.json": "ef2c6c4fa072d1f410dfcda7b2cf4d021cd3604e0af97316adb555924bb6e6eb",
+  "inputs/expert_corpus_a100/families.json": "61d0ff94908e83a022f9c678a6a124c7f6f96f790de6216e1bce13b151dfb060",
+  "inputs/expert_corpus_a100/pool_summary.json": "9ef2e323a1f6dda40993f5234a2efe2dd96b326fbca046aa9edf9239a176f02d",
+  "inputs/model_suite.json": "e2b45795b54324e3a8e263970f2106583deb17085a00bc22948864e9c0df0ff8",
+  "inputs/pairing_table.json": "3ede4b884e4fa704fc729f95b1c9f012d16fe9a1a35fa248914d65811235b22e"
+ },
+ "manifest_sha256": {
+  "rounds/r02/manifest.json": "ef4cf13061529c473096527c15041adb7858291ddf1adbb9c321482e25182be7"
+ },
+ "s6_evidence": [
+  "build_and_tests",
+  "runs"
+ ],
+ "evaluation_set": "sealed until this record exists; opened next by tools/suite.py make-eval r02 --candidate c1",
+ "note": "from here on the candidate does not change; a fix is a new candidate with a new round evaluation set"
+}

@@ -1,0 +1,156 @@
+{
+ "wid": "fam01/2048x2048x2048/scaled",
+ "family": "fam01",
+ "shape": [
+  2048,
+  2048,
+  2048
+ ],
+ "kind": "scaled",
+ "utc_start": "2026-11-25T08:19:04Z",
+ "xla_snapshot": "/work/11944/elliott_yl_huang/ls6/xla_a100/snapshots/v1",
+ "gpu_timing_backend": "ncu",
+ "ncu_clock_control": "base",
+ "bytes_min": 25165824,
+ "xla": {
+  "compiler_sha256": "fdea05d68916ff779f3f6b92f80585ca8a29f1516ae8a7ee0378199ac6bc2cbb",
+  "program_sha256": "bcbe58fe781daf514fd19ca64e433850cb605613d248a1a5a17620549c151bec",
+  "compile_key": "13e83bbdedb6b7781ab991acd9cbd725bb0ef0ba39a0ee352eb4e9aeca0554d1",
+  "G3_compile": true,
+  "compile_error": null,
+  "compile_wall_s": 91.4,
+  "G4_oracle": true,
+  "check": {
+   "passed": true,
+   "per_output": [
+    {
+     "max_abs_err": 8.037434902973473,
+     "bound": 16.074879805946946,
+     "ratio": 0.49999968895568364,
+     "finite": true,
+     "passed": true
+    }
+   ],
+   "max_ratio_to_bound": 0.49999968895568364
+  },
+  "chose": {
+   "library_calls": [
+    "__cublas$lt$matmul"
+   ],
+   "fusion_kinds": [],
+   "n_fusions": 0,
+   "backend_configs": []
+  }
+ },
+ "not_built": [],
+ "sides": {
+  "V_cublas": {
+   "kind": "vendor",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "per_output": [
+     {
+      "max_abs_err": 8.037434902973473,
+      "bound": 16.074879805946946,
+      "ratio": 0.49999968895568364,
+      "finite": true,
+      "passed": true
+     }
+    ],
+    "max_ratio_to_bound": 0.49999968895568364
+   }
+  },
+  "E1_cutlass47_cfg0": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "harness-instantiated template",
+   "corpus": "family gemm | 16-bit float; examples/47_ampere_gemm_universal_streamk (cutlass::arch::Sm80)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100/expert_builds/cutlass_pairing/libcutlass_fam01.so",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "per_output": [
+     {
+      "max_abs_err": 8.035095715895295,
+      "bound": 16.074879805946946,
+      "ratio": 0.49985417078656413,
+      "finite": true,
+      "passed": true
+     }
+    ],
+    "max_ratio_to_bound": 0.49985417078656413
+   }
+  },
+  "E1_cutlass47_cfg1": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "harness-instantiated template",
+   "corpus": "family gemm | 16-bit float; examples/47_ampere_gemm_universal_streamk (cutlass::arch::Sm80)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100/expert_builds/cutlass_pairing/libcutlass_fam01.so",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "per_output": [
+     {
+      "max_abs_err": 8.037434902973473,
+      "bound": 16.074879805946946,
+      "ratio": 0.49999968895568364,
+      "finite": true,
+      "passed": true
+     }
+    ],
+    "max_ratio_to_bound": 0.49999968895568364
+   }
+  },
+  "E1_cutlass47_cfg2": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "harness-instantiated template",
+   "corpus": "family gemm | 16-bit float; examples/47_ampere_gemm_universal_streamk (cutlass::arch::Sm80)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100/expert_builds/cutlass_pairing/libcutlass_fam01.so",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "per_output": [
+     {
+      "max_abs_err": 11.72534254938364,
+      "bound": 16.074879805946946,
+      "ratio": 0.7294202314996979,
+      "finite": true,
+      "passed": true
+     }
+    ],
+    "max_ratio_to_bound": 0.7294202314996979
+   }
+  },
+  "E1_cutlass47_cfg3": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "harness-instantiated template",
+   "corpus": "family gemm | 16-bit float; examples/47_ampere_gemm_universal_streamk (cutlass::arch::Sm80)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100/expert_builds/cutlass_pairing/libcutlass_fam01.so",
+   "oracle_passed": false,
+   "check": {
+    "passed": false,
+    "per_output": [
+     {
+      "max_abs_err": 18.355424407869577,
+      "bound": 16.074879805946946,
+      "ratio": 1.1418700873320955,
+      "finite": true,
+      "passed": false
+     }
+    ],
+    "max_ratio_to_bound": 1.1418700873320955
+   }
+  }
+ },
+ "timing": {},
+ "timing_skipped": "correctness-only kind (scaled adverse inputs)",
+ "utc_end": "2026-11-25T08:21:40Z"
+}

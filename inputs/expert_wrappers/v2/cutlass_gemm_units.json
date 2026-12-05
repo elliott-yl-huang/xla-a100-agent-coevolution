@@ -1,0 +1,317 @@
+{
+ "written_by": "inputs/expert_wrappers/v2/gen_gemm_wrappers.py",
+ "cutlass_commit": "e13f5cd",
+ "units": {
+  "K0130": {
+   "family": "v2e_gemm_bf16",
+   "kind": "g2x",
+   "source": "test/unit/gemm/device/gemm_bf16t_bf16t_bf16t_tensor_op_f32_sm80.cu:323-336",
+   "test": "SM80_Device_Gemm_bf16t_bf16t_bf16t_tensor_op_f32.64x64x32_32x32x32",
+   "entry": "v2gemm_K0130",
+   "lib": "cutlass_v2/libcutlass_gemm_v2e_gemm_bf16.so"
+  },
+  "K0135": {
+   "family": "v2e_gemm_bf16",
+   "kind": "g2x",
+   "source": "test/unit/gemm/device/gemm_bf16t_bf16t_bf16t_tensor_op_f32_sm80.cu:89-102",
+   "test": "SM80_Device_Gemm_bf16t_bf16t_bf16t_tensor_op_f32.128x128x64_64x64x64",
+   "entry": "v2gemm_K0135",
+   "lib": "cutlass_v2/libcutlass_gemm_v2e_gemm_bf16.so"
+  },
+  "K0120": {
+   "family": "v2e_gemm_bf16f32",
+   "kind": "g2x",
+   "source": "test/unit/gemm/device/gemm_bf16n_bf16n_f32t_tensor_op_f32_sm80.cu:148-162",
+   "test": "SM80_Device_Gemm_bf16n_bf16n_f32t_tensor_op_f32.64x128x64_32x64x64",
+   "entry": "v2gemm_K0120",
+   "lib": "cutlass_v2/libcutlass_gemm_v2e_gemm_bf16f32.so"
+  },
+  "K0112": {
+   "family": "v2e_gemm_bias_gelu_f16",
+   "kind": "bcast",
+   "source": "test/unit/gemm/device/gemm_with_broadcast_f16n_f16n_f16n_tensorop_f32_sm75.cu:323-352",
+   "test": "SM80_Device_GemmWithBroadcast_GELU_f16n_f16n_f16n_tensor_op_f32.128x128_32x4_64x64x32_16x8x16",
+   "entry": "v2gelu_K0112",
+   "lib": "cutlass_v2/libcutlass_gemm_v2e_gemm_bias_gelu_f16.so"
+  },
+  "K0113": {
+   "family": "v2e_gemm_f16",
+   "kind": "g2x",
+   "source": "test/unit/gemm/device/gemm_f16t_f16n_f16t_tensor_op_f32_sm80.cu:396-422",
+   "test": "SM80_Device_Gemm_f16t_f16n_f16t_tensor_op_f32.32x256x32_32x64x32",
+   "entry": "v2gemm_K0113",
+   "lib": "cutlass_v2/libcutlass_gemm_v2e_gemm_f16.so"
+  },
+  "K0125": {
+   "family": "v2e_gemm_f16",
+   "kind": "g2x",
+   "source": "test/unit/gemm/device/gemm_f16t_f16n_f16t_tensor_op_f32_sm80.cu:365-391",
+   "test": "SM80_Device_Gemm_f16t_f16n_f16t_tensor_op_f32.32x128x32_32x32x32",
+   "entry": "v2gemm_K0125",
+   "lib": "cutlass_v2/libcutlass_gemm_v2e_gemm_f16.so"
+  },
+  "K0133": {
+   "family": "v2e_gemm_f16",
+   "kind": "g2x",
+   "source": "test/unit/gemm/device/gemm_f16n_f16t_f16t_tensor_op_f32_sm80.cu:152-166",
+   "test": "SM80_Device_Gemm_f16n_f16t_f16t_tensor_op_f32.32x128x64_32x32x64",
+   "entry": "v2gemm_K0133",
+   "lib": "cutlass_v2/libcutlass_gemm_v2e_gemm_f16.so"
+  },
+  "K0138": {
+   "family": "v2e_gemm_f16",
+   "kind": "g2x",
+   "source": "test/unit/gemm/device/gemm_f16t_f16n_f16t_tensor_op_f32_sm80.cu:210-236",
+   "test": "SM80_Device_Gemm_f16t_f16n_f16t_tensor_op_f32.256x16x64_64x16x64",
+   "entry": "v2gemm_K0138",
+   "lib": "cutlass_v2/libcutlass_gemm_v2e_gemm_f16.so"
+  },
+  "K0116": {
+   "family": "v2e_gemm_f16",
+   "kind": "g2x",
+   "source": "test/unit/gemm/device/gemm_f16n_f16t_f16t_tensor_op_f16_sm80.cu:270-283",
+   "test": "SM80_Device_Gemm_f16n_f16t_f16t_tensor_op_f16.64x256x32_64x64x32",
+   "entry": "v2gemm_K0116",
+   "lib": "cutlass_v2/libcutlass_gemm_v2e_gemm_f16.so"
+  },
+  "K0119": {
+   "family": "v2e_gemm_f16",
+   "kind": "g2x",
+   "source": "test/unit/gemm/device/gemm_f16n_f16t_f16t_tensor_op_f16_slicedk_sm80.cu:55-81",
+   "test": "SM80_Device_Gemm_f16n_f16t_f16t_tensor_op_f16_sliced_k.128x64x64_64x64x32",
+   "entry": "v2gemm_K0119",
+   "lib": "cutlass_v2/libcutlass_gemm_v2e_gemm_f16.so"
+  },
+  "K0129": {
+   "family": "v2e_gemm_f16",
+   "kind": "g2x",
+   "source": "test/unit/gemm/device/gemm_f16t_f16n_f16t_tensor_op_f16_sm80.cu:126-139",
+   "test": "SM80_Device_Gemm_f16t_f16n_f16t_tensor_op_f16.64x256x64_64x64x64",
+   "entry": "v2gemm_K0129",
+   "lib": "cutlass_v2/libcutlass_gemm_v2e_gemm_f16.so"
+  },
+  "K0132": {
+   "family": "v2e_gemm_f16",
+   "kind": "g2x",
+   "source": "test/unit/gemm/device/gemm_f16n_f16t_f16t_tensor_op_f16_sm80.cu:288-301",
+   "test": "SM80_Device_Gemm_f16n_f16t_f16t_tensor_op_f16.64x128x32_32x64x32",
+   "entry": "v2gemm_K0132",
+   "lib": "cutlass_v2/libcutlass_gemm_v2e_gemm_f16.so"
+  },
+  "K0139": {
+   "family": "v2e_gemm_f16",
+   "kind": "g2x",
+   "source": "test/unit/gemm/device/gemm_f16t_f16n_f16t_tensor_op_f16_sm80.cu:198-211",
+   "test": "SM80_Device_Gemm_f16t_f16n_f16t_tensor_op_f16.128x256x32_64x64x32",
+   "entry": "v2gemm_K0139",
+   "lib": "cutlass_v2/libcutlass_gemm_v2e_gemm_f16.so"
+  },
+  "K0111": {
+   "family": "v2e_gemm_f16f32",
+   "kind": "g2x",
+   "source": "test/unit/gemm/device/gemm_f16t_f16n_f32t_tensor_op_f32_sm80.cu:71-84",
+   "test": "SM80_Device_Gemm_f16t_f16n_f32t_tensor_op_f32.256x128x64_64x64x64",
+   "entry": "v2gemm_K0111",
+   "lib": "cutlass_v2/libcutlass_gemm_v2e_gemm_f16f32.so"
+  },
+  "K0114": {
+   "family": "v2e_gemm_f16f32",
+   "kind": "g3x",
+   "source": "test/unit/gemm/device/sm80_gemm_f16_f16_f32_tensor_op_f32.cu:56-70",
+   "test": "SM80_Device_Gemm_f16t_f16n_f32t_tensor_op_f32_3x.128x128x32_64x64x32",
+   "entry": "v2gemm_K0114",
+   "lib": "cutlass_v2/libcutlass_gemm_v2e_gemm_f16f32.so",
+   "layout_flags": [
+    1,
+    0,
+    1
+   ]
+  },
+  "K0118": {
+   "family": "v2e_gemm_f16f32",
+   "kind": "g2x",
+   "source": "test/unit/gemm/device/gemm_f16t_f16n_f32t_tensor_op_f32_sm80.cu:251-264",
+   "test": "SM80_Device_Gemm_f16t_f16n_f32t_tensor_op_f32.256x64x32_64x64x32",
+   "entry": "v2gemm_K0118",
+   "lib": "cutlass_v2/libcutlass_gemm_v2e_gemm_f16f32.so"
+  },
+  "K0124": {
+   "family": "v2e_gemm_f16f32",
+   "kind": "g2x",
+   "source": "test/unit/gemm/device/gemm_f16t_f16t_f32n_tensor_op_f32_sm80.cu:107-120",
+   "test": "SM80_Device_Gemm_f16t_f16t_f32n_tensor_op_f32.256x64x64_64x64x64",
+   "entry": "v2gemm_K0124",
+   "lib": "cutlass_v2/libcutlass_gemm_v2e_gemm_f16f32.so"
+  },
+  "K0128": {
+   "family": "v2e_gemm_f16f32",
+   "kind": "g2x",
+   "source": "test/unit/gemm/device/gemm_f16t_f16n_f32t_tensor_op_f32_sm80.cu:179-192",
+   "test": "SM80_Device_Gemm_f16t_f16n_f32t_tensor_op_f32.64x64x64_32x32x64",
+   "entry": "v2gemm_K0128",
+   "lib": "cutlass_v2/libcutlass_gemm_v2e_gemm_f16f32.so"
+  },
+  "K0436": {
+   "family": "v2e_gemm_f32",
+   "kind": "g2x",
+   "source": "test/unit/gemm/device/gemm_f32n_f32n_f32t_tensor_op_f32_sm80.cu:55-81",
+   "test": "SM80_Device_Gemm_f32n_f32n_f32t_tensor_op_f32.128x128x32_64x64x32",
+   "entry": "v2gemm_K0436",
+   "lib": "cutlass_v2/libcutlass_gemm_v2e_gemm_f32.so"
+  },
+  "K0440": {
+   "family": "v2e_gemm_f32",
+   "kind": "g2x",
+   "source": "test/unit/gemm/device/simt_sgemm_tn_sm80.cu:53-77",
+   "test": "SM80_Device_Gemm_f32t_f32n_f32t_simt_f32.32x64x8_32x64x1",
+   "entry": "v2gemm_K0440",
+   "lib": "cutlass_v2/libcutlass_gemm_v2e_gemm_f32.so"
+  },
+  "K0447": {
+   "family": "v2e_gemm_f32",
+   "kind": "g3x",
+   "source": "test/unit/gemm/device/sm80_gemm_f32_f32_f32_simt.cu:54-68",
+   "test": "SM80_Device_Gemm_f32n_f32n_f32n_simt_f32.128x128x64_64x64x64",
+   "entry": "v2gemm_K0447",
+   "lib": "cutlass_v2/libcutlass_gemm_v2e_gemm_f32.so",
+   "layout_flags": [
+    0,
+    0,
+    0
+   ]
+  },
+  "K0449": {
+   "family": "v2e_gemm_f32",
+   "kind": "g2x",
+   "source": "test/unit/gemm/device/simt_sgemm_tn_sm80.cu:263-287",
+   "test": "SM80_Device_Gemm_f32t_f32n_f32t_simt_f32.128x256x8_64x64x1",
+   "entry": "v2gemm_K0449",
+   "lib": "cutlass_v2/libcutlass_gemm_v2e_gemm_f32.so"
+  },
+  "K0451": {
+   "family": "v2e_gemm_f32",
+   "kind": "g2x",
+   "source": "test/unit/gemm/device/simt_sgemm_nt_sm80.cu:139-166",
+   "test": "SM80_Device_Gemm_f32an_f32at_f32at_simt_f32.128x128x8_32x64x1",
+   "entry": "v2gemm_K0451",
+   "lib": "cutlass_v2/libcutlass_gemm_v2e_gemm_f32.so"
+  },
+  "K0536": {
+   "family": "v2e_gemm_f32",
+   "kind": "g2x",
+   "source": "test/unit/gemm/device/gemm_tf32t_tf32n_f32t_tensor_op_f32_sm80.cu:241-267",
+   "test": "SM80_Device_Gemm_tf32t_tf32n_f32t_tensor_op_f32.64x64x32_32x32x32",
+   "entry": "v2gemm_K0536",
+   "lib": "cutlass_v2/libcutlass_gemm_v2e_gemm_f32.so"
+  },
+  "K0541": {
+   "family": "v2e_gemm_f32",
+   "kind": "g3x",
+   "source": "test/unit/gemm/device/sm80_gemm_tf32_tf32_f32_tensor_op_f32.cu:97-111",
+   "test": "SM80_Device_Gemm_tf32t_tf32n_f32n_tensor_op_f32.128x128x32_64x64x64",
+   "entry": "v2gemm_K0541",
+   "lib": "cutlass_v2/libcutlass_gemm_v2e_gemm_f32.so",
+   "layout_flags": [
+    1,
+    0,
+    1
+   ]
+  },
+  "K0542": {
+   "family": "v2e_gemm_f32",
+   "kind": "g2x",
+   "source": "test/unit/gemm/device/gemm_tf32n_tf32n_f32t_tensor_op_f32_sm80.cu:305-331",
+   "test": "SM80_Device_Gemm_tf32n_tf32n_f32t_tensor_op_f32.128x256x16_64x64x16",
+   "entry": "v2gemm_K0542",
+   "lib": "cutlass_v2/libcutlass_gemm_v2e_gemm_f32.so"
+  },
+  "K0544": {
+   "family": "v2e_gemm_f32",
+   "kind": "g2x",
+   "source": "test/unit/gemm/device/gemm_tf32n_tf32t_f32t_tensor_op_f32_sm80.cu:522-548",
+   "test": "SM80_Device_Gemm_tf32n_tf32t_f32t_tensor_op_f32.64x64x16_32x32x16",
+   "entry": "v2gemm_K0544",
+   "lib": "cutlass_v2/libcutlass_gemm_v2e_gemm_f32.so"
+  },
+  "K0779": {
+   "family": "v2e_gemm_f64",
+   "kind": "g2x",
+   "source": "test/unit/gemm/device/gemm_f64n_f64t_f64t_tensor_op_f64_sm80.cu:217-247",
+   "test": "SM80_Device_Gemm_f64an_f64at_f64at_tensor_op_f64.128x128x16_32x64x16",
+   "entry": "v2gemm_K0779",
+   "lib": "cutlass_v2/libcutlass_gemm_v2e_gemm_f64.so"
+  },
+  "K0812": {
+   "family": "v2e_gemm_s8",
+   "kind": "g2x",
+   "source": "test/unit/gemm/device/gemm_s8t_s8n_s8t_tensor_op_s32_sm80.cu:766-793",
+   "test": "SM80_Device_Gemm_s8t_s8n_s8t_tensor_op_s32.32x256x64_32x64x64",
+   "entry": "v2gemm_K0812",
+   "lib": "cutlass_v2/libcutlass_gemm_v2e_gemm_s8.so"
+  },
+  "K0816": {
+   "family": "v2e_gemm_s8",
+   "kind": "g2x",
+   "source": "test/unit/gemm/device/gemm_s8t_s8n_s8t_tensor_op_s32_sm80.cu:1174-1201",
+   "test": "SM80_Device_Gemm_s8t_s8n_s8t_tensor_op_s32.64x32x128_32x16x128",
+   "entry": "v2gemm_K0816",
+   "lib": "cutlass_v2/libcutlass_gemm_v2e_gemm_s8.so"
+  },
+  "K0837": {
+   "family": "v2e_gemm_s8",
+   "kind": "g2x_il",
+   "source": "test/unit/gemm/device/gemm_s8n_s8t_s8n_tensor_op_s32_sm80.cu:92-121",
+   "test": "SM80_Device_Gemm_s8n_s8t_s8n_tensor_op_s32.128x64x64_64x32x64",
+   "entry": "v2gemm_K0837",
+   "lib": "cutlass_v2/libcutlass_gemm_v2e_gemm_s8.so"
+  },
+  "K0468": {
+   "family": "v2e_gemm_s8f16",
+   "kind": "g2x",
+   "source": "test/unit/gemm/device/gemm_s8t_s8n_f16t_tensor_op_s32_sm80.cu:52-68",
+   "test": "SM80_Device_Gemm_s8t_s8n_f16t_tensor_op_s32.128x128x64_64x64x64",
+   "entry": "v2gemm_K0468",
+   "lib": "cutlass_v2/libcutlass_gemm_v2e_gemm_s8f16.so"
+  },
+  "K0828": {
+   "family": "v2e_gemm_s8s32",
+   "kind": "g2x",
+   "source": "test/unit/gemm/device/gemm_s8t_s8n_s32n_tensor_op_s32_sm80.cu:168-182",
+   "test": "SM80_Device_Gemm_s8t_s8n_s32n_tensor_op_s32.128x64x128_64x32x128",
+   "entry": "v2gemm_K0828",
+   "lib": "cutlass_v2/libcutlass_gemm_v2e_gemm_s8s32.so"
+  },
+  "K0115": {
+   "family": "v2e_grouped_f16",
+   "kind": "grouped",
+   "source": "test/unit/gemm/device/gemm_grouped_sm80.cu:430-457",
+   "test": "SM80_Device_GemmGrouped_f16t_f16n_f32t_tensor_op_f32.128x64x32_64x32x32",
+   "entry": "v2grp_K0115",
+   "lib": "cutlass_v2/libcutlass_gemm_v2e_grouped_f16.so"
+  },
+  "K0442": {
+   "family": "v2e_grouped_f32",
+   "kind": "grouped",
+   "source": "test/unit/gemm/device/gemm_grouped_sm80.cu:597-625",
+   "test": "SM80_Device_GemmGrouped_f32t_f32t_f32n_simt_f32.128x64x8_64x32x1",
+   "entry": "v2grp_K0442",
+   "lib": "cutlass_v2/libcutlass_gemm_v2e_grouped_f32.so"
+  },
+  "K0448": {
+   "family": "v2e_grouped_f32",
+   "kind": "grouped",
+   "source": "test/unit/gemm/device/gemm_grouped_sm80.cu:513-541",
+   "test": "SM80_Device_GemmGrouped_f32t_f32t_f32n_simt_f32.128x128x8_64x32x1",
+   "entry": "v2grp_K0448",
+   "lib": "cutlass_v2/libcutlass_gemm_v2e_grouped_f32.so"
+  },
+  "K0773": {
+   "family": "v2e_grouped_f64",
+   "kind": "grouped",
+   "source": "test/unit/gemm/device/gemm_grouped_sm80.cu:471-499",
+   "test": "SM80_Device_GemmGrouped_f64t_f64t_f64n_tensor_op_f64.64x64x16_32x32x16",
+   "entry": "v2grp_K0773",
+   "lib": "cutlass_v2/libcutlass_gemm_v2e_grouped_f64.so"
+  }
+ }
+}

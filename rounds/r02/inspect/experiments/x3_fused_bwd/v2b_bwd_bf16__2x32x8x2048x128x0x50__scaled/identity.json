@@ -1,0 +1,76 @@
+{
+ "wid": "v2b_bwd_bf16/2x32x8x2048x128x0x50/scaled",
+ "sides": {
+  "v1": {
+   "program_sha256": "d7d026354f4f31a9717cec9c7e32065df6847027d5a9bfbb7958114797f397d9",
+   "xla_sha256": "d11ffb6965a4aa390abd7dffe50b0a111e48e80ca93c6032065c0c8992fe506d",
+   "executables": {
+    "hlo::fused_computation.2.gemm_fusion_dot.5_computation": "1ef577f5debddc9fc48abee374ae76ea2337b0ffe1d6c07a45d9ea08782d4045",
+    "hlo::fused_computation.gemm_fusion_dot.7_computation": "50e0461f62993d3c24731e89227fe3afbabc9eae9f738fa101157237ec79b525",
+    "hlo::fused_computation.1.gemm_fusion_dot.8_computation": "9fbd6112a244808808cea266fb4f24b5ede046047b4b56cc982fb150b297b50f",
+    "hlo::fused_computation.1.gemm_fusion_dot.9_computation": "1b824c4df86b1b4f68c4fa4cd0afbffc1d8f506e6028030e237f32d6f2d80477",
+    "hlo::fused_computation.gemm_fusion_dot.6_computation": "5c06676fe7cbd90208e2dbdef6cd6085b8e8106a602014b4afedb49fcfbc10ec",
+    "hlo::region_1.2": "fcd500faee3b8aac969ea7755ca2e3c045d9d4e55fb9ff704b6aafef69f55af8",
+    "hlo::region_0.1": "d8884e1c47ced33e2d6dfc4b2f4c9219b123251374347f87933f691246e1ac54",
+    "hlo::fused_computation.11": "bc09ef44fe29fc62fcffcb05d43ba181f21ac8ac921ffe8fd3f89a41316c807d",
+    "hlo::region_1.2.clone": "35c106c25b5bd8510bd6616efe8dc6de82c55def3aa1b2442702ad5a56a9710c",
+    "hlo::fused_computation.12": "acbcc419850b44e5435749d0e952aadf7c0fa1dfbdad78f8b238eaaad4b5dd38",
+    "hlo::region_1.2.clone.2": "db768e7fc8d212901049970a812b8cc643d3d55c7d3387e0609ca84d4faababe",
+    "hlo::fused_reduce": "56055ee6bf970aad4a7c32ba47945a1e496eea34473b87dd9d5cfb0e8cccbe0c",
+    "hlo::region_1.2.clone.1": "df6f7ddee2ec9331be542a9127ee25dda35747fb22821556aa0a4a57964ddfb5",
+    "hlo::fused_reduce.1": "9e34b52aa242ed6f68e69fe7102655aa1204c76ea07eeb786df231a84c1a3307",
+    "hlo::ENTRY": "15a5a20fa543a17fcac45e07cb6e4215447a05787a391837beca774a7e704e5f",
+    "ptx::loop_reduce_fusion_1": "5b6bcc8c7eab6408dcc79663007d0c4e1b2adcea6aea176b841472fddb2313f5",
+    "ptx::gemm_fusion_dot_9": "39c1f9b744f807c2578c2a713143dc3068bfdb14b8ebf31fc3db38c600138cdd",
+    "ptx::gemm_fusion_dot_8": "9621d5051b1d75f028fed939f3763b32fab8ef7f00e871afac66f2dcdcc18ed3",
+    "ptx::gemm_fusion_dot_6": "086ae26289047577c1cae0c987eecc68e3cbb6e70742b179c51cf773c2a6a566",
+    "ptx::fusion_20": "a7be83d467023ff7baec5b2ca22e75d6340020dcd158583d18c7dc678d843e57",
+    "ptx::fusion_21": "6e7a6551a933dc6305ecbbeba19026a0280b1fefe427a90e75f6a48bf321cad0",
+    "ptx::gemm_fusion_dot_7": "fa2212a6c3c80bc842338cbcdc4d174b8671a68cd5d21a0c52e82c2dbc791f0b",
+    "ptx::gemm_fusion_dot_5": "1a1870c75318a1bbba147315aa86e6e93796decd2765d7d5c3118243a297d62e"
+   }
+  },
+  "exp": {
+   "program_sha256": "c767ea3557bffdb63cb5dc0bc764c6227cfb722086e24a680596a80cda480e06",
+   "xla_sha256": "44cecc193b62cc8125c641030a0c0d1f35dec795bbd39067fcc6cdec60263126",
+   "executables": {
+    "hlo::ENTRY": "4d9ec81c2229efb123b62b9b7430d75496018fdec3855ddcae08d77b39c5b9d4",
+    "ptx::x3_stats_d128_softcap_g4": "e8c8bf0dab4d8e92db92480dfa25599972aa2beca83520c450c8340a22a34007",
+    "ptx::x3_dkdv_d128_softcap_g4": "b3b20c3896169adf847a56e6b9a3a7f2677b7e1d98d20efb401ce8b07465f645",
+    "ptx::x3_dq_d128_softcap_g4": "b581653cde3f7b2d6d11d77c6555b25e87b1e9100c2530490e132d144bd1c525"
+   }
+  }
+ },
+ "exp_program_identical_vs_v1": false,
+ "exp_both_failed_compile_vs_v1": false,
+ "exp_executables_identical_vs_v1": false,
+ "exp_changed_vs_v1": true,
+ "exp_changed_dispatches_vs_v1": [
+  "hlo::ENTRY",
+  "hlo::fused_computation.1.gemm_fusion_dot.8_computation",
+  "hlo::fused_computation.1.gemm_fusion_dot.9_computation",
+  "hlo::fused_computation.11",
+  "hlo::fused_computation.12",
+  "hlo::fused_computation.2.gemm_fusion_dot.5_computation",
+  "hlo::fused_computation.gemm_fusion_dot.6_computation",
+  "hlo::fused_computation.gemm_fusion_dot.7_computation",
+  "hlo::fused_reduce",
+  "hlo::fused_reduce.1",
+  "hlo::region_0.1",
+  "hlo::region_1.2",
+  "hlo::region_1.2.clone",
+  "hlo::region_1.2.clone.1",
+  "hlo::region_1.2.clone.2",
+  "ptx::fusion_20",
+  "ptx::fusion_21",
+  "ptx::gemm_fusion_dot_5",
+  "ptx::gemm_fusion_dot_6",
+  "ptx::gemm_fusion_dot_7",
+  "ptx::gemm_fusion_dot_8",
+  "ptx::gemm_fusion_dot_9",
+  "ptx::loop_reduce_fusion_1",
+  "ptx::x3_dkdv_d128_softcap_g4",
+  "ptx::x3_dq_d128_softcap_g4",
+  "ptx::x3_stats_d128_softcap_g4"
+ ]
+}

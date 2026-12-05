@@ -1,0 +1,169 @@
+{
+ "wid": "v2b_bwd_bf16/2x32x8x2048x128x0x50/scaled",
+ "family": "v2b_bwd_bf16",
+ "shape": [
+  2,
+  32,
+  8,
+  2048,
+  128,
+  0,
+  50
+ ],
+ "kind": "scaled",
+ "utc_start": "2026-11-28T13:19:05Z",
+ "xla_snapshot": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/snapshots/v2",
+ "gpu_timing_backend": "ncu",
+ "ncu_clock_control": "base",
+ "bytes_min": 134217728,
+ "xla": {
+  "compiler_sha256": "5ce79ea7ffc2b3f6fca1ec67062188e884fadada31305f18803095d0d5589e7d",
+  "program_sha256": "6ed3609b2e7a1548262e9945de145490dbc840b2f337602567c3a97b11719dcc",
+  "compile_key": "dd09bdf260161285a37d4845d404c8743135595921b713d077385075d85da0f2",
+  "G3_compile": true,
+  "compile_error": null,
+  "compile_wall_s": 11.6,
+  "G4_oracle": true,
+  "check": {
+   "passed": true,
+   "per_output": [
+    {
+     "max_abs_err": 0.0006358323939073263,
+     "bound": 0.0016666866028402468,
+     "ratio": 0.3814948730155907,
+     "finite": true,
+     "passed": true
+    },
+    {
+     "max_abs_err": 0.11122498755736915,
+     "bound": 0.2576120593351096,
+     "ratio": 0.43175380781644346,
+     "finite": true,
+     "passed": true
+    },
+    {
+     "max_abs_err": 0.03073660270377855,
+     "bound": 0.09430582913264034,
+     "ratio": 0.32592473854980675,
+     "finite": true,
+     "passed": true
+    }
+   ],
+   "max_ratio_to_bound": 0.43175380781644346
+  },
+  "chose": {
+   "library_calls": [],
+   "fusion_kinds": [
+    "kCustom",
+    "kLoop"
+   ],
+   "n_fusions": 9,
+   "backend_configs": [
+    "{\"device_type\":\"DEVICE_TYPE_INVALID\",\"force_earliest_schedule\":false,\"native_emitter_backend_config\":{\"type\":\"NATIVE_EMITTER_TYPE_INVALID\",\"unroll_factor\":0}",
+    "{\"sizes\":[\"32\"]}"
+   ]
+  }
+ },
+ "not_built": [],
+ "sides": {
+  "E_fa2_fwdbwd": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "library entry points fwd then bwd (mha_bwd)",
+   "corpus": "A01 attention backward: csrc/flash_attn/src/flash_bwd_hdim*_sm80.cu (FlashAttention-2)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/expert_builds/flash_attn_sm80/flash_attn_2_cuda.so",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "per_output": [
+     {
+      "max_abs_err": 2.2314761225626645e-05,
+      "bound": 0.0016666866028402468,
+      "ratio": 0.013388696583748524,
+      "finite": true,
+      "passed": true
+     },
+     {
+      "max_abs_err": 0.004105488036127758,
+      "bound": 0.2576120593351096,
+      "ratio": 0.015936707492358555,
+      "finite": true,
+      "passed": true
+     },
+     {
+      "max_abs_err": 0.0031161890857411834,
+      "bound": 0.09430582913264034,
+      "ratio": 0.033043440839253854,
+      "finite": true,
+      "passed": true
+     }
+    ],
+    "max_ratio_to_bound": 0.033043440839253854
+   }
+  },
+  "E_fa3_fwdbwd": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "library operators flash_attn_3.fwd then flash_attn_3.bwd, as flash_attn_func's forward and backward call them",
+   "corpus": "A01 attention backward: hopper/instantiations/flash_bwd_hdim*_sm80.cu (FlashAttention-3, sm80 path)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/expert_builds/flash_attn3_sm80/flash_attn_3_C.so",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "per_output": [
+     {
+      "max_abs_err": 1.930330943626657e-05,
+      "bound": 0.0016666866028402468,
+      "ratio": 0.011581847123131166,
+      "finite": true,
+      "passed": true
+     },
+     {
+      "max_abs_err": 0.003118918046427943,
+      "bound": 0.2576120593351096,
+      "ratio": 0.012107034330915228,
+      "finite": true,
+      "passed": true
+     },
+     {
+      "max_abs_err": 0.002238824219518376,
+      "bound": 0.09430582913264034,
+      "ratio": 0.023740040675210957,
+      "finite": true,
+      "passed": true
+     }
+    ],
+    "max_ratio_to_bound": 0.023740040675210957
+   }
+  },
+  "V_sdpa_flash_fwdbwd": {
+   "kind": "vendor",
+   "oracle_passed": false,
+   "check": {
+    "passed": false,
+    "error": "side failed rc=1: RuntimeError: not applicable: torch scaled_dot_product_attention has no softcap"
+   }
+  },
+  "V_sdpa_efficient_fwdbwd": {
+   "kind": "vendor",
+   "oracle_passed": false,
+   "check": {
+    "passed": false,
+    "error": "side failed rc=1: RuntimeError: not applicable: torch scaled_dot_product_attention has no softcap"
+   }
+  },
+  "V_sdpa_cudnn_fwdbwd": {
+   "kind": "vendor",
+   "oracle_passed": false,
+   "check": {
+    "passed": false,
+    "error": "side failed rc=1: RuntimeError: not applicable: torch scaled_dot_product_attention has no softcap"
+   }
+  }
+ },
+ "timing": {},
+ "timing_skipped": "correctness-only kind (scaled adverse inputs)",
+ "utc_end": "2026-11-28T13:21:20Z"
+}

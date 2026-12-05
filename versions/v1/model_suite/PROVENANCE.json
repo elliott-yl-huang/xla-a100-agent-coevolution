@@ -1,0 +1,28 @@
+{
+ "written_utc": "2026-11-25T16:30:29Z",
+ "why": "the first selection (versions/v1/model_suite_attempt1, jobs 3613474 and 3613619) judged device memory from a value that held the XLA client's preallocated pool; see the harness_fix record of 2026-11-25 in versions/ledger.jsonl",
+ "carried_over": [
+  {
+   "problem": 2,
+   "result": "E4 host memory: the weights alone exceed the limit, halving cannot help: ineligible"
+  },
+  {
+   "problem": 1,
+   "result": "E4 host memory: halve; still over the memory limit after the allowed halvings: ineligible"
+  }
+ ],
+ "carried_over_reason": "these verdicts are host-memory verdicts of the prepare step and do not use the device value; the records are copied unchanged from model_suite_attempt1/eligibility.jsonl",
+ "judged_again": [
+  3,
+  4,
+  5,
+  6,
+  7,
+  10,
+  11,
+  12,
+  17,
+  18,
+  27
+ ]
+}

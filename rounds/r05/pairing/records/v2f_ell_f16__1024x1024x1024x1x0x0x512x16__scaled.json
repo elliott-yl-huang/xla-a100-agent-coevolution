@@ -1,0 +1,97 @@
+{
+ "wid": "v2f_ell_f16/1024x1024x1024x1x0x0x512x16/scaled",
+ "family": "v2f_ell_f16",
+ "shape": [
+  1024,
+  1024,
+  1024,
+  1,
+  0,
+  0,
+  512,
+  16
+ ],
+ "kind": "scaled",
+ "utc_start": "2026-12-02T13:39:14Z",
+ "xla_snapshot": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/snapshots/v4",
+ "gpu_timing_backend": "ncu",
+ "ncu_clock_control": "base",
+ "bytes_min": 6291456,
+ "xla": {
+  "compiler_sha256": "9b6e57c909f15c8810c37add2621cd5d14dad4d3c19f7bbe1346b8a865552c7c",
+  "program_sha256": "a2cd0701f73f6328730192ee822a96f06a4fd9e52ec75758cd950c6c6803ef2b",
+  "compile_key": "b77e9d98c1ae3c3511749ac1ce3a9a564d30113ad83681134f79f2ea70d36b5a",
+  "G3_compile": true,
+  "compile_error": null,
+  "compile_wall_s": 3.8,
+  "G4_oracle": true,
+  "check": {
+   "passed": true,
+   "per_output": [
+    {
+     "max_abs_err": 0.1253759302198887,
+     "bound": 0.2507618604397774,
+     "ratio": 0.4999800607636614,
+     "finite": true,
+     "passed": true
+    }
+   ],
+   "max_ratio_to_bound": 0.4999800607636614
+  },
+  "chose": {
+   "library_calls": [],
+   "fusion_kinds": [
+    "kCustom"
+   ],
+   "n_fusions": 1,
+   "backend_configs": [
+    "{\"sizes\":[\"32\"]}"
+   ]
+  }
+ },
+ "not_built": [],
+ "sides": {
+  "V_torch": {
+   "kind": "vendor",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "per_output": [
+     {
+      "max_abs_err": 0.1253759302198887,
+      "bound": 0.2507618604397774,
+      "ratio": 0.4999800607636614,
+      "finite": true,
+      "passed": true
+     }
+    ],
+    "max_ratio_to_bound": 0.4999800607636614
+   }
+  },
+  "E_cutlass43_ell": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "harness-instantiated example (inputs/expert_wrappers/v2/cutlass43_ell.cu)",
+   "corpus": "A65 examples/43_ell_block_sparse_gemm/ell_block_sparse_gemm.cu EllGemm",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/expert_builds/cutlass_v2/libcutlass43_ell.so",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "per_output": [
+     {
+      "max_abs_err": 0.1253759302198887,
+      "bound": 0.2507618604397774,
+      "ratio": 0.4999800607636614,
+      "finite": true,
+      "passed": true
+     }
+    ],
+    "max_ratio_to_bound": 0.4999800607636614
+   }
+  }
+ },
+ "timing": {},
+ "timing_skipped": "correctness-only kind (scaled adverse inputs)",
+ "utc_end": "2026-12-02T13:39:39Z"
+}

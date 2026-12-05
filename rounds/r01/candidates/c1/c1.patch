@@ -1,0 +1,2402 @@
+From 35f5556e852ae690349ad3324dd1d1652f29ff94 Mon Sep 17 00:00:00 2001
+From: xla-a100-v2 run <run@localhost>
+Date: Thu, 26 Nov 2026 07:55:43 -0600
+Subject: [PATCH] r01/c1: fused attention as one Triton kernel
+ (FusedAttentionRewriter)
+
+Wraps an attention (dot -> elementwise -> softmax over the key dimension ->
+convert -> dot) in a kCustom fusion of kind __triton_fused_attention whose
+computation is the unchanged HLO, and emits it as one Triton kernel with an
+online softmax (FlashAttention-2 algorithm): the score and probability
+matrices are never materialized, causal programs stop at the diagonal,
+grouped-query K/V are read in place. Gated on CUDA compute capability >= 8.0,
+16-bit q/k/v, head size <= 128, q_len >= 64 and programs >= SMs; option
+xla_gpu_experimental_enable_triton_fused_attention (default true).
+FloatNormalization skips the fused computation; horizontal fusion and the
+cost-model statistics leave the kind alone.
+
+Round r01 of the v2 run, gap r01-g1 (rounds/r01/diagnosis.md).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ xla/backends/gpu/codegen/triton/BUILD         |   48 +
+ .../gpu/codegen/triton/fused_attention.cc     | 1049 +++++++++++++++++
+ .../gpu/codegen/triton/fused_attention.h      |  159 +++
+ .../codegen/triton/fused_attention_test.cc    |  249 ++++
+ xla/backends/gpu/codegen/triton/fusion.cc     |   51 +
+ xla/backends/gpu/transforms/BUILD             |   46 +
+ .../transforms/fused_attention_rewriter.cc    |  133 +++
+ .../gpu/transforms/fused_attention_rewriter.h |   63 +
+ .../fused_attention_rewriter_test.cc          |  229 ++++
+ .../gpu_cost_model_stats_collection.cc        |    6 +
+ .../gpu/transforms/horizontal_fusion.cc       |    6 +
+ xla/debug_options_flags.cc                    |   10 +
+ xla/service/gpu/BUILD                         |    3 +
+ xla/service/gpu/gpu_compiler.cc               |    9 +
+ xla/service/gpu/gpu_float_support.cc          |   10 +
+ xla/service/gpu/gpu_float_support.h           |    6 +
+ xla/service/gpu/hlo_fusion_analysis.cc        |    3 +-
+ xla/service/gpu/ir_emission_utils.h           |    6 +
+ xla/xla.proto                                 |    8 +-
+ 19 files changed, 2092 insertions(+), 2 deletions(-)
+ create mode 100644 xla/backends/gpu/codegen/triton/fused_attention.cc
+ create mode 100644 xla/backends/gpu/codegen/triton/fused_attention.h
+ create mode 100644 xla/backends/gpu/codegen/triton/fused_attention_test.cc
+ create mode 100644 xla/backends/gpu/transforms/fused_attention_rewriter.cc
+ create mode 100644 xla/backends/gpu/transforms/fused_attention_rewriter.h
+ create mode 100644 xla/backends/gpu/transforms/fused_attention_rewriter_test.cc
+
+diff --git a/xla/backends/gpu/codegen/triton/BUILD b/xla/backends/gpu/codegen/triton/BUILD
+index 9a5a552..51cefd7 100644
+--- a/xla/backends/gpu/codegen/triton/BUILD
++++ b/xla/backends/gpu/codegen/triton/BUILD
+@@ -28,6 +28,7 @@ cc_library(
+     ],
+     deps = [
+         ":collective_emitter",
++        ":fused_attention",
+         ":triton_kernel_source",
+         ":xtile_compiler",
+         "//xla:frontend_attributes",
+@@ -51,6 +52,7 @@ cc_library(
+         "//xla/codegen/xtile:block_level_parameters",
+         "//xla/hlo/ir:hlo",
+         "//xla/hlo/utils:hlo_traversal",
++        "//xla/mlir/utils:error_util",
+         "//xla/service/gpu:backend_configs_cc",
+         "//xla/service/gpu:gpu_constants",
+         "//xla/service/gpu:hlo_fusion_analysis",
+@@ -75,6 +77,7 @@ cc_library(
+         "@llvm-project//llvm:Support",
+         "@llvm-project//llvm:TargetParser",
+         "@llvm-project//mlir:IR",
++        "@llvm-project//mlir:Parser",
+         "@llvm-project//mlir:Support",
+     ],
+ )
+@@ -893,3 +896,48 @@ xla_cc_test(
+         "@llvm-project//mlir:IR",
+     ],
+ )
++
++cc_library(
++    name = "fused_attention",
++    srcs = ["fused_attention.cc"],
++    hdrs = ["fused_attention.h"],
++    deps = [
++        "//xla:comparison_util",
++        "//xla:literal",
++        "//xla:shape_util",
++        "//xla:xla_data_proto_cc",
++        "//xla/hlo/ir:hlo",
++        "//xla/stream_executor:device_description",
++        "//xla/stream_executor/cuda:cuda_compute_capability",
++        "@com_google_absl//absl/algorithm:container",
++        "@com_google_absl//absl/container:flat_hash_map",
++        "@com_google_absl//absl/container:flat_hash_set",
++        "@com_google_absl//absl/status",
++        "@com_google_absl//absl/status:status_macros",
++        "@com_google_absl//absl/status:statusor",
++        "@com_google_absl//absl/strings",
++        "@com_google_absl//absl/strings:str_format",
++        "@com_google_absl//absl/strings:string_view",
++        "@com_google_absl//absl/types:span",
++    ],
++)
++
++xla_cc_test(
++    name = "fused_attention_test",
++    srcs = ["fused_attention_test.cc"],
++    deps = [
++        ":fused_attention",
++        ":xtile_compiler",
++        "//xla:xla_data_proto_cc",
++        "//xla/hlo/ir:hlo",
++        "//xla/hlo/testlib:hlo_hardware_independent_test_base",
++        "//xla/service/gpu:gpu_device_info_for_tests",
++        "@com_google_absl//absl/status:status_matchers",
++        "@com_google_absl//absl/status:statusor",
++        "@com_google_absl//absl/strings",
++        "@com_google_absl//absl/strings:string_view",
++        "@com_google_googletest//:gtest_main",
++        "@llvm-project//mlir:IR",
++        "@llvm-project//mlir:Parser",
++    ],
++)
+diff --git a/xla/backends/gpu/codegen/triton/fused_attention.cc b/xla/backends/gpu/codegen/triton/fused_attention.cc
+new file mode 100644
+index 0000000..5e21b95
+--- /dev/null
++++ b/xla/backends/gpu/codegen/triton/fused_attention.cc
+@@ -0,0 +1,1049 @@
++/* Copyright 2026 The OpenXLA Authors.
++
++Licensed under the Apache License, Version 2.0 (the "License");
++you may not use this file except in compliance with the License.
++You may obtain a copy of the License at
++
++    http://www.apache.org/licenses/LICENSE-2.0
++
++Unless required by applicable law or agreed to in writing, software
++distributed under the License is distributed on an "AS IS" BASIS,
++WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++See the License for the specific language governing permissions and
++limitations under the License.
++==============================================================================*/
++
++#include "xla/backends/gpu/codegen/triton/fused_attention.h"
++
++#include <algorithm>
++#include <cmath>
++#include <cstdint>
++#include <cstring>
++#include <functional>
++#include <limits>
++#include <optional>
++#include <string>
++#include <utility>
++#include <vector>
++
++#include "absl/algorithm/container.h"
++#include "absl/container/flat_hash_map.h"
++#include "absl/container/flat_hash_set.h"
++#include "absl/status/status.h"
++#include "absl/status/status_macros.h"
++#include "absl/status/statusor.h"
++#include "absl/strings/str_cat.h"
++#include "absl/strings/str_format.h"
++#include "absl/strings/str_join.h"
++#include "absl/strings/string_view.h"
++#include "absl/types/span.h"
++#include "xla/comparison_util.h"
++#include "xla/hlo/ir/hlo_casting_utils.h"
++#include "xla/hlo/ir/hlo_computation.h"
++#include "xla/hlo/ir/hlo_instruction.h"
++#include "xla/hlo/ir/hlo_instructions.h"
++#include "xla/hlo/ir/hlo_opcode.h"
++#include "xla/layout_util.h"
++#include "xla/literal.h"
++#include "xla/primitive_util.h"
++#include "xla/shape.h"
++#include "xla/shape_util.h"
++#include "xla/stream_executor/cuda/cuda_compute_capability.h"
++#include "xla/stream_executor/device_description.h"
++#include "xla/xla_data.pb.h"
++
++namespace xla::gpu {
++namespace {
++
++using Op = FusedAttentionElementwiseOp;
++
++absl::Status Reject(absl::string_view why) {
++  return absl::InvalidArgumentError(absl::StrCat("not a fused attention: ", why));
++}
++
++bool IsBitcastLike(const HloInstruction* instr) {
++  return instr->opcode() == HloOpcode::kBitcast ||
++         (instr->opcode() == HloOpcode::kReshape &&
++          ShapeUtil::ReshapeIsBitcast(instr->operand(0)->shape(),
++                                      instr->shape()));
++}
++
++HloInstruction* SkipBitcasts(HloInstruction* instr) {
++  while (IsBitcastLike(instr)) {
++    instr = instr->mutable_operand(0);
++  }
++  return instr;
++}
++
++bool HasDefaultLayout(const Shape& shape) {
++  return shape.IsArray() && !shape.is_dynamic() &&
++         (!shape.has_layout() ||
++          LayoutUtil::IsMonotonicWithDim0Major(shape.layout()));
++}
++
++int64_t Rank(const HloInstruction* instr) {
++  return instr->shape().dimensions().size();
++}
++
++int64_t Dim(const HloInstruction* instr, int64_t i) {
++  return instr->shape().dimensions(i);
++}
++
++// The scalar constant behind `instr` (a constant, or a broadcast of a scalar
++// constant, through bitcasts), if any.
++const HloInstruction* ScalarConstant(HloInstruction* instr) {
++  instr = SkipBitcasts(instr);
++  if (instr->opcode() == HloOpcode::kBroadcast) {
++    instr = SkipBitcasts(instr->mutable_operand(0));
++  }
++  if (instr->opcode() == HloOpcode::kConstant &&
++      ShapeUtil::IsEffectiveScalar(instr->shape())) {
++    return instr;
++  }
++  return nullptr;
++}
++
++// The bits of a scalar floating-point constant, in its own element type.
++std::optional<uint64_t> ConstantBits(const HloInstruction* constant) {
++  const Literal& literal = constant->literal();
++  int bytes = primitive_util::ByteWidth(literal.shape().element_type());
++  if (!primitive_util::IsFloatingPointType(literal.shape().element_type()) ||
++      (bytes != 2 && bytes != 4)) {
++    return std::nullopt;
++  }
++  uint64_t bits = 0;
++  std::memcpy(&bits, literal.untyped_data(), bytes);
++  return bits;
++}
++
++std::optional<double> ConstantValue(const HloInstruction* constant) {
++  if (constant->opcode() != HloOpcode::kConstant ||
++      !ShapeUtil::IsEffectiveScalar(constant->shape())) {
++    return std::nullopt;
++  }
++  std::vector<int64_t> index(constant->shape().dimensions().size(), 0);
++  return constant->literal().GetAsDouble(index);
++}
++
++constexpr double kNegInf = -std::numeric_limits<double>::infinity();
++
++// The direction of `b DIR' a` equivalent to `a DIR b`.
++ComparisonDirection SwapOperands(ComparisonDirection dir) {
++  switch (dir) {
++    case ComparisonDirection::kLe:
++      return ComparisonDirection::kGe;
++    case ComparisonDirection::kGe:
++      return ComparisonDirection::kLe;
++    case ComparisonDirection::kLt:
++      return ComparisonDirection::kGt;
++    case ComparisonDirection::kGt:
++      return ComparisonDirection::kLt;
++    default:
++      return dir;
++  }
++}
++
++bool IsReduceOf(const HloInstruction* reduce, HloOpcode combiner) {
++  if (reduce->opcode() != HloOpcode::kReduce || reduce->operand_count() != 2) {
++    return false;
++  }
++  const HloInstruction* root = reduce->to_apply()->root_instruction();
++  return root->opcode() == combiner &&
++         root->operand(0)->opcode() == HloOpcode::kParameter &&
++         root->operand(1)->opcode() == HloOpcode::kParameter;
++}
++
++bool BroadcastsAllButLast(const HloInstruction* broadcast) {
++  if (broadcast->opcode() != HloOpcode::kBroadcast) return false;
++  int64_t rank = Rank(broadcast);
++  if (static_cast<int64_t>(broadcast->dimensions().size()) != rank - 1) {
++    return false;
++  }
++  for (int64_t i = 0; i < rank - 1; ++i) {
++    if (broadcast->dimensions(i) != i) return false;
++  }
++  return true;
++}
++
++// Checks a batched dot [b..., m, k] x rhs -> [b..., m, n] with leading batch
++// dimensions, the lhs contracting its last dimension and the rhs contracting
++// `rhs_contracting`.
++absl::Status CheckBatchedDot(const HloInstruction* dot,
++                             int64_t rhs_contracting) {
++  const DotDimensionNumbers& d = dot->dot_dimension_numbers();
++  int64_t rank = Rank(dot);
++  if (rank < 3 || Rank(dot->operand(0)) != rank ||
++      Rank(dot->operand(1)) != rank) {
++    return Reject("dot rank");
++  }
++  int64_t batch = rank - 2;
++  if (d.lhs_batch_dimensions_size() != batch ||
++      d.rhs_batch_dimensions_size() != batch) {
++    return Reject("dot batch dimensions");
++  }
++  for (int64_t i = 0; i < batch; ++i) {
++    if (d.lhs_batch_dimensions(i) != i || d.rhs_batch_dimensions(i) != i) {
++      return Reject("dot batch dimensions are not leading");
++    }
++  }
++  if (d.lhs_contracting_dimensions_size() != 1 ||
++      d.lhs_contracting_dimensions(0) != rank - 1 ||
++      d.rhs_contracting_dimensions_size() != 1 ||
++      d.rhs_contracting_dimensions(0) != rhs_contracting) {
++    return Reject("dot contracting dimensions");
++  }
++  PrecisionConfig::Algorithm algorithm = dot->precision_config().algorithm();
++  if (algorithm != PrecisionConfig::ALG_UNSET &&
++      algorithm != PrecisionConfig::ALG_DOT_F16_F16_F32 &&
++      algorithm != PrecisionConfig::ALG_DOT_BF16_BF16_F32) {
++    return Reject("dot algorithm other than 16-bit inputs, f32 accumulation");
++  }
++  for (const HloInstruction* operand : dot->operands()) {
++    if (!HasDefaultLayout(operand->shape())) {
++      return Reject("dot operand layout");
++    }
++  }
++  return absl::OkStatus();
++}
++
++// An integer index expression of an iota: value = index[axis] + offset.
++struct IndexExpr {
++  int64_t axis;
++  int64_t offset;
++};
++
++std::optional<IndexExpr> MatchIndexExpr(HloInstruction* instr) {
++  instr = SkipBitcasts(instr);
++  switch (instr->opcode()) {
++    case HloOpcode::kIota:
++      return IndexExpr{Cast<HloIotaInstruction>(instr)->iota_dimension(), 0};
++    case HloOpcode::kConvert:
++      if (!primitive_util::IsIntegralType(instr->shape().element_type()) ||
++          !primitive_util::IsIntegralType(
++              instr->operand(0)->shape().element_type())) {
++        return std::nullopt;
++      }
++      return MatchIndexExpr(instr->mutable_operand(0));
++    case HloOpcode::kBroadcast: {
++      if (ShapeUtil::IsEffectiveScalar(instr->operand(0)->shape())) {
++        return std::nullopt;
++      }
++      std::optional<IndexExpr> inner = MatchIndexExpr(instr->mutable_operand(0));
++      if (!inner.has_value()) return std::nullopt;
++      inner->axis = instr->dimensions(inner->axis);
++      return inner;
++    }
++    case HloOpcode::kAdd:
++    case HloOpcode::kSubtract: {
++      for (int i = 0; i < 2; ++i) {
++        const HloInstruction* c = ScalarConstant(instr->mutable_operand(1 - i));
++        if (c == nullptr) continue;
++        std::optional<IndexExpr> inner = MatchIndexExpr(instr->mutable_operand(i));
++        std::vector<int64_t> index(c->shape().dimensions().size(), 0);
++        std::optional<int64_t> v = c->literal().GetIntegralAsS64(index);
++        if (!inner.has_value() || !v.has_value()) return std::nullopt;
++        if (instr->opcode() == HloOpcode::kAdd) {
++          inner->offset += *v;
++        } else if (i == 0) {  // x - c
++          inner->offset -= *v;
++        } else {  // c - x: not an index expression of the supported form
++          return std::nullopt;
++        }
++        return inner;
++      }
++      return std::nullopt;
++    }
++    default:
++      return std::nullopt;
++  }
++}
++
++// Matches a predicate over [rows, cols] (axes row_axis, col_axis) of the
++// supported form and returns `shift` such that the predicate is
++// "col <= row + shift" (keep == true) or its negation (keep == false).
++struct RowColPredicate {
++  int64_t shift;
++  bool true_means_col_le_row_plus_shift;
++};
++
++std::optional<RowColPredicate> MatchRowColPredicate(HloInstruction* pred,
++                                                    int64_t row_axis,
++                                                    int64_t col_axis) {
++  pred = SkipBitcasts(pred);
++  if (pred->opcode() == HloOpcode::kNot) {
++    std::optional<RowColPredicate> inner =
++        MatchRowColPredicate(pred->mutable_operand(0), row_axis, col_axis);
++    if (!inner.has_value()) return std::nullopt;
++    inner->true_means_col_le_row_plus_shift =
++        !inner->true_means_col_le_row_plus_shift;
++    return inner;
++  }
++  if (pred->opcode() == HloOpcode::kBroadcast &&
++      !ShapeUtil::IsEffectiveScalar(pred->operand(0)->shape())) {
++    // A predicate of a lower rank broadcast along the other dimensions: map
++    // the row and column axes into the operand.
++    auto dims = pred->dimensions();
++    auto row = absl::c_find(dims, row_axis);
++    auto col = absl::c_find(dims, col_axis);
++    if (row == dims.end() || col == dims.end() || dims.size() != 2 ||
++        Rank(pred->operand(0)) != 2) {
++      return std::nullopt;
++    }
++    return MatchRowColPredicate(pred->mutable_operand(0), row - dims.begin(),
++                                col - dims.begin());
++  }
++  if (pred->opcode() != HloOpcode::kCompare) return std::nullopt;
++  std::optional<IndexExpr> a = MatchIndexExpr(pred->mutable_operand(0));
++  std::optional<IndexExpr> b = MatchIndexExpr(pred->mutable_operand(1));
++  if (!a.has_value() || !b.has_value()) return std::nullopt;
++  ComparisonDirection dir = pred->comparison_direction();
++  // Normalize to "col_expr DIR row_expr".
++  if (a->axis == row_axis && b->axis == col_axis) {
++    std::swap(a, b);
++    dir = SwapOperands(dir);
++  }
++  if (a->axis != col_axis || b->axis != row_axis) return std::nullopt;
++  // col + oa DIR row + ob  <=>  col DIR row + (ob - oa)
++  int64_t t = b->offset - a->offset;
++  switch (dir) {
++    case ComparisonDirection::kLe:
++      return RowColPredicate{t, true};
++    case ComparisonDirection::kLt:
++      return RowColPredicate{t - 1, true};
++    case ComparisonDirection::kGt:  // col > row + t == !(col <= row + t)
++      return RowColPredicate{t, false};
++    case ComparisonDirection::kGe:  // col >= row + t == !(col <= row + t - 1)
++      return RowColPredicate{t - 1, false};
++    default:
++      return std::nullopt;
++  }
++}
++
++std::optional<Op::Kind> BinaryKind(HloOpcode opcode) {
++  switch (opcode) {
++    case HloOpcode::kMultiply:
++      return Op::Kind::kMultiply;
++    case HloOpcode::kDivide:
++      return Op::Kind::kDivide;
++    case HloOpcode::kAdd:
++      return Op::Kind::kAdd;
++    case HloOpcode::kSubtract:
++      return Op::Kind::kSubtract;
++    default:
++      return std::nullopt;
++  }
++}
++
++bool IsSupportedFloat(PrimitiveType t) {
++  return t == F16 || t == BF16 || t == F32;
++}
++
++// Walks from `instr` towards its sources through bitcasts and supported
++// elementwise ops (with scalar constants), appending the ops in reverse order.
++// Stops at `stop` (when given) or at the first instruction that is neither.
++// `allow_convert`: converts between supported float types are ops of the
++// chain (the score chain); otherwise they end the walk (the query chain).
++HloInstruction* WalkElementwiseChain(HloInstruction* instr,
++                                     const HloInstruction* stop,
++                                     bool allow_convert,
++                                     std::vector<Op>& reversed_ops) {
++  while (true) {
++    instr = SkipBitcasts(instr);
++    if (instr == stop) return instr;
++    PrimitiveType t = instr->shape().element_type();
++    if (!IsSupportedFloat(t) || !HasDefaultLayout(instr->shape())) {
++      return instr;
++    }
++    if (allow_convert && instr->opcode() == HloOpcode::kConvert &&
++        IsSupportedFloat(instr->operand(0)->shape().element_type())) {
++      reversed_ops.push_back(Op{Op::Kind::kConvert, t});
++      instr = instr->mutable_operand(0);
++      continue;
++    }
++    if (instr->opcode() == HloOpcode::kTanh) {
++      reversed_ops.push_back(Op{Op::Kind::kTanh, t});
++      instr = instr->mutable_operand(0);
++      continue;
++    }
++    std::optional<Op::Kind> kind = BinaryKind(instr->opcode());
++    HloInstruction* next = nullptr;
++    if (kind.has_value()) {
++      for (int i = 0; i < 2 && next == nullptr; ++i) {
++        const HloInstruction* c = ScalarConstant(instr->mutable_operand(i));
++        if (c == nullptr || c->shape().element_type() != t) continue;
++        std::optional<uint64_t> bits = ConstantBits(c);
++        if (!bits.has_value()) break;
++        reversed_ops.push_back(Op{*kind, t, *bits, /*constant_is_lhs=*/i == 0});
++        next = instr->mutable_operand(1 - i);
++      }
++    }
++    if (next == nullptr) return instr;
++    instr = next;
++  }
++}
++
++// The source of a K or V operand of the dots: through bitcasts and at most one
++// broadcast that repeats each KV head for its query heads (inserted right
++// before the [kv_len, head_dim] dimensions). Sets `group`.
++absl::StatusOr<HloInstruction*> KvSource(HloInstruction* operand,
++                                         int64_t& group) {
++  HloInstruction* instr = SkipBitcasts(operand);
++  group = 1;
++  if (instr->opcode() == HloOpcode::kBroadcast) {
++    int64_t rank = Rank(instr);
++    if (rank < 3 || !HasDefaultLayout(instr->shape()) ||
++        static_cast<int64_t>(instr->dimensions().size()) != rank - 1) {
++      return Reject("K/V broadcast");
++    }
++    int64_t inserted = rank - 3;
++    for (int64_t i = 0, j = 0; i < rank; ++i) {
++      if (i == inserted) continue;
++      if (instr->dimensions(j++) != i) {
++        return Reject("K/V broadcast is not a repeat of KV heads");
++      }
++    }
++    group = Dim(instr, inserted);
++    instr = SkipBitcasts(instr->mutable_operand(0));
++  }
++  if (!HasDefaultLayout(instr->shape())) return Reject("K/V layout");
++  return instr;
++}
++
++}  // namespace
++
++std::string FusedAttentionSpec::ToString() const {
++  return absl::StrFormat(
++      "type=%s batch_heads=%d group=%d q_len=%d kv_len=%d head_dim=%d "
++      "q_ops=%d score_ops=%d mask=%s",
++      primitive_util::LowercasePrimitiveTypeName(type), batch_heads, group,
++      q_len, kv_len, head_dim, q_ops.size(), score_ops.size(),
++      mask.has_value() ? absl::StrCat("col<=row+", mask->shift) : "none");
++}
++
++absl::StatusOr<FusedAttentionMatch> MatchFusedAttention(HloInstruction* dot) {
++  if (dot->opcode() != HloOpcode::kDot) return Reject("root is not a dot");
++  FusedAttentionMatch match;
++  FusedAttentionSpec& spec = match.spec;
++  spec.type = dot->shape().element_type();
++  if (spec.type != F16 && spec.type != BF16) {
++    return Reject("output type is not f16 or bf16");
++  }
++  if (!HasDefaultLayout(dot->shape())) return Reject("output layout");
++  int64_t rank = Rank(dot);
++  // Second dot: probabilities [b..., q, kv] x V [b..., kv, d] -> [b..., q, d].
++  ABSL_RETURN_IF_ERROR(CheckBatchedDot(dot, /*rhs_contracting=*/rank - 2));
++  spec.batch_heads = 1;
++  for (int64_t i = 0; i < rank - 2; ++i) spec.batch_heads *= Dim(dot, i);
++  spec.q_len = Dim(dot, rank - 2);
++  spec.head_dim = Dim(dot, rank - 1);
++  spec.kv_len = Dim(dot->operand(0), rank - 1);
++  for (const HloInstruction* operand : dot->operands()) {
++    if (operand->shape().element_type() != spec.type) {
++      return Reject("second dot operand type");
++    }
++  }
++
++  // Probabilities: convert(divide(e, broadcast(reduce-add(e)))) to `type`.
++  HloInstruction* p = SkipBitcasts(dot->mutable_operand(0));
++  if (p->opcode() != HloOpcode::kConvert ||
++      p->operand(0)->shape().element_type() != F32) {
++    return Reject("probabilities are not converted from f32");
++  }
++  HloInstruction* div = SkipBitcasts(p->mutable_operand(0));
++  if (div->opcode() != HloOpcode::kDivide) return Reject("no softmax divide");
++  HloInstruction* e = SkipBitcasts(div->mutable_operand(0));
++  HloInstruction* sum_b = SkipBitcasts(div->mutable_operand(1));
++  if (!BroadcastsAllButLast(sum_b)) return Reject("softmax sum broadcast");
++  HloInstruction* sum = SkipBitcasts(sum_b->mutable_operand(0));
++  if (!IsReduceOf(sum, HloOpcode::kAdd) ||
++      sum->dimensions().size() != 1 ||
++      sum->dimensions(0) != Rank(sum->operand(0)) - 1 ||
++      SkipBitcasts(sum->mutable_operand(0)) != e ||
++      ConstantValue(sum->operand(1)) != std::optional<double>(0.0)) {
++    return Reject("softmax sum");
++  }
++  if (e->opcode() != HloOpcode::kExp || e->shape().element_type() != F32) {
++    return Reject("softmax exp");
++  }
++  HloInstruction* sub = SkipBitcasts(e->mutable_operand(0));
++  if (sub->opcode() != HloOpcode::kSubtract) return Reject("softmax subtract");
++  HloInstruction* x = SkipBitcasts(sub->mutable_operand(0));
++  HloInstruction* max_b = SkipBitcasts(sub->mutable_operand(1));
++  if (!BroadcastsAllButLast(max_b)) return Reject("softmax max broadcast");
++  HloInstruction* max = SkipBitcasts(max_b->mutable_operand(0));
++  std::optional<double> max_init =
++      IsReduceOf(max, HloOpcode::kMaximum) ? ConstantValue(max->operand(1))
++                                           : std::nullopt;
++  if (!max_init.has_value() || *max_init != kNegInf ||
++      max->dimensions().size() != 1 ||
++      max->dimensions(0) != Rank(max->operand(0)) - 1 ||
++      SkipBitcasts(max->mutable_operand(0)) != x) {
++    return Reject("softmax max");
++  }
++  if (x->shape().element_type() != F32 ||
++      x->shape().dimensions().back() != spec.kv_len) {
++    return Reject("softmax input");
++  }
++
++  // Optional mask: select(pred(row, col), scores, c) or select(pred, c, scores).
++  HloInstruction* scores = x;
++  if (x->opcode() == HloOpcode::kSelect) {
++    int value_operand = -1;
++    for (int i = 1; i <= 2; ++i) {
++      if (ScalarConstant(x->mutable_operand(i)) != nullptr) value_operand = i;
++    }
++    if (value_operand < 0) return Reject("select without a constant");
++    int64_t r = Rank(x);
++    std::optional<RowColPredicate> pred =
++        MatchRowColPredicate(x->mutable_operand(0), r - 2, r - 1);
++    if (!pred.has_value()) return Reject("mask is not a row/column predicate");
++    // The scores are kept where the select picks them.
++    bool keep_when_true = value_operand == 2;
++    if (keep_when_true != pred->true_means_col_le_row_plus_shift) {
++      return Reject("mask keeps col > row + shift");
++    }
++    const HloInstruction* c = ScalarConstant(x->mutable_operand(value_operand));
++    std::optional<uint64_t> bits = ConstantBits(c);
++    std::optional<double> value = ConstantValue(c);
++    if (!bits.has_value() || !value.has_value() ||
++        c->shape().element_type() != F32) {
++      return Reject("mask value");
++    }
++    spec.mask = FusedAttentionMask{pred->shift, F32, *bits, *value == kNegInf};
++    scores = SkipBitcasts(x->mutable_operand(3 - value_operand));
++  }
++
++  // Score chain down to the first dot.
++  std::vector<Op> reversed;
++  HloInstruction* dot1 = nullptr;
++  {
++    HloInstruction* cur = scores;
++    // Find the first dot below the chain.
++    std::vector<Op> ops;
++    HloInstruction* end =
++        WalkElementwiseChain(cur, /*stop=*/nullptr, /*allow_convert=*/true, ops);
++    if (end->opcode() != HloOpcode::kDot) {
++      return Reject("score chain does not end at a dot");
++    }
++    dot1 = end;
++    reversed = std::move(ops);
++  }
++  spec.score_ops.assign(reversed.rbegin(), reversed.rend());
++  // The chain must end in f32 (the softmax's type).
++  PrimitiveType chain_type = dot1->shape().element_type();
++  for (const Op& op : spec.score_ops) chain_type = op.type;
++  if (chain_type != F32) return Reject("scores do not reach the softmax as f32");
++  spec.score_type = dot1->shape().element_type();
++  if (spec.score_type != spec.type && spec.score_type != F32) {
++    return Reject("first dot type");
++  }
++
++  // First dot: q [b..., q, d] x K [b..., kv, d] -> [b..., q, kv].
++  ABSL_RETURN_IF_ERROR(CheckBatchedDot(dot1, /*rhs_contracting=*/rank - 1));
++  for (int64_t i = 0; i < rank - 2; ++i) {
++    if (Dim(dot1, i) != Dim(dot, i)) return Reject("batch dimensions differ");
++  }
++  if (Dim(dot1, rank - 2) != spec.q_len || Dim(dot1, rank - 1) != spec.kv_len ||
++      Dim(dot1->operand(0), rank - 1) != spec.head_dim ||
++      Dim(dot->operand(1), rank - 2) != spec.kv_len) {
++    return Reject("dot shapes do not chain");
++  }
++  for (const HloInstruction* operand : dot1->operands()) {
++    if (operand->shape().element_type() != spec.type) {
++      return Reject("first dot operand type");
++    }
++  }
++
++  // Query chain and sources.
++  std::vector<Op> q_reversed;
++  match.q = WalkElementwiseChain(dot1->mutable_operand(0), /*stop=*/nullptr,
++                                 /*allow_convert=*/false, q_reversed);
++  spec.q_ops.assign(q_reversed.rbegin(), q_reversed.rend());
++  for (const Op& op : spec.q_ops) {
++    if (op.type != spec.type) return Reject("query op type");
++  }
++  if (match.q->shape().element_type() != spec.type ||
++      !HasDefaultLayout(match.q->shape()) ||
++      ShapeUtil::ElementsIn(match.q->shape()) !=
++          spec.batch_heads * spec.q_len * spec.head_dim) {
++    return Reject("query source");
++  }
++  int64_t k_group = 1, v_group = 1;
++  ABSL_ASSIGN_OR_RETURN(match.k, KvSource(dot1->mutable_operand(1), k_group));
++  ABSL_ASSIGN_OR_RETURN(match.v, KvSource(dot->mutable_operand(1), v_group));
++  if (k_group != v_group || spec.batch_heads % k_group != 0) {
++    return Reject("K and V group sizes");
++  }
++  spec.group = k_group;
++  int64_t kv_elements = spec.batch_heads / spec.group * spec.kv_len *
++                        spec.head_dim;
++  for (const HloInstruction* src : {match.k, match.v}) {
++    if (src->shape().element_type() != spec.type ||
++        ShapeUtil::ElementsIn(src->shape()) != kv_elements) {
++      return Reject("K/V source");
++    }
++  }
++  if (match.q == match.k || match.q == match.v || match.k == match.v) {
++    return Reject("q, k and v are not distinct");
++  }
++
++  // Collect the pattern: every instruction between the sources and the root.
++  // Instructions that depend on no source (constants, iotas and what is
++  // computed from them) are cloned into the fusion; every other instruction
++  // must have all its users inside the pattern.
++  match.root = dot;
++  absl::flat_hash_set<HloInstruction*> sources = {match.q, match.k, match.v};
++  absl::flat_hash_map<HloInstruction*, bool> depends_on_source;
++  std::vector<HloInstruction*> post_order;
++  std::function<bool(HloInstruction*)> visit =
++      [&](HloInstruction* instr) -> bool {
++    if (sources.contains(instr)) return true;
++    auto it = depends_on_source.find(instr);
++    if (it != depends_on_source.end()) return it->second;
++    if (instr->opcode() == HloOpcode::kParameter) {
++      depends_on_source[instr] = true;  // an unexpected input: rejected below
++      post_order.push_back(instr);
++      return true;
++    }
++    bool depends = false;
++    for (HloInstruction* operand : instr->mutable_operands()) {
++      depends |= visit(operand);
++    }
++    depends_on_source[instr] = depends;
++    post_order.push_back(instr);
++    return depends;
++  };
++  visit(dot);
++  absl::flat_hash_set<HloInstruction*> in_pattern(post_order.begin(),
++                                                  post_order.end());
++  for (HloInstruction* instr : post_order) {
++    if (instr->opcode() == HloOpcode::kParameter) {
++      return Reject("an input other than q, k and v");
++    }
++    if (instr->HasSideEffect()) return Reject("side effect");
++    if (instr == dot || !depends_on_source[instr]) continue;
++    for (const HloInstruction* user : instr->users()) {
++      if (!in_pattern.contains(user)) {
++        return Reject(absl::StrCat(instr->name(), " has a user outside"));
++      }
++    }
++  }
++  match.instructions = std::move(post_order);
++  return match;
++}
++
++int64_t FusedAttentionBlockKv(int64_t head_dim_padded) { return 64; }
++
++namespace {
++
++int64_t PowerOfTwoAtLeast(int64_t n) {
++  int64_t p = 1;
++  while (p < n) p *= 2;
++  return p;
++}
++
++}  // namespace
++
++int64_t FusedAttentionNumPrograms(const FusedAttentionSpec& spec,
++                                  const FusedAttentionTiling& tiling) {
++  return spec.batch_heads *
++         ((spec.q_len + tiling.block_q - 1) / tiling.block_q);
++}
++
++int64_t FusedAttentionSharedMemoryBytes(const FusedAttentionSpec& spec,
++                                        const FusedAttentionTiling& tiling) {
++  int64_t b = primitive_util::ByteWidth(spec.type);
++  // K and V tiles per pipeline stage, the q tile, and the probability tile
++  // converted for the second dot.
++  return tiling.num_stages * 2 * tiling.block_kv * tiling.head_dim_padded * b +
++         tiling.block_q * tiling.head_dim_padded * b +
++         tiling.block_q * tiling.block_kv * b;
++}
++
++absl::StatusOr<FusedAttentionTiling> FusedAttentionTilingFromConfig(
++    const FusedAttentionSpec& spec, int64_t block_q, int64_t num_warps,
++    int64_t num_stages) {
++  FusedAttentionTiling t;
++  t.head_dim_padded = std::max<int64_t>(16, PowerOfTwoAtLeast(spec.head_dim));
++  t.block_kv = FusedAttentionBlockKv(t.head_dim_padded);
++  t.block_q = block_q;
++  t.num_warps = num_warps;
++  t.num_stages = num_stages;
++  if (t.head_dim_padded > 128 || block_q < 16 ||
++      block_q != PowerOfTwoAtLeast(block_q) || num_warps < 1 ||
++      num_stages < 1) {
++    return absl::InvalidArgumentError("invalid fused attention tiling");
++  }
++  return t;
++}
++
++absl::StatusOr<FusedAttentionTiling> ChooseFusedAttentionTiling(
++    const FusedAttentionSpec& spec, const se::DeviceDescription& device) {
++  const se::CudaComputeCapability* cc =
++      device.gpu_compute_capability().cuda_compute_capability();
++  if (cc == nullptr || !cc->IsAtLeastAmpere()) {
++    return absl::FailedPreconditionError(
++        "fused attention needs CUDA compute capability >= 8.0");
++  }
++  // Above 128 the kernel's accumulator and query tile exceed what a 4-warp
++  // program holds in registers without spilling; measured slower than the
++  // unfused program on the A100 (v2 run, rounds/r01/inspect/experiments/
++  // x1c_sweep: best 0.86x at head size 192).
++  if (spec.head_dim > 128) {
++    return absl::FailedPreconditionError("head size above 128");
++  }
++  // Prefill-like attention only: with few query rows a program holds mostly
++  // padding rows, and without splitting the key sequence (not implemented)
++  // short-query attention has too few programs to fill the device.
++  if (spec.q_len < 64) {
++    return absl::FailedPreconditionError("fewer than 64 query rows");
++  }
++  FusedAttentionTiling t;
++  t.head_dim_padded = std::max<int64_t>(16, PowerOfTwoAtLeast(spec.head_dim));
++  t.block_kv = FusedAttentionBlockKv(t.head_dim_padded);
++  // 128 query rows x 64 key rows, 4 warps (x1b_template, x1d_sweep: 8 warps
++  // and 128-row key tiles measured slower); 3 pipeline stages up to head size
++  // 64, 2 at 128 (shared memory).
++  t.block_q = 128;
++  t.num_warps = 4;
++  t.num_stages = t.head_dim_padded <= 64 ? 3 : 2;
++  t.block_q = std::min(t.block_q, PowerOfTwoAtLeast(spec.q_len));
++  while (t.num_stages > 1 && FusedAttentionSharedMemoryBytes(spec, t) >
++                                 device.shared_memory_per_block_optin()) {
++    --t.num_stages;
++  }
++  if (FusedAttentionSharedMemoryBytes(spec, t) >
++      device.shared_memory_per_block_optin()) {
++    return absl::FailedPreconditionError("tiles exceed shared memory");
++  }
++  if (FusedAttentionNumPrograms(spec, t) < device.core_count()) {
++    return absl::FailedPreconditionError("too few programs for the device");
++  }
++  return t;
++}
++
++namespace {
++
++// Writes the kernel's Triton IR. Names are unique SSA values; tile types are
++// spelled out in full.
++class IrWriter {
++ public:
++  std::string Name(absl::string_view prefix) {
++    // The "w_" prefix keeps generated names apart from the fixed ones.
++    return absl::StrCat("%w_", prefix, counter_++);
++  }
++  void Line(absl::string_view text) { absl::StrAppend(&ir_, "    ", text, "\n"); }
++  std::string ir_;
++
++ private:
++  int counter_ = 0;
++};
++
++std::string TypeName(PrimitiveType t) {
++  switch (t) {
++    case F16:
++      return "f16";
++    case BF16:
++      return "bf16";
++    case F32:
++      return "f32";
++    default:
++      return "invalid";
++  }
++}
++
++std::string Tensor(absl::Span<const int64_t> dims, absl::string_view element) {
++  return absl::StrCat("tensor<", absl::StrJoin(dims, "x"), "x", element, ">");
++}
++
++std::string HexBits(uint64_t bits, PrimitiveType t) {
++  return t == F32 ? absl::StrFormat("0x%08X", bits)
++                  : absl::StrFormat("0x%04X", bits);
++}
++
++// Applies `ops` to the 2-D tile `value` of element type `type` and shape
++// `dims`; 16-bit ops are computed in f32 and rounded to their type, as XLA's
++// elementwise code does. Returns the result and updates `type`.
++std::string ApplyOps(IrWriter& w, absl::Span<const FusedAttentionElementwiseOp> ops,
++                     std::string value, PrimitiveType& type,
++                     absl::Span<const int64_t> dims) {
++  std::string f32_tile = Tensor(dims, "f32");
++  auto to_f32 = [&](const std::string& v, PrimitiveType t) -> std::string {
++    if (t == F32) return v;
++    std::string r = w.Name("ext");
++    w.Line(absl::StrCat(r, " = arith.extf ", v, " : ", Tensor(dims, TypeName(t)),
++                        " to ", f32_tile));
++    return r;
++  };
++  auto from_f32 = [&](const std::string& v, PrimitiveType t) -> std::string {
++    if (t == F32) return v;
++    std::string r = w.Name("trunc");
++    w.Line(absl::StrCat(r, " = arith.truncf ", v, " : ", f32_tile, " to ",
++                        Tensor(dims, TypeName(t))));
++    return r;
++  };
++  for (const FusedAttentionElementwiseOp& op : ops) {
++    std::string x = to_f32(value, type);
++    std::string y;
++    switch (op.kind) {
++      case Op::Kind::kConvert:
++        y = x;
++        break;
++      case Op::Kind::kTanh: {
++        y = w.Name("tanh");
++        if (op.type == F32) {
++          w.Line(absl::StrCat(
++              y, " = tt.extern_elementwise ", x,
++              " {libname = \"\", libpath = \"\", pure = true, symbol = "
++              "\"__nv_tanhf\"} : (",
++              f32_tile, ") -> ", f32_tile));
++        } else {
++          // A 16-bit tanh: the hardware approximation (MUFU.TANH, compute
++          // capability >= 7.5; max relative error 2^-10.987, about one
++          // rounding step of the result type), as FlashAttention applies
++          // softcap; the result is rounded to the op's type below.
++          w.Line(absl::StrCat(
++              y, " = tt.elementwise_inline_asm \"tanh.approx.f32 $0, $1;\" "
++              "{constraints = \"=f,f\", packed_element = 1 : i32, pure = true} ",
++              x, " : ", f32_tile, " -> ", f32_tile));
++        }
++        break;
++      }
++      default: {
++        // The constant in its own type, widened exactly to f32.
++        std::string c = w.Name("c");
++        w.Line(absl::StrCat(c, " = arith.constant dense<",
++                            HexBits(op.constant_bits, op.type), "> : ",
++                            Tensor(dims, TypeName(op.type))));
++        std::string cf = to_f32(c, op.type);
++        const char* mnemonic = op.kind == Op::Kind::kMultiply ? "arith.mulf"
++                               : op.kind == Op::Kind::kDivide ? "arith.divf"
++                               : op.kind == Op::Kind::kAdd    ? "arith.addf"
++                                                              : "arith.subf";
++        y = w.Name("e");
++        const std::string& lhs = op.constant_is_lhs ? cf : x;
++        const std::string& rhs = op.constant_is_lhs ? x : cf;
++        w.Line(absl::StrCat(y, " = ", mnemonic, " ", lhs, ", ", rhs, " : ",
++                            f32_tile));
++        break;
++      }
++    }
++    value = from_f32(y, op.type);
++    type = op.type;
++  }
++  return value;
++}
++
++}  // namespace
++
++std::string FusedAttentionTritonIr(const FusedAttentionSpec& spec,
++                                   const FusedAttentionTiling& tiling,
++                                   absl::string_view fn_name) {
++  const int64_t BM = tiling.block_q, BN = tiling.block_kv,
++                Dp = tiling.head_dim_padded;
++  const int64_t D = spec.head_dim, Sq = spec.q_len, Sk = spec.kv_len;
++  const int64_t NM = (Sq + BM - 1) / BM, NK = (Sk + BN - 1) / BN;
++  const std::string T = TypeName(spec.type);
++  const std::string ptr = absl::StrCat("!tt.ptr<", T, ">");
++  auto tens = [](std::initializer_list<int64_t> dims, absl::string_view e) {
++    return Tensor(std::vector<int64_t>(dims), e);
++  };
++  auto ptrs = [&](std::initializer_list<int64_t> dims) {
++    return tens(dims, ptr);
++  };
++  IrWriter w;
++  std::string out = "module {\n";
++  absl::StrAppend(&out, "  tt.func public @", fn_name, "(%q: ", ptr,
++                  " {tt.divisibility = 16 : i32}, %k: ", ptr,
++                  " {tt.divisibility = 16 : i32}, %v: ", ptr,
++                  " {tt.divisibility = 16 : i32}, %o: ", ptr,
++                  " {tt.divisibility = 16 : i32}) attributes {noinline = false} {\n");
++  // Program -> (batch-head bh, query tile i); KV row block bh / group.
++  w.Line("%pid = tt.get_program_id x : i32");
++  w.Line(absl::StrCat("%cNM = arith.constant ", NM, " : i32"));
++  w.Line("%i = arith.remsi %pid, %cNM : i32");
++  w.Line("%bh = arith.divsi %pid, %cNM : i32");
++  w.Line(absl::StrCat("%cG = arith.constant ", spec.group, " : i32"));
++  w.Line("%bk = arith.divsi %bh, %cG : i32");
++  w.Line("%bh64 = arith.extsi %bh : i32 to i64");
++  w.Line("%bk64 = arith.extsi %bk : i32 to i64");
++  w.Line(absl::StrCat("%cSqD = arith.constant ", Sq * D, " : i64"));
++  w.Line(absl::StrCat("%cSkD = arith.constant ", Sk * D, " : i64"));
++  w.Line("%qoff = arith.muli %bh64, %cSqD : i64");
++  w.Line("%koff = arith.muli %bk64, %cSkD : i64");
++  w.Line(absl::StrCat("%qb = tt.addptr %q, %qoff : ", ptr, ", i64"));
++  w.Line(absl::StrCat("%ob = tt.addptr %o, %qoff : ", ptr, ", i64"));
++  w.Line(absl::StrCat("%kb = tt.addptr %k, %koff : ", ptr, ", i64"));
++  w.Line(absl::StrCat("%vb = tt.addptr %v, %koff : ", ptr, ", i64"));
++  // Index ranges and the [BM, Dp] offsets and mask of q and o.
++  w.Line(absl::StrCat("%rm = tt.make_range {end = ", BM, " : i32, start = 0 : i32} : ", tens({BM}, "i32")));
++  w.Line(absl::StrCat("%rn = tt.make_range {end = ", BN, " : i32, start = 0 : i32} : ", tens({BN}, "i32")));
++  w.Line(absl::StrCat("%rd = tt.make_range {end = ", Dp, " : i32, start = 0 : i32} : ", tens({Dp}, "i32")));
++  w.Line(absl::StrCat("%cBM = arith.constant ", BM, " : i32"));
++  w.Line("%m0 = arith.muli %i, %cBM : i32");
++  w.Line(absl::StrCat("%m0s = tt.splat %m0 : i32 -> ", tens({BM}, "i32")));
++  w.Line(absl::StrCat("%om = arith.addi %m0s, %rm : ", tens({BM}, "i32")));
++  w.Line(absl::StrCat("%ome = tt.expand_dims %om {axis = 1 : i32} : ", tens({BM}, "i32"), " -> ", tens({BM, 1}, "i32")));
++  w.Line(absl::StrCat("%cD_m = arith.constant dense<", D, "> : ", tens({BM, 1}, "i32")));
++  w.Line(absl::StrCat("%omD = arith.muli %ome, %cD_m : ", tens({BM, 1}, "i32")));
++  w.Line(absl::StrCat("%omDb = tt.broadcast %omD : ", tens({BM, 1}, "i32"), " -> ", tens({BM, Dp}, "i32")));
++  w.Line(absl::StrCat("%rde0 = tt.expand_dims %rd {axis = 0 : i32} : ", tens({Dp}, "i32"), " -> ", tens({1, Dp}, "i32")));
++  w.Line(absl::StrCat("%rdb_m = tt.broadcast %rde0 : ", tens({1, Dp}, "i32"), " -> ", tens({BM, Dp}, "i32")));
++  w.Line(absl::StrCat("%qo_off = arith.addi %omDb, %rdb_m : ", tens({BM, Dp}, "i32")));
++  w.Line(absl::StrCat("%cSq_m = arith.constant dense<", Sq, "> : ", tens({BM, 1}, "i32")));
++  w.Line(absl::StrCat("%mrow = arith.cmpi slt, %ome, %cSq_m : ", tens({BM, 1}, "i32")));
++  w.Line(absl::StrCat("%mrowb = tt.broadcast %mrow : ", tens({BM, 1}, "i1"), " -> ", tens({BM, Dp}, "i1")));
++  w.Line(absl::StrCat("%cD_d = arith.constant dense<", D, "> : ", tens({1, Dp}, "i32")));
++  w.Line(absl::StrCat("%mcol = arith.cmpi slt, %rde0, %cD_d : ", tens({1, Dp}, "i32")));
++  w.Line(absl::StrCat("%mcolb_m = tt.broadcast %mcol : ", tens({1, Dp}, "i1"), " -> ", tens({BM, Dp}, "i1")));
++  w.Line(absl::StrCat("%qmask = arith.andi %mrowb, %mcolb_m : ", tens({BM, Dp}, "i1")));
++  w.Line(absl::StrCat("%qbs = tt.splat %qb : ", ptr, " -> ", ptrs({BM, Dp})));
++  w.Line(absl::StrCat("%qp = tt.addptr %qbs, %qo_off : ", ptrs({BM, Dp}), ", ", tens({BM, Dp}, "i32")));
++  w.Line(absl::StrCat("%zq = arith.constant dense<0.000000e+00> : ", tens({BM, Dp}, T)));
++  w.Line(absl::StrCat("%q0 = tt.load %qp, %qmask, %zq : ", ptrs({BM, Dp})));
++  PrimitiveType q_type = spec.type;
++  std::string q_tile = ApplyOps(w, spec.q_ops, "%q0", q_type, {BM, Dp});
++  // K^T [Dp, BN] and V [BN, Dp] offsets.
++  w.Line(absl::StrCat("%rde1 = tt.expand_dims %rd {axis = 1 : i32} : ", tens({Dp}, "i32"), " -> ", tens({Dp, 1}, "i32")));
++  w.Line(absl::StrCat("%rdb_k = tt.broadcast %rde1 : ", tens({Dp, 1}, "i32"), " -> ", tens({Dp, BN}, "i32")));
++  w.Line(absl::StrCat("%cD_k1 = arith.constant dense<", D, "> : ", tens({Dp, 1}, "i32")));
++  w.Line(absl::StrCat("%mcol_k = arith.cmpi slt, %rde1, %cD_k1 : ", tens({Dp, 1}, "i32")));
++  w.Line(absl::StrCat("%mcolb_k = tt.broadcast %mcol_k : ", tens({Dp, 1}, "i1"), " -> ", tens({Dp, BN}, "i1")));
++  w.Line(absl::StrCat("%rne0 = tt.expand_dims %rn {axis = 0 : i32} : ", tens({BN}, "i32"), " -> ", tens({1, BN}, "i32")));
++  w.Line(absl::StrCat("%rne1 = tt.expand_dims %rn {axis = 1 : i32} : ", tens({BN}, "i32"), " -> ", tens({BN, 1}, "i32")));
++  w.Line(absl::StrCat("%rdb_v = tt.broadcast %rde0 : ", tens({1, Dp}, "i32"), " -> ", tens({BN, Dp}, "i32")));
++  w.Line(absl::StrCat("%mcolb_v = tt.broadcast %mcol : ", tens({1, Dp}, "i1"), " -> ", tens({BN, Dp}, "i1")));
++  w.Line(absl::StrCat("%kbs = tt.splat %kb : ", ptr, " -> ", ptrs({Dp, BN})));
++  w.Line(absl::StrCat("%vbs = tt.splat %vb : ", ptr, " -> ", ptrs({BN, Dp})));
++  w.Line(absl::StrCat("%zk = arith.constant dense<0.000000e+00> : ", tens({Dp, BN}, T)));
++  w.Line(absl::StrCat("%zv = arith.constant dense<0.000000e+00> : ", tens({BN, Dp}, T)));
++  w.Line(absl::StrCat("%cD_n0 = arith.constant dense<", D, "> : ", tens({1, BN}, "i32")));
++  w.Line(absl::StrCat("%cD_n1 = arith.constant dense<", D, "> : ", tens({BN, 1}, "i32")));
++  w.Line(absl::StrCat("%cSk_n0 = arith.constant dense<", Sk, "> : ", tens({1, BN}, "i32")));
++  w.Line(absl::StrCat("%cSk_n1 = arith.constant dense<", Sk, "> : ", tens({BN, 1}, "i32")));
++  w.Line(absl::StrCat("%cSk_mn = arith.constant dense<", Sk, "> : ", tens({BM, BN}, "i32")));
++  w.Line(absl::StrCat("%ninf = arith.constant dense<0xFF800000> : ", tens({BM, BN}, "f32")));
++  w.Line(absl::StrCat("%zs = arith.constant dense<0.000000e+00> : ", tens({BM, BN}, "f32")));
++  w.Line(absl::StrCat("%ninf_m = arith.constant dense<0xFF800000> : ", tens({BM}, "f32")));
++  w.Line(absl::StrCat("%zero_m = arith.constant dense<0.000000e+00> : ", tens({BM}, "f32")));
++  w.Line(absl::StrCat("%acc0 = arith.constant dense<0.000000e+00> : ", tens({BM, Dp}, "f32")));
++  if (spec.mask.has_value()) {
++    w.Line(absl::StrCat("%csh = arith.constant dense<", spec.mask->shift, "> : ", tens({BM, 1}, "i32")));
++    w.Line(absl::StrCat("%rlim = arith.addi %ome, %csh : ", tens({BM, 1}, "i32")));
++    w.Line(absl::StrCat("%rlimb = tt.broadcast %rlim : ", tens({BM, 1}, "i32"), " -> ", tens({BM, BN}, "i32")));
++    w.Line(absl::StrCat("%cmv = arith.constant dense<", HexBits(spec.mask->masked_value_bits, F32), "> : ", tens({BM, BN}, "f32")));
++  }
++  // Loop bound: all key tiles, or, when masked entries are -inf, the tiles up
++  // to the last kept column of the program's last row.
++  w.Line(absl::StrCat("%cNK = arith.constant ", NK, " : i32"));
++  w.Line("%c0 = arith.constant 0 : i32");
++  w.Line("%c1 = arith.constant 1 : i32");
++  if (spec.mask.has_value() && spec.mask->masked_value_is_neg_inf) {
++    w.Line(absl::StrCat("%cBN = arith.constant ", BN, " : i32"));
++    w.Line("%ip1 = arith.addi %i, %c1 : i32");
++    w.Line("%rowend = arith.muli %ip1, %cBM : i32");
++    // kept columns of the last row: 0 .. rowend - 1 + shift, i.e. a count of
++    // rowend + shift
++    w.Line(absl::StrCat("%cshift = arith.constant ", spec.mask->shift, " : i32"));
++    w.Line("%ncols0 = arith.addi %rowend, %cshift : i32");
++    w.Line("%ncols = arith.maxsi %ncols0, %c0 : i32");
++    w.Line(absl::StrCat("%cBNm1 = arith.constant ", BN - 1, " : i32"));
++    w.Line("%ncolsr = arith.addi %ncols, %cBNm1 : i32");
++    w.Line("%nend0 = arith.divsi %ncolsr, %cBN : i32");
++    w.Line("%nend = arith.minsi %nend0, %cNK : i32");
++  } else {
++    w.Line("%nend = arith.addi %cNK, %c0 : i32");
++  }
++  w.Line(absl::StrCat("%res:3 = scf.for %j = %c0 to %nend step %c1 iter_args(%acc = %acc0, %m = %ninf_m, %l = %zero_m) -> (",
++                      tens({BM, Dp}, "f32"), ", ", tens({BM}, "f32"), ", ", tens({BM}, "f32"), ")  : i32 {"));
++  w.Line(absl::StrCat("%cBNj = arith.constant ", BN, " : i32"));
++  w.Line("%n0 = arith.muli %j, %cBNj : i32");
++  w.Line(absl::StrCat("%n0s0 = tt.splat %n0 : i32 -> ", tens({1, BN}, "i32")));
++  w.Line(absl::StrCat("%cols0 = arith.addi %n0s0, %rne0 : ", tens({1, BN}, "i32")));
++  w.Line(absl::StrCat("%n0s1 = tt.splat %n0 : i32 -> ", tens({BN, 1}, "i32")));
++  w.Line(absl::StrCat("%cols1 = arith.addi %n0s1, %rne1 : ", tens({BN, 1}, "i32")));
++  w.Line(absl::StrCat("%kcolD = arith.muli %cols0, %cD_n0 : ", tens({1, BN}, "i32")));
++  w.Line(absl::StrCat("%kcolDb = tt.broadcast %kcolD : ", tens({1, BN}, "i32"), " -> ", tens({Dp, BN}, "i32")));
++  w.Line(absl::StrCat("%koffs = arith.addi %rdb_k, %kcolDb : ", tens({Dp, BN}, "i32")));
++  w.Line(absl::StrCat("%kp = tt.addptr %kbs, %koffs : ", ptrs({Dp, BN}), ", ", tens({Dp, BN}, "i32")));
++  w.Line(absl::StrCat("%kin = arith.cmpi slt, %cols0, %cSk_n0 : ", tens({1, BN}, "i32")));
++  w.Line(absl::StrCat("%kinb = tt.broadcast %kin : ", tens({1, BN}, "i1"), " -> ", tens({Dp, BN}, "i1")));
++  w.Line(absl::StrCat("%kmask = arith.andi %mcolb_k, %kinb : ", tens({Dp, BN}, "i1")));
++  w.Line(absl::StrCat("%kt = tt.load %kp, %kmask, %zk : ", ptrs({Dp, BN})));
++  w.Line(absl::StrCat("%s32 = tt.dot ", q_tile, ", %kt, %zs, inputPrecision = tf32 : ",
++                      tens({BM, Dp}, T), " * ", tens({Dp, BN}, T), " -> ", tens({BM, BN}, "f32")));
++  // The first dot's result type, then the score chain, in f32 at its end.
++  std::string s = "%s32";
++  PrimitiveType s_type = F32;
++  if (spec.score_type != F32) {
++    w.Line(absl::StrCat("%s16 = arith.truncf %s32 : ", tens({BM, BN}, "f32"),
++                        " to ", tens({BM, BN}, TypeName(spec.score_type))));
++    s = "%s16";
++    s_type = spec.score_type;
++  }
++  s = ApplyOps(w, spec.score_ops, s, s_type, {BM, BN});
++  // The mask (kept where col <= row + shift), then the key bound of the tile.
++  w.Line(absl::StrCat("%colsb = tt.broadcast %cols0 : ", tens({1, BN}, "i32"), " -> ", tens({BM, BN}, "i32")));
++  if (spec.mask.has_value()) {
++    w.Line(absl::StrCat("%keep = arith.cmpi sle, %colsb, %rlimb : ", tens({BM, BN}, "i32")));
++    w.Line(absl::StrCat("%sk = arith.select %keep, ", s, ", %cmv : ", tens({BM, BN}, "i1"), ", ", tens({BM, BN}, "f32")));
++    s = "%sk";
++  }
++  w.Line(absl::StrCat("%inb = arith.cmpi slt, %colsb, %cSk_mn : ", tens({BM, BN}, "i32")));
++  w.Line(absl::StrCat("%sm = arith.select %inb, ", s, ", %ninf : ", tens({BM, BN}, "i1"), ", ", tens({BM, BN}, "f32")));
++  // Online softmax: running max m (NaN-propagating, as HLO maximum), running
++  // sum l, rescaled accumulator; a row with no kept entry yet uses 0 as its
++  // reference so that exp(-inf - 0) = 0 instead of NaN.
++  const std::string mn = tens({BM, BN}, "f32"), mv = tens({BM}, "f32"),
++                    md = tens({BM, Dp}, "f32");
++  w.Line(absl::StrCat("%rmax = \"tt.reduce\"(%sm) <{axis = 1 : i32}> ({"));
++  w.Line("^bb0(%x0: f32, %x1: f32):");
++  w.Line("  %mx = arith.maximumf %x0, %x1 : f32");
++  w.Line("  tt.reduce.return %mx : f32");
++  w.Line(absl::StrCat("}) : (", mn, ") -> ", mv));
++  w.Line(absl::StrCat("%mnew = arith.maximumf %m, %rmax : ", mv));
++  w.Line(absl::StrCat("%isninf = arith.cmpf oeq, %mnew, %ninf_m : ", mv));
++  w.Line(absl::StrCat("%msafe = arith.select %isninf, %zero_m, %mnew : ", tens({BM}, "i1"), ", ", mv));
++  w.Line(absl::StrCat("%dm = arith.subf %m, %msafe : ", mv));
++  w.Line(absl::StrCat("%alpha = math.exp %dm : ", mv));
++  w.Line(absl::StrCat("%mse = tt.expand_dims %msafe {axis = 1 : i32} : ", mv, " -> ", tens({BM, 1}, "f32")));
++  w.Line(absl::StrCat("%msb = tt.broadcast %mse : ", tens({BM, 1}, "f32"), " -> ", mn));
++  w.Line(absl::StrCat("%sd = arith.subf %sm, %msb : ", mn));
++  w.Line(absl::StrCat("%p = math.exp %sd : ", mn));
++  w.Line(absl::StrCat("%rsum = \"tt.reduce\"(%p) <{axis = 1 : i32}> ({"));
++  w.Line("^bb0(%y0: f32, %y1: f32):");
++  w.Line("  %ad = arith.addf %y0, %y1 : f32");
++  w.Line("  tt.reduce.return %ad : f32");
++  w.Line(absl::StrCat("}) : (", mn, ") -> ", mv));
++  w.Line(absl::StrCat("%la = arith.mulf %l, %alpha : ", mv));
++  w.Line(absl::StrCat("%lnew = arith.addf %la, %rsum : ", mv));
++  w.Line(absl::StrCat("%ale = tt.expand_dims %alpha {axis = 1 : i32} : ", mv, " -> ", tens({BM, 1}, "f32")));
++  w.Line(absl::StrCat("%alb = tt.broadcast %ale : ", tens({BM, 1}, "f32"), " -> ", md));
++  w.Line(absl::StrCat("%accs = arith.mulf %acc, %alb : ", md));
++  w.Line(absl::StrCat("%p16 = arith.truncf %p : ", mn, " to ", tens({BM, BN}, T)));
++  w.Line(absl::StrCat("%vrowD = arith.muli %cols1, %cD_n1 : ", tens({BN, 1}, "i32")));
++  w.Line(absl::StrCat("%vrowDb = tt.broadcast %vrowD : ", tens({BN, 1}, "i32"), " -> ", tens({BN, Dp}, "i32")));
++  w.Line(absl::StrCat("%voffs = arith.addi %vrowDb, %rdb_v : ", tens({BN, Dp}, "i32")));
++  w.Line(absl::StrCat("%vp = tt.addptr %vbs, %voffs : ", ptrs({BN, Dp}), ", ", tens({BN, Dp}, "i32")));
++  w.Line(absl::StrCat("%vin = arith.cmpi slt, %cols1, %cSk_n1 : ", tens({BN, 1}, "i32")));
++  w.Line(absl::StrCat("%vinb = tt.broadcast %vin : ", tens({BN, 1}, "i1"), " -> ", tens({BN, Dp}, "i1")));
++  w.Line(absl::StrCat("%vmask = arith.andi %vinb, %mcolb_v : ", tens({BN, Dp}, "i1")));
++  w.Line(absl::StrCat("%vt = tt.load %vp, %vmask, %zv : ", ptrs({BN, Dp})));
++  w.Line(absl::StrCat("%accn = tt.dot %p16, %vt, %accs, inputPrecision = tf32 : ", tens({BM, BN}, T), " * ",
++                      tens({BN, Dp}, T), " -> ", md));
++  w.Line(absl::StrCat("scf.yield %accn, %mnew, %lnew : ", md, ", ", mv, ", ", mv));
++  w.Line("}");
++  // Normalize, round to the output type, store the kept rows and columns.
++  w.Line(absl::StrCat("%lfe = tt.expand_dims %res#2 {axis = 1 : i32} : ", mv, " -> ", tens({BM, 1}, "f32")));
++  w.Line(absl::StrCat("%lfb = tt.broadcast %lfe : ", tens({BM, 1}, "f32"), " -> ", md));
++  w.Line(absl::StrCat("%outf = arith.divf %res#0, %lfb : ", md));
++  w.Line(absl::StrCat("%out = arith.truncf %outf : ", md, " to ", tens({BM, Dp}, T)));
++  w.Line(absl::StrCat("%obs = tt.splat %ob : ", ptr, " -> ", ptrs({BM, Dp})));
++  w.Line(absl::StrCat("%op = tt.addptr %obs, %qo_off : ", ptrs({BM, Dp}), ", ", tens({BM, Dp}, "i32")));
++  w.Line(absl::StrCat("tt.store %op, %out, %qmask : ", ptrs({BM, Dp})));
++  w.Line("tt.return");
++  absl::StrAppend(&out, w.ir_, "  }\n}\n");
++  return out;
++}
++
++}  // namespace xla::gpu
+diff --git a/xla/backends/gpu/codegen/triton/fused_attention.h b/xla/backends/gpu/codegen/triton/fused_attention.h
+new file mode 100644
+index 0000000..f265b3a
+--- /dev/null
++++ b/xla/backends/gpu/codegen/triton/fused_attention.h
+@@ -0,0 +1,159 @@
++/* Copyright 2026 The OpenXLA Authors.
++
++Licensed under the Apache License, Version 2.0 (the "License");
++you may not use this file except in compliance with the License.
++You may obtain a copy of the License at
++
++    http://www.apache.org/licenses/LICENSE-2.0
++
++Unless required by applicable law or agreed to in writing, software
++distributed under the License is distributed on an "AS IS" BASIS,
++WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++See the License for the specific language governing permissions and
++limitations under the License.
++==============================================================================*/
++
++#ifndef XLA_BACKENDS_GPU_CODEGEN_TRITON_FUSED_ATTENTION_H_
++#define XLA_BACKENDS_GPU_CODEGEN_TRITON_FUSED_ATTENTION_H_
++
++#include <cstdint>
++#include <optional>
++#include <string>
++#include <vector>
++
++#include "absl/status/statusor.h"
++#include "absl/strings/string_view.h"
++#include "xla/hlo/ir/hlo_instruction.h"
++#include "xla/stream_executor/device_description.h"
++#include "xla/xla_data.pb.h"
++
++namespace xla::gpu {
++
++// Fused attention: one Triton kernel for
++//
++//   o = convert(softmax(mask(f(dot(g(q), k)))), T) . v
++//
++// as the frontend writes it (dot -> elementwise -> softmax over the key
++// dimension -> convert -> dot), in the FlashAttention-2 algorithm: each
++// program owns a tile of query rows of one (batch, head), streams K/V tiles,
++// keeps the score tile in registers and normalizes with an online softmax, so
++// the [q_len, kv_len] score and probability matrices are never written to
++// memory. Grouped-query attention (a K/V broadcast over the query heads of a
++// KV head) is read in place.
++//
++// Semantics kept from the unfused program: g (the elementwise ops on q) and f
++// (the ops between the first dot and the mask) are applied op by op with the
++// program's element types, the score tile is rounded to the first dot's result
++// type, the mask and the softmax are computed in f32, and the probabilities
++// are rounded to T before the second dot, which accumulates in f32. Changed:
++// the softmax is normalized at the end (online softmax), so the probabilities
++// are rounded before, not after, their division by the row sum; the reduction
++// orders differ, as in any fusion.
++
++// One elementwise op of the query chain or of the score chain.
++struct FusedAttentionElementwiseOp {
++  enum class Kind { kConvert, kMultiply, kDivide, kAdd, kSubtract, kTanh };
++  Kind kind;
++  // Result element type of the op.
++  PrimitiveType type;
++  // Bits of the scalar constant operand of a binary op, in `type`.
++  uint64_t constant_bits = 0;
++  // True for `c op x` (matters for subtract and divide).
++  bool constant_is_lhs = false;
++};
++
++// A mask that keeps (row, col) where col <= row + shift, as a select between
++// the scores and a scalar constant.
++struct FusedAttentionMask {
++  int64_t shift = 0;
++  // Element type of the select (the scores at that point).
++  PrimitiveType type = F32;
++  // Bits of the masked value, in `type`.
++  uint64_t masked_value_bits = 0;
++  // True when the masked value is -inf: masked entries then contribute
++  // exactly nothing, so programs can stop at the last tile that holds a kept
++  // entry (a causal program stops at the diagonal).
++  bool masked_value_is_neg_inf = false;
++};
++
++struct FusedAttentionSpec {
++  // F16 or BF16: q, k, v and the output.
++  PrimitiveType type = PRIMITIVE_TYPE_INVALID;
++  // The first dot's result type: `type` (the score tile is rounded to it) or
++  // F32.
++  PrimitiveType score_type = PRIMITIVE_TYPE_INVALID;
++  // Product of the batch dimensions of the dots (batch x query heads).
++  int64_t batch_heads = 0;
++  // Query heads per KV head: K and V hold batch_heads / group rows.
++  int64_t group = 1;
++  int64_t q_len = 0;
++  int64_t kv_len = 0;
++  int64_t head_dim = 0;
++  std::vector<FusedAttentionElementwiseOp> q_ops;
++  std::vector<FusedAttentionElementwiseOp> score_ops;
++  std::optional<FusedAttentionMask> mask;
++
++  std::string ToString() const;
++};
++
++struct FusedAttentionMatch {
++  FusedAttentionSpec spec;
++  // The operands of the fusion, in this order.
++  HloInstruction* q = nullptr;
++  HloInstruction* k = nullptr;
++  HloInstruction* v = nullptr;
++  // The second dot: the root of the fusion.
++  HloInstruction* root = nullptr;
++  // Every instruction between the operands and the root, root included, that
++  // has a user outside the pattern only if it is the root.
++  std::vector<HloInstruction*> instructions;
++};
++
++// Matches the attention whose second dot is `dot`. In a fused computation the
++// operands found are its parameters. Returns an error saying why when `dot`
++// is not the second dot of a supported attention.
++absl::StatusOr<FusedAttentionMatch> MatchFusedAttention(HloInstruction* dot);
++
++struct FusedAttentionTiling {
++  // Smallest power of two >= head_dim (and >= 16).
++  int64_t head_dim_padded = 0;
++  // Query rows per program and key rows per loop iteration.
++  int64_t block_q = 0;
++  int64_t block_kv = 0;
++  int64_t num_warps = 0;
++  int64_t num_stages = 0;
++};
++
++// Key rows per loop iteration for a padded head size: a function of the padded
++// head size only, so that the emitter recomputes the pass's choice.
++int64_t FusedAttentionBlockKv(int64_t head_dim_padded);
++
++// Chooses the tiling for `spec` on `device` (CUDA compute capability >= 8.0),
++// or returns an error when no tiling fits the device's shared memory or the
++// kernel would not have enough programs to fill the device.
++absl::StatusOr<FusedAttentionTiling> ChooseFusedAttentionTiling(
++    const FusedAttentionSpec& spec, const se::DeviceDescription& device);
++
++// The tiling of an existing fusion, from its block-level parameters.
++absl::StatusOr<FusedAttentionTiling> FusedAttentionTilingFromConfig(
++    const FusedAttentionSpec& spec, int64_t block_q, int64_t num_warps,
++    int64_t num_stages);
++
++// Programs (thread blocks) of the kernel: batch_heads * ceil(q_len / block_q).
++int64_t FusedAttentionNumPrograms(const FusedAttentionSpec& spec,
++                                  const FusedAttentionTiling& tiling);
++
++// Shared memory the kernel's tiles need with `tiling` (an upper estimate).
++int64_t FusedAttentionSharedMemoryBytes(const FusedAttentionSpec& spec,
++                                        const FusedAttentionTiling& tiling);
++
++// The Triton IR (TTIR) of the kernel: a module with one tt.func `fn_name`
++// whose arguments are pointers to q, k, v and the output, in this order (the
++// operands of the fusion, then its result).
++std::string FusedAttentionTritonIr(const FusedAttentionSpec& spec,
++                                   const FusedAttentionTiling& tiling,
++                                   absl::string_view fn_name);
++
++}  // namespace xla::gpu
++
++#endif  // XLA_BACKENDS_GPU_CODEGEN_TRITON_FUSED_ATTENTION_H_
+diff --git a/xla/backends/gpu/codegen/triton/fused_attention_test.cc b/xla/backends/gpu/codegen/triton/fused_attention_test.cc
+new file mode 100644
+index 0000000..46d67f2
+--- /dev/null
++++ b/xla/backends/gpu/codegen/triton/fused_attention_test.cc
+@@ -0,0 +1,249 @@
++/* Copyright 2026 The OpenXLA Authors.
++
++Licensed under the Apache License, Version 2.0 (the "License");
++you may not use this file except in compliance with the License.
++You may obtain a copy of the License at
++
++    http://www.apache.org/licenses/LICENSE-2.0
++
++Unless required by applicable law or agreed to in writing, software
++distributed under the License is distributed on an "AS IS" BASIS,
++WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++See the License for the specific language governing permissions and
++limitations under the License.
++==============================================================================*/
++
++#include "xla/backends/gpu/codegen/triton/fused_attention.h"
++
++#include <cstdint>
++#include <string>
++#include <vector>
++
++#include <gmock/gmock.h>
++#include <gtest/gtest.h>
++#include "absl/status/status_matchers.h"
++#include "absl/status/statusor.h"
++#include "absl/strings/str_replace.h"
++#include "absl/strings/string_view.h"
++#include "mlir/IR/BuiltinOps.h"
++#include "mlir/IR/MLIRContext.h"
++#include "mlir/IR/OwningOpRef.h"
++#include "mlir/Parser/Parser.h"
++#include "xla/backends/gpu/codegen/triton/xtile_compiler.h"
++#include "xla/hlo/ir/hlo_instruction.h"
++#include "xla/hlo/ir/hlo_module.h"
++#include "xla/hlo/ir/hlo_opcode.h"
++#include "xla/hlo/testlib/hlo_hardware_independent_test_base.h"
++#include "xla/service/gpu/gpu_device_info_for_tests.h"
++#include "xla/xla_data.pb.h"
++
++namespace xla::gpu {
++namespace {
++
++using ::testing::HasSubstr;
++
++// An attention in the form the frontend's export reaches the GPU pipeline
++// after layout assignment (rounds/r01/inspect/xla_passes of the v2 run):
++// q scaled in f16, grouped-query K/V (2 KV heads, 8 query heads), f16 scores,
++// a causal iota mask, f32 softmax, f16 probabilities.
++constexpr absl::string_view kAttention = R"(
++HloModule m
++max_c {
++  a = f32[] parameter(0)
++  b = f32[] parameter(1)
++  ROOT r = f32[] maximum(a, b)
++}
++add_c {
++  a = f32[] parameter(0)
++  b = f32[] parameter(1)
++  ROOT r = f32[] add(a, b)
++}
++ENTRY e {
++  iota.col = s64[1024,1024]{1,0} iota(), iota_dimension=1
++  iota.row = s64[1024,1024]{1,0} iota(), iota_dimension=0
++  le = pred[1024,1024]{1,0} compare(iota.col, iota.row), direction=LE
++  masked = pred[1024,1024]{1,0} not(le)
++  masked.b = pred[64,1024,1024]{2,1,0} broadcast(masked), dimensions={1,2}
++  ninf = f32[] constant(-inf)
++  ninf.b = f32[64,1024,1024]{2,1,0} broadcast(ninf), dimensions={}
++  q = f16[2,32,1024,64]{3,2,1,0} parameter(0)
++  scale = f16[] constant(0.125)
++  scale.b = f16[2,32,1024,64]{3,2,1,0} broadcast(scale), dimensions={}
++  qs = f16[2,32,1024,64]{3,2,1,0} multiply(q, scale.b)
++  qs.r = f16[64,1024,64]{2,1,0} bitcast(qs)
++  k = f16[2,8,1024,64]{3,2,1,0} parameter(1)
++  k.b = f16[2,8,4,1024,64]{4,3,2,1,0} broadcast(k), dimensions={0,1,3,4}
++  k.r = f16[64,1024,64]{2,1,0} bitcast(k.b)
++  s = f16[64,1024,1024]{2,1,0} dot(qs.r, k.r), lhs_batch_dims={0}, lhs_contracting_dims={2}, rhs_batch_dims={0}, rhs_contracting_dims={2}
++  s.f = f32[64,1024,1024]{2,1,0} convert(s)
++  s.m = f32[64,1024,1024]{2,1,0} select(masked.b, ninf.b, s.f)
++  s.m4 = f32[2,32,1024,1024]{3,2,1,0} bitcast(s.m)
++  mx = f32[64,1024]{1,0} reduce(s.m, ninf), dimensions={2}, to_apply=max_c
++  mx.r = f32[2,32,1024]{2,1,0} bitcast(mx)
++  mx.b = f32[2,32,1024,1024]{3,2,1,0} broadcast(mx.r), dimensions={0,1,2}
++  d = f32[2,32,1024,1024]{3,2,1,0} subtract(s.m4, mx.b)
++  ex = f32[2,32,1024,1024]{3,2,1,0} exponential(d)
++  zero = f32[] constant(0)
++  sm = f32[2,32,1024]{2,1,0} reduce(ex, zero), dimensions={3}, to_apply=add_c
++  sm.b = f32[2,32,1024,1024]{3,2,1,0} broadcast(sm), dimensions={0,1,2}
++  p = f32[2,32,1024,1024]{3,2,1,0} divide(ex, sm.b)
++  p.h = f16[2,32,1024,1024]{3,2,1,0} convert(p)
++  p.r = f16[64,1024,1024]{2,1,0} bitcast(p.h)
++  v = f16[2,8,1024,64]{3,2,1,0} parameter(2)
++  v.b = f16[2,8,4,1024,64]{4,3,2,1,0} broadcast(v), dimensions={0,1,3,4}
++  v.r = f16[64,1024,64]{2,1,0} bitcast(v.b)
++  o = f16[64,1024,64]{2,1,0} dot(p.r, v.r), lhs_batch_dims={0}, lhs_contracting_dims={2}, rhs_batch_dims={0}, rhs_contracting_dims={1}
++  ROOT o.r = f16[2,32,1024,64]{3,2,1,0} bitcast(o)
++})";
++
++class FusedAttentionTest : public HloHardwareIndependentTestBase {
++ protected:
++  HloInstruction* SecondDot(HloModule* module) {
++    return module->entry_computation()->root_instruction()->mutable_operand(0);
++  }
++};
++
++TEST_F(FusedAttentionTest, MatchesCausalGroupedQueryAttention) {
++  ASSERT_OK_AND_ASSIGN(auto module, ParseAndReturnVerifiedModule(kAttention));
++  ASSERT_OK_AND_ASSIGN(FusedAttentionMatch match,
++                       MatchFusedAttention(SecondDot(module.get())));
++  const FusedAttentionSpec& spec = match.spec;
++  EXPECT_EQ(spec.type, F16);
++  EXPECT_EQ(spec.score_type, F16);
++  EXPECT_EQ(spec.batch_heads, 64);
++  EXPECT_EQ(spec.group, 4);
++  EXPECT_EQ(spec.q_len, 1024);
++  EXPECT_EQ(spec.kv_len, 1024);
++  EXPECT_EQ(spec.head_dim, 64);
++  ASSERT_EQ(spec.q_ops.size(), 1);
++  EXPECT_EQ(spec.q_ops[0].kind, FusedAttentionElementwiseOp::Kind::kMultiply);
++  EXPECT_EQ(spec.q_ops[0].constant_bits, 0x3000);  // 0.125 in f16
++  ASSERT_EQ(spec.score_ops.size(), 1);
++  EXPECT_EQ(spec.score_ops[0].kind, FusedAttentionElementwiseOp::Kind::kConvert);
++  EXPECT_EQ(spec.score_ops[0].type, F32);
++  ASSERT_TRUE(spec.mask.has_value());
++  EXPECT_EQ(spec.mask->shift, 0);
++  EXPECT_TRUE(spec.mask->masked_value_is_neg_inf);
++  EXPECT_EQ(match.q->name(), "q");
++  EXPECT_EQ(match.k->name(), "k");
++  EXPECT_EQ(match.v->name(), "v");
++}
++
++TEST_F(FusedAttentionTest, RejectsProbabilitiesWithAnotherUser) {
++  std::string text = absl::StrReplaceAll(
++      kAttention,
++      {{"ROOT o.r = f16[2,32,1024,64]{3,2,1,0} bitcast(o)",
++        "o.r = f16[2,32,1024,64]{3,2,1,0} bitcast(o)\n  ROOT t = "
++        "(f16[2,32,1024,64]{3,2,1,0}, f32[2,32,1024,1024]{3,2,1,0}) "
++        "tuple(o.r, p)"}});
++  ASSERT_OK_AND_ASSIGN(auto module, ParseAndReturnVerifiedModule(text));
++  HloInstruction* dot = module->entry_computation()
++                            ->root_instruction()
++                            ->mutable_operand(0)
++                            ->mutable_operand(0);
++  ASSERT_EQ(dot->opcode(), HloOpcode::kDot);
++  EXPECT_THAT(MatchFusedAttention(dot).status().message(),
++              HasSubstr("has a user outside"));
++}
++
++TEST_F(FusedAttentionTest, RejectsAMaskThatIsATensor) {
++  std::string text = absl::StrReplaceAll(
++      kAttention,
++      {{"masked = pred[1024,1024]{1,0} not(le)",
++        "masked = pred[1024,1024]{1,0} parameter(3)"}});
++  ASSERT_OK_AND_ASSIGN(auto module, ParseAndReturnVerifiedModule(text));
++  EXPECT_FALSE(MatchFusedAttention(SecondDot(module.get())).ok());
++}
++
++TEST_F(FusedAttentionTest, ChoosesATilingOnlyForSupportedDevicesAndShapes) {
++  ASSERT_OK_AND_ASSIGN(auto module, ParseAndReturnVerifiedModule(kAttention));
++  ASSERT_OK_AND_ASSIGN(FusedAttentionMatch match,
++                       MatchFusedAttention(SecondDot(module.get())));
++  ASSERT_OK_AND_ASSIGN(
++      FusedAttentionTiling tiling,
++      ChooseFusedAttentionTiling(match.spec,
++                                 TestGpuDeviceInfo::A100SXMDeviceInfo()));
++  EXPECT_EQ(tiling.head_dim_padded, 64);
++  EXPECT_EQ(tiling.block_q, 128);
++  EXPECT_LE(FusedAttentionSharedMemoryBytes(match.spec, tiling),
++            TestGpuDeviceInfo::A100SXMDeviceInfo()
++                .shared_memory_per_block_optin());
++  EXPECT_FALSE(ChooseFusedAttentionTiling(
++                   match.spec, TestGpuDeviceInfo::AMDMI300DeviceInfo())
++                   .ok());
++  FusedAttentionSpec decode = match.spec;
++  decode.q_len = 1;
++  EXPECT_FALSE(ChooseFusedAttentionTiling(
++                   decode, TestGpuDeviceInfo::A100SXMDeviceInfo())
++                   .ok());
++  FusedAttentionSpec wide = match.spec;  // head size above 128
++  wide.head_dim = 192;
++  EXPECT_FALSE(ChooseFusedAttentionTiling(
++                   wide, TestGpuDeviceInfo::A100SXMDeviceInfo())
++                   .ok());
++}
++
++// Every variant of the generated kernel parses as Triton IR.
++TEST_F(FusedAttentionTest, GeneratedIrParses) {
++  using Kind = FusedAttentionElementwiseOp::Kind;
++  std::vector<FusedAttentionSpec> specs;
++  FusedAttentionSpec base;
++  base.type = F16;
++  base.score_type = F16;
++  base.batch_heads = 64;
++  base.group = 4;
++  base.q_len = 1000;  // not a multiple of the query tile
++  base.kv_len = 1000;
++  base.head_dim = 64;
++  base.q_ops = {{Kind::kMultiply, F16, 0x3000}};
++  base.score_ops = {{Kind::kConvert, F32}};
++  base.mask = FusedAttentionMask{0, F32, 0xFF800000, true};
++  specs.push_back(base);
++  FusedAttentionSpec softcap = base;  // bf16, head size 96, softcap 50
++  softcap.type = BF16;
++  softcap.score_type = BF16;
++  softcap.head_dim = 96;
++  softcap.q_ops = {{Kind::kMultiply, BF16, 0x3DD1}};
++  softcap.score_ops = {{Kind::kMultiply, BF16, 0x3CA4},
++                       {Kind::kTanh, BF16},
++                       {Kind::kMultiply, BF16, 0x4248},
++                       {Kind::kConvert, F32}};
++  specs.push_back(softcap);
++  FusedAttentionSpec f32_scores = base;  // f32 scores, finite mask, shift
++  f32_scores.score_type = F32;
++  f32_scores.head_dim = 128;
++  f32_scores.q_ops.clear();
++  f32_scores.score_ops = {{Kind::kDivide, F32, 0x41000000}};
++  f32_scores.mask = FusedAttentionMask{-3, F32, 0xC61C4000, false};
++  specs.push_back(f32_scores);
++  FusedAttentionSpec unmasked = base;
++  unmasked.mask.reset();
++  unmasked.head_dim = 128;
++  unmasked.group = 1;
++  specs.push_back(unmasked);
++  FusedAttentionSpec f32_tanh = base;  // a tanh in f32 (libdevice)
++  f32_tanh.head_dim = 32;
++  f32_tanh.score_ops = {{Kind::kConvert, F32},
++                        {Kind::kDivide, F32, 0x42480000},
++                        {Kind::kTanh, F32},
++                        {Kind::kMultiply, F32, 0x42480000}};
++  specs.push_back(f32_tanh);
++
++  mlir::MLIRContext context;
++  LoadMlirDialectsForTriton(context);
++  for (const FusedAttentionSpec& spec : specs) {
++    SCOPED_TRACE(spec.ToString());
++    ASSERT_OK_AND_ASSIGN(
++        FusedAttentionTiling tiling,
++        ChooseFusedAttentionTiling(spec,
++                                   TestGpuDeviceInfo::A100SXMDeviceInfo()));
++    std::string ir = FusedAttentionTritonIr(spec, tiling, "attention_impl");
++    mlir::OwningOpRef<mlir::ModuleOp> parsed =
++        mlir::parseSourceString<mlir::ModuleOp>(ir, &context);
++    EXPECT_TRUE(parsed) << ir;
++    EXPECT_THAT(ir, HasSubstr("tt.func public @attention_impl("));
++  }
++}
++
++}  // namespace
++}  // namespace xla::gpu
+diff --git a/xla/backends/gpu/codegen/triton/fusion.cc b/xla/backends/gpu/codegen/triton/fusion.cc
+index 097599a..a066066 100644
+--- a/xla/backends/gpu/codegen/triton/fusion.cc
++++ b/xla/backends/gpu/codegen/triton/fusion.cc
+@@ -38,6 +38,10 @@ limitations under the License.
+ #include "llvm/Support/Casting.h"
+ #include "llvm/TargetParser/Triple.h"
+ #include "mlir/IR/BuiltinAttributes.h"
++#include "mlir/IR/BuiltinOps.h"
++#include "mlir/IR/MLIRContext.h"
++#include "mlir/IR/OwningOpRef.h"
++#include "mlir/Parser/Parser.h"
+ #include "mlir/Support/LLVM.h"
+ #include "xla/backends/gpu/codegen/fusion_emitter.h"
+ #include "xla/backends/gpu/codegen/gpu_kernel_spec.h"
+@@ -45,6 +49,7 @@ limitations under the License.
+ #include "xla/backends/gpu/codegen/kernels/custom_kernel.h"
+ #include "xla/backends/gpu/codegen/kernels/ptx_custom_kernel.h"
+ #include "xla/backends/gpu/codegen/triton/collective_emitter.h"
++#include "xla/backends/gpu/codegen/triton/fused_attention.h"
+ #include "xla/backends/gpu/codegen/triton/triton_kernel_source.h"
+ #include "xla/backends/gpu/codegen/triton/xtile_compiler.h"
+ #include "xla/backends/gpu/runtime/collective_kernel_thunk.h"
+@@ -62,6 +67,7 @@ limitations under the License.
+ #include "xla/hlo/ir/hlo_instructions.h"
+ #include "xla/hlo/ir/hlo_opcode.h"
+ #include "xla/hlo/utils/hlo_traversal.h"
++#include "xla/mlir/utils/error_util.h"
+ #include "xla/service/gpu/backend_configs.pb.h"
+ #include "xla/service/gpu/gpu_constants.h"
+ #include "xla/service/gpu/hlo_fusion_analysis.h"
+@@ -163,6 +169,38 @@ static void PopulateNvvmAnnotations(
+   }
+ }
+ 
++// The Triton module of a kTritonFusedAttentionFusionKind fusion: the kernel
++// text of FusedAttentionTritonIr for the attention of the fused computation,
++// with the tiling of the fusion's block-level parameters.
++static absl::StatusOr<TritonKernelSource> CreateFusedAttentionModule(
++    const HloFusionInstruction& fusion, absl::string_view fn_name,
++    const BlockLevelParameters& params, mlir::MLIRContext& mlir_context) {
++  ABSL_ASSIGN_OR_RETURN(FusedAttentionMatch match,
++                        MatchFusedAttention(fusion.fused_expression_root()));
++  if (params.output_tile_sizes.size() != 1 ||
++      params.output_tile_sizes[0].size() < 2) {
++    return absl::InvalidArgumentError(
++        absl::StrCat("Fused attention needs one output tile: ",
++                     fusion.ToString()));
++  }
++  const std::vector<int64_t>& tile = params.output_tile_sizes[0];
++  ABSL_ASSIGN_OR_RETURN(
++      FusedAttentionTiling tiling,
++      FusedAttentionTilingFromConfig(match.spec, tile[tile.size() - 2],
++                                     params.num_warps, params.num_stages));
++  std::string ir = FusedAttentionTritonIr(match.spec, tiling, fn_name);
++  LoadMlirDialectsForTriton(mlir_context);
++  mlir::BaseScopedDiagnosticHandler diagnostic_handler(&mlir_context);
++  mlir::OwningOpRef<mlir::ModuleOp> module =
++      mlir::parseSourceString<mlir::ModuleOp>(ir, &mlir_context);
++  if (!module) {
++    return absl::InternalError(
++        absl::StrCat("Failed to parse the fused attention kernel: ",
++                     diagnostic_handler.ConsumeStatus().message()));
++  }
++  return TritonKernelSource(std::move(module));
++}
++
+ xla::Future<TritonWrapperResult> TritonFusion::GenerateTritonKernelAndWrapper(
+     const HloFusionInstruction& fusion, absl::string_view impl_fn_name,
+     const se::DeviceDescription& device_info, const llvm::Triple& target_triple,
+@@ -177,6 +215,18 @@ xla::Future<TritonWrapperResult> TritonFusion::GenerateTritonKernelAndWrapper(
+   BlockLevelParameters block_level_parameters =
+       BlockLevelParameters::FromBlockLevelFusionConfig(
+           analysis_.fusion_backend_config().block_level_fusion_config());
++  if (analysis_.fusion_backend_config().kind() ==
++      kTritonFusedAttentionFusionKind) {
++    ABSL_ASSIGN_OR_RETURN(
++        TritonKernelSource attention_source,
++        CreateFusedAttentionModule(fusion, impl_fn_name,
++                                   block_level_parameters, **borrowed_context));
++    return compiler->CompileTritonToLlvm(
++        impl_fn_name, *fusion.GetModule(), device_info, block_level_parameters,
++        target_triple, data_layout, std::move(attention_source),
++        std::move(borrowed_context),
++        /*is_xla_fusion=*/false);
++  }
+   ABSL_ASSIGN_OR_RETURN(
+       TritonKernelSource kernel_source,
+       CreateTritonModule(impl_fn_name, fusion, device_info,
+@@ -285,6 +335,7 @@ xla::Future<KernelReuseCache::Kernel> TritonFusion::EmitKernel(
+               kTritonFusionKind,
+               kTritonNestedGemmFusionKind,
+               kTritonCollectiveFusionKind,
++              kTritonFusedAttentionFusionKind,
+           };
+ 
+           if (!absl::c_linear_search(kSupportedFusionKinds, fusion_kind)) {
+diff --git a/xla/backends/gpu/transforms/BUILD b/xla/backends/gpu/transforms/BUILD
+index 6b7565a..5de64a8 100644
+--- a/xla/backends/gpu/transforms/BUILD
++++ b/xla/backends/gpu/transforms/BUILD
+@@ -5063,3 +5063,49 @@ xla_cc_test(
+         "@tsl//tsl/platform:path",
+     ],
+ )
++
++cc_library(
++    name = "fused_attention_rewriter",
++    srcs = ["fused_attention_rewriter.cc"],
++    hdrs = ["fused_attention_rewriter.h"],
++    deps = [
++        "//xla/backends/gpu/codegen/triton:fused_attention",
++        "//xla/codegen/xtile:block_level_parameters",
++        "//xla/hlo/ir:hlo",
++        "//xla/hlo/pass:hlo_pass",
++        "//xla/service/gpu:backend_configs_cc",
++        "//xla/service/gpu:ir_emission_utils",
++        "//xla/stream_executor:device_description",
++        "@com_google_absl//absl/container:flat_hash_map",
++        "@com_google_absl//absl/container:flat_hash_set",
++        "@com_google_absl//absl/log",
++        "@com_google_absl//absl/status",
++        "@com_google_absl//absl/status:status_macros",
++        "@com_google_absl//absl/status:statusor",
++        "@com_google_absl//absl/strings",
++        "@com_google_absl//absl/strings:string_view",
++    ],
++)
++
++xla_cc_test(
++    name = "fused_attention_rewriter_test",
++    srcs = ["fused_attention_rewriter_test.cc"],
++    deps = [
++        ":fused_attention_rewriter",
++        "//xla/backends/gpu/codegen/triton:fused_attention",
++        "//xla/hlo/ir:hlo",
++        "//xla/hlo/testlib:filecheck",
++        "//xla/hlo/testlib:hlo_hardware_independent_test_base",
++        "//xla/hlo/transforms/simplifiers:float_normalization",
++        "//xla/service/gpu:backend_configs_cc",
++        "//xla/service/gpu:gpu_device_info_for_tests",
++        "//xla/service/gpu:gpu_float_support",
++        "//xla/service/gpu:ir_emission_utils",
++        "//xla/stream_executor:device_description",
++        "//xla/stream_executor/cuda:cuda_compute_capability",
++        "@com_google_absl//absl/status:status_matchers",
++        "@com_google_absl//absl/strings",
++        "@com_google_absl//absl/strings:string_view",
++        "@com_google_googletest//:gtest_main",
++    ],
++)
+diff --git a/xla/backends/gpu/transforms/fused_attention_rewriter.cc b/xla/backends/gpu/transforms/fused_attention_rewriter.cc
+new file mode 100644
+index 0000000..ecf84c1
+--- /dev/null
++++ b/xla/backends/gpu/transforms/fused_attention_rewriter.cc
+@@ -0,0 +1,133 @@
++/* Copyright 2026 The OpenXLA Authors.
++
++Licensed under the Apache License, Version 2.0 (the "License");
++you may not use this file except in compliance with the License.
++You may obtain a copy of the License at
++
++    http://www.apache.org/licenses/LICENSE-2.0
++
++Unless required by applicable law or agreed to in writing, software
++distributed under the License is distributed on an "AS IS" BASIS,
++WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++See the License for the specific language governing permissions and
++limitations under the License.
++==============================================================================*/
++
++#include "xla/backends/gpu/transforms/fused_attention_rewriter.h"
++
++#include <cstdint>
++#include <vector>
++
++#include "absl/container/flat_hash_map.h"
++#include "absl/container/flat_hash_set.h"
++#include "absl/log/log.h"
++#include "absl/status/status.h"
++#include "absl/status/status_macros.h"
++#include "absl/status/statusor.h"
++#include "absl/strings/str_cat.h"
++#include "absl/strings/string_view.h"
++#include "xla/backends/gpu/codegen/triton/fused_attention.h"
++#include "xla/codegen/xtile/block_level_parameters.h"
++#include "xla/hlo/ir/hlo_computation.h"
++#include "xla/hlo/ir/hlo_instruction.h"
++#include "xla/hlo/ir/hlo_module.h"
++#include "xla/hlo/ir/hlo_opcode.h"
++#include "xla/service/gpu/backend_configs.pb.h"
++#include "xla/service/gpu/ir_emission_utils.h"
++
++namespace xla::gpu {
++namespace {
++
++absl::Status Fuse(const FusedAttentionMatch& match,
++                  const FusedAttentionTiling& tiling) {
++  HloComputation* parent = match.root->parent();
++  HloModule* module = parent->parent();
++  HloComputation::Builder builder("fused_attention_computation");
++  absl::flat_hash_map<const HloInstruction*, HloInstruction*> old_to_new;
++  std::vector<HloInstruction*> operands = {match.q, match.k, match.v};
++  const char* names[] = {"q", "k", "v"};
++  for (int64_t i = 0; i < 3; ++i) {
++    old_to_new[operands[i]] = builder.AddInstruction(
++        HloInstruction::CreateParameter(i, operands[i]->shape(), names[i]));
++  }
++  // `instructions` is a post order of the pattern ending at the root.
++  for (HloInstruction* instr : match.instructions) {
++    std::vector<HloInstruction*> new_operands;
++    new_operands.reserve(instr->operand_count());
++    for (const HloInstruction* operand : instr->operands()) {
++      new_operands.push_back(old_to_new.at(operand));
++    }
++    old_to_new[instr] = builder.AddInstruction(
++        instr->CloneWithNewOperands(instr->shape(), new_operands));
++  }
++  HloComputation* computation = module->AddComputationAndUnifyNamesAndIds(
++      builder.Build(old_to_new.at(match.root)), /*is_entry=*/false);
++  HloInstruction* fusion = parent->AddInstruction(HloInstruction::CreateFusion(
++      match.root->shape(), HloInstruction::FusionKind::kCustom, operands,
++      computation));
++  module->SetAndUniquifyInstrName(fusion, "fused_attention");
++
++  BlockLevelParameters params;
++  std::vector<int64_t> tile(match.root->shape().dimensions().size() - 2, 1);
++  tile.push_back(tiling.block_q);
++  tile.push_back(tiling.head_dim_padded);
++  params.output_tile_sizes = {tile};
++  params.num_warps = tiling.num_warps;
++  params.num_ctas = 1;
++  params.num_stages = tiling.num_stages;
++  ABSL_ASSIGN_OR_RETURN(GpuBackendConfig gpu_config,
++                        fusion->backend_config<GpuBackendConfig>());
++  FusionBackendConfig& fusion_config =
++      *gpu_config.mutable_fusion_backend_config();
++  fusion_config.set_kind(kTritonFusedAttentionFusionKind);
++  *fusion_config.mutable_block_level_fusion_config() =
++      params.ToBlockLevelFusionConfig();
++  ABSL_RETURN_IF_ERROR(fusion->set_backend_config(gpu_config));
++  return parent->ReplaceInstruction(match.root, fusion);
++}
++
++}  // namespace
++
++absl::StatusOr<bool> FusedAttentionRewriter::RunImpl(
++    HloModule* module,
++    const absl::flat_hash_set<absl::string_view>& execution_threads) {
++  bool changed = false;
++  for (HloComputation* computation :
++       module->MakeNonfusionComputations(execution_threads)) {
++    // A rewrite removes only instructions that come before its root in this
++    // post order, so the dots not visited yet stay valid.
++    std::vector<HloInstruction*> dots;
++    for (HloInstruction* instr : computation->MakeInstructionPostOrder()) {
++      if (instr->opcode() == HloOpcode::kDot) dots.push_back(instr);
++    }
++    absl::flat_hash_set<const HloInstruction*> removed;
++    for (HloInstruction* dot : dots) {
++      if (removed.contains(dot)) continue;
++      absl::StatusOr<FusedAttentionMatch> match = MatchFusedAttention(dot);
++      if (!match.ok()) {
++        VLOG(5) << dot->name() << ": " << match.status().message();
++        continue;
++      }
++      absl::StatusOr<FusedAttentionTiling> tiling =
++          ChooseFusedAttentionTiling(match->spec, device_info_);
++      if (!tiling.ok()) {
++        VLOG(3) << dot->name() << " (" << match->spec.ToString()
++                << "): not fused: " << tiling.status().message();
++        continue;
++      }
++      VLOG(2) << dot->name() << ": fused attention " << match->spec.ToString()
++              << " block_q=" << tiling->block_q
++              << " block_kv=" << tiling->block_kv
++              << " warps=" << tiling->num_warps
++              << " stages=" << tiling->num_stages;
++      for (const HloInstruction* instr : match->instructions) {
++        removed.insert(instr);
++      }
++      ABSL_RETURN_IF_ERROR(Fuse(*match, *tiling));
++      changed = true;
++    }
++  }
++  return changed;
++}
++
++}  // namespace xla::gpu
+diff --git a/xla/backends/gpu/transforms/fused_attention_rewriter.h b/xla/backends/gpu/transforms/fused_attention_rewriter.h
+new file mode 100644
+index 0000000..d5df2ca
+--- /dev/null
++++ b/xla/backends/gpu/transforms/fused_attention_rewriter.h
+@@ -0,0 +1,63 @@
++/* Copyright 2026 The OpenXLA Authors.
++
++Licensed under the Apache License, Version 2.0 (the "License");
++you may not use this file except in compliance with the License.
++You may obtain a copy of the License at
++
++    http://www.apache.org/licenses/LICENSE-2.0
++
++Unless required by applicable law or agreed to in writing, software
++distributed under the License is distributed on an "AS IS" BASIS,
++WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++See the License for the specific language governing permissions and
++limitations under the License.
++==============================================================================*/
++
++#ifndef XLA_BACKENDS_GPU_TRANSFORMS_FUSED_ATTENTION_REWRITER_H_
++#define XLA_BACKENDS_GPU_TRANSFORMS_FUSED_ATTENTION_REWRITER_H_
++
++#include "absl/container/flat_hash_set.h"
++#include "absl/status/statusor.h"
++#include "absl/strings/string_view.h"
++#include "xla/hlo/ir/hlo_module.h"
++#include "xla/hlo/pass/hlo_pass_interface.h"
++#include "xla/stream_executor/device_description.h"
++
++namespace xla::gpu {
++
++// Wraps every attention that MatchFusedAttention recognizes (a dot whose
++// result, through a chain of elementwise ops with scalar constants and an
++// optional row/column mask, feeds only a softmax over its key dimension whose
++// result, converted to the 16-bit input type, is only the left operand of a
++// second dot over that dimension) in one kCustom fusion of kind
++// kTritonFusedAttentionFusionKind, when ChooseFusedAttentionTiling finds a
++// tiling for the device. The fusion's computation is the original attention;
++// its block-level fusion config holds the tiling (output tile
++// [1, ..., block_q, padded head size], warps, stages). The Triton fusion
++// emitter generates one FlashAttention-style kernel for it, so the score and
++// probability matrices are never materialized.
++//
++// Runs after layout assignment (the kernel addresses q, k, v and the output
++// in their row-major layouts) and before GemmFusion and the GEMM rewriters,
++// which would otherwise claim the two dots.
++class FusedAttentionRewriter : public HloModulePass {
++ public:
++  explicit FusedAttentionRewriter(const se::DeviceDescription& device_info)
++      : device_info_(device_info) {}
++
++  absl::string_view name() const override {
++    return "fused-attention-rewriter";
++  }
++
++ protected:
++  absl::StatusOr<bool> RunImpl(
++      HloModule* module,
++      const absl::flat_hash_set<absl::string_view>& execution_threads) override;
++
++ private:
++  se::DeviceDescription device_info_;
++};
++
++}  // namespace xla::gpu
++
++#endif  // XLA_BACKENDS_GPU_TRANSFORMS_FUSED_ATTENTION_REWRITER_H_
+diff --git a/xla/backends/gpu/transforms/fused_attention_rewriter_test.cc b/xla/backends/gpu/transforms/fused_attention_rewriter_test.cc
+new file mode 100644
+index 0000000..da06bec
+--- /dev/null
++++ b/xla/backends/gpu/transforms/fused_attention_rewriter_test.cc
+@@ -0,0 +1,229 @@
++/* Copyright 2026 The OpenXLA Authors.
++
++Licensed under the Apache License, Version 2.0 (the "License");
++you may not use this file except in compliance with the License.
++You may obtain a copy of the License at
++
++    http://www.apache.org/licenses/LICENSE-2.0
++
++Unless required by applicable law or agreed to in writing, software
++distributed under the License is distributed on an "AS IS" BASIS,
++WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++See the License for the specific language governing permissions and
++limitations under the License.
++==============================================================================*/
++
++#include "xla/backends/gpu/transforms/fused_attention_rewriter.h"
++
++#include <string>
++
++#include <gmock/gmock.h>
++#include <gtest/gtest.h>
++#include "absl/status/status_matchers.h"
++#include "absl/strings/str_replace.h"
++#include "absl/strings/string_view.h"
++#include "xla/backends/gpu/codegen/triton/fused_attention.h"
++#include "xla/hlo/ir/hlo_casting_utils.h"
++#include "xla/hlo/ir/hlo_instruction.h"
++#include "xla/hlo/ir/hlo_instructions.h"
++#include "xla/hlo/ir/hlo_opcode.h"
++#include "xla/hlo/testlib/filecheck.h"
++#include "xla/hlo/testlib/hlo_hardware_independent_test_base.h"
++#include "xla/hlo/transforms/simplifiers/float_normalization.h"
++#include "xla/service/gpu/backend_configs.pb.h"
++#include "xla/service/gpu/gpu_device_info_for_tests.h"
++#include "xla/service/gpu/gpu_float_support.h"
++#include "xla/service/gpu/ir_emission_utils.h"
++#include "xla/stream_executor/cuda/cuda_compute_capability.h"
++#include "xla/stream_executor/device_description.h"
++
++namespace xla::gpu {
++namespace {
++
++using ::absl_testing::IsOkAndHolds;
++
++// See fused_attention_test.cc: the frontend's attention after layout
++// assignment, grouped-query, causal.
++constexpr absl::string_view kAttention = R"(
++HloModule m
++max_c {
++  a = f32[] parameter(0)
++  b = f32[] parameter(1)
++  ROOT r = f32[] maximum(a, b)
++}
++add_c {
++  a = f32[] parameter(0)
++  b = f32[] parameter(1)
++  ROOT r = f32[] add(a, b)
++}
++ENTRY e {
++  iota.col = s64[1024,1024]{1,0} iota(), iota_dimension=1
++  iota.row = s64[1024,1024]{1,0} iota(), iota_dimension=0
++  le = pred[1024,1024]{1,0} compare(iota.col, iota.row), direction=LE
++  masked = pred[1024,1024]{1,0} not(le)
++  masked.b = pred[64,1024,1024]{2,1,0} broadcast(masked), dimensions={1,2}
++  ninf = f32[] constant(-inf)
++  ninf.b = f32[64,1024,1024]{2,1,0} broadcast(ninf), dimensions={}
++  q = f16[2,32,1024,64]{3,2,1,0} parameter(0)
++  scale = f16[] constant(0.125)
++  scale.b = f16[2,32,1024,64]{3,2,1,0} broadcast(scale), dimensions={}
++  qs = f16[2,32,1024,64]{3,2,1,0} multiply(q, scale.b)
++  qs.r = f16[64,1024,64]{2,1,0} bitcast(qs)
++  k = f16[2,8,1024,64]{3,2,1,0} parameter(1)
++  k.b = f16[2,8,4,1024,64]{4,3,2,1,0} broadcast(k), dimensions={0,1,3,4}
++  k.r = f16[64,1024,64]{2,1,0} bitcast(k.b)
++  s = f16[64,1024,1024]{2,1,0} dot(qs.r, k.r), lhs_batch_dims={0}, lhs_contracting_dims={2}, rhs_batch_dims={0}, rhs_contracting_dims={2}
++  s.f = f32[64,1024,1024]{2,1,0} convert(s)
++  s.m = f32[64,1024,1024]{2,1,0} select(masked.b, ninf.b, s.f)
++  s.m4 = f32[2,32,1024,1024]{3,2,1,0} bitcast(s.m)
++  mx = f32[64,1024]{1,0} reduce(s.m, ninf), dimensions={2}, to_apply=max_c
++  mx.r = f32[2,32,1024]{2,1,0} bitcast(mx)
++  mx.b = f32[2,32,1024,1024]{3,2,1,0} broadcast(mx.r), dimensions={0,1,2}
++  d = f32[2,32,1024,1024]{3,2,1,0} subtract(s.m4, mx.b)
++  ex = f32[2,32,1024,1024]{3,2,1,0} exponential(d)
++  zero = f32[] constant(0)
++  sm = f32[2,32,1024]{2,1,0} reduce(ex, zero), dimensions={3}, to_apply=add_c
++  sm.b = f32[2,32,1024,1024]{3,2,1,0} broadcast(sm), dimensions={0,1,2}
++  p = f32[2,32,1024,1024]{3,2,1,0} divide(ex, sm.b)
++  p.h = f16[2,32,1024,1024]{3,2,1,0} convert(p)
++  p.r = f16[64,1024,1024]{2,1,0} bitcast(p.h)
++  v = f16[2,8,1024,64]{3,2,1,0} parameter(2)
++  v.b = f16[2,8,4,1024,64]{4,3,2,1,0} broadcast(v), dimensions={0,1,3,4}
++  v.r = f16[64,1024,64]{2,1,0} bitcast(v.b)
++  o = f16[64,1024,64]{2,1,0} dot(p.r, v.r), lhs_batch_dims={0}, lhs_contracting_dims={2}, rhs_batch_dims={0}, rhs_contracting_dims={1}
++  ROOT o.r = f16[2,32,1024,64]{3,2,1,0} bitcast(o)
++})";
++
++class FusedAttentionRewriterTest : public HloHardwareIndependentTestBase {};
++
++TEST_F(FusedAttentionRewriterTest, FusesTheAttentionIntoOneFusion) {
++  ASSERT_OK_AND_ASSIGN(auto module, ParseAndReturnVerifiedModule(kAttention));
++  FusedAttentionRewriter pass(TestGpuDeviceInfo::A100SXMDeviceInfo());
++  ASSERT_THAT(pass.Run(module.get()), IsOkAndHolds(true));
++  EXPECT_THAT(RunFileCheck(module->ToString(), R"(
++CHECK: fused_attention_computation
++CHECK: exponential(
++CHECK: ENTRY
++CHECK: fusion(%q, %k, %v), kind=kCustom
++CHECK-SAME: __triton_fused_attention
++)"),
++              IsOkAndHolds(true));
++  // The root's operand is the fusion; the emitter recovers the same attention
++  // from its fused computation.
++  const HloInstruction* fusion =
++      module->entry_computation()->root_instruction()->operand(0);
++  ASSERT_EQ(fusion->opcode(), HloOpcode::kFusion);
++  ASSERT_OK_AND_ASSIGN(
++      FusedAttentionMatch match,
++      MatchFusedAttention(
++          Cast<HloFusionInstruction>(fusion)->fused_expression_root()));
++  EXPECT_EQ(match.spec.group, 4);
++  EXPECT_EQ(match.spec.batch_heads, 64);
++  EXPECT_TRUE(match.spec.mask.has_value());
++  EXPECT_EQ(match.q->opcode(), HloOpcode::kParameter);
++  ASSERT_OK_AND_ASSIGN(GpuBackendConfig config,
++                       fusion->backend_config<GpuBackendConfig>());
++  EXPECT_EQ(config.fusion_backend_config().kind(),
++            kTritonFusedAttentionFusionKind);
++  const auto& block = config.fusion_backend_config().block_level_fusion_config();
++  ASSERT_EQ(block.output_tiles_size(), 1);
++  EXPECT_THAT(block.output_tiles(0).sizes(),
++              ::testing::ElementsAre(1, 128, 64));
++  EXPECT_EQ(block.num_warps(), 4);
++  EXPECT_EQ(block.num_stages(), 3);
++}
++
++TEST_F(FusedAttentionRewriterTest, LeavesTheModuleOnANonCudaDevice) {
++  ASSERT_OK_AND_ASSIGN(auto module, ParseAndReturnVerifiedModule(kAttention));
++  FusedAttentionRewriter pass(TestGpuDeviceInfo::AMDMI300DeviceInfo());
++  EXPECT_THAT(pass.Run(module.get()), IsOkAndHolds(false));
++}
++
++TEST_F(FusedAttentionRewriterTest, LeavesDecodeAttention) {
++  // One query row per (batch, head): too few rows for the fused kernel.
++  ASSERT_OK_AND_ASSIGN(auto module, ParseAndReturnVerifiedModule(R"(
++HloModule m
++max_c {
++  a = f32[] parameter(0)
++  b = f32[] parameter(1)
++  ROOT r = f32[] maximum(a, b)
++}
++add_c {
++  a = f32[] parameter(0)
++  b = f32[] parameter(1)
++  ROOT r = f32[] add(a, b)
++}
++ENTRY e {
++  q = f16[2,32,1,64]{3,2,1,0} parameter(0)
++  scale = f16[] constant(0.125)
++  scale.b = f16[2,32,1,64]{3,2,1,0} broadcast(scale), dimensions={}
++  qs = f16[2,32,1,64]{3,2,1,0} multiply(q, scale.b)
++  qs.r = f16[64,1,64]{2,1,0} bitcast(qs)
++  k = f16[2,8,1024,64]{3,2,1,0} parameter(1)
++  k.b = f16[2,8,4,1024,64]{4,3,2,1,0} broadcast(k), dimensions={0,1,3,4}
++  k.r = f16[64,1024,64]{2,1,0} bitcast(k.b)
++  s = f16[64,1,1024]{2,1,0} dot(qs.r, k.r), lhs_batch_dims={0}, lhs_contracting_dims={2}, rhs_batch_dims={0}, rhs_contracting_dims={2}
++  s.f = f32[64,1,1024]{2,1,0} convert(s)
++  ninf = f32[] constant(-inf)
++  mx = f32[64,1]{1,0} reduce(s.f, ninf), dimensions={2}, to_apply=max_c
++  mx.b = f32[64,1,1024]{2,1,0} broadcast(mx), dimensions={0,1}
++  d = f32[64,1,1024]{2,1,0} subtract(s.f, mx.b)
++  ex = f32[64,1,1024]{2,1,0} exponential(d)
++  zero = f32[] constant(0)
++  sm = f32[64,1]{1,0} reduce(ex, zero), dimensions={2}, to_apply=add_c
++  sm.b = f32[64,1,1024]{2,1,0} broadcast(sm), dimensions={0,1}
++  p = f32[64,1,1024]{2,1,0} divide(ex, sm.b)
++  p.h = f16[64,1,1024]{2,1,0} convert(p)
++  v = f16[2,8,1024,64]{3,2,1,0} parameter(2)
++  v.b = f16[2,8,4,1024,64]{4,3,2,1,0} broadcast(v), dimensions={0,1,3,4}
++  v.r = f16[64,1024,64]{2,1,0} bitcast(v.b)
++  ROOT o = f16[64,1,64]{2,1,0} dot(p.h, v.r), lhs_batch_dims={0}, lhs_contracting_dims={2}, rhs_batch_dims={0}, rhs_contracting_dims={1}
++})"));
++  // The matcher accepts the attention; the tiling refuses a single query row.
++  ASSERT_TRUE(MatchFusedAttention(
++                  module->entry_computation()->root_instruction())
++                  .ok());
++  FusedAttentionRewriter pass(TestGpuDeviceInfo::A100SXMDeviceInfo());
++  EXPECT_THAT(pass.Run(module.get()), IsOkAndHolds(false));
++}
++
++// bf16 elementwise ops are not native on compute capability 8.0, so float
++// normalization would upcast them; it must leave the fused computation alone,
++// or the emitter would no longer see the query's scale.
++TEST_F(FusedAttentionRewriterTest, FloatNormalizationLeavesTheFusedComputation) {
++  std::string text = absl::StrReplaceAll(kAttention, {{"f16[", "bf16["}});
++  ASSERT_OK_AND_ASSIGN(auto module, ParseAndReturnVerifiedModule(text));
++  FusedAttentionRewriter pass(TestGpuDeviceInfo::A100SXMDeviceInfo());
++  ASSERT_THAT(pass.Run(module.get()), IsOkAndHolds(true));
++  GpuFloatSupport bf16_support(
++      stream_executor::GpuComputeCapability{
++          stream_executor::CudaComputeCapability(8, 0)},
++      BF16);
++  FloatNormalization normalization(&bf16_support);
++  ASSERT_THAT(normalization.Run(module.get()), ::absl_testing::IsOk());
++  const HloInstruction* fusion =
++      module->entry_computation()->root_instruction()->operand(0);
++  ASSERT_EQ(fusion->opcode(), HloOpcode::kFusion);
++  ASSERT_OK_AND_ASSIGN(
++      FusedAttentionMatch match,
++      MatchFusedAttention(
++          Cast<HloFusionInstruction>(fusion)->fused_expression_root()));
++  EXPECT_EQ(match.spec.type, BF16);
++  EXPECT_EQ(match.spec.q_ops.size(), 1);
++  EXPECT_EQ(match.q->opcode(), HloOpcode::kParameter);
++}
++
++TEST_F(FusedAttentionRewriterTest, LeavesASoftmaxWhoseResultIsAlsoAnOutput) {
++  std::string text = absl::StrReplaceAll(
++      kAttention,
++      {{"ROOT o.r = f16[2,32,1024,64]{3,2,1,0} bitcast(o)",
++        "o.r = f16[2,32,1024,64]{3,2,1,0} bitcast(o)\n  ROOT t = "
++        "(f16[2,32,1024,64]{3,2,1,0}, f16[2,32,1024,1024]{3,2,1,0}) "
++        "tuple(o.r, p.h)"}});
++  ASSERT_OK_AND_ASSIGN(auto module, ParseAndReturnVerifiedModule(text));
++  FusedAttentionRewriter pass(TestGpuDeviceInfo::A100SXMDeviceInfo());
++  EXPECT_THAT(pass.Run(module.get()), IsOkAndHolds(false));
++}
++
++}  // namespace
++}  // namespace xla::gpu
+diff --git a/xla/backends/gpu/transforms/gpu_cost_model_stats_collection.cc b/xla/backends/gpu/transforms/gpu_cost_model_stats_collection.cc
+index 3c2945a..16bfdde 100644
+--- a/xla/backends/gpu/transforms/gpu_cost_model_stats_collection.cc
++++ b/xla/backends/gpu/transforms/gpu_cost_model_stats_collection.cc
+@@ -125,6 +125,12 @@ absl::StatusOr<EstimateRunTimeData> MaybeGetIndexingCostModelForFusion(
+   ABSL_ASSIGN_OR_RETURN(GpuBackendConfig config,
+                         fusion->backend_config<GpuBackendConfig>());
+ 
++  if (config.fusion_backend_config().kind() ==
++      kTritonFusedAttentionFusionKind) {
++    return absl::FailedPreconditionError(
++        "No indexing cost model for a fused attention.");
++  }
++
+   if (config.fusion_backend_config().has_block_level_fusion_config()) {
+     const BlockLevelParameters block_params =
+         BlockLevelParameters::FromBlockLevelFusionConfig(
+diff --git a/xla/backends/gpu/transforms/horizontal_fusion.cc b/xla/backends/gpu/transforms/horizontal_fusion.cc
+index 8253a52..e877990 100644
+--- a/xla/backends/gpu/transforms/horizontal_fusion.cc
++++ b/xla/backends/gpu/transforms/horizontal_fusion.cc
+@@ -109,6 +109,12 @@ std::optional<LaunchDimensions> GetLaunchDimensions(
+     launch_dims = ThreadBlockSpecializedFusion(analysis).launch_dimensions();
+   } else if (analysis.emitter_fusion_kind() ==
+              HloFusionAnalysis::EmitterFusionKind::kTriton) {
++    // A fused attention's kernel comes from its own template, not from the
++    // tiled emitter that horizontal fusion batches.
++    if (analysis.fusion_backend_config().kind() ==
++        kTritonFusedAttentionFusionKind) {
++      return std::nullopt;
++    }
+     std::optional<TritonFusion::LaunchConfig> launch_config =
+         TritonFusion::GetLaunchConfig(&analysis);
+     if (!launch_config.has_value()) {
+diff --git a/xla/debug_options_flags.cc b/xla/debug_options_flags.cc
+index e8d09d8..e331250 100644
+--- a/xla/debug_options_flags.cc
++++ b/xla/debug_options_flags.cc
+@@ -424,6 +424,7 @@ DebugOptions DefaultDebugOptionsIgnoringFlags() {
+   opts.set_xla_gpu_exhaustive_tiling_search(false);
+ 
+   opts.set_xla_gpu_experimental_enable_triton_heroless_priority_fusion(false);
++  opts.set_xla_gpu_experimental_enable_triton_fused_attention(true);
+ 
+   opts.set_xla_gpu_auto_spmd_partitioning_memory_budget_gb(0);
+   opts.set_xla_gpu_auto_spmd_partitioning_memory_budget_ratio(1.1);
+@@ -2864,6 +2865,15 @@ void MakeDebugOptionsFlags(std::vector<tsl::Flag>* flag_list,
+         "Enable heroless Triton fusions in the PriorityFusion pass. The pass "
+         "will try to make Triton fusions first and foremost where it is "
+         "possible."));
++    flag_list->push_back(tsl::Flag(
++        "xla_gpu_experimental_enable_triton_fused_attention",
++        bool_setter_for(
++            &DebugOptions::
++                set_xla_gpu_experimental_enable_triton_fused_attention),
++        debug_options->xla_gpu_experimental_enable_triton_fused_attention(),
++        "Emit an attention (dot, softmax over the key dimension, dot) as one "
++        "Triton kernel with an online softmax on CUDA devices of compute "
++        "capability 8.0 and above."));
+     flag_list->push_back(tsl::Flag(
+         "xla_gpu_dump_autotune_results_to",
+         string_setter_for(&DebugOptions::set_xla_gpu_dump_autotune_results_to),
+diff --git a/xla/service/gpu/BUILD b/xla/service/gpu/BUILD
+index b0371a6..4013eb6 100644
+--- a/xla/service/gpu/BUILD
++++ b/xla/service/gpu/BUILD
+@@ -1652,6 +1652,8 @@ cc_library(
+     deps = [
+         "//xla:shape_util",
+         "//xla:xla_data_proto_cc",
++        ":backend_configs_cc",
++        ":ir_emission_utils",
+         "//xla/backends/gpu/codegen/triton:support",
+         "//xla/hlo/ir:hlo",
+         "//xla/service:collective_ops_utils",
+@@ -2009,6 +2011,7 @@ cc_library(
+         "//xla/backends/gpu/transforms:estimate_cub_sort_scratch_size",
+         "//xla/backends/gpu/transforms:explicit_collectives_group_async_wrapper",
+         "//xla/backends/gpu/transforms:explicit_stream_annotation_async_wrapper",
++        "//xla/backends/gpu/transforms:fused_attention_rewriter",
+         "//xla/backends/gpu/transforms:fusion_wrapper",
+         "//xla/backends/gpu/transforms:gemm_broadcast_folding_rewriter",
+         "//xla/backends/gpu/transforms:gemm_fusion",
+diff --git a/xla/service/gpu/gpu_compiler.cc b/xla/service/gpu/gpu_compiler.cc
+index bd9d29c..7d0671b 100644
+--- a/xla/service/gpu/gpu_compiler.cc
++++ b/xla/service/gpu/gpu_compiler.cc
+@@ -127,6 +127,7 @@ limitations under the License.
+ #include "xla/backends/gpu/transforms/estimate_cub_sort_scratch_size.h"
+ #include "xla/backends/gpu/transforms/explicit_collectives_group_async_wrapper.h"
+ #include "xla/backends/gpu/transforms/explicit_stream_annotation_async_wrapper.h"
++#include "xla/backends/gpu/transforms/fused_attention_rewriter.h"
+ #include "xla/backends/gpu/transforms/fusion_wrapper.h"
+ #include "xla/backends/gpu/transforms/gemm_broadcast_folding_rewriter.h"
+ #include "xla/backends/gpu/transforms/gemm_fusion.h"
+@@ -2096,6 +2097,14 @@ absl::Status GpuCompiler::OptimizeHloPostLayoutAssignment(
+         gpu_target_config.device_description.gpu_compute_capability();
+     pipeline.AddPass<AlgorithmChecker>(gpu_version);
+ 
++    // One Triton kernel per attention, before the dots are claimed by the GEMM
++    // fusions and rewriters below.
++    if (debug_options.xla_gpu_experimental_enable_triton_fused_attention() &&
++        IsTritonEnabled(gpu_version)) {
++      pipeline.AddPass<FusedAttentionRewriter>(
++          gpu_target_config.device_description);
++    }
++
+     if (IsTritonGemmEnabled(debug_options, gpu_version)) {
+       pipeline.AddPass<DotDimensionNormalizer>(
+           /*normalize_noncontracting_dimensions=*/false);
+diff --git a/xla/service/gpu/gpu_float_support.cc b/xla/service/gpu/gpu_float_support.cc
+index 45a9406..5923533 100644
+--- a/xla/service/gpu/gpu_float_support.cc
++++ b/xla/service/gpu/gpu_float_support.cc
+@@ -26,6 +26,8 @@ limitations under the License.
+ #include "xla/primitive_util.h"
+ #include "xla/service/collective_ops_utils.h"
+ #include "xla/service/float_support.h"
++#include "xla/service/gpu/backend_configs.pb.h"
++#include "xla/service/gpu/ir_emission_utils.h"
+ #include "xla/shape.h"
+ #include "xla/shape_util.h"
+ #include "xla/stream_executor/cuda/cuda_compute_capability.h"
+@@ -35,6 +37,14 @@ limitations under the License.
+ namespace xla {
+ namespace gpu {
+ 
++bool GpuFloatSupport::ShouldSkipComputationsOf(
++    const HloInstruction& hlo) const {
++  if (hlo.opcode() != HloOpcode::kFusion) return false;
++  auto config = hlo.backend_config<GpuBackendConfig>();
++  return config.ok() && config->fusion_backend_config().kind() ==
++                            kTritonFusedAttentionFusionKind;
++}
++
+ bool GpuFloatSupport::SupportsMixedPrecisions(const HloInstruction& hlo) const {
+   if (FloatSupport::SupportsMixedPrecisions(hlo)) return true;
+ 
+diff --git a/xla/service/gpu/gpu_float_support.h b/xla/service/gpu/gpu_float_support.h
+index 0668802..434d67d 100644
+--- a/xla/service/gpu/gpu_float_support.h
++++ b/xla/service/gpu/gpu_float_support.h
+@@ -46,6 +46,12 @@ class GpuFloatSupport : public FloatSupport {
+ 
+   bool SupportsMixedPrecisions(const HloInstruction& hlo) const override;
+ 
++  // The computation of a fused attention (kTritonFusedAttentionFusionKind) is
++  // not normalized: its kernel computes the 16-bit elementwise ops in f32 and
++  // rounds them, as normalization would, and its emitter matches the
++  // computation in the form FusedAttentionRewriter formed it.
++  bool ShouldSkipComputationsOf(const HloInstruction& hlo) const override;
++
+  private:
+   bool IsSupported(const HloInstruction& hlo) const;
+ 
+diff --git a/xla/service/gpu/hlo_fusion_analysis.cc b/xla/service/gpu/hlo_fusion_analysis.cc
+index ebe361b..c47a0f1 100644
+--- a/xla/service/gpu/hlo_fusion_analysis.cc
++++ b/xla/service/gpu/hlo_fusion_analysis.cc
+@@ -179,7 +179,8 @@ HloFusionAnalysis::EmitterFusionKind GetEmitterFusionKind(
+   if (fusion_backend_config.kind() == kTritonFusionKind ||
+       fusion_backend_config.kind() == kTritonGemmFusionKind ||
+       fusion_backend_config.kind() == kTritonNestedGemmFusionKind ||
+-      fusion_backend_config.kind() == kTritonCollectiveFusionKind) {
++      fusion_backend_config.kind() == kTritonCollectiveFusionKind ||
++      fusion_backend_config.kind() == kTritonFusedAttentionFusionKind) {
+     return HloFusionAnalysis::EmitterFusionKind::kTriton;
+   }
+ 
+diff --git a/xla/service/gpu/ir_emission_utils.h b/xla/service/gpu/ir_emission_utils.h
+index e05dbf3..433525f 100644
+--- a/xla/service/gpu/ir_emission_utils.h
++++ b/xla/service/gpu/ir_emission_utils.h
+@@ -128,6 +128,12 @@ inline constexpr absl::string_view kTritonGemmFusionKind = "__triton_gemm";
+ inline constexpr absl::string_view kTritonNestedGemmFusionKind =
+     "__triton_nested_gemm_fusion";
+ 
++// Fusions that hold one attention (dot -> elementwise -> softmax -> convert ->
++// dot), emitted as a single Triton kernel with an online softmax
++// (FusedAttentionRewriter, backends/gpu/codegen/triton/fused_attention.h).
++inline constexpr absl::string_view kTritonFusedAttentionFusionKind =
++    "__triton_fused_attention";
++
+ // Fusions that use cuDNN have FusionBackendConfig.kind equal to this string.
+ inline constexpr absl::string_view kCuDnnFusionKind = "__cudnn$fusion";
+ 
+diff --git a/xla/xla.proto b/xla/xla.proto
+index 6cb420f..9b0c65d 100644
+--- a/xla/xla.proto
++++ b/xla/xla.proto
+@@ -2060,7 +2060,13 @@ message DebugOptions {
+   // cache miss.
+   optional bool xla_fail_on_autotune_cache_miss = 583;
+ 
+-  // Next id: 584
++  // If true, an attention (dot -> elementwise -> softmax over the key
++  // dimension -> convert -> dot) on a device with CUDA compute capability >= 8.0
++  // is emitted as one Triton kernel with an online softmax instead of two GEMM
++  // fusions and a softmax fusion (FusedAttentionRewriter).
++  optional bool xla_gpu_experimental_enable_triton_fused_attention = 584;
++
++  // Next id: 585
+ 
+   // Extra options to pass to the compilation backend (e.g. LLVM); specific
+   // interpretation of these values is left to the backend.
+-- 
+2.43.7
+

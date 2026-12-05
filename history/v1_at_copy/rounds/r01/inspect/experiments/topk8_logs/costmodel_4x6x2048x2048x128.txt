@@ -1,0 +1,612 @@
+=== Cost model top-1 candidates for: divide.2 = f32[4,6,2048,2048]{3,2,1,0} divide(parameter_0.2, broadcast.18) ===
+Candidate #0: block_config: {goo.gle/debugonly  num_warps: 4 output_tiles { sizes: 1 sizes: 1 sizes: 1 sizes: 2048 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 603832320
+ bytes_read: 402653184
+ bytes_written: 402653184
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 16
+ read_time: 258.90775us
+ write_time: 258.90775us
+ compute_time: 30.98us
+ exec_time: 519.3645us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+
+=== Cost model top-1 candidates for: subtract.1 = f32[4,6,2048,2048]{3,2,1,0} subtract(bitcast.30, broadcast.19) ===
+Candidate #0: block_config: {goo.gle/debugonly  num_warps: 4 output_tiles { sizes: 1 sizes: 1 sizes: 1 sizes: 2048 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 603832320
+ bytes_read: 402653184
+ bytes_written: 402653184
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 16
+ read_time: 258.90775us
+ write_time: 258.90775us
+ compute_time: 30.98us
+ exec_time: 519.3645us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+
+=== Cost model top-1 candidates for: divide.2 = f32[4,6,2048,2048]{3,2,1,0} divide(parameter_0.2, broadcast.18) ===
+Candidate #0: block_config: {goo.gle/debugonly  num_warps: 4 output_tiles { sizes: 1 sizes: 1 sizes: 1 sizes: 2048 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 905822208
+ bytes_read: 402653184
+ bytes_written: 402653184
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 16
+ read_time: 258.90775us
+ write_time: 258.90775us
+ compute_time: 46.47375us
+ exec_time: 520.13925us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+
+=== Cost model top-1 candidates for: multiply.6.0 = f32[4,6,2048,2048]{3,2,1,0} multiply(convert.8.0, triton_softmax.2) ===
+Candidate #0: block_config: {goo.gle/debugonly  num_warps: 4 output_tiles { sizes: 1 sizes: 1 sizes: 1 sizes: 2048 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 905822208
+ bytes_read: 805306368
+ bytes_written: 402653184
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 16
+ read_time: 517.8155us
+ write_time: 258.90775us
+ compute_time: 46.47375us
+ exec_time: 779.047us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+
+=== Cost model top-1 candidates for: subtract.1 = f32[4,6,2048,2048]{3,2,1,0} subtract(bitcast.30, broadcast.19) ===
+Candidate #0: block_config: {goo.gle/debugonly  num_warps: 4 output_tiles { sizes: 1 sizes: 1 sizes: 1 sizes: 2048 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 905822208
+ bytes_read: 201326592
+ bytes_written: 402653184
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 16
+ read_time: 129.45375us
+ write_time: 258.90775us
+ compute_time: 46.47375us
+ exec_time: 390.68525us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+
+=== Cost model top-1 candidates for: exponential.1.0 = f32[4,6,2048,2048]{3,2,1,0} exponential(triton_softmax.3) ===
+Candidate #0: block_config: {goo.gle/debugonly  num_warps: 4 output_tiles { sizes: 1 sizes: 1 sizes: 1 sizes: 2048 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 905822208
+ bytes_read: 402653184
+ bytes_written: 402653184
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 16
+ read_time: 258.90775us
+ write_time: 258.90775us
+ compute_time: 46.47375us
+ exec_time: 520.13925us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+
+=== Cost model top-1 candidates for: multiply.7.0 = f32[4,6,2048,2048]{3,2,1,0} multiply(triton_softmax.2, subtract.3.0) ===
+Candidate #0: block_config: {goo.gle/debugonly  num_warps: 4 output_tiles { sizes: 1 sizes: 1 sizes: 1 sizes: 2048 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 905822208
+ bytes_read: 805306368
+ bytes_written: 402653184
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 16
+ read_time: 517.8155us
+ write_time: 258.90775us
+ compute_time: 46.47375us
+ exec_time: 779.047us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+
+=== Cost model top-1 candidates for: convert.5.0 = f16[4,6,2048,2048]{3,2,1,0} convert(triton_softmax.2) ===
+Candidate #0: block_config: {goo.gle/debugonly  num_warps: 4 output_tiles { sizes: 1 sizes: 1 sizes: 1 sizes: 2048 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 905822208
+ bytes_read: 402653184
+ bytes_written: 201326592
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 16
+ read_time: 258.90775us
+ write_time: 129.45375us
+ compute_time: 46.47375us
+ exec_time: 390.68525us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+
+=== Cost model top-1 candidates for: multiply.6.1 = f32[4,6,2048,2048]{3,2,1,0} multiply(convert.8.3, param_0.9) ===
+Candidate #0: block_config: {goo.gle/debugonly  num_warps: 4 output_tiles { sizes: 1 sizes: 1 sizes: 1 sizes: 2048 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 1207812096
+ bytes_read: 603979776
+ bytes_written: 402653184
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 16
+ read_time: 388.3615us
+ write_time: 258.90775us
+ compute_time: 61.96775us
+ exec_time: 650.36775us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+
+=== Cost model top-1 candidates for: convert.7.1 = f16[4,6,2048,2048]{3,2,1,0} convert(multiply.7.1) ===
+Candidate #0: block_config: {goo.gle/debugonly  num_warps: 4 output_tiles { sizes: 1 sizes: 1 sizes: 1 sizes: 2048 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 1207812096
+ bytes_read: 805306368
+ bytes_written: 201326592
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 16
+ read_time: 517.8155us
+ write_time: 129.45375us
+ compute_time: 61.96775us
+ exec_time: 650.36775us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+
+=== Cost model top-1 candidates for: divide.2 = f32[4,6,2048,2048]{3,2,1,0} divide(parameter_0.2, broadcast.18) ===
+Candidate #0: block_config: {goo.gle/debugonly  num_warps: 4 output_tiles { sizes: 1 sizes: 1 sizes: 1 sizes: 2048 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 1509654528
+ bytes_read: 402653184
+ bytes_written: 402653184
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 16
+ read_time: 258.90775us
+ write_time: 258.90775us
+ compute_time: 77.454us
+ exec_time: 521.68825us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+
+=== Cost model top-1 candidates for: exponential.1.1 = f32[4,6,2048,2048]{3,2,1,0} exponential(subtract.5) ===
+Candidate #0: block_config: {goo.gle/debugonly  num_warps: 4 output_tiles { sizes: 1 sizes: 1 sizes: 1 sizes: 2048 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 1207812096
+ bytes_read: 201326592
+ bytes_written: 402653184
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 16
+ read_time: 129.45375us
+ write_time: 258.90775us
+ compute_time: 61.96775us
+ exec_time: 391.46us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+
+=== Cost model top-1 candidates for: divide.2 = f32[4,6,2048,2048]{3,2,1,0} divide(exponential.1.3, broadcast.18) ===
+Candidate #0: block_config: {goo.gle/debugonly  num_warps: 4 output_tiles { sizes: 1 sizes: 1 sizes: 1 sizes: 2048 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 1811644416
+ bytes_read: 201326592
+ bytes_written: 402653184
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 16
+ read_time: 129.45375us
+ write_time: 258.90775us
+ compute_time: 92.94775us
+ exec_time: 393.009us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+
+=== Cost model top-1 candidates for: multiply.6.1 = f32[4,6,2048,2048]{3,2,1,0} multiply(convert.8.3, param_0.9) ===
+Candidate #0: block_config: {goo.gle/debugonly  num_warps: 4 output_tiles { sizes: 1 sizes: 1 sizes: 1 sizes: 2048 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 2113634304
+ bytes_read: 603979776
+ bytes_written: 402653184
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 16
+ read_time: 388.3615us
+ write_time: 258.90775us
+ compute_time: 108.4415us
+ exec_time: 652.69125us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+
+=== Cost model top-1 candidates for: convert.7.1 = f16[4,6,2048,2048]{3,2,1,0} convert(multiply.7.1) ===
+Candidate #0: block_config: {goo.gle/debugonly  num_warps: 4 output_tiles { sizes: 1 sizes: 1 sizes: 1 sizes: 2048 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 2113634304
+ bytes_read: 805306368
+ bytes_written: 201326592
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 16
+ read_time: 517.8155us
+ write_time: 129.45375us
+ compute_time: 108.4415us
+ exec_time: 652.69125us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+
+=== Cost model top-1 candidates for: convert.5.0 = f16[4,6,2048,2048]{3,2,1,0} convert(triton_softmax.2) ===
+Candidate #0: block_config: {goo.gle/debugonly  num_warps: 4 output_tiles { sizes: 1 sizes: 1 sizes: 1 sizes: 2048 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 1811644416
+ bytes_read: 402653184
+ bytes_written: 201326592
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 16
+ read_time: 258.90775us
+ write_time: 129.45375us
+ compute_time: 92.94775us
+ exec_time: 393.009us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+
+=== Cost model top-1 candidates for: multiply.6.1 = f32[4,6,2048,2048]{3,2,1,0} multiply(convert.8.3, param_0.9) ===
+Candidate #0: block_config: {goo.gle/debugonly  num_warps: 4 output_tiles { sizes: 1 sizes: 1 sizes: 1 sizes: 2048 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 2415624192
+ bytes_read: 402653184
+ bytes_written: 402653184
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 16
+ read_time: 258.9075us
+ write_time: 258.90775us
+ compute_time: 123.93525us
+ exec_time: 524.012us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+
+=== Cost model top-1 candidates for: convert.7.1 = f16[4,6,2048,2048]{3,2,1,0} convert(multiply.7.1) ===
+Candidate #0: block_config: {goo.gle/debugonly  num_warps: 4 output_tiles { sizes: 1 sizes: 1 sizes: 1 sizes: 2048 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 2415624192
+ bytes_read: 603979776
+ bytes_written: 201326592
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 16
+ read_time: 388.3615us
+ write_time: 129.45375us
+ compute_time: 123.93525us
+ exec_time: 524.012us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+
+=== Cost model top-1 candidates for: convert.5.0 = f16[4,6,2048,2048]{3,2,1,0} convert(triton_softmax.2) ===
+Candidate #0: block_config: {goo.gle/debugonly  num_warps: 4 output_tiles { sizes: 1 sizes: 1 sizes: 1 sizes: 2048 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 2113634304
+ bytes_read: 201326592
+ bytes_written: 201326592
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 16
+ read_time: 129.45375us
+ write_time: 129.45375us
+ compute_time: 108.4415us
+ exec_time: 264.3295us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+
+=== Cost model top-1 candidates for: reduce.5.0 = f32[4,6,2048]{2,1,0} reduce(fusion.10, constant.8.0), dimensions={3}, to_apply=region_1.2.clone ===
+Candidate #0: block_config: {goo.gle/debugonly  num_warps: 8 output_tiles { sizes: 1 sizes: 1 sizes: 8 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 2717466624
+ bytes_read: 402677760
+ bytes_written: 196608
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 256
+ read_time: 258.90825us
+ write_time: 252.75ns
+ compute_time: 139.4215us
+ exec_time: 266.132us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+
+=== Cost model top-1 candidates for: convert.7.1 = f16[4,6,2048,2048]{3,2,1,0} convert(multiply.7.1) ===
+Candidate #0: block_config: {goo.gle/debugonly  num_warps: 4 output_tiles { sizes: 1 sizes: 1 sizes: 1 sizes: 2048 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 3019603968
+ bytes_read: 805306368
+ bytes_written: 201326592
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 16
+ read_time: 517.81525us
+ write_time: 129.45375us
+ compute_time: 154.923us
+ exec_time: 655.01525us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+
+=== Cost model top-1 candidates for: convert.7.1 = f16[4,6,2048,2048]{3,2,1,0} convert(multiply.7.1) ===
+Candidate #0: block_config: {goo.gle/debugonly  num_warps: 8 output_tiles { sizes: 1 sizes: 1 sizes: 8 sizes: 2048 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 3019603968
+ bytes_read: 402849792
+ bytes_written: 201326592
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 256
+ read_time: 259.16025us
+ write_time: 129.45375us
+ compute_time: 154.923us
+ exec_time: 396.36025us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+
+=== Cost model top-1 candidates for: convert.7.1 = f16[4,6,2048,2048]{3,2,1,0} convert(multiply.7.1) ===
+Candidate #0: block_config: {goo.gle/debugonly  num_warps: 8 output_tiles { sizes: 1 sizes: 1 sizes: 8 sizes: 2048 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 3321446400
+ bytes_read: 805330944
+ bytes_written: 201326592
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 256
+ read_time: 517.816us
+ write_time: 129.45375us
+ compute_time: 170.40925us
+ exec_time: 655.79025us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+
+=== Cost model top-1 candidates for: convert.7.1 = f16[4,6,2048,2048]{3,2,1,0} convert(multiply.7.1) ===
+Candidate #0: block_config: {goo.gle/debugonly  num_warps: 8 output_tiles { sizes: 1 sizes: 1 sizes: 8 sizes: 2048 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 5737070592
+ bytes_read: 402677760
+ bytes_written: 201326592
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 256
+ read_time: 258.90825us
+ write_time: 129.45375us
+ compute_time: 294.3445us
+ exec_time: 403.07925us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+
+=== Cost model top-8 candidates for: convert.5.1 = f16[4,6,2048,2048]{3,2,1,0} convert(divide.8) ===
+Candidate #0: block_config: {goo.gle/debugonly  num_warps: 4 output_tiles { sizes: 1 sizes: 1 sizes: 1 sizes: 2048 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 2113634304
+ bytes_read: 201326592
+ bytes_written: 201326592
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 16
+ read_time: 129.45375us
+ write_time: 129.45375us
+ compute_time: 108.4415us
+ exec_time: 264.3295us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #1: block_config: {goo.gle/debugonly  num_warps: 4 output_tiles { sizes: 1 sizes: 1 sizes: 2 sizes: 2048 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 2113634304
+ bytes_read: 201326592
+ bytes_written: 201326592
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 32
+ read_time: 129.45375us
+ write_time: 129.45375us
+ compute_time: 108.4415us
+ exec_time: 264.3295us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #2: block_config: {goo.gle/debugonly  num_warps: 8 output_tiles { sizes: 1 sizes: 1 sizes: 4 sizes: 2048 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 2113634304
+ bytes_read: 201326592
+ bytes_written: 201326592
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 128
+ read_time: 129.45375us
+ write_time: 129.45375us
+ compute_time: 108.4415us
+ exec_time: 264.3295us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #3: block_config: {goo.gle/debugonly  num_warps: 8 output_tiles { sizes: 1 sizes: 1 sizes: 8 sizes: 2048 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 2113634304
+ bytes_read: 201326592
+ bytes_written: 201326592
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 256
+ read_time: 129.45375us
+ write_time: 129.45375us
+ compute_time: 108.4415us
+ exec_time: 264.3295us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #4: block_config: {goo.gle/debugonly  num_warps: 4 output_tiles { sizes: 1 sizes: 2 sizes: 1 sizes: 2048 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 2113634304
+ bytes_read: 201326592
+ bytes_written: 201326592
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 32
+ read_time: 129.45375us
+ write_time: 129.45375us
+ compute_time: 108.4415us
+ exec_time: 264.3295us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #5: block_config: {goo.gle/debugonly  num_warps: 8 output_tiles { sizes: 1 sizes: 2 sizes: 2 sizes: 2048 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 2113634304
+ bytes_read: 201326592
+ bytes_written: 201326592
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 128
+ read_time: 129.45375us
+ write_time: 129.45375us
+ compute_time: 108.4415us
+ exec_time: 264.3295us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #6: block_config: {goo.gle/debugonly  num_warps: 8 output_tiles { sizes: 1 sizes: 2 sizes: 4 sizes: 2048 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 2113634304
+ bytes_read: 201326592
+ bytes_written: 201326592
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 256
+ read_time: 129.45375us
+ write_time: 129.45375us
+ compute_time: 108.4415us
+ exec_time: 264.3295us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #7: block_config: {goo.gle/debugonly  num_warps: 4 output_tiles { sizes: 2 sizes: 1 sizes: 1 sizes: 2048 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 2113634304
+ bytes_read: 201326592
+ bytes_written: 201326592
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 32
+ read_time: 129.45375us
+ write_time: 129.45375us
+ compute_time: 108.4415us
+ exec_time: 264.3295us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+
+=== Cost model top-8 candidates for: convert.7.1 = f16[4,6,2048,2048]{3,2,1,0} convert(multiply.7.1) ===
+Candidate #0: block_config: {goo.gle/debugonly  num_warps: 4 output_tiles { sizes: 1 sizes: 1 sizes: 1 sizes: 2048 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 3623436288
+ bytes_read: 402653184
+ bytes_written: 201326592
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 16
+ read_time: 258.9075us
+ write_time: 129.45375us
+ compute_time: 185.903us
+ exec_time: 397.6565us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #1: block_config: {goo.gle/debugonly  num_warps: 4 output_tiles { sizes: 1 sizes: 1 sizes: 2 sizes: 2048 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 3623436288
+ bytes_read: 402653184
+ bytes_written: 201326592
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 32
+ read_time: 258.9075us
+ write_time: 129.45375us
+ compute_time: 185.903us
+ exec_time: 397.6565us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #2: block_config: {goo.gle/debugonly  num_warps: 8 output_tiles { sizes: 1 sizes: 1 sizes: 4 sizes: 2048 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 3623436288
+ bytes_read: 402653184
+ bytes_written: 201326592
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 128
+ read_time: 258.9075us
+ write_time: 129.45375us
+ compute_time: 185.903us
+ exec_time: 397.6565us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #3: block_config: {goo.gle/debugonly  num_warps: 8 output_tiles { sizes: 1 sizes: 1 sizes: 8 sizes: 2048 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 3623436288
+ bytes_read: 402653184
+ bytes_written: 201326592
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 256
+ read_time: 258.9075us
+ write_time: 129.45375us
+ compute_time: 185.903us
+ exec_time: 397.6565us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #4: block_config: {goo.gle/debugonly  num_warps: 4 output_tiles { sizes: 1 sizes: 2 sizes: 1 sizes: 2048 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 3623436288
+ bytes_read: 402653184
+ bytes_written: 201326592
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 32
+ read_time: 258.9075us
+ write_time: 129.45375us
+ compute_time: 185.903us
+ exec_time: 397.6565us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #5: block_config: {goo.gle/debugonly  num_warps: 8 output_tiles { sizes: 1 sizes: 2 sizes: 2 sizes: 2048 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 3623436288
+ bytes_read: 402653184
+ bytes_written: 201326592
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 128
+ read_time: 258.9075us
+ write_time: 129.45375us
+ compute_time: 185.903us
+ exec_time: 397.6565us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #6: block_config: {goo.gle/debugonly  num_warps: 8 output_tiles { sizes: 1 sizes: 2 sizes: 4 sizes: 2048 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 3623436288
+ bytes_read: 402653184
+ bytes_written: 201326592
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 256
+ read_time: 258.9075us
+ write_time: 129.45375us
+ compute_time: 185.903us
+ exec_time: 397.6565us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #7: block_config: {goo.gle/debugonly  num_warps: 4 output_tiles { sizes: 2 sizes: 1 sizes: 1 sizes: 2048 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 3623436288
+ bytes_read: 402653184
+ bytes_written: 201326592
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 32
+ read_time: 258.9075us
+ write_time: 129.45375us
+ compute_time: 185.903us
+ exec_time: 397.6565us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+

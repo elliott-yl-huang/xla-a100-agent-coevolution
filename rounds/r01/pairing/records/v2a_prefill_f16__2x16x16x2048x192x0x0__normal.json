@@ -1,0 +1,561 @@
+{
+ "wid": "v2a_prefill_f16/2x16x16x2048x192x0x0/normal",
+ "family": "v2a_prefill_f16",
+ "shape": [
+  2,
+  16,
+  16,
+  2048,
+  192,
+  0,
+  0
+ ],
+ "kind": "normal",
+ "utc_start": "2026-11-26T11:25:06Z",
+ "xla_snapshot": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/snapshots/v1",
+ "gpu_timing_backend": "ncu",
+ "ncu_clock_control": "base",
+ "bytes_min": 100663296,
+ "xla": {
+  "compiler_sha256": "fdea05d68916ff779f3f6b92f80585ca8a29f1516ae8a7ee0378199ac6bc2cbb",
+  "program_sha256": "f5b19a3377348094a8c7fecf8dd8cf0a903a01c3d979a3589bd56b12a2ae7485",
+  "compile_key": "8e268167d12622a06db97ade137bb5feae2f2e15142c060e212507cc0d4b8049",
+  "G3_compile": true,
+  "compile_error": null,
+  "compile_wall_s": 3.9,
+  "G4_oracle": true,
+  "check": {
+   "passed": true,
+   "per_output": [
+    {
+     "max_abs_err": 0.0006158657472012385,
+     "bound": 0.0008726861309802836,
+     "ratio": 0.7057127704200362,
+     "finite": true,
+     "passed": true
+    }
+   ],
+   "max_ratio_to_bound": 0.7057127704200362
+  },
+  "chose": {
+   "library_calls": [
+    "__cublas$lt$matmul"
+   ],
+   "fusion_kinds": [
+    "kCustom"
+   ],
+   "n_fusions": 2,
+   "backend_configs": [
+    "{\"sizes\":[\"32\"]}"
+   ]
+  }
+ },
+ "not_built": [],
+ "sides": {
+  "E_fa2_fwd": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "library entry point fwd",
+   "corpus": "A02 attention forward (prefill): csrc/flash_attn/src/flash_fwd_hdim*_sm80.cu (FlashAttention-2)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/expert_builds/flash_attn_sm80/flash_attn_2_cuda.so",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "per_output": [
+     {
+      "max_abs_err": 0.00012515294181375536,
+      "bound": 0.0008726861309802836,
+      "ratio": 0.143411173124949,
+      "finite": true,
+      "passed": true
+     }
+    ],
+    "max_ratio_to_bound": 0.143411173124949
+   }
+  },
+  "E_fa3_fwd": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "library operator flash_attn_3.fwd as flash_attn_func calls it",
+   "corpus": "A02 attention forward (prefill): hopper/instantiations/flash_fwd_hdim*_sm80.cu (FlashAttention-3, sm80 path)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/expert_builds/flash_attn3_sm80/flash_attn_3_C.so",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "per_output": [
+     {
+      "max_abs_err": 0.00012515294181375536,
+      "bound": 0.0008726861309802836,
+      "ratio": 0.143411173124949,
+      "finite": true,
+      "passed": true
+     }
+    ],
+    "max_ratio_to_bound": 0.143411173124949
+   }
+  },
+  "V_sdpa_flash": {
+   "kind": "vendor",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "per_output": [
+     {
+      "max_abs_err": 0.00012515294181375536,
+      "bound": 0.0008726861309802836,
+      "ratio": 0.143411173124949,
+      "finite": true,
+      "passed": true
+     }
+    ],
+    "max_ratio_to_bound": 0.143411173124949
+   }
+  },
+  "V_sdpa_efficient": {
+   "kind": "vendor",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "per_output": [
+     {
+      "max_abs_err": 0.00012837742471166758,
+      "bound": 0.0008726861309802836,
+      "ratio": 0.147106067295308,
+      "finite": true,
+      "passed": true
+     }
+    ],
+    "max_ratio_to_bound": 0.147106067295308
+   }
+  },
+  "V_sdpa_cudnn": {
+   "kind": "vendor",
+   "oracle_passed": false,
+   "check": {
+    "passed": false,
+    "error": "side failed rc=1: RuntimeError: No available kernel. Aborting execution."
+   }
+  },
+  "E_cutlass41_fixed": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "harness-instantiated template (inputs/expert_wrappers/v2/cutlass41_fmha_fixed.cu)",
+   "corpus": "A51 examples/41_fused_multi_head_attention/fused_multihead_attention_fixed_seqlen.cu AttentionKernel (Sm80)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/expert_builds/cutlass_v2/libcutlass41_fmha_fixed.so",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "per_output": [
+     {
+      "max_abs_err": 0.00012837742471166758,
+      "bound": 0.0008726861309802836,
+      "ratio": 0.147106067295308,
+      "finite": true,
+      "passed": true
+     }
+    ],
+    "max_ratio_to_bound": 0.147106067295308
+   }
+  }
+ },
+ "timing": {
+  "cold": {
+   "halves": {
+    "xla": {
+     "a": [
+      1871.8400000000001,
+      1874.016,
+      1873.696,
+      1871.808,
+      1868.5120000000002,
+      1869.792,
+      1870.0480000000002,
+      1866.912,
+      1867.392,
+      1875.328
+     ],
+     "b": [
+      1872.48,
+      1866.72,
+      1870.464,
+      1875.136,
+      1868.9920000000002,
+      1866.112,
+      1868.1280000000002,
+      1869.088,
+      1873.44,
+      1863.2
+     ]
+    },
+    "E_cutlass41_fixed": {
+     "a": [
+      2475.36,
+      2473.6,
+      2473.6,
+      2473.664,
+      2478.208,
+      2475.328,
+      2476.704,
+      2472.256,
+      2477.472,
+      2473.856
+     ],
+     "b": [
+      2477.12,
+      2474.688,
+      2472.896,
+      2472.256,
+      2476.512,
+      2475.872,
+      2474.08,
+      2472.384,
+      2472.672,
+      2475.168
+     ]
+    },
+    "E_fa2_fwd": {
+     "a": [
+      1006.112,
+      1006.912,
+      1006.816,
+      1006.976,
+      1006.0160000000001,
+      1008.128,
+      1007.7760000000001,
+      1005.76,
+      1004.416,
+      1006.304
+     ],
+     "b": [
+      1003.104,
+      1006.9440000000001,
+      1006.5600000000001,
+      1007.0400000000001,
+      1006.624,
+      1006.4,
+      1007.648,
+      1007.168,
+      1006.464,
+      1006.336
+     ]
+    },
+    "E_fa3_fwd": {
+     "a": [
+      939.456,
+      936.832,
+      936.544,
+      936.9920000000001,
+      936.672,
+      936.9920000000001,
+      937.76,
+      937.28,
+      936.5120000000001,
+      936.576
+     ],
+     "b": [
+      939.808,
+      936.7040000000001,
+      936.48,
+      936.832,
+      937.024,
+      936.8000000000001,
+      936.576,
+      936.672,
+      936.9920000000001,
+      936.736
+     ]
+    },
+    "V_sdpa_efficient": {
+     "a": [
+      2463.2960000000003,
+      2460.0319999999997,
+      2465.856,
+      2461.824,
+      2466.7200000000003,
+      2463.2000000000003,
+      2463.5200000000004,
+      2467.424,
+      2457.216,
+      2466.496
+     ],
+     "b": [
+      2460.4480000000003,
+      2462.5280000000002,
+      2458.976,
+      2466.496,
+      2460.32,
+      2462.976,
+      2461.6,
+      2460.576,
+      2461.6639999999998,
+      2465.248
+     ]
+    },
+    "V_sdpa_flash": {
+     "a": [
+      1036.096,
+      1035.04,
+      1035.68,
+      1035.296,
+      1036.576,
+      1036.352,
+      1036.736,
+      1035.968,
+      1036.8,
+      1035.3600000000001
+     ],
+     "b": [
+      1035.2640000000001,
+      1035.136,
+      1035.616,
+      1036.16,
+      1036.32,
+      1035.296,
+      1036.256,
+      1036.672,
+      1036.096,
+      1035.968
+     ]
+    }
+   },
+   "failed": [],
+   "order_a": [
+    "xla",
+    "E_cutlass41_fixed",
+    "E_fa2_fwd",
+    "E_fa3_fwd",
+    "V_sdpa_efficient",
+    "V_sdpa_flash"
+   ]
+  },
+  "warm": {
+   "halves": {
+    "xla": {
+     "a": [
+      1878.592,
+      1877.984,
+      1869.184,
+      1874.4,
+      1872.8319999999999,
+      1865.664,
+      1869.824,
+      1881.984,
+      1871.1680000000001,
+      1872.096
+     ],
+     "b": [
+      1878.144,
+      1870.464,
+      1880.032,
+      1870.144,
+      1872.992,
+      1870.048,
+      1874.24,
+      1871.0720000000001,
+      1869.952,
+      1873.216
+     ]
+    },
+    "E_cutlass41_fixed": {
+     "a": [
+      2475.2960000000003,
+      2476.192,
+      2472.896,
+      2472.832,
+      2475.808,
+      2473.312,
+      2477.504,
+      2474.08,
+      2474.592,
+      2473.088
+     ],
+     "b": [
+      2480.512,
+      2471.648,
+      2471.616,
+      2476.096,
+      2474.5280000000002,
+      2474.3360000000002,
+      2472.992,
+      2476.0,
+      2472.928,
+      2474.368
+     ]
+    },
+    "E_fa2_fwd": {
+     "a": [
+      1007.072,
+      1006.9440000000001,
+      1007.328,
+      1005.8240000000001,
+      1006.496,
+      1006.112,
+      1006.624,
+      1006.464,
+      1007.136,
+      1005.76
+     ],
+     "b": [
+      1004.224,
+      1006.4,
+      1005.44,
+      1006.144,
+      1006.048,
+      1004.96,
+      1006.24,
+      1006.5600000000001,
+      1006.144,
+      1007.36
+     ]
+    },
+    "E_fa3_fwd": {
+     "a": [
+      942.176,
+      936.224,
+      935.808,
+      937.44,
+      936.7040000000001,
+      936.832,
+      937.184,
+      936.288,
+      937.216,
+      936.8000000000001
+     ],
+     "b": [
+      941.7280000000001,
+      937.184,
+      936.448,
+      936.16,
+      936.0,
+      936.256,
+      936.736,
+      937.184,
+      937.184,
+      937.056
+     ]
+    },
+    "V_sdpa_efficient": {
+     "a": [
+      2466.496,
+      2459.8399999999997,
+      2463.1040000000003,
+      2466.3680000000004,
+      2465.1839999999997,
+      2462.848,
+      2459.5519999999997,
+      2461.8559999999998,
+      2463.232,
+      2461.0240000000003
+     ],
+     "b": [
+      2463.424,
+      2459.2000000000003,
+      2460.448,
+      2460.6079999999997,
+      2462.976,
+      2457.92,
+      2458.2400000000002,
+      2457.92,
+      2460.608,
+      2460.096
+     ]
+    },
+    "V_sdpa_flash": {
+     "a": [
+      1036.896,
+      1035.296,
+      1035.3600000000001,
+      1036.16,
+      1036.32,
+      1035.936,
+      1035.3600000000001,
+      1035.0720000000001,
+      1035.744,
+      1035.744
+     ],
+     "b": [
+      1036.928,
+      1035.424,
+      1035.5520000000001,
+      1036.224,
+      1035.648,
+      1035.104,
+      1035.808,
+      1034.752,
+      1036.64,
+      1035.392
+     ]
+    }
+   },
+   "failed": [],
+   "order_a": [
+    "xla",
+    "E_cutlass41_fixed",
+    "E_fa2_fwd",
+    "E_fa3_fwd",
+    "V_sdpa_efficient",
+    "V_sdpa_flash"
+   ]
+  }
+ },
+ "kernels_per_call": {
+  "xla": 3,
+  "E_cutlass41_fixed": 1,
+  "E_fa2_fwd": 1,
+  "E_fa3_fwd": 1,
+  "V_sdpa_efficient": 3,
+  "V_sdpa_flash": 1
+ },
+ "ratios_cold": {
+  "t_us": {
+   "xla": 1869.92,
+   "E_cutlass41_fixed": 2474.384,
+   "E_fa2_fwd": 1006.5920000000001,
+   "E_fa3_fwd": 936.816,
+   "V_sdpa_efficient": 2462.7520000000004,
+   "V_sdpa_flash": 1036.0320000000002
+  },
+  "t_fast_ref": "E_fa3_fwd",
+  "t_fast_us": 936.816,
+  "r_fast_cold": 1.9960376423972264,
+  "r_fast_cold_halves": [
+   1.9969089946547809,
+   1.995200519232083
+  ],
+  "t_expert_best_ref": "E_fa3_fwd",
+  "t_expert_best_us": 936.816,
+  "r_expert_cold": 1.9960376423972264,
+  "expert_weak": false,
+  "xla_beats_expert": false,
+  "gap": true,
+  "label": "gap, readable"
+ },
+ "ratios_warm": {
+  "t_us": {
+   "xla": 1872.464,
+   "E_cutlass41_fixed": 2474.352,
+   "E_fa2_fwd": 1006.3199999999999,
+   "E_fa3_fwd": 936.816,
+   "V_sdpa_efficient": 2460.8160000000003,
+   "V_sdpa_flash": 1035.696
+  },
+  "t_fast_ref": "E_fa3_fwd",
+  "t_fast_us": 936.816,
+  "r_fast_cold": 1.998753223685334,
+  "r_fast_cold_halves": [
+   1.998753223685334,
+   1.998121456383633
+  ],
+  "t_expert_best_ref": "E_fa3_fwd",
+  "t_expert_best_us": 936.816,
+  "r_expert_cold": 1.998753223685334,
+  "expert_weak": false,
+  "xla_beats_expert": false,
+  "gap": true,
+  "label": "gap, readable"
+ },
+ "utc_end": "2026-11-26T11:33:39Z"
+}

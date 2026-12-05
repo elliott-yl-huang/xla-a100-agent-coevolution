@@ -1,0 +1,15 @@
+HloModule jit_jax_func, entry_computation_layout={(f16[3277,56]{1,0}, f16[56,184]{1,0})->f16[3277,184]{1,0}}
+
+%fused_computation.gemm_fusion_dot.1_computation (param_0: f16[3277,56], param_1: f16[56,184]) -> f16[3277,184] {
+  %param_0 = f16[3277,56]{1,0} parameter(0)
+  %param_1 = f16[56,184]{1,0} parameter(1)
+  ROOT %dot.0 = f16[3277,184]{1,0} dot(%param_0, %param_1), lhs_contracting_dims={1}, rhs_contracting_dims={0}, operand_precision={highest,highest}, metadata={source_file="-" source_line=3 source_end_line=3 source_column=10 source_end_column=10}, backend_config={"sizes":["64"]}
+}
+
+ENTRY %main.1 (Arg_0.1: f16[3277,56], Arg_1.1: f16[56,184]) -> f16[3277,184] {
+  %Arg_0.1 = f16[3277,56]{1,0} parameter(0)
+  %Arg_1.1 = f16[56,184]{1,0} parameter(1)
+  ROOT %gemm_fusion_dot.1 = f16[3277,184]{1,0} fusion(%Arg_0.1, %Arg_1.1), kind=kCustom, calls=%fused_computation.gemm_fusion_dot.1_computation, metadata={source_file="-" source_line=3 source_end_line=3 source_column=10 source_end_column=10}, backend_config={"device_type":"DEVICE_TYPE_INVALID","force_earliest_schedule":false,"fusion_backend_config":{"block_level_fusion_config":{"group_size":0,"is_tma_allowed":false,"is_warp_specialization_allowed":false,"mfma_size":0,"num_ctas":1,"num_stages":1,"num_tiles_per_pid":0,"num_warps":"2","output_tiles":[{"sizes":["16","8"]}],"sequential_tile_sizes":[],"waves_per_eu":0},"kind":"__triton_nested_gemm_fusion"},"operation_queue_id":"0","reification_cost":[]}
+}
+
+

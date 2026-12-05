@@ -1,0 +1,134 @@
+{
+  "at_utc": "2026-11-26T08:59:29.393061+00:00",
+  "host": "Linux-4.18.0-553.150.1.el8_10.x86_64-x86_64-with-glibc2.28",
+  "note": "Read-only probes; successful discovery does not prove target compilation or correctness.",
+  "gpu": "NVIDIA A100-PCIE-40GB, 8.0, 40960 MiB, 570.195.03",
+  "gpu_compute_cap": "8.0",
+  "xla_source": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/src/xla",
+  "xla_source_commit": "97b8433b3ed82b78b742f751d2c7f510e5d78d25",
+  "xla_v1_commit_expected": "97b8433b3ed82b78b742f751d2c7f510e5d78d25",
+  "xla_source_is_v1": true,
+  "checks": [
+    {
+      "command": [
+        "nvidia-smi",
+        "--query-gpu=name,compute_cap,memory.total,driver_version",
+        "--format=csv,noheader"
+      ],
+      "status": "OK",
+      "exit_code": 0,
+      "stdout": "NVIDIA A100-PCIE-40GB, 8.0, 40960 MiB, 570.195.03\nNVIDIA A100-PCIE-40GB, 8.0, 40960 MiB, 570.195.03\nNVIDIA A100-PCIE-40GB, 8.0, 40960 MiB, 570.195.03\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/opt/apps/cuda/12.8/bin/nvcc",
+        "--version"
+      ],
+      "status": "OK",
+      "exit_code": 0,
+      "stdout": "nvcc: NVIDIA (R) Cuda compiler driver\nCopyright (c) 2005-2025 NVIDIA Corporation\nBuilt on Wed_Jan_15_19:20:09_PST_2025\nCuda compilation tools, release 12.8, V12.8.61\nBuild cuda_12.8.r12.8/compiler.35404655_0\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/opt/apps/cuda/12.8/bin/ncu",
+        "--version"
+      ],
+      "status": "OK",
+      "exit_code": 0,
+      "stdout": "NVIDIA (R) Nsight Compute Command Line Profiler\nCopyright (c) 2018-2024 NVIDIA Corporation\nVersion 2025.1.0.0 (build 35237751) (public-release)\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/bin/bazelisk",
+        "--version"
+      ],
+      "status": "OK",
+      "exit_code": 0,
+      "stdout": "bazel 9.3.3\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "--version"
+      ],
+      "status": "OK",
+      "exit_code": 0,
+      "stdout": "git version 2.43.7\n",
+      "stderr": ""
+    }
+  ],
+  "xla_venv": {
+    "command": [
+      "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/venvs/xla/bin/python",
+      "-I",
+      "-c",
+      "import json, importlib.metadata as md\nimport jax\nv = {p: md.version(p) for p in ('jax', 'jaxlib', 'torchax', 'torch', 'numpy')}\ntry:\n    from jax._src import xla_bridge as xb\n    be = xb.get_backend()\n    v.update(platform=be.platform, platform_version=be.platform_version, devices=[str(d) for d in be.local_devices()])\nexcept Exception as e:\n    v.update(backend_error=repr(e)[:500])\nprint(json.dumps(v))\n"
+    ],
+    "status": "OK",
+    "exit_code": 0,
+    "stdout": "{\"jax\": \"0.12.1\", \"jaxlib\": \"0.12.1\", \"torchax\": \"0.0.14.dev20261124\", \"torch\": \"2.14.1+cpu\", \"numpy\": \"2.2.6\", \"platform\": \"gpu\", \"platform_version\": \"cuda 12090\", \"devices\": [\"cuda:0\"]}\n",
+    "stderr": ""
+  },
+  "main_venv": {
+    "command": [
+      "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/venvs/main/bin/python",
+      "-I",
+      "-c",
+      "import json, torch\nprint(json.dumps({'torch': torch.__version__, 'cuda_available': torch.cuda.is_available(),\n                  'cuda_runtime': torch.version.cuda,\n                  'device': torch.cuda.get_device_name(0) if torch.cuda.is_available() else None}))\n"
+    ],
+    "status": "OK",
+    "exit_code": 0,
+    "stdout": "{\"torch\": \"2.14.1+cu126\", \"cuda_available\": true, \"cuda_runtime\": \"12.6\", \"device\": \"NVIDIA A100-PCIE-40GB\"}\n",
+    "stderr": ""
+  },
+  "frontend_pins_found_vs_expected": {
+    "jax": [
+      "0.12.1",
+      "0.12.1"
+    ],
+    "jaxlib": [
+      "0.12.1",
+      "0.12.1"
+    ],
+    "torchax": [
+      "0.0.14.dev20261124",
+      "0.0.14.dev20261124"
+    ]
+  },
+  "snapshots": {
+    "v1": {
+      "kind": "bazel",
+      "xla_source_commit": "97b8433b3ed82b78b742f751d2c7f510e5d78d25",
+      "source_dirty": false,
+      "files": [
+        "bin/hlo-opt",
+        "bin/hlo_runner_main",
+        "bin/run_hlo_module",
+        "lib/xla_cuda_plugin.so"
+      ]
+    },
+    "v1-stock": {
+      "kind": "wheel",
+      "xla_source_commit": "97b8433b3ed82b78b742f751d2c7f510e5d78d25",
+      "source_dirty": null,
+      "files": [
+        "lib/xla_cuda_plugin.so"
+      ]
+    }
+  },
+  "timing_backend": "ncu",
+  "ncu_clock_control": {
+    "configured": "base",
+    "ncu_allows": [
+      "base",
+      "none",
+      "reset"
+    ]
+  },
+  "gpu_clocks_mhz_graphics_now_max_memory_pstate": "210 MHz, 1410 MHz, 1215 MHz, P0\n210 MHz, 1410 MHz, 1215 MHz, P0\n210 MHz, 1410 MHz, 1215 MHz, P0",
+  "problems": []
+}

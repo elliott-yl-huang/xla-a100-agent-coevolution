@@ -1,0 +1,6682 @@
+{
+ "written_by": "tools/corpus/make_v2_round_inputs.py",
+ "batches_v2_sha256": "9b064375b1d5b8d744ba26c282fd9635305feb44c6004d5db1abb7a2d94e0302",
+ "workloads": [
+  {
+   "unit": "K0287",
+   "batch": "B1",
+   "round": "r01",
+   "family": "v2a_prefill_f16",
+   "shape": [
+    16,
+    12,
+    12,
+    1024,
+    64,
+    0,
+    0
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_cutlass41_fixed",
+   "unit_name": "fused_multihead_attention_fixed_seqlen",
+   "unit_file": "examples/41_fused_multi_head_attention/fused_multihead_attention_fixed_seqlen.cu",
+   "unit_kind": "example program",
+   "mechanisms": [
+    "fused_attention"
+   ]
+  },
+  {
+   "unit": "K0288",
+   "batch": "B1",
+   "round": "r01",
+   "family": "v2_swiglu_bf16",
+   "shape": [
+    4096,
+    4096,
+    8192
+   ],
+   "kinds": [
+    "normal",
+    "scaled"
+   ],
+   "unit_side": "E_cutlass45",
+   "unit_name": "dual_gemm",
+   "unit_file": "examples/45_dual_gemm/dual_gemm.cu",
+   "unit_kind": "example program",
+   "mechanisms": [
+    "dual_gemm",
+    "tensor_core_16bit",
+    "epilogue_activation",
+    "bf16"
+   ]
+  },
+  {
+   "unit": "K0288",
+   "batch": "B1",
+   "round": "r01",
+   "family": "v2_swiglu_bf16",
+   "shape": [
+    2048,
+    11008,
+    4096
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_cutlass45",
+   "unit_name": "dual_gemm",
+   "unit_file": "examples/45_dual_gemm/dual_gemm.cu",
+   "unit_kind": "example program",
+   "mechanisms": [
+    "dual_gemm",
+    "tensor_core_16bit",
+    "epilogue_activation",
+    "bf16"
+   ]
+  },
+  {
+   "unit": "K0301",
+   "batch": "B1",
+   "round": "r01",
+   "family": "v2a_dec_bf16",
+   "shape": [
+    1,
+    32,
+    8,
+    1,
+    16384,
+    128,
+    0,
+    50,
+    2
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_fa3_kvcache",
+   "unit_name": "flash_fwd_hdim128_bf16_split_softcap_sm80",
+   "unit_file": "hopper/instantiations/flash_fwd_hdim128_bf16_split_softcap_sm80.cu",
+   "unit_kind": "FA3 instantiation",
+   "mechanisms": [
+    "fused_attention",
+    "split_kv",
+    "pack_gqa",
+    "softcap",
+    "bf16"
+   ]
+  },
+  {
+   "unit": "K0302",
+   "batch": "B1",
+   "round": "r01",
+   "family": "v2a_paged_bf16",
+   "shape": [
+    4,
+    16,
+    8,
+    512,
+    4096,
+    256,
+    1,
+    0,
+    64
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_fa3_paged",
+   "unit_name": "flash_fwd_hdim256_bf16_paged_sm80",
+   "unit_file": "hopper/instantiations/flash_fwd_hdim256_bf16_paged_sm80.cu",
+   "unit_kind": "FA3 instantiation",
+   "mechanisms": [
+    "fused_attention",
+    "paged_kv",
+    "pack_gqa",
+    "bf16"
+   ]
+  },
+  {
+   "unit": "K0303",
+   "batch": "B1",
+   "round": "r01",
+   "family": "v2a_dec_f16",
+   "shape": [
+    2,
+    32,
+    8,
+    1,
+    16384,
+    96,
+    0,
+    0,
+    4
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_fa3_kvcache",
+   "unit_name": "flash_fwd_hdim96_fp16_split_sm80",
+   "unit_file": "hopper/instantiations/flash_fwd_hdim96_fp16_split_sm80.cu",
+   "unit_kind": "FA3 instantiation",
+   "mechanisms": [
+    "fused_attention",
+    "split_kv",
+    "pack_gqa"
+   ]
+  },
+  {
+   "unit": "K0304",
+   "batch": "B1",
+   "round": "r01",
+   "family": "v2a_dec_bf16",
+   "shape": [
+    1,
+    16,
+    4,
+    1,
+    16384,
+    192,
+    0,
+    50,
+    2
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_fa3_kvcache",
+   "unit_name": "flash_fwd_hdim192_bf16_split_softcap_sm80",
+   "unit_file": "hopper/instantiations/flash_fwd_hdim192_bf16_split_softcap_sm80.cu",
+   "unit_kind": "FA3 instantiation",
+   "mechanisms": [
+    "fused_attention",
+    "split_kv",
+    "pack_gqa",
+    "softcap",
+    "bf16"
+   ]
+  },
+  {
+   "unit": "K0305",
+   "batch": "B1",
+   "round": "r01",
+   "family": "v2a_paged_f16",
+   "shape": [
+    2,
+    16,
+    4,
+    1,
+    16384,
+    192,
+    0,
+    0,
+    64
+   ],
+   "kinds": [
+    "normal",
+    "scaled"
+   ],
+   "unit_side": "E_fa3_paged",
+   "unit_name": "flash_fwd_hdim192_fp16_paged_split_sm80",
+   "unit_file": "hopper/instantiations/flash_fwd_hdim192_fp16_paged_split_sm80.cu",
+   "unit_kind": "FA3 instantiation",
+   "mechanisms": [
+    "fused_attention",
+    "split_kv",
+    "paged_kv",
+    "pack_gqa"
+   ]
+  },
+  {
+   "unit": "K0307",
+   "batch": "B1",
+   "round": "r01",
+   "family": "v2a_paged_bf16",
+   "shape": [
+    4,
+    32,
+    8,
+    512,
+    4096,
+    64,
+    1,
+    0,
+    64
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_fa3_paged",
+   "unit_name": "flash_fwd_hdim64_bf16_paged_sm80",
+   "unit_file": "hopper/instantiations/flash_fwd_hdim64_bf16_paged_sm80.cu",
+   "unit_kind": "FA3 instantiation",
+   "mechanisms": [
+    "fused_attention",
+    "paged_kv",
+    "pack_gqa",
+    "bf16"
+   ]
+  },
+  {
+   "unit": "K0308",
+   "batch": "B1",
+   "round": "r01",
+   "family": "v2a_prefill_f16",
+   "shape": [
+    4,
+    32,
+    8,
+    2048,
+    96,
+    0,
+    0
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_fa3_fwd",
+   "unit_name": "flash_fwd_hdim96_fp16_sm80",
+   "unit_file": "hopper/instantiations/flash_fwd_hdim96_fp16_sm80.cu",
+   "unit_kind": "FA3 instantiation",
+   "mechanisms": [
+    "fused_attention",
+    "pack_gqa"
+   ]
+  },
+  {
+   "unit": "K0310",
+   "batch": "B1",
+   "round": "r01",
+   "family": "v2a_paged_f16",
+   "shape": [
+    2,
+    32,
+    8,
+    1,
+    16384,
+    96,
+    0,
+    0,
+    64
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_fa3_paged",
+   "unit_name": "flash_fwd_hdim96_fp16_paged_split_sm80",
+   "unit_file": "hopper/instantiations/flash_fwd_hdim96_fp16_paged_split_sm80.cu",
+   "unit_kind": "FA3 instantiation",
+   "mechanisms": [
+    "fused_attention",
+    "split_kv",
+    "paged_kv",
+    "pack_gqa"
+   ]
+  },
+  {
+   "unit": "K0311",
+   "batch": "B1",
+   "round": "r01",
+   "family": "v2a_prefill_f16",
+   "shape": [
+    4,
+    32,
+    8,
+    2048,
+    64,
+    1,
+    0
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_fa3_fwd",
+   "unit_name": "flash_fwd_hdim64_fp16_sm80",
+   "unit_file": "hopper/instantiations/flash_fwd_hdim64_fp16_sm80.cu",
+   "unit_kind": "FA3 instantiation",
+   "mechanisms": [
+    "fused_attention",
+    "pack_gqa"
+   ]
+  },
+  {
+   "unit": "K0312",
+   "batch": "B1",
+   "round": "r01",
+   "family": "v2a_prefill_f16",
+   "shape": [
+    4,
+    32,
+    8,
+    2048,
+    96,
+    1,
+    50
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_fa3_fwd",
+   "unit_name": "flash_fwd_hdim96_fp16_softcap_sm80",
+   "unit_file": "hopper/instantiations/flash_fwd_hdim96_fp16_softcap_sm80.cu",
+   "unit_kind": "FA3 instantiation",
+   "mechanisms": [
+    "fused_attention",
+    "pack_gqa",
+    "softcap"
+   ]
+  },
+  {
+   "unit": "K0313",
+   "batch": "B1",
+   "round": "r01",
+   "family": "v2a_paged_bf16",
+   "shape": [
+    4,
+    16,
+    8,
+    512,
+    4096,
+    256,
+    1,
+    50,
+    64
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_fa3_paged",
+   "unit_name": "flash_fwd_hdim256_bf16_paged_softcap_sm80",
+   "unit_file": "hopper/instantiations/flash_fwd_hdim256_bf16_paged_softcap_sm80.cu",
+   "unit_kind": "FA3 instantiation",
+   "mechanisms": [
+    "fused_attention",
+    "paged_kv",
+    "pack_gqa",
+    "softcap",
+    "bf16"
+   ]
+  },
+  {
+   "unit": "K0314",
+   "batch": "B1",
+   "round": "r01",
+   "family": "v2a_prefill_f16",
+   "shape": [
+    2,
+    16,
+    16,
+    2048,
+    192,
+    0,
+    0
+   ],
+   "kinds": [
+    "normal",
+    "scaled"
+   ],
+   "unit_side": "E_fa2_fwd",
+   "unit_name": "flash_fwd_hdim192_fp16_sm80",
+   "unit_file": "csrc/flash_attn/src/flash_fwd_hdim192_fp16_sm80.cu",
+   "unit_kind": "FA2 instantiation",
+   "mechanisms": [
+    "fused_attention"
+   ]
+  },
+  {
+   "unit": "K0316",
+   "batch": "B1",
+   "round": "r01",
+   "family": "v2a_prefill_f16",
+   "shape": [
+    2,
+    16,
+    8,
+    2048,
+    256,
+    1,
+    50
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_fa3_fwd",
+   "unit_name": "flash_fwd_hdim256_fp16_softcap_sm80",
+   "unit_file": "hopper/instantiations/flash_fwd_hdim256_fp16_softcap_sm80.cu",
+   "unit_kind": "FA3 instantiation",
+   "mechanisms": [
+    "fused_attention",
+    "pack_gqa",
+    "softcap"
+   ]
+  },
+  {
+   "unit": "K0321",
+   "batch": "B1",
+   "round": "r01",
+   "family": "v2a_paged_f16",
+   "shape": [
+    2,
+    32,
+    8,
+    1,
+    16384,
+    64,
+    0,
+    50,
+    64
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_fa3_paged",
+   "unit_name": "flash_fwd_hdim64_fp16_paged_split_softcapall_sm80",
+   "unit_file": "hopper/instantiations/flash_fwd_hdim64_fp16_paged_split_softcapall_sm80.cu",
+   "unit_kind": "FA3 instantiation",
+   "mechanisms": [
+    "fused_attention",
+    "split_kv",
+    "paged_kv",
+    "pack_gqa",
+    "softcap"
+   ]
+  },
+  {
+   "unit": "K0322",
+   "batch": "B1",
+   "round": "r01",
+   "family": "v2a_prefill_bf16",
+   "shape": [
+    2,
+    16,
+    4,
+    2048,
+    256,
+    0,
+    0
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_fa3_fwd",
+   "unit_name": "flash_fwd_hdim256_bf16_sm80",
+   "unit_file": "hopper/instantiations/flash_fwd_hdim256_bf16_sm80.cu",
+   "unit_kind": "FA3 instantiation",
+   "mechanisms": [
+    "fused_attention",
+    "pack_gqa",
+    "bf16"
+   ]
+  },
+  {
+   "unit": "K0323",
+   "batch": "B1",
+   "round": "r01",
+   "family": "v2a_prefill_f16",
+   "shape": [
+    2,
+    16,
+    16,
+    2048,
+    256,
+    1,
+    0
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_fa2_fwd",
+   "unit_name": "flash_fwd_hdim256_fp16_causal_sm80",
+   "unit_file": "csrc/flash_attn/src/flash_fwd_hdim256_fp16_causal_sm80.cu",
+   "unit_kind": "FA2 instantiation",
+   "mechanisms": [
+    "fused_attention",
+    "causal_tile_skip"
+   ]
+  },
+  {
+   "unit": "K0324",
+   "batch": "B1",
+   "round": "r01",
+   "family": "v2a_dec_bf16",
+   "shape": [
+    2,
+    32,
+    8,
+    1,
+    16384,
+    64,
+    0,
+    50,
+    4
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_fa3_kvcache",
+   "unit_name": "flash_fwd_hdim64_bf16_split_softcap_sm80",
+   "unit_file": "hopper/instantiations/flash_fwd_hdim64_bf16_split_softcap_sm80.cu",
+   "unit_kind": "FA3 instantiation",
+   "mechanisms": [
+    "fused_attention",
+    "split_kv",
+    "pack_gqa",
+    "softcap",
+    "bf16"
+   ]
+  },
+  {
+   "unit": "K0325",
+   "batch": "B1",
+   "round": "r01",
+   "family": "v2a_prefill_bf16",
+   "shape": [
+    2,
+    16,
+    4,
+    2048,
+    192,
+    1,
+    0
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_fa3_fwd",
+   "unit_name": "flash_fwd_hdim192_bf16_sm80",
+   "unit_file": "hopper/instantiations/flash_fwd_hdim192_bf16_sm80.cu",
+   "unit_kind": "FA3 instantiation",
+   "mechanisms": [
+    "fused_attention",
+    "pack_gqa",
+    "bf16"
+   ]
+  },
+  {
+   "unit": "K0326",
+   "batch": "B1",
+   "round": "r01",
+   "family": "v2a_paged_f16",
+   "shape": [
+    2,
+    32,
+    8,
+    4,
+    16384,
+    96,
+    1,
+    50,
+    64
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_fa3_paged",
+   "unit_name": "flash_fwd_hdim96_fp16_paged_split_softcap_sm80",
+   "unit_file": "hopper/instantiations/flash_fwd_hdim96_fp16_paged_split_softcap_sm80.cu",
+   "unit_kind": "FA3 instantiation",
+   "mechanisms": [
+    "fused_attention",
+    "split_kv",
+    "paged_kv",
+    "pack_gqa",
+    "softcap"
+   ]
+  },
+  {
+   "unit": "K0327",
+   "batch": "B1",
+   "round": "r01",
+   "family": "v2a_prefill_f16",
+   "shape": [
+    2,
+    16,
+    4,
+    2048,
+    192,
+    1,
+    50
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_fa3_fwd",
+   "unit_name": "flash_fwd_hdim192_fp16_softcap_sm80",
+   "unit_file": "hopper/instantiations/flash_fwd_hdim192_fp16_softcap_sm80.cu",
+   "unit_kind": "FA3 instantiation",
+   "mechanisms": [
+    "fused_attention",
+    "pack_gqa",
+    "softcap"
+   ]
+  },
+  {
+   "unit": "K0328",
+   "batch": "B1",
+   "round": "r01",
+   "family": "v2a_prefill_f16",
+   "shape": [
+    4,
+    32,
+    32,
+    2048,
+    64,
+    1,
+    0
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_fa2_fwd",
+   "unit_name": "flash_fwd_hdim64_fp16_causal_sm80",
+   "unit_file": "csrc/flash_attn/src/flash_fwd_hdim64_fp16_causal_sm80.cu",
+   "unit_kind": "FA2 instantiation",
+   "mechanisms": [
+    "fused_attention",
+    "causal_tile_skip"
+   ]
+  },
+  {
+   "unit": "K0329",
+   "batch": "B1",
+   "round": "r01",
+   "family": "v2a_paged_bf16",
+   "shape": [
+    4,
+    16,
+    4,
+    512,
+    4096,
+    192,
+    1,
+    0,
+    64
+   ],
+   "kinds": [
+    "normal",
+    "scaled"
+   ],
+   "unit_side": "E_fa3_paged",
+   "unit_name": "flash_fwd_hdim192_bf16_paged_sm80",
+   "unit_file": "hopper/instantiations/flash_fwd_hdim192_bf16_paged_sm80.cu",
+   "unit_kind": "FA3 instantiation",
+   "mechanisms": [
+    "fused_attention",
+    "paged_kv",
+    "pack_gqa",
+    "bf16"
+   ]
+  },
+  {
+   "unit": "K0331",
+   "batch": "B1",
+   "round": "r01",
+   "family": "v2a_prefill_bf16",
+   "shape": [
+    2,
+    32,
+    8,
+    2048,
+    128,
+    1,
+    0
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_fa3_fwd",
+   "unit_name": "flash_fwd_hdim128_bf16_sm80",
+   "unit_file": "hopper/instantiations/flash_fwd_hdim128_bf16_sm80.cu",
+   "unit_kind": "FA3 instantiation",
+   "mechanisms": [
+    "fused_attention",
+    "pack_gqa",
+    "bf16"
+   ]
+  },
+  {
+   "unit": "K0333",
+   "batch": "B1",
+   "round": "r01",
+   "family": "v2a_prefill_bf16",
+   "shape": [
+    4,
+    32,
+    32,
+    2048,
+    32,
+    1,
+    0
+   ],
+   "kinds": [
+    "normal",
+    "scaled"
+   ],
+   "unit_side": "E_fa2_fwd",
+   "unit_name": "flash_fwd_hdim32_bf16_causal_sm80",
+   "unit_file": "csrc/flash_attn/src/flash_fwd_hdim32_bf16_causal_sm80.cu",
+   "unit_kind": "FA2 instantiation",
+   "mechanisms": [
+    "fused_attention",
+    "causal_tile_skip",
+    "bf16"
+   ]
+  },
+  {
+   "unit": "K0476",
+   "batch": "B1",
+   "round": "r01",
+   "family": "v2_ln_gemm_f16",
+   "shape": [
+    4096,
+    768,
+    3072
+   ],
+   "kinds": [
+    "normal",
+    "scaled"
+   ],
+   "unit_side": "E_cutlass37",
+   "unit_name": "gemm_layernorm",
+   "unit_file": "examples/37_gemm_layernorm_gemm_fusion/gemm_layernorm.cu",
+   "unit_kind": "example program",
+   "mechanisms": [
+    "gemm_layernorm_gemm"
+   ]
+  },
+  {
+   "unit": "K0476",
+   "batch": "B1",
+   "round": "r01",
+   "family": "v2_ln_gemm_f16",
+   "shape": [
+    8192,
+    1024,
+    4096
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_cutlass37",
+   "unit_name": "gemm_layernorm",
+   "unit_file": "examples/37_gemm_layernorm_gemm_fusion/gemm_layernorm.cu",
+   "unit_kind": "example program",
+   "mechanisms": [
+    "gemm_layernorm_gemm"
+   ]
+  },
+  {
+   "unit": "K0578",
+   "batch": "B1",
+   "round": "r01",
+   "family": "v2_gather_gemm_f16",
+   "shape": [
+    8192,
+    4096,
+    4096,
+    2048
+   ],
+   "kinds": [
+    "normal",
+    "scaled"
+   ],
+   "unit_side": "E_cutlass36",
+   "unit_name": "gather_scatter_fusion",
+   "unit_file": "examples/36_gather_scatter_fusion/gather_scatter_fusion.cu",
+   "unit_kind": "example program",
+   "mechanisms": [
+    "gather_scatter_fusion",
+    "tensor_core_16bit"
+   ]
+  },
+  {
+   "unit": "K0578",
+   "batch": "B1",
+   "round": "r01",
+   "family": "v2_gather_gemm_f16",
+   "shape": [
+    16384,
+    2048,
+    5632,
+    4096
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_cutlass36",
+   "unit_name": "gather_scatter_fusion",
+   "unit_file": "examples/36_gather_scatter_fusion/gather_scatter_fusion.cu",
+   "unit_kind": "example program",
+   "mechanisms": [
+    "gather_scatter_fusion",
+    "tensor_core_16bit"
+   ]
+  },
+  {
+   "unit": "K0613",
+   "batch": "B1",
+   "round": "r01",
+   "family": "v2a_dec_f16",
+   "shape": [
+    16,
+    32,
+    32,
+    4,
+    4096,
+    64,
+    1,
+    0,
+    32
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_fa2_kvcache",
+   "unit_name": "flash_fwd_split_align_hdim64_fp16_causal_sm80",
+   "unit_file": "csrc/flash_attn/src/flash_fwd_split_align_hdim64_fp16_causal_sm80.cu",
+   "unit_kind": "FA2 instantiation",
+   "mechanisms": [
+    "fused_attention",
+    "split_kv",
+    "causal_tile_skip"
+   ]
+  },
+  {
+   "unit": "K0614",
+   "batch": "B1",
+   "round": "r01",
+   "family": "v2a_dec_f16",
+   "shape": [
+    1,
+    16,
+    16,
+    4,
+    16384,
+    256,
+    1,
+    0,
+    2
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_fa2_kvcache",
+   "unit_name": "flash_fwd_split_hdim256_fp16_causal_sm80",
+   "unit_file": "csrc/flash_attn/src/flash_fwd_split_hdim256_fp16_causal_sm80.cu",
+   "unit_kind": "FA2 instantiation",
+   "mechanisms": [
+    "fused_attention",
+    "split_kv",
+    "causal_tile_skip"
+   ]
+  },
+  {
+   "unit": "K0615",
+   "batch": "B1",
+   "round": "r01",
+   "family": "v2a_dec_bf16",
+   "shape": [
+    8,
+    32,
+    32,
+    4,
+    4096,
+    96,
+    1,
+    0,
+    16
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_fa2_kvcache",
+   "unit_name": "flash_fwd_split_align_hdim96_bf16_causal_sm80",
+   "unit_file": "csrc/flash_attn/src/flash_fwd_split_align_hdim96_bf16_causal_sm80.cu",
+   "unit_kind": "FA2 instantiation",
+   "mechanisms": [
+    "fused_attention",
+    "split_kv",
+    "causal_tile_skip",
+    "bf16"
+   ]
+  },
+  {
+   "unit": "K0616",
+   "batch": "B1",
+   "round": "r01",
+   "family": "v2a_dec_f16",
+   "shape": [
+    1,
+    16,
+    16,
+    1,
+    16384,
+    256,
+    0,
+    0,
+    2
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_fa2_kvcache",
+   "unit_name": "flash_fwd_split_hdim256_fp16_sm80",
+   "unit_file": "csrc/flash_attn/src/flash_fwd_split_hdim256_fp16_sm80.cu",
+   "unit_kind": "FA2 instantiation",
+   "mechanisms": [
+    "fused_attention",
+    "split_kv"
+   ]
+  },
+  {
+   "unit": "K0618",
+   "batch": "B1",
+   "round": "r01",
+   "family": "v2a_dec_f16",
+   "shape": [
+    1,
+    16,
+    16,
+    4,
+    16384,
+    96,
+    1,
+    0,
+    2
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_fa2_kvcache",
+   "unit_name": "flash_fwd_split_hdim96_fp16_causal_sm80",
+   "unit_file": "csrc/flash_attn/src/flash_fwd_split_hdim96_fp16_causal_sm80.cu",
+   "unit_kind": "FA2 instantiation",
+   "mechanisms": [
+    "fused_attention",
+    "split_kv",
+    "causal_tile_skip"
+   ]
+  },
+  {
+   "unit": "K0620",
+   "batch": "B1",
+   "round": "r01",
+   "family": "v2a_dec_f16",
+   "shape": [
+    1,
+    16,
+    16,
+    4,
+    16384,
+    192,
+    1,
+    0,
+    2
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_fa2_kvcache",
+   "unit_name": "flash_fwd_split_hdim192_fp16_causal_sm80",
+   "unit_file": "csrc/flash_attn/src/flash_fwd_split_hdim192_fp16_causal_sm80.cu",
+   "unit_kind": "FA2 instantiation",
+   "mechanisms": [
+    "fused_attention",
+    "split_kv",
+    "causal_tile_skip"
+   ]
+  },
+  {
+   "unit": "K0621",
+   "batch": "B1",
+   "round": "r01",
+   "family": "v2a_dec_f16",
+   "shape": [
+    1,
+    16,
+    16,
+    1,
+    16384,
+    128,
+    0,
+    0,
+    2
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_fa2_kvcache",
+   "unit_name": "flash_fwd_split_hdim128_fp16_sm80",
+   "unit_file": "csrc/flash_attn/src/flash_fwd_split_hdim128_fp16_sm80.cu",
+   "unit_kind": "FA2 instantiation",
+   "mechanisms": [
+    "fused_attention",
+    "split_kv"
+   ]
+  },
+  {
+   "unit": "K0622",
+   "batch": "B1",
+   "round": "r01",
+   "family": "v2a_dec_bf16",
+   "shape": [
+    8,
+    32,
+    32,
+    1,
+    4096,
+    96,
+    0,
+    0,
+    16
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_fa2_kvcache",
+   "unit_name": "flash_fwd_split_align_hdim96_bf16_sm80",
+   "unit_file": "csrc/flash_attn/src/flash_fwd_split_align_hdim96_bf16_sm80.cu",
+   "unit_kind": "FA2 instantiation",
+   "mechanisms": [
+    "fused_attention",
+    "split_kv",
+    "bf16"
+   ]
+  },
+  {
+   "unit": "K0626",
+   "batch": "B1",
+   "round": "r01",
+   "family": "v2a_dec_f16",
+   "shape": [
+    1,
+    16,
+    16,
+    4,
+    16384,
+    128,
+    1,
+    0,
+    2
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_fa2_kvcache",
+   "unit_name": "flash_fwd_split_hdim128_fp16_causal_sm80",
+   "unit_file": "csrc/flash_attn/src/flash_fwd_split_hdim128_fp16_causal_sm80.cu",
+   "unit_kind": "FA2 instantiation",
+   "mechanisms": [
+    "fused_attention",
+    "split_kv",
+    "causal_tile_skip"
+   ]
+  },
+  {
+   "unit": "K0627",
+   "batch": "B1",
+   "round": "r01",
+   "family": "v2a_dec_f16",
+   "shape": [
+    1,
+    16,
+    16,
+    1,
+    16384,
+    192,
+    0,
+    0,
+    2
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_fa2_kvcache",
+   "unit_name": "flash_fwd_split_hdim192_fp16_sm80",
+   "unit_file": "csrc/flash_attn/src/flash_fwd_split_hdim192_fp16_sm80.cu",
+   "unit_kind": "FA2 instantiation",
+   "mechanisms": [
+    "fused_attention",
+    "split_kv"
+   ]
+  },
+  {
+   "unit": "K0628",
+   "batch": "B1",
+   "round": "r01",
+   "family": "v2a_dec_f16",
+   "shape": [
+    16,
+    32,
+    32,
+    1,
+    4096,
+    64,
+    0,
+    0,
+    32
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_fa2_kvcache",
+   "unit_name": "flash_fwd_split_align_hdim64_fp16_sm80",
+   "unit_file": "csrc/flash_attn/src/flash_fwd_split_align_hdim64_fp16_sm80.cu",
+   "unit_kind": "FA2 instantiation",
+   "mechanisms": [
+    "fused_attention",
+    "split_kv"
+   ]
+  },
+  {
+   "unit": "K0631",
+   "batch": "B1",
+   "round": "r01",
+   "family": "v2a_dec_f16",
+   "shape": [
+    16,
+    32,
+    32,
+    1,
+    8192,
+    32,
+    0,
+    0,
+    32
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_fa2_kvcache",
+   "unit_name": "flash_fwd_split_align_hdim32_fp16_sm80",
+   "unit_file": "csrc/flash_attn/src/flash_fwd_split_align_hdim32_fp16_sm80.cu",
+   "unit_kind": "FA2 instantiation",
+   "mechanisms": [
+    "fused_attention",
+    "split_kv"
+   ]
+  },
+  {
+   "unit": "K0632",
+   "batch": "B1",
+   "round": "r01",
+   "family": "v2a_dec_f16",
+   "shape": [
+    1,
+    16,
+    16,
+    1,
+    16384,
+    96,
+    0,
+    0,
+    2
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_fa2_kvcache",
+   "unit_name": "flash_fwd_split_hdim96_fp16_sm80",
+   "unit_file": "csrc/flash_attn/src/flash_fwd_split_hdim96_fp16_sm80.cu",
+   "unit_kind": "FA2 instantiation",
+   "mechanisms": [
+    "fused_attention",
+    "split_kv"
+   ]
+  },
+  {
+   "unit": "K0634",
+   "batch": "B1",
+   "round": "r01",
+   "family": "v2a_dec_f16",
+   "shape": [
+    1,
+    16,
+    16,
+    4,
+    32768,
+    32,
+    1,
+    0,
+    2
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_fa2_kvcache",
+   "unit_name": "flash_fwd_split_hdim32_fp16_causal_sm80",
+   "unit_file": "csrc/flash_attn/src/flash_fwd_split_hdim32_fp16_causal_sm80.cu",
+   "unit_kind": "FA2 instantiation",
+   "mechanisms": [
+    "fused_attention",
+    "split_kv",
+    "causal_tile_skip"
+   ]
+  },
+  {
+   "unit": "K0637",
+   "batch": "B1",
+   "round": "r01",
+   "family": "v2a_dec_f16",
+   "shape": [
+    8,
+    32,
+    32,
+    4,
+    2048,
+    256,
+    1,
+    0,
+    16
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_fa2_kvcache",
+   "unit_name": "flash_fwd_split_align_hdim256_fp16_causal_sm80",
+   "unit_file": "csrc/flash_attn/src/flash_fwd_split_align_hdim256_fp16_causal_sm80.cu",
+   "unit_kind": "FA2 instantiation",
+   "mechanisms": [
+    "fused_attention",
+    "split_kv",
+    "causal_tile_skip"
+   ]
+  },
+  {
+   "unit": "K0639",
+   "batch": "B1",
+   "round": "r01",
+   "family": "v2a_dec_f16",
+   "shape": [
+    8,
+    32,
+    32,
+    1,
+    2048,
+    256,
+    0,
+    0,
+    16
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_fa2_kvcache",
+   "unit_name": "flash_fwd_split_align_hdim256_fp16_sm80",
+   "unit_file": "csrc/flash_attn/src/flash_fwd_split_align_hdim256_fp16_sm80.cu",
+   "unit_kind": "FA2 instantiation",
+   "mechanisms": [
+    "fused_attention",
+    "split_kv"
+   ]
+  },
+  {
+   "unit": "K0640",
+   "batch": "B1",
+   "round": "r01",
+   "family": "v2a_dec_f16",
+   "shape": [
+    8,
+    32,
+    32,
+    4,
+    4096,
+    128,
+    1,
+    0,
+    16
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_fa2_kvcache",
+   "unit_name": "flash_fwd_split_align_hdim128_fp16_causal_sm80",
+   "unit_file": "csrc/flash_attn/src/flash_fwd_split_align_hdim128_fp16_causal_sm80.cu",
+   "unit_kind": "FA2 instantiation",
+   "mechanisms": [
+    "fused_attention",
+    "split_kv",
+    "causal_tile_skip"
+   ]
+  },
+  {
+   "unit": "K0641",
+   "batch": "B1",
+   "round": "r01",
+   "family": "v2a_dec_bf16",
+   "shape": [
+    8,
+    32,
+    32,
+    1,
+    2048,
+    192,
+    0,
+    0,
+    16
+   ],
+   "kinds": [
+    "normal",
+    "scaled"
+   ],
+   "unit_side": "E_fa2_kvcache",
+   "unit_name": "flash_fwd_split_align_hdim192_bf16_sm80",
+   "unit_file": "csrc/flash_attn/src/flash_fwd_split_align_hdim192_bf16_sm80.cu",
+   "unit_kind": "FA2 instantiation",
+   "mechanisms": [
+    "fused_attention",
+    "split_kv",
+    "bf16"
+   ]
+  },
+  {
+   "unit": "K0643",
+   "batch": "B1",
+   "round": "r01",
+   "family": "v2a_dec_f16",
+   "shape": [
+    8,
+    32,
+    32,
+    1,
+    4096,
+    128,
+    0,
+    0,
+    16
+   ],
+   "kinds": [
+    "normal",
+    "scaled"
+   ],
+   "unit_side": "E_fa2_kvcache",
+   "unit_name": "flash_fwd_split_align_hdim128_fp16_sm80",
+   "unit_file": "csrc/flash_attn/src/flash_fwd_split_align_hdim128_fp16_sm80.cu",
+   "unit_kind": "FA2 instantiation",
+   "mechanisms": [
+    "fused_attention",
+    "split_kv"
+   ]
+  },
+  {
+   "unit": "K0644",
+   "batch": "B1",
+   "round": "r01",
+   "family": "v2a_varlen_f16",
+   "shape": [
+    8,
+    16,
+    1024,
+    64,
+    0
+   ],
+   "kinds": [
+    "normal",
+    "scaled"
+   ],
+   "unit_side": "E_cutlass41_varlen",
+   "unit_name": "fused_multihead_attention_variable_seqlen",
+   "unit_file": "examples/41_fused_multi_head_attention/fused_multihead_attention_variable_seqlen.cu",
+   "unit_kind": "example program",
+   "mechanisms": [
+    "fused_attention",
+    "grouped_gemm"
+   ]
+  },
+  {
+   "unit": "K0678",
+   "batch": "B1",
+   "round": "r01",
+   "family": "fam16",
+   "shape": [
+    32,
+    1024,
+    1024,
+    128
+   ],
+   "kinds": [
+    "normal",
+    "scaled"
+   ],
+   "unit_side": "E1_cutlass35",
+   "unit_name": "gemm_softmax",
+   "unit_file": "examples/35_gemm_softmax/gemm_softmax.cu",
+   "unit_kind": "example program",
+   "mechanisms": [
+    "gemm_softmax",
+    "tensor_core_16bit"
+   ]
+  },
+  {
+   "unit": "K0678",
+   "batch": "B1",
+   "round": "r01",
+   "family": "fam16",
+   "shape": [
+    96,
+    512,
+    512,
+    64
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E1_cutlass35",
+   "unit_name": "gemm_softmax",
+   "unit_file": "examples/35_gemm_softmax/gemm_softmax.cu",
+   "unit_kind": "example program",
+   "mechanisms": [
+    "gemm_softmax",
+    "tensor_core_16bit"
+   ]
+  },
+  {
+   "unit": "K0889",
+   "batch": "B1",
+   "round": "r01",
+   "family": "v2_bmm_merge_f16",
+   "shape": [
+    8,
+    12,
+    384,
+    64,
+    384
+   ],
+   "kinds": [
+    "normal",
+    "scaled"
+   ],
+   "unit_side": "E_cutlass39",
+   "unit_name": "gemm_permute",
+   "unit_file": "examples/39_gemm_permute/gemm_permute.cu",
+   "unit_kind": "example program",
+   "mechanisms": [
+    "gemm_permute",
+    "tensor_core_16bit",
+    "swizzle_raster",
+    "batched"
+   ]
+  },
+  {
+   "unit": "K0889",
+   "batch": "B1",
+   "round": "r01",
+   "family": "v2_bmm_merge_f16",
+   "shape": [
+    16,
+    12,
+    1024,
+    64,
+    1024
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_cutlass39",
+   "unit_name": "gemm_permute",
+   "unit_file": "examples/39_gemm_permute/gemm_permute.cu",
+   "unit_kind": "example program",
+   "mechanisms": [
+    "gemm_permute",
+    "tensor_core_16bit",
+    "swizzle_raster",
+    "batched"
+   ]
+  },
+  {
+   "unit": "K0037",
+   "batch": "B2",
+   "round": "r02",
+   "family": "v2c_wgrad2d_f32",
+   "shape": [
+    16,
+    56,
+    56,
+    64,
+    64,
+    3,
+    3,
+    1,
+    1
+   ],
+   "kinds": [
+    "normal",
+    "scaled"
+   ],
+   "unit_side": "E_K0037",
+   "unit_name": "SM80_Device_Conv2d_Wgrad_Optimized_ImplicitGemm_tf32nhwc_tf32nhwc_f32nhwc_tensor_op_f32.128x128_32x3_64x64x32",
+   "unit_file": "test/unit/conv/device/conv2d_wgrad_implicit_gemm_tf32nhwc_tf32nhwc_f32nhwc_tensor_op_f32_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "tf32_mma"
+   ]
+  },
+  {
+   "unit": "K0039",
+   "batch": "B2",
+   "round": "r02",
+   "family": "v2c_wgrad2d_f16f32",
+   "shape": [
+    32,
+    56,
+    56,
+    64,
+    256,
+    1,
+    1,
+    1,
+    0
+   ],
+   "kinds": [
+    "normal",
+    "scaled"
+   ],
+   "unit_side": "E_K0039",
+   "unit_name": "SM80_Device_Conv2d_Wgrad_Optimized_ImplicitGemm_f16nhwc_f16nhwc_f32nhwc_tensor_op_f32.64x256_32x4_64x64x32",
+   "unit_file": "test/unit/conv/device/conv2d_wgrad_implicit_gemm_f16nhwc_f16nhwc_f32nhwc_tensor_op_f32_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "tensor_core_16bit",
+    "optimized_iterator"
+   ]
+  },
+  {
+   "unit": "K0040",
+   "batch": "B2",
+   "round": "r02",
+   "family": "v2c_wgrad2d_f32",
+   "shape": [
+    16,
+    28,
+    28,
+    63,
+    63,
+    3,
+    3,
+    1,
+    1
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_K0040",
+   "unit_name": "SM80_Device_Conv2d_Wgrad_Optimized_ImplicitGemm_tf32nhwc_tf32nhwc_f32nhwc_tensor_op_f32_align1.128x128_32x3_64x64x32",
+   "unit_file": "test/unit/conv/device/conv2d_wgrad_implicit_gemm_tf32nhwc_tf32nhwc_f32nhwc_tensor_op_f32_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "unaligned_access",
+    "tf32_mma",
+    "unity_stride",
+    "optimized_iterator"
+   ]
+  },
+  {
+   "unit": "K0042",
+   "batch": "B2",
+   "round": "r02",
+   "family": "v2c_wgrad2d_f16f32",
+   "shape": [
+    32,
+    28,
+    28,
+    60,
+    124,
+    3,
+    3,
+    1,
+    1
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_K0042",
+   "unit_name": "SM80_Device_Conv2d_Wgrad_Optimized_ImplicitGemm_f16nhwc_f16nhwc_f32nhwc_tensor_op_f32_align4.128x128_32x3_64x64x32",
+   "unit_file": "test/unit/conv/device/conv2d_wgrad_implicit_gemm_f16nhwc_f16nhwc_f32nhwc_tensor_op_f32_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "unaligned_access",
+    "tensor_core_16bit",
+    "optimized_iterator"
+   ]
+  },
+  {
+   "unit": "K0046",
+   "batch": "B2",
+   "round": "r02",
+   "family": "v2c_wgrad2d_f32",
+   "shape": [
+    16,
+    28,
+    28,
+    64,
+    64,
+    3,
+    3,
+    1,
+    1
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_K0046",
+   "unit_name": "SM80_Device_Conv2d_Wgrad_Optimized_ImplicitGemm_f32nhwc_f32nhwc_f32nhwc_simt_f32.128x128_8x4_64x32x8",
+   "unit_file": "test/unit/conv/device/conv2d_wgrad_implicit_gemm_f32nhwc_f32nhwc_f32nhwc_simt_f32_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "optimized_iterator",
+    "simt_fp32"
+   ]
+  },
+  {
+   "unit": "K0047",
+   "batch": "B2",
+   "round": "r02",
+   "family": "v2c_wgrad2d_f16f32",
+   "shape": [
+    32,
+    56,
+    56,
+    128,
+    128,
+    3,
+    3,
+    2,
+    1
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_K0047",
+   "unit_name": "SM80_Device_Conv2d_Wgrad_Optimized_ImplicitGemm_f16nhwc_f16nhwc_f32nhwc_tensor_op_f32.128x128_32x3_64x64x32",
+   "unit_file": "test/unit/conv/device/conv2d_wgrad_implicit_gemm_f16nhwc_f16nhwc_f32nhwc_tensor_op_f32_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "tensor_core_16bit",
+    "optimized_iterator"
+   ]
+  },
+  {
+   "unit": "K0143",
+   "batch": "B2",
+   "round": "r02",
+   "family": "v2b_bwd_f16",
+   "shape": [
+    2,
+    32,
+    8,
+    2048,
+    96,
+    0,
+    0
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_fa3_fwdbwd",
+   "unit_name": "flash_bwd_hdim96_fp16_sm80",
+   "unit_file": "hopper/instantiations/flash_bwd_hdim96_fp16_sm80.cu",
+   "unit_kind": "FA3 instantiation",
+   "mechanisms": [
+    "fused_attention",
+    "attention_bwd_recompute"
+   ]
+  },
+  {
+   "unit": "K0144",
+   "batch": "B2",
+   "round": "r02",
+   "family": "v2b_bwd_f16",
+   "shape": [
+    2,
+    16,
+    16,
+    2048,
+    256,
+    1,
+    0
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_fa2_fwdbwd",
+   "unit_name": "flash_bwd_hdim256_fp16_causal_sm80",
+   "unit_file": "csrc/flash_attn/src/flash_bwd_hdim256_fp16_causal_sm80.cu",
+   "unit_kind": "FA2 instantiation",
+   "mechanisms": [
+    "fused_attention",
+    "attention_bwd_recompute",
+    "causal_tile_skip"
+   ]
+  },
+  {
+   "unit": "K0145",
+   "batch": "B2",
+   "round": "r02",
+   "family": "v2b_bwd_bf16",
+   "shape": [
+    2,
+    16,
+    4,
+    2048,
+    256,
+    0,
+    0
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_fa3_fwdbwd",
+   "unit_name": "flash_bwd_hdim256_bf16_sm80",
+   "unit_file": "hopper/instantiations/flash_bwd_hdim256_bf16_sm80.cu",
+   "unit_kind": "FA3 instantiation",
+   "mechanisms": [
+    "fused_attention",
+    "attention_bwd_recompute",
+    "bf16"
+   ]
+  },
+  {
+   "unit": "K0146",
+   "batch": "B2",
+   "round": "r02",
+   "family": "v2b_bwd_f16",
+   "shape": [
+    2,
+    32,
+    8,
+    2048,
+    64,
+    1,
+    0
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_fa3_fwdbwd",
+   "unit_name": "flash_bwd_hdim64_fp16_sm80",
+   "unit_file": "hopper/instantiations/flash_bwd_hdim64_fp16_sm80.cu",
+   "unit_kind": "FA3 instantiation",
+   "mechanisms": [
+    "fused_attention",
+    "attention_bwd_recompute"
+   ]
+  },
+  {
+   "unit": "K0147",
+   "batch": "B2",
+   "round": "r02",
+   "family": "v2b_bwd_bf16",
+   "shape": [
+    2,
+    32,
+    32,
+    2048,
+    128,
+    0,
+    0
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_fa2_fwdbwd",
+   "unit_name": "flash_bwd_hdim128_bf16_sm80",
+   "unit_file": "csrc/flash_attn/src/flash_bwd_hdim128_bf16_sm80.cu",
+   "unit_kind": "FA2 instantiation",
+   "mechanisms": [
+    "fused_attention",
+    "attention_bwd_recompute",
+    "bf16"
+   ]
+  },
+  {
+   "unit": "K0149",
+   "batch": "B2",
+   "round": "r02",
+   "family": "v2b_bwd_f16",
+   "shape": [
+    2,
+    16,
+    16,
+    2048,
+    192,
+    1,
+    0
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_fa2_fwdbwd",
+   "unit_name": "flash_bwd_hdim192_fp16_causal_sm80",
+   "unit_file": "csrc/flash_attn/src/flash_bwd_hdim192_fp16_causal_sm80.cu",
+   "unit_kind": "FA2 instantiation",
+   "mechanisms": [
+    "fused_attention",
+    "attention_bwd_recompute",
+    "causal_tile_skip"
+   ]
+  },
+  {
+   "unit": "K0150",
+   "batch": "B2",
+   "round": "r02",
+   "family": "v2b_bwd_f16",
+   "shape": [
+    2,
+    32,
+    32,
+    2048,
+    32,
+    1,
+    0
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_fa2_fwdbwd",
+   "unit_name": "flash_bwd_hdim32_fp16_causal_sm80",
+   "unit_file": "csrc/flash_attn/src/flash_bwd_hdim32_fp16_causal_sm80.cu",
+   "unit_kind": "FA2 instantiation",
+   "mechanisms": [
+    "fused_attention",
+    "attention_bwd_recompute",
+    "causal_tile_skip"
+   ]
+  },
+  {
+   "unit": "K0151",
+   "batch": "B2",
+   "round": "r02",
+   "family": "v2b_bwd_f16",
+   "shape": [
+    2,
+    32,
+    32,
+    2048,
+    64,
+    1,
+    0
+   ],
+   "kinds": [
+    "normal",
+    "scaled"
+   ],
+   "unit_side": "E_fa2_fwdbwd",
+   "unit_name": "flash_bwd_hdim64_fp16_causal_sm80",
+   "unit_file": "csrc/flash_attn/src/flash_bwd_hdim64_fp16_causal_sm80.cu",
+   "unit_kind": "FA2 instantiation",
+   "mechanisms": [
+    "fused_attention",
+    "attention_bwd_recompute",
+    "causal_tile_skip"
+   ]
+  },
+  {
+   "unit": "K0152",
+   "batch": "B2",
+   "round": "r02",
+   "family": "v2b_bwd_f16",
+   "shape": [
+    2,
+    16,
+    16,
+    2048,
+    256,
+    0,
+    0
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_fa2_fwdbwd",
+   "unit_name": "flash_bwd_hdim256_fp16_sm80",
+   "unit_file": "csrc/flash_attn/src/flash_bwd_hdim256_fp16_sm80.cu",
+   "unit_kind": "FA2 instantiation",
+   "mechanisms": [
+    "fused_attention",
+    "attention_bwd_recompute"
+   ]
+  },
+  {
+   "unit": "K0153",
+   "batch": "B2",
+   "round": "r02",
+   "family": "v2b_bwd_f16",
+   "shape": [
+    2,
+    32,
+    8,
+    2048,
+    128,
+    0,
+    0
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_fa3_fwdbwd",
+   "unit_name": "flash_bwd_hdim128_fp16_sm80",
+   "unit_file": "hopper/instantiations/flash_bwd_hdim128_fp16_sm80.cu",
+   "unit_kind": "FA3 instantiation",
+   "mechanisms": [
+    "fused_attention",
+    "attention_bwd_recompute"
+   ]
+  },
+  {
+   "unit": "K0154",
+   "batch": "B2",
+   "round": "r02",
+   "family": "v2b_bwd_f16",
+   "shape": [
+    2,
+    32,
+    32,
+    2048,
+    96,
+    1,
+    0
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_fa2_fwdbwd",
+   "unit_name": "flash_bwd_hdim96_fp16_causal_sm80",
+   "unit_file": "csrc/flash_attn/src/flash_bwd_hdim96_fp16_causal_sm80.cu",
+   "unit_kind": "FA2 instantiation",
+   "mechanisms": [
+    "fused_attention",
+    "attention_bwd_recompute",
+    "causal_tile_skip"
+   ]
+  },
+  {
+   "unit": "K0157",
+   "batch": "B2",
+   "round": "r02",
+   "family": "v2b_bwd_f16",
+   "shape": [
+    2,
+    32,
+    32,
+    2048,
+    96,
+    0,
+    0
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_fa2_fwdbwd",
+   "unit_name": "flash_bwd_hdim96_fp16_sm80",
+   "unit_file": "csrc/flash_attn/src/flash_bwd_hdim96_fp16_sm80.cu",
+   "unit_kind": "FA2 instantiation",
+   "mechanisms": [
+    "fused_attention",
+    "attention_bwd_recompute"
+   ]
+  },
+  {
+   "unit": "K0161",
+   "batch": "B2",
+   "round": "r02",
+   "family": "v2b_bwd_bf16",
+   "shape": [
+    2,
+    16,
+    4,
+    2048,
+    192,
+    1,
+    0
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_fa3_fwdbwd",
+   "unit_name": "flash_bwd_hdim192_bf16_sm80",
+   "unit_file": "hopper/instantiations/flash_bwd_hdim192_bf16_sm80.cu",
+   "unit_kind": "FA3 instantiation",
+   "mechanisms": [
+    "fused_attention",
+    "attention_bwd_recompute",
+    "bf16"
+   ]
+  },
+  {
+   "unit": "K0163",
+   "batch": "B2",
+   "round": "r02",
+   "family": "v2b_bwd_bf16",
+   "shape": [
+    2,
+    32,
+    32,
+    2048,
+    64,
+    0,
+    0
+   ],
+   "kinds": [
+    "normal",
+    "scaled"
+   ],
+   "unit_side": "E_fa2_fwdbwd",
+   "unit_name": "flash_bwd_hdim64_bf16_sm80",
+   "unit_file": "csrc/flash_attn/src/flash_bwd_hdim64_bf16_sm80.cu",
+   "unit_kind": "FA2 instantiation",
+   "mechanisms": [
+    "fused_attention",
+    "attention_bwd_recompute",
+    "bf16"
+   ]
+  },
+  {
+   "unit": "K0164",
+   "batch": "B2",
+   "round": "r02",
+   "family": "v2b_bwd_f16",
+   "shape": [
+    2,
+    32,
+    32,
+    2048,
+    32,
+    0,
+    0
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_fa2_fwdbwd",
+   "unit_name": "flash_bwd_hdim32_fp16_sm80",
+   "unit_file": "csrc/flash_attn/src/flash_bwd_hdim32_fp16_sm80.cu",
+   "unit_kind": "FA2 instantiation",
+   "mechanisms": [
+    "fused_attention",
+    "attention_bwd_recompute"
+   ]
+  },
+  {
+   "unit": "K0165",
+   "batch": "B2",
+   "round": "r02",
+   "family": "v2b_bwd_f16",
+   "shape": [
+    2,
+    16,
+    4,
+    2048,
+    192,
+    0,
+    50
+   ],
+   "kinds": [
+    "normal",
+    "scaled"
+   ],
+   "unit_side": "E_fa3_fwdbwd",
+   "unit_name": "flash_bwd_hdim192_fp16_softcap_sm80",
+   "unit_file": "hopper/instantiations/flash_bwd_hdim192_fp16_softcap_sm80.cu",
+   "unit_kind": "FA3 instantiation",
+   "mechanisms": [
+    "fused_attention",
+    "attention_bwd_recompute",
+    "softcap"
+   ]
+  },
+  {
+   "unit": "K0168",
+   "batch": "B2",
+   "round": "r02",
+   "family": "v2b_bwd_f16",
+   "shape": [
+    2,
+    16,
+    4,
+    2048,
+    256,
+    0,
+    50
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_fa3_fwdbwd",
+   "unit_name": "flash_bwd_hdim256_fp16_softcap_sm80",
+   "unit_file": "hopper/instantiations/flash_bwd_hdim256_fp16_softcap_sm80.cu",
+   "unit_kind": "FA3 instantiation",
+   "mechanisms": [
+    "fused_attention",
+    "attention_bwd_recompute",
+    "softcap"
+   ]
+  },
+  {
+   "unit": "K0169",
+   "batch": "B2",
+   "round": "r02",
+   "family": "v2b_bwd_f16",
+   "shape": [
+    2,
+    16,
+    16,
+    2048,
+    192,
+    0,
+    0
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_fa2_fwdbwd",
+   "unit_name": "flash_bwd_hdim192_fp16_sm80",
+   "unit_file": "csrc/flash_attn/src/flash_bwd_hdim192_fp16_sm80.cu",
+   "unit_kind": "FA2 instantiation",
+   "mechanisms": [
+    "fused_attention",
+    "attention_bwd_recompute"
+   ]
+  },
+  {
+   "unit": "K0171",
+   "batch": "B2",
+   "round": "r02",
+   "family": "v2b_bwd_bf16",
+   "shape": [
+    2,
+    32,
+    8,
+    2048,
+    64,
+    0,
+    50
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_fa3_fwdbwd",
+   "unit_name": "flash_bwd_hdim64_bf16_softcap_sm80",
+   "unit_file": "hopper/instantiations/flash_bwd_hdim64_bf16_softcap_sm80.cu",
+   "unit_kind": "FA3 instantiation",
+   "mechanisms": [
+    "fused_attention",
+    "attention_bwd_recompute",
+    "softcap",
+    "bf16"
+   ]
+  },
+  {
+   "unit": "K0172",
+   "batch": "B2",
+   "round": "r02",
+   "family": "v2b_bwd_bf16",
+   "shape": [
+    2,
+    32,
+    8,
+    2048,
+    128,
+    0,
+    50
+   ],
+   "kinds": [
+    "normal",
+    "scaled"
+   ],
+   "unit_side": "E_fa3_fwdbwd",
+   "unit_name": "flash_bwd_hdim128_bf16_softcap_sm80",
+   "unit_file": "hopper/instantiations/flash_bwd_hdim128_bf16_softcap_sm80.cu",
+   "unit_kind": "FA3 instantiation",
+   "mechanisms": [
+    "fused_attention",
+    "attention_bwd_recompute",
+    "softcap",
+    "bf16"
+   ]
+  },
+  {
+   "unit": "K0469",
+   "batch": "B2",
+   "round": "r02",
+   "family": "v2c_wgrad3d_f16f32",
+   "shape": [
+    4,
+    16,
+    28,
+    28,
+    64,
+    128,
+    3,
+    3,
+    3,
+    1,
+    1
+   ],
+   "kinds": [
+    "normal",
+    "scaled"
+   ],
+   "unit_side": "E_K0469",
+   "unit_name": "SM80_Device_Conv3d_Wgrad_Optimized_ImplicitGemm_f16ndhwc_f16ndhwc_f32ndhwc_tensor_op_f32.64x256_32x4_64x64x32",
+   "unit_file": "test/unit/conv/device/conv3d_wgrad_implicit_gemm_f16ndhwc_f16ndhwc_f32ndhwc_tensor_op_f32_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "conv3d",
+    "tensor_core_16bit",
+    "optimized_iterator"
+   ]
+  },
+  {
+   "unit": "K0470",
+   "batch": "B2",
+   "round": "r02",
+   "family": "v2c_wgrad3d_f32",
+   "shape": [
+    2,
+    8,
+    28,
+    28,
+    64,
+    64,
+    3,
+    3,
+    3,
+    1,
+    1
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_K0470",
+   "unit_name": "SM80_Device_Conv3d_Wgrad_Optimized_ImplicitGemm_f32ndhwc_f32ndhwc_f32ndhwc_simt_f32.128x128_8x4_64x32x8",
+   "unit_file": "test/unit/conv/device/conv3d_wgrad_implicit_gemm_f32ndhwc_f32ndhwc_f32ndhwc_simt_f32_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "conv3d",
+    "optimized_iterator",
+    "simt_fp32"
+   ]
+  },
+  {
+   "unit": "K0475",
+   "batch": "B2",
+   "round": "r02",
+   "family": "v2c_wgrad3d_f32",
+   "shape": [
+    4,
+    16,
+    28,
+    28,
+    64,
+    64,
+    3,
+    3,
+    3,
+    1,
+    1
+   ],
+   "kinds": [
+    "normal",
+    "scaled"
+   ],
+   "unit_side": "E_K0475",
+   "unit_name": "SM80_Device_Conv3d_Wgrad_Optimized_ImplicitGemm_tf32ndhwc_tf32ndhwc_f32ndhwc_tensor_op_f32.128x128_32x3_64x64x32",
+   "unit_file": "test/unit/conv/device/conv3d_wgrad_implicit_gemm_tf32ndhwc_tf32ndhwc_f32ndhwc_tensor_op_f32_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "conv3d",
+    "tf32_mma",
+    "optimized_iterator"
+   ]
+  },
+  {
+   "unit": "K0477",
+   "batch": "B2",
+   "round": "r02",
+   "family": "v2c_wgrad2d_f16",
+   "shape": [
+    32,
+    56,
+    56,
+    64,
+    64,
+    3,
+    3,
+    1,
+    1
+   ],
+   "kinds": [
+    "normal",
+    "scaled"
+   ],
+   "unit_side": "E_K0477",
+   "unit_name": "SM80_Device_Conv2d_Wgrad_Optimized_ImplicitGemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f16.128x128_64x3_64x64x64",
+   "unit_file": "test/unit/conv/device/conv2d_wgrad_implicit_gemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f16_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "tensor_core_16bit",
+    "optimized_iterator",
+    "fp16_accumulate"
+   ]
+  },
+  {
+   "unit": "K0478",
+   "batch": "B2",
+   "round": "r02",
+   "family": "v2c_wgrad2d_f16",
+   "shape": [
+    16,
+    28,
+    28,
+    128,
+    128,
+    3,
+    3,
+    1,
+    1
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_K0478",
+   "unit_name": "SM80_Device_Conv2d_Wgrad_Analytic_ImplicitGemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f16.128x128_64x3_64x64x64",
+   "unit_file": "test/unit/conv/device/conv2d_wgrad_implicit_gemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f16_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "tensor_core_16bit",
+    "fp16_accumulate",
+    "analytic_iterator"
+   ]
+  },
+  {
+   "unit": "K0758",
+   "batch": "B2",
+   "round": "r02",
+   "family": "v2c_dgrad3d_f16f32",
+   "shape": [
+    4,
+    16,
+    28,
+    28,
+    64,
+    64,
+    3,
+    3,
+    3,
+    1,
+    1
+   ],
+   "kinds": [
+    "normal",
+    "scaled"
+   ],
+   "unit_side": "E_K0758",
+   "unit_name": "SM80_Device_Conv3d_Dgrad_Optimized_ImplicitGemm_f16ndhwc_f16ndhwc_f32ndhwc_tensor_op_f32.128x128_32x4_64x64x32",
+   "unit_file": "test/unit/conv/device/conv3d_dgrad_implicit_gemm_f16ndhwc_f16ndhwc_f32ndhwc_tensor_op_f32_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "conv3d",
+    "tensor_core_16bit",
+    "unity_stride",
+    "optimized_iterator"
+   ]
+  },
+  {
+   "unit": "K0762",
+   "batch": "B2",
+   "round": "r02",
+   "family": "v2c_dgrad3d_f32",
+   "shape": [
+    4,
+    16,
+    28,
+    28,
+    64,
+    64,
+    3,
+    3,
+    3,
+    1,
+    1
+   ],
+   "kinds": [
+    "normal",
+    "scaled"
+   ],
+   "unit_side": "E_K0762",
+   "unit_name": "SM80_Device_Conv3d_Dgrad_Optimized_ImplicitGemm_tf32ndhwc_tf32ndhwc_f32ndhwc_tensor_op_f32.128x128_32x3_64x64x32",
+   "unit_file": "test/unit/conv/device/conv3d_dgrad_implicit_gemm_tf32ndhwc_tf32ndhwc_f32ndhwc_tensor_op_f32_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "conv3d",
+    "tf32_mma",
+    "unity_stride",
+    "optimized_iterator"
+   ]
+  },
+  {
+   "unit": "K0765",
+   "batch": "B2",
+   "round": "r02",
+   "family": "v2c_dgrad3d_f32",
+   "shape": [
+    2,
+    16,
+    28,
+    28,
+    32,
+    64,
+    3,
+    3,
+    3,
+    2,
+    1
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_K0765",
+   "unit_name": "SM80_Device_Conv3d_Dgrad_Analytic_ImplicitGemm_f32ndhwc_f32ndhwc_f32ndhwc_simt_f32.128x128_8x4_32x64x8",
+   "unit_file": "test/unit/conv/device/conv3d_dgrad_implicit_gemm_f32ndhwc_f32ndhwc_f32ndhwc_simt_f32_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "strided_dgrad",
+    "conv3d",
+    "simt_fp32",
+    "analytic_iterator"
+   ]
+  },
+  {
+   "unit": "K0883",
+   "batch": "B2",
+   "round": "r02",
+   "family": "v2c_dgrad2d_f16",
+   "shape": [
+    32,
+    56,
+    56,
+    64,
+    64,
+    3,
+    3,
+    1,
+    1
+   ],
+   "kinds": [
+    "normal",
+    "scaled"
+   ],
+   "unit_side": "E_K0883",
+   "unit_name": "SM80_Device_Conv2d_Dgrad_Optimized_ImplicitGemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f16.128x128_64x3_64x64x64",
+   "unit_file": "test/unit/conv/device/conv2d_dgrad_implicit_gemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f16_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "tensor_core_16bit",
+    "unity_stride",
+    "optimized_iterator",
+    "fp16_accumulate"
+   ]
+  },
+  {
+   "unit": "K0884",
+   "batch": "B2",
+   "round": "r02",
+   "family": "v2c_dgrad2d_f16",
+   "shape": [
+    32,
+    56,
+    56,
+    64,
+    128,
+    3,
+    3,
+    2,
+    1
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_K0884",
+   "unit_name": "SM80_Device_Conv2d_Strided_Dgrad_Optimized_ImplicitGemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f32_swizzle4.128x64_32x3_64x32x32",
+   "unit_file": "test/unit/conv/device/conv2d_strided_dgrad_implicit_gemm_swizzling4_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "strided_dgrad",
+    "tensor_core_16bit",
+    "optimized_iterator",
+    "swizzle_raster"
+   ]
+  },
+  {
+   "unit": "K0885",
+   "batch": "B2",
+   "round": "r02",
+   "family": "v2c_dgrad2d_f16",
+   "shape": [
+    32,
+    28,
+    28,
+    62,
+    62,
+    3,
+    3,
+    1,
+    1
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_K0885",
+   "unit_name": "SM80_Device_Conv2d_Dgrad_Optimized_ImplicitGemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f16_align2.128x64_64x3_64x32x64",
+   "unit_file": "test/unit/conv/device/conv2d_dgrad_implicit_gemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f16_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "unaligned_access",
+    "tensor_core_16bit",
+    "unity_stride",
+    "optimized_iterator",
+    "fp16_accumulate"
+   ]
+  },
+  {
+   "unit": "K0886",
+   "batch": "B2",
+   "round": "r02",
+   "family": "v2c_dgrad2d_f16",
+   "shape": [
+    32,
+    28,
+    28,
+    60,
+    60,
+    3,
+    3,
+    1,
+    1
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_K0886",
+   "unit_name": "SM80_Device_Conv2d_Dgrad_Optimized_ImplicitGemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f16_align4.128x128_64x3_64x64x64",
+   "unit_file": "test/unit/conv/device/conv2d_dgrad_implicit_gemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f16_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "unaligned_access",
+    "tensor_core_16bit",
+    "unity_stride",
+    "optimized_iterator",
+    "fp16_accumulate"
+   ]
+  },
+  {
+   "unit": "K0887",
+   "batch": "B2",
+   "round": "r02",
+   "family": "v2c_dgrad2d_f16",
+   "shape": [
+    16,
+    28,
+    28,
+    60,
+    124,
+    3,
+    3,
+    1,
+    1
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_K0887",
+   "unit_name": "SM80_Device_Conv2d_Dgrad_Analytic_ImplicitGemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f16_align4.128x128_64x3_64x64x64",
+   "unit_file": "test/unit/conv/device/conv2d_dgrad_implicit_gemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f16_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "unaligned_access",
+    "tensor_core_16bit",
+    "unity_stride",
+    "fp16_accumulate",
+    "analytic_iterator"
+   ]
+  },
+  {
+   "unit": "K0888",
+   "batch": "B2",
+   "round": "r02",
+   "family": "v2c_dgrad2d_f16",
+   "shape": [
+    16,
+    56,
+    56,
+    128,
+    128,
+    3,
+    3,
+    1,
+    1
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_K0888",
+   "unit_name": "SM80_Device_Conv2d_Dgrad_Analytic_ImplicitGemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f16.128x128_64x3_64x64x64",
+   "unit_file": "test/unit/conv/device/conv2d_dgrad_implicit_gemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f16_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "tensor_core_16bit",
+    "unity_stride",
+    "fp16_accumulate",
+    "analytic_iterator"
+   ]
+  },
+  {
+   "unit": "K0905",
+   "batch": "B2",
+   "round": "r02",
+   "family": "v2c_dgrad2d_f32",
+   "shape": [
+    16,
+    56,
+    56,
+    64,
+    64,
+    3,
+    3,
+    1,
+    1
+   ],
+   "kinds": [
+    "normal",
+    "scaled"
+   ],
+   "unit_side": "E_K0905",
+   "unit_name": "SM80_Device_Conv2d_Dgrad_Optimized_ImplicitGemm_tf32nhwc_tf32nhwc_f32nhwc_tensor_op_f32.128x128_32x3_64x64x32",
+   "unit_file": "test/unit/conv/device/conv2d_dgrad_implicit_gemm_tf32nhwc_tf32nhwc_f32nhwc_tensor_op_f32_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "tf32_mma",
+    "unity_stride",
+    "optimized_iterator"
+   ]
+  },
+  {
+   "unit": "K0910",
+   "batch": "B2",
+   "round": "r02",
+   "family": "v2c_dgrad2d_f16f32",
+   "shape": [
+    32,
+    56,
+    56,
+    128,
+    256,
+    3,
+    3,
+    2,
+    1
+   ],
+   "kinds": [
+    "normal",
+    "scaled"
+   ],
+   "unit_side": "E_K0910",
+   "unit_name": "SM80_Device_Conv2d_Strided_Dgrad_Analytic_ImplicitGemm_f16nhwc_f16nhwc_f32nhwc_tensor_op_f32.128x256_64x3_64x64x64",
+   "unit_file": "test/unit/conv/device/conv2d_strided_dgrad_implicit_gemm_f16nhwc_f16nhwc_f32nhwc_tensor_op_f32_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "strided_dgrad",
+    "tensor_core_16bit",
+    "large_tile",
+    "analytic_iterator"
+   ]
+  },
+  {
+   "unit": "K0911",
+   "batch": "B2",
+   "round": "r02",
+   "family": "v2c_dgrad2d_f32",
+   "shape": [
+    16,
+    56,
+    56,
+    60,
+    124,
+    3,
+    3,
+    2,
+    1
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_K0911",
+   "unit_name": "SM80_Device_Conv2d_Strided_Dgrad_Optimized_ImplicitGemm_tf32nhwc_tf32nhwc_f32nhwc_tensor_op_f32_align4.64x64_32x5_32x32x32",
+   "unit_file": "test/unit/conv/device/conv2d_strided_dgrad_implicit_gemm_tf32nhwc_tf32nhwc_f32nhwc_tensor_op_f32_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "strided_dgrad",
+    "deep_pipeline",
+    "tf32_mma",
+    "analytic_iterator"
+   ]
+  },
+  {
+   "unit": "K0913",
+   "batch": "B2",
+   "round": "r02",
+   "family": "v2c_dgrad2d_f16f32",
+   "shape": [
+    32,
+    28,
+    28,
+    256,
+    256,
+    3,
+    3,
+    2,
+    1
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_K0913",
+   "unit_name": "SM80_Device_Conv2d_Strided_Dgrad_Analytic_ImplicitGemm_f16nhwc_f16nhwc_f32nhwc_tensor_op_f32.128x256_32x3_64x64x32",
+   "unit_file": "test/unit/conv/device/conv2d_strided_dgrad_implicit_gemm_f16nhwc_f16nhwc_f32nhwc_tensor_op_f32_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "strided_dgrad",
+    "tensor_core_16bit",
+    "large_tile",
+    "analytic_iterator"
+   ]
+  },
+  {
+   "unit": "K0918",
+   "batch": "B2",
+   "round": "r02",
+   "family": "v2c_dgrad2d_f16f32",
+   "shape": [
+    32,
+    56,
+    56,
+    64,
+    64,
+    3,
+    3,
+    1,
+    1
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_K0918",
+   "unit_name": "SM80_Device_Conv2d_Dgrad_Optimized_ImplicitGemm_f16nhwc_f16nhwc_f32nhwc_tensor_op_f32_unity_stride.128x128_64x4_64x64x64",
+   "unit_file": "test/unit/conv/device/conv2d_dgrad_implicit_gemm_f16nhwc_f16nhwc_f32nhwc_tensor_op_f32_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "tensor_core_16bit",
+    "unity_stride",
+    "optimized_iterator"
+   ]
+  },
+  {
+   "unit": "K0919",
+   "batch": "B2",
+   "round": "r02",
+   "family": "v2c_dgrad2d_f16f32",
+   "shape": [
+    32,
+    56,
+    56,
+    64,
+    128,
+    1,
+    1,
+    2,
+    0
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_K0919",
+   "unit_name": "SM80_Device_Conv2d_Strided_Dgrad_Optimized_ImplicitGemm_f16nhwc_f16nhwc_f32nhwc_tensor_op_f32.128x128_32x3_64x64x32",
+   "unit_file": "test/unit/conv/device/conv2d_strided_dgrad_implicit_gemm_f16nhwc_f16nhwc_f32nhwc_tensor_op_f32_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "strided_dgrad",
+    "tensor_core_16bit",
+    "optimized_iterator"
+   ]
+  },
+  {
+   "unit": "K0925",
+   "batch": "B2",
+   "round": "r02",
+   "family": "v2c_dgrad2d_f16f32",
+   "shape": [
+    32,
+    56,
+    56,
+    60,
+    124,
+    3,
+    3,
+    2,
+    1
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_K0925",
+   "unit_name": "SM80_Device_Conv2d_Strided_Dgrad_Optimized_ImplicitGemm_f16nhwc_f16nhwc_f32nhwc_tensor_op_f32_align4.128x128_32x3_64x64x32",
+   "unit_file": "test/unit/conv/device/conv2d_strided_dgrad_implicit_gemm_f16nhwc_f16nhwc_f32nhwc_tensor_op_f32_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "strided_dgrad",
+    "unaligned_access",
+    "tensor_core_16bit",
+    "optimized_iterator"
+   ]
+  },
+  {
+   "unit": "K0174",
+   "batch": "B3",
+   "round": "r03",
+   "family": "v2c_ssr_wgrad2d_f16",
+   "shape": [
+    32,
+    56,
+    56,
+    64,
+    64,
+    3,
+    3,
+    1,
+    1
+   ],
+   "kinds": [
+    "normal",
+    "scaled"
+   ],
+   "unit_side": "E_cutlass26",
+   "unit_name": "ampere_wgrad_mainloop_fusion",
+   "unit_file": "examples/26_ampere_wgrad_mainloop_fusion/ampere_wgrad_mainloop_fusion.cu",
+   "unit_kind": "example program",
+   "mechanisms": [
+    "mainloop_fusion",
+    "tensor_core_16bit"
+   ]
+  },
+  {
+   "unit": "K0269",
+   "batch": "B3",
+   "round": "r03",
+   "family": "v2d_fprop3d_f16f32",
+   "shape": [
+    4,
+    16,
+    28,
+    28,
+    64,
+    64,
+    3,
+    3,
+    3,
+    1,
+    1,
+    0
+   ],
+   "kinds": [
+    "normal",
+    "scaled"
+   ],
+   "unit_side": "E_K0269",
+   "unit_name": "SM80_Device_Conv3d_Fprop_Optimized_ImplicitGemm_f16ndhwc_f16ndhwc_f32ndhwc_tensor_op_f32.128x128_32x4_64x64x32",
+   "unit_file": "test/unit/conv/device/conv3d_fprop_implicit_gemm_f16ndhwc_f16ndhwc_f32ndhwc_tensor_op_f32_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "conv3d",
+    "tensor_core_16bit",
+    "optimized_iterator"
+   ]
+  },
+  {
+   "unit": "K0271",
+   "batch": "B3",
+   "round": "r03",
+   "family": "v2d_fprop3d_f32",
+   "shape": [
+    2,
+    8,
+    28,
+    28,
+    32,
+    64,
+    3,
+    3,
+    3,
+    1,
+    1,
+    0
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_K0271",
+   "unit_name": "SM80_Device_Conv3d_Fprop_Optimized_ImplicitGemm_f32ndhwc_f32ndhwc_f32ndhwc_simt_f32.128x128_8x4_64x32x8",
+   "unit_file": "test/unit/conv/device/conv3d_fprop_implicit_gemm_f32ndhwc_f32ndhwc_f32ndhwc_simt_f32_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "conv3d",
+    "optimized_iterator",
+    "simt_fp32"
+   ]
+  },
+  {
+   "unit": "K0274",
+   "batch": "B3",
+   "round": "r03",
+   "family": "v2d_fprop3d_f32",
+   "shape": [
+    2,
+    8,
+    28,
+    28,
+    32,
+    32,
+    3,
+    3,
+    3,
+    1,
+    1,
+    2
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_K0274",
+   "unit_name": "SM80_Device_Conv3d_Fprop_With_Residual_Block_Plus_Analytic_ImplicitGemm_f32ndhwc_f32ndhwc_f32ndhwc_simt_f32.128x128_8x4_32x64x8",
+   "unit_file": "test/unit/conv/device/conv3d_fprop_with_broadcast_simt_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "epilogue_broadcast",
+    "conv3d",
+    "epilogue_activation",
+    "simt_fp32"
+   ]
+  },
+  {
+   "unit": "K0275",
+   "batch": "B3",
+   "round": "r03",
+   "family": "v2d_fprop3d_f32",
+   "shape": [
+    4,
+    16,
+    28,
+    28,
+    64,
+    64,
+    3,
+    3,
+    3,
+    1,
+    1,
+    0
+   ],
+   "kinds": [
+    "normal",
+    "scaled"
+   ],
+   "unit_side": "E_K0275",
+   "unit_name": "SM80_Device_Conv3d_Fprop_Optimized_ImplicitGemm_tf32ndhwc_tf32ndhwc_f32ndhwc_tensor_op_f32.128x128_32x3_64x64x32",
+   "unit_file": "test/unit/conv/device/conv3d_fprop_implicit_gemm_tf32ndhwc_tf32ndhwc_f32ndhwc_tensor_op_f32_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "conv3d",
+    "tf32_mma",
+    "optimized_iterator"
+   ]
+  },
+  {
+   "unit": "K0282",
+   "batch": "B3",
+   "round": "r03",
+   "family": "v2d_fprop2d_f16",
+   "shape": [
+    32,
+    56,
+    56,
+    60,
+    128,
+    3,
+    3,
+    1,
+    1,
+    0
+   ],
+   "kinds": [
+    "normal",
+    "scaled"
+   ],
+   "unit_side": "E_K0282",
+   "unit_name": "SM80_Device_Conv2d_Fprop_Optimized_ImplicitGemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f16_align4.128x128_64x3_64x64x64",
+   "unit_file": "test/unit/conv/device/conv2d_fprop_implicit_gemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f16_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "unaligned_access",
+    "tensor_core_16bit",
+    "optimized_iterator",
+    "fp16_accumulate"
+   ]
+  },
+  {
+   "unit": "K0283",
+   "batch": "B3",
+   "round": "r03",
+   "family": "v2d_fprop2d_f16",
+   "shape": [
+    32,
+    28,
+    28,
+    62,
+    128,
+    3,
+    3,
+    1,
+    1,
+    0
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_K0283",
+   "unit_name": "SM80_Device_Conv2d_Fprop_Optimized_ImplicitGemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f16_align2.128x128_64x3_64x64x64",
+   "unit_file": "test/unit/conv/device/conv2d_fprop_implicit_gemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f16_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "unaligned_access",
+    "tensor_core_16bit",
+    "optimized_iterator",
+    "fp16_accumulate"
+   ]
+  },
+  {
+   "unit": "K0284",
+   "batch": "B3",
+   "round": "r03",
+   "family": "v2d_fprop2d_f16",
+   "shape": [
+    32,
+    28,
+    28,
+    58,
+    120,
+    3,
+    3,
+    2,
+    1,
+    0
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_K0284",
+   "unit_name": "SM80_Device_Conv2d_Fprop_Analytic_ImplicitGemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f16_align2.128x128_64x3_64x64x64",
+   "unit_file": "test/unit/conv/device/conv2d_fprop_implicit_gemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f16_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "unaligned_access",
+    "tensor_core_16bit",
+    "fp16_accumulate",
+    "analytic_iterator"
+   ]
+  },
+  {
+   "unit": "K0285",
+   "batch": "B3",
+   "round": "r03",
+   "family": "v2d_fprop2d_f16",
+   "shape": [
+    32,
+    56,
+    56,
+    64,
+    64,
+    3,
+    3,
+    1,
+    1,
+    0
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_K0285",
+   "unit_name": "SM80_Device_Conv2d_Fprop_Analytic_ImplicitGemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f16.128x128_64x3_64x64x64",
+   "unit_file": "test/unit/conv/device/conv2d_fprop_implicit_gemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f16_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "tensor_core_16bit",
+    "fp16_accumulate",
+    "analytic_iterator"
+   ]
+  },
+  {
+   "unit": "K0286",
+   "batch": "B3",
+   "round": "r03",
+   "family": "v2d_fprop2d_f16",
+   "shape": [
+    32,
+    28,
+    28,
+    128,
+    128,
+    3,
+    3,
+    1,
+    1,
+    0
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_K0286",
+   "unit_name": "SM80_Device_Conv2d_Fprop_Optimized_ImplicitGemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f16.128x128_64x3_64x64x64",
+   "unit_file": "test/unit/conv/device/conv2d_fprop_implicit_gemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f16_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "tensor_core_16bit",
+    "optimized_iterator",
+    "fp16_accumulate"
+   ]
+  },
+  {
+   "unit": "K0289",
+   "batch": "B3",
+   "round": "r03",
+   "family": "v2d_fprop2d_f16f32",
+   "shape": [
+    32,
+    28,
+    28,
+    256,
+    256,
+    3,
+    3,
+    1,
+    1,
+    0
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_cutlass16",
+   "unit_name": "ampere_tensorop_conv2dfprop",
+   "unit_file": "examples/16_ampere_tensorop_conv2dfprop/ampere_tensorop_conv2dfprop.cu",
+   "unit_kind": "example program",
+   "mechanisms": [
+    "tensor_core_16bit",
+    "unity_stride",
+    "optimized_iterator"
+   ]
+  },
+  {
+   "unit": "K0299",
+   "batch": "B3",
+   "round": "r03",
+   "family": "v2d_depthwise2d_f16",
+   "shape": [
+    32,
+    112,
+    112,
+    64,
+    3,
+    3,
+    1,
+    1
+   ],
+   "kinds": [
+    "normal",
+    "scaled"
+   ],
+   "unit_side": "E_cutlass46",
+   "unit_name": "depthwise_simt_conv2dfprop",
+   "unit_file": "examples/46_depthwise_simt_conv2dfprop/depthwise_simt_conv2dfprop.cu",
+   "unit_kind": "example program",
+   "mechanisms": [
+    "depthwise_direct_conv"
+   ]
+  },
+  {
+   "unit": "K0300",
+   "batch": "B3",
+   "round": "r03",
+   "family": "v2d_group2d_f16f32",
+   "shape": [
+    32,
+    56,
+    56,
+    128,
+    128,
+    3,
+    3,
+    1,
+    1,
+    2
+   ],
+   "kinds": [
+    "normal",
+    "scaled"
+   ],
+   "unit_side": "E_cutlass42",
+   "unit_name": "ampere_tensorop_group_conv",
+   "unit_file": "examples/42_ampere_tensorop_group_conv/ampere_tensorop_group_conv.cu",
+   "unit_kind": "example program",
+   "mechanisms": [
+    "grouped_conv_multi",
+    "grouped_conv_single",
+    "tensor_core_16bit",
+    "optimized_iterator"
+   ]
+  },
+  {
+   "unit": "K0431",
+   "batch": "B3",
+   "round": "r03",
+   "family": "v2d_ssr_fprop2d_f16",
+   "shape": [
+    32,
+    56,
+    56,
+    64,
+    64,
+    3,
+    3,
+    1,
+    1
+   ],
+   "kinds": [
+    "normal",
+    "scaled"
+   ],
+   "unit_side": "E_cutlass25",
+   "unit_name": "ampere_fprop_mainloop_fusion",
+   "unit_file": "examples/25_ampere_fprop_mainloop_fusion/ampere_fprop_mainloop_fusion.cu",
+   "unit_kind": "example program",
+   "mechanisms": [
+    "mainloop_fusion",
+    "tensor_core_16bit"
+   ]
+  },
+  {
+   "unit": "K0432",
+   "batch": "B3",
+   "round": "r03",
+   "family": "v2d_ssr_fprop3d_f16",
+   "shape": [
+    4,
+    16,
+    28,
+    28,
+    32,
+    32,
+    3,
+    3,
+    3,
+    1,
+    1
+   ],
+   "kinds": [
+    "normal",
+    "scaled"
+   ],
+   "unit_side": "E_cutlass25_3d",
+   "unit_name": "ampere_3d_fprop_mainloop_fusion",
+   "unit_file": "examples/25_ampere_fprop_mainloop_fusion/ampere_3d_fprop_mainloop_fusion.cu",
+   "unit_kind": "example program",
+   "mechanisms": [
+    "mainloop_fusion",
+    "tensor_core_16bit"
+   ]
+  },
+  {
+   "unit": "K0607",
+   "batch": "B3",
+   "round": "r03",
+   "family": "v2d_b2b2d_f16",
+   "shape": [
+    32,
+    56,
+    56,
+    64,
+    64,
+    128
+   ],
+   "kinds": [
+    "normal",
+    "scaled"
+   ],
+   "unit_side": "E_cutlass13_rf",
+   "unit_name": "fused_two_convs_f16_sm80_rf",
+   "unit_file": "examples/13_two_tensor_op_fusion/fused_two_convs_f16_sm80_rf.cu",
+   "unit_kind": "example program",
+   "mechanisms": [
+    "b2b_fusion",
+    "tensor_core_16bit",
+    "epilogue_activation"
+   ]
+  },
+  {
+   "unit": "K0610",
+   "batch": "B3",
+   "round": "r03",
+   "family": "v2d_b2b2d_f16",
+   "shape": [
+    32,
+    56,
+    56,
+    64,
+    64,
+    256
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_cutlass13_shmem",
+   "unit_name": "fused_two_convs_f16_sm80_shmem",
+   "unit_file": "examples/13_two_tensor_op_fusion/fused_two_convs_f16_sm80_shmem.cu",
+   "unit_kind": "example program",
+   "mechanisms": [
+    "b2b_fusion",
+    "tensor_core_16bit",
+    "epilogue_activation"
+   ]
+  },
+  {
+   "unit": "K0739",
+   "batch": "B3",
+   "round": "r03",
+   "family": "v2d_fprop2d_f16",
+   "shape": [
+    32,
+    224,
+    224,
+    4,
+    64,
+    7,
+    7,
+    2,
+    3,
+    0
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_K0739",
+   "unit_name": "SM80_Device_Conv2d_Fprop_Few_Channels_ImplicitGemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f32_channels_4.128x128_64x3_64x64x64",
+   "unit_file": "test/unit/conv/device/conv2d_fprop_few_channels_f16nhwc_f16nhwc_f16nhwc_tensor_op_f32_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "few_channels",
+    "tensor_core_16bit"
+   ]
+  },
+  {
+   "unit": "K0741",
+   "batch": "B3",
+   "round": "r03",
+   "family": "v2d_fprop2d_f32",
+   "shape": [
+    16,
+    56,
+    56,
+    62,
+    120,
+    3,
+    3,
+    1,
+    1,
+    0
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_K0741",
+   "unit_name": "SM80_Device_Conv2d_Fprop_Optimized_ImplicitGemm_tf32nhwc_tf32nhwc_f32nhwc_tensor_op_f32_align2.128x128_32x3_64x64x32",
+   "unit_file": "test/unit/conv/device/conv2d_fprop_implicit_gemm_tf32nhwc_tf32nhwc_f32nhwc_tensor_op_f32_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "unaligned_access",
+    "tf32_mma",
+    "optimized_iterator"
+   ]
+  },
+  {
+   "unit": "K0742",
+   "batch": "B3",
+   "round": "r03",
+   "family": "v2d_fprop2d_f32",
+   "shape": [
+    16,
+    28,
+    28,
+    64,
+    64,
+    3,
+    3,
+    1,
+    1,
+    1
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_K0742",
+   "unit_name": "SM80_Device_Conv2d_Fprop_With_Broadcast_Analytic_ImplicitGemm_f32nhwc_f32nhwc_f32nhwc_simt_f32.128x128_32x2_64x64x32",
+   "unit_file": "test/unit/conv/device/conv2d_fprop_with_broadcast_simt_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "epilogue_broadcast",
+    "epilogue_activation",
+    "simt_fp32",
+    "analytic_iterator"
+   ]
+  },
+  {
+   "unit": "K0743",
+   "batch": "B3",
+   "round": "r03",
+   "family": "v2d_fprop2d_f32",
+   "shape": [
+    16,
+    28,
+    28,
+    64,
+    64,
+    3,
+    3,
+    1,
+    1,
+    2
+   ],
+   "kinds": [
+    "normal",
+    "scaled"
+   ],
+   "unit_side": "E_K0743",
+   "unit_name": "SM80_Device_Conv2d_Fprop_With_Residual_Block_Plus_Analytic_ImplicitGemm_f32nhwc_f32nhwc_f32nhwc_simt_f32.128x128_8x4_32x64x8",
+   "unit_file": "test/unit/conv/device/conv2d_fprop_with_broadcast_simt_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "epilogue_broadcast",
+    "epilogue_activation",
+    "simt_fp32"
+   ]
+  },
+  {
+   "unit": "K0744",
+   "batch": "B3",
+   "round": "r03",
+   "family": "v2d_fprop2d_f16",
+   "shape": [
+    32,
+    224,
+    224,
+    1,
+    64,
+    7,
+    7,
+    2,
+    3,
+    0
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_K0744",
+   "unit_name": "SM80_Device_Conv2d_Fprop_Few_Channels_ImplicitGemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f32_channels_1.128x128_64x3_64x64x64",
+   "unit_file": "test/unit/conv/device/conv2d_fprop_few_channels_f16nhwc_f16nhwc_f16nhwc_tensor_op_f32_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "few_channels",
+    "tensor_core_16bit"
+   ]
+  },
+  {
+   "unit": "K0746",
+   "batch": "B3",
+   "round": "r03",
+   "family": "v2d_fprop2d_f16",
+   "shape": [
+    16,
+    224,
+    224,
+    8,
+    64,
+    7,
+    7,
+    2,
+    3,
+    0
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_K0746",
+   "unit_name": "SM80_Device_Conv2d_Fprop_Fixed_Channels_ImplicitGemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f32_channels_8.128x128_64x3_64x64x64",
+   "unit_file": "test/unit/conv/device/conv2d_fprop_fixed_channels_f16nhwc_f16nhwc_f16nhwc_tensor_op_f32_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "fixed_channels",
+    "tensor_core_16bit"
+   ]
+  },
+  {
+   "unit": "K0748",
+   "batch": "B3",
+   "round": "r03",
+   "family": "v2d_fprop2d_f16",
+   "shape": [
+    32,
+    224,
+    224,
+    8,
+    64,
+    7,
+    7,
+    2,
+    3,
+    0
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_K0748",
+   "unit_name": "SM80_Device_Conv2d_Fprop_Few_Channels_ImplicitGemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f32_channels_8.128x128_64x3_64x64x64",
+   "unit_file": "test/unit/conv/device/conv2d_fprop_few_channels_f16nhwc_f16nhwc_f16nhwc_tensor_op_f32_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "few_channels",
+    "tensor_core_16bit"
+   ]
+  },
+  {
+   "unit": "K0751",
+   "batch": "B3",
+   "round": "r03",
+   "family": "v2d_fprop2d_f32",
+   "shape": [
+    16,
+    56,
+    56,
+    64,
+    64,
+    3,
+    3,
+    1,
+    1,
+    0
+   ],
+   "kinds": [
+    "normal",
+    "scaled"
+   ],
+   "unit_side": "E_K0751",
+   "unit_name": "SM80_Device_Conv2d_Fprop_Analytic_ImplicitGemm_tf32nhwc_tf32nhwc_f32nhwc_tensor_op_f32.128x128_32x3_64x64x32",
+   "unit_file": "test/unit/conv/device/conv2d_fprop_implicit_gemm_tf32nhwc_tf32nhwc_f32nhwc_tensor_op_f32_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "tf32_mma",
+    "analytic_iterator"
+   ]
+  },
+  {
+   "unit": "K0752",
+   "batch": "B3",
+   "round": "r03",
+   "family": "v2d_fprop2d_f32",
+   "shape": [
+    16,
+    28,
+    28,
+    64,
+    64,
+    3,
+    3,
+    1,
+    1,
+    0
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_K0752",
+   "unit_name": "SM80_Device_Conv2d_Fprop_Optimized_ImplicitGemm_f32nhwc_f32nhwc_f32nhwc_simt_f32.128x128_8x4_64x32x8",
+   "unit_file": "test/unit/conv/device/conv2d_fprop_implicit_gemm_f32nhwc_f32nhwc_f32nhwc_simt_f32_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "optimized_iterator",
+    "simt_fp32"
+   ]
+  },
+  {
+   "unit": "K0753",
+   "batch": "B3",
+   "round": "r03",
+   "family": "v2d_fprop2d_f16",
+   "shape": [
+    32,
+    56,
+    56,
+    256,
+    64,
+    1,
+    1,
+    1,
+    0,
+    0
+   ],
+   "kinds": [
+    "normal",
+    "scaled"
+   ],
+   "unit_side": "E_K0753",
+   "unit_name": "SM80_Device_Conv2d_Fprop_Optimized_ImplicitGemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f32.128x128_64x3_64x64x64",
+   "unit_file": "test/unit/conv/device/conv2d_fprop_implicit_gemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f32_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "tensor_core_16bit",
+    "optimized_iterator"
+   ]
+  },
+  {
+   "unit": "K0754",
+   "batch": "B3",
+   "round": "r03",
+   "family": "v2d_fprop2d_f16f32",
+   "shape": [
+    32,
+    56,
+    56,
+    64,
+    128,
+    3,
+    3,
+    1,
+    1,
+    0
+   ],
+   "kinds": [
+    "normal",
+    "scaled"
+   ],
+   "unit_side": "E_K0754",
+   "unit_name": "SM80_Device_Conv2d_Fprop_Precomputed_ImplicitGemm_f16nhwc_f16nhwc_f32nhwc_tensor_op_f32.128x128_64x3_64x64x64",
+   "unit_file": "test/unit/conv/device/conv2d_fprop_implicit_gemm_f16nhwc_f16nhwc_f32nhwc_tensor_op_f32_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "tensor_core_16bit",
+    "optimized_iterator"
+   ]
+  },
+  {
+   "unit": "K0755",
+   "batch": "B3",
+   "round": "r03",
+   "family": "v2d_fprop2d_f16",
+   "shape": [
+    16,
+    224,
+    224,
+    4,
+    64,
+    7,
+    7,
+    2,
+    3,
+    0
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_K0755",
+   "unit_name": "SM80_Device_Conv2d_Fprop_Fixed_Channels_ImplicitGemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f32_channels_4.128x128_64x3_64x64x64",
+   "unit_file": "test/unit/conv/device/conv2d_fprop_fixed_channels_f16nhwc_f16nhwc_f16nhwc_tensor_op_f32_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "fixed_channels",
+    "tensor_core_16bit"
+   ]
+  },
+  {
+   "unit": "K0757",
+   "batch": "B3",
+   "round": "r03",
+   "family": "v2d_fprop2d_f16",
+   "shape": [
+    32,
+    224,
+    224,
+    2,
+    64,
+    7,
+    7,
+    2,
+    3,
+    0
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_K0757",
+   "unit_name": "SM80_Device_Conv2d_Fprop_Fixed_Channels_ImplicitGemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f32_channels_2.128x128_64x3_64x64x64",
+   "unit_file": "test/unit/conv/device/conv2d_fprop_fixed_channels_f16nhwc_f16nhwc_f16nhwc_tensor_op_f32_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "fixed_channels",
+    "tensor_core_16bit"
+   ]
+  },
+  {
+   "unit": "K0874",
+   "batch": "B3",
+   "round": "r03",
+   "family": "v2d_group2d_f16",
+   "shape": [
+    32,
+    28,
+    28,
+    256,
+    256,
+    3,
+    3,
+    1,
+    1,
+    2
+   ],
+   "kinds": [
+    "normal",
+    "scaled"
+   ],
+   "unit_side": "E_K0874",
+   "unit_name": "SM80_Device_Conv2d_Group_Fprop_Analytic_ImplicitGemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f32.SingleGroupPerCTA_128x128_64x3_64x64x64",
+   "unit_file": "test/unit/conv/device/group_conv2d_fprop_implicit_gemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f32_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "grouped_conv_single",
+    "tensor_core_16bit",
+    "analytic_iterator"
+   ]
+  },
+  {
+   "unit": "K0875",
+   "batch": "B3",
+   "round": "r03",
+   "family": "v2d_group2d_f16",
+   "shape": [
+    32,
+    56,
+    56,
+    128,
+    128,
+    3,
+    3,
+    1,
+    1,
+    4
+   ],
+   "kinds": [
+    "normal",
+    "scaled"
+   ],
+   "unit_side": "E_K0875",
+   "unit_name": "SM80_Device_Conv2d_Group_Fprop_Analytic_ImplicitGemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f32.MutipleGroupPerCTA_64x64_64x2_32x32x64",
+   "unit_file": "test/unit/conv/device/group_conv2d_fprop_implicit_gemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f32_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "grouped_conv_multi",
+    "tensor_core_16bit",
+    "analytic_iterator"
+   ]
+  },
+  {
+   "unit": "K0877",
+   "batch": "B3",
+   "round": "r03",
+   "family": "v2d_group2d_f16",
+   "shape": [
+    32,
+    28,
+    28,
+    256,
+    512,
+    3,
+    3,
+    1,
+    1,
+    2
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_K0877",
+   "unit_name": "SM80_Device_Conv2d_Group_Fprop_Analytic_ImplicitGemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f32.SingleGroupPerCTA_128x128_64x2_64x64x64",
+   "unit_file": "test/unit/conv/device/group_conv2d_fprop_implicit_gemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f32_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "grouped_conv_single",
+    "tensor_core_16bit",
+    "analytic_iterator"
+   ]
+  },
+  {
+   "unit": "K0878",
+   "batch": "B3",
+   "round": "r03",
+   "family": "v2d_group2d_f16",
+   "shape": [
+    32,
+    28,
+    28,
+    256,
+    256,
+    3,
+    3,
+    1,
+    1,
+    8
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_K0878",
+   "unit_name": "SM80_Device_Conv2d_Group_Fprop_Analytic_ImplicitGemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f32.MultipleGroupPerCTA_128x128_64x3_64x64x64",
+   "unit_file": "test/unit/conv/device/group_conv2d_fprop_implicit_gemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f32_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "grouped_conv_multi",
+    "tensor_core_16bit",
+    "analytic_iterator"
+   ]
+  },
+  {
+   "unit": "K0879",
+   "batch": "B3",
+   "round": "r03",
+   "family": "v2d_group2d_f16",
+   "shape": [
+    32,
+    56,
+    56,
+    256,
+    256,
+    3,
+    3,
+    2,
+    1,
+    2
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_K0879",
+   "unit_name": "SM80_Device_Conv2d_Group_Fprop_Optimized_ImplicitGemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f32.SingleGroupPerCTA_128x128_64x3_64x64x64",
+   "unit_file": "test/unit/conv/device/group_conv2d_fprop_implicit_gemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f32_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "grouped_conv_single",
+    "tensor_core_16bit",
+    "optimized_iterator"
+   ]
+  },
+  {
+   "unit": "K0880",
+   "batch": "B3",
+   "round": "r03",
+   "family": "v2d_group2d_f16",
+   "shape": [
+    32,
+    56,
+    56,
+    128,
+    128,
+    3,
+    3,
+    1,
+    1,
+    2
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_K0880",
+   "unit_name": "SM80_Device_Conv2d_Group_Fprop_Optimized_ImplicitGemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f32.SingleGroupPerCTA_64x64_64x3_32x32x64",
+   "unit_file": "test/unit/conv/device/group_conv2d_fprop_implicit_gemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f32_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "grouped_conv_single",
+    "tensor_core_16bit",
+    "optimized_iterator"
+   ]
+  },
+  {
+   "unit": "K0881",
+   "batch": "B3",
+   "round": "r03",
+   "family": "v2d_group2d_f16",
+   "shape": [
+    32,
+    28,
+    28,
+    256,
+    256,
+    3,
+    3,
+    1,
+    1,
+    4
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_K0881",
+   "unit_name": "SM80_Device_Conv2d_Group_Fprop_Optimized_ImplicitGemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f32.SingleGroupPerCTA_64x64_64x2_32x32x64",
+   "unit_file": "test/unit/conv/device/group_conv2d_fprop_implicit_gemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f32_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "grouped_conv_single",
+    "tensor_core_16bit",
+    "optimized_iterator"
+   ]
+  },
+  {
+   "unit": "K0882",
+   "batch": "B3",
+   "round": "r03",
+   "family": "v2d_group2d_f16",
+   "shape": [
+    32,
+    56,
+    56,
+    128,
+    128,
+    3,
+    3,
+    1,
+    1,
+    8
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_K0882",
+   "unit_name": "SM80_Device_Conv2d_Group_Fprop_Analytic_ImplicitGemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f32.MutipleGroupPerCTA_64x64_64x3_32x32x64",
+   "unit_file": "test/unit/conv/device/group_conv2d_fprop_implicit_gemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f32_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "grouped_conv_multi",
+    "tensor_core_16bit",
+    "analytic_iterator"
+   ]
+  },
+  {
+   "unit": "K0890",
+   "batch": "B3",
+   "round": "r03",
+   "family": "v2d_deconv2d_f16",
+   "shape": [
+    32,
+    56,
+    56,
+    64,
+    128,
+    3,
+    3,
+    2,
+    1,
+    0
+   ],
+   "kinds": [
+    "normal",
+    "scaled"
+   ],
+   "unit_side": "E_cutlass34",
+   "unit_name": "34_transposed_conv2d",
+   "unit_file": "examples/34_transposed_conv2d/34_transposed_conv2d.cu",
+   "unit_kind": "example program",
+   "mechanisms": [
+    "strided_dgrad",
+    "tensor_core_16bit",
+    "optimized_iterator",
+    "transposed_conv"
+   ]
+  },
+  {
+   "unit": "K0891",
+   "batch": "B3",
+   "round": "r03",
+   "family": "v2d_fprop2d_f32",
+   "shape": [
+    16,
+    56,
+    56,
+    64,
+    128,
+    3,
+    3,
+    2,
+    1,
+    0
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_cutlass28",
+   "unit_name": "ampere_3xtf32_fast_accurate_tensorop_fprop",
+   "unit_file": "examples/28_ampere_3xtf32_fast_accurate_tensorop_fprop/ampere_3xtf32_fast_accurate_tensorop_fprop.cu",
+   "unit_kind": "example program",
+   "mechanisms": [
+    "fast_f32_3xtf32",
+    "optimized_iterator"
+   ]
+  },
+  {
+   "unit": "K0909",
+   "batch": "B3",
+   "round": "r03",
+   "family": "v2d_deconv2d_f32",
+   "shape": [
+    16,
+    56,
+    56,
+    32,
+    64,
+    3,
+    3,
+    1,
+    1,
+    2
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_K0909",
+   "unit_name": "SM80_Device_Deconv2d_With_Residual_Block_Plus_Analytic_ImplicitGemm_f32nhwc_f32nhwc_f32nhwc_simt_f32.128x128_8x4_32x64x8",
+   "unit_file": "test/unit/conv/device/deconv2d_with_broadcast_simt_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "epilogue_broadcast",
+    "epilogue_activation",
+    "simt_fp32",
+    "transposed_conv"
+   ]
+  },
+  {
+   "unit": "K0912",
+   "batch": "B3",
+   "round": "r03",
+   "family": "v2d_deconv2d_f32",
+   "shape": [
+    16,
+    28,
+    28,
+    64,
+    128,
+    3,
+    3,
+    1,
+    1,
+    1
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_K0912",
+   "unit_name": "SM80_Device_Deconv2d_With_Broadcast_Analytic_ImplicitGemm_f32nhwc_f32nhwc_f32nhwc_simt_f32.128x128_32x2_64x64x32",
+   "unit_file": "test/unit/conv/device/deconv2d_with_broadcast_simt_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "epilogue_broadcast",
+    "unity_stride",
+    "epilogue_activation",
+    "simt_fp32",
+    "transposed_conv",
+    "analytic_iterator"
+   ]
+  },
+  {
+   "unit": "K0915",
+   "batch": "B3",
+   "round": "r03",
+   "family": "v2d_deconv2d_f32",
+   "shape": [
+    16,
+    56,
+    56,
+    64,
+    64,
+    3,
+    3,
+    1,
+    1,
+    0
+   ],
+   "kinds": [
+    "normal",
+    "scaled"
+   ],
+   "unit_side": "E_K0915",
+   "unit_name": "SM80_Device_Deconv2d_Fprop_Optimized_ImplicitGemm_f32nhwc_f32nhwc_f32nhwc_simt_f32.128x128_8x4_64x32x8",
+   "unit_file": "test/unit/conv/device/deconv2d_implicit_gemm_f32nhwc_f32nhwc_f32nhwc_simt_f32_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "unity_stride",
+    "optimized_iterator",
+    "simt_fp32",
+    "transposed_conv"
+   ]
+  },
+  {
+   "unit": "K0958",
+   "batch": "B3",
+   "round": "r03",
+   "family": "v2d_fprop2d_f16f32",
+   "shape": [
+    32,
+    56,
+    56,
+    64,
+    64,
+    3,
+    3,
+    1,
+    1,
+    1
+   ],
+   "kinds": [
+    "normal",
+    "scaled"
+   ],
+   "unit_side": "E_cutlass17",
+   "unit_name": "fprop_per_channel_bias",
+   "unit_file": "examples/17_fprop_per_channel_bias/fprop_per_channel_bias.cu",
+   "unit_kind": "example program",
+   "mechanisms": [
+    "per_channel_bias",
+    "tensor_core_16bit",
+    "epilogue_activation"
+   ]
+  },
+  {
+   "unit": "K0108",
+   "batch": "B4",
+   "round": "r04",
+   "family": "v2e_gemm_f16",
+   "shape": [
+    5120,
+    5120,
+    4096,
+    1,
+    0,
+    0
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_cute_sgemm_sm80",
+   "unit_name": "sgemm_sm80",
+   "unit_file": "examples/cute/tutorial/sgemm_sm80.cu",
+   "unit_kind": "example program",
+   "mechanisms": [
+    "deep_pipeline",
+    "cute_sm80"
+   ]
+  },
+  {
+   "unit": "K0111",
+   "batch": "B4",
+   "round": "r04",
+   "family": "v2e_gemm_f16f32",
+   "shape": [
+    4096,
+    4096,
+    4096,
+    1,
+    0,
+    1
+   ],
+   "kinds": [
+    "normal",
+    "scaled"
+   ],
+   "unit_side": "E_K0111",
+   "unit_name": "SM80_Device_Gemm_f16t_f16n_f32t_tensor_op_f32.256x128x64_64x64x64",
+   "unit_file": "test/unit/gemm/device/gemm_f16t_f16n_f32t_tensor_op_f32_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "tensor_core_16bit",
+    "large_tile"
+   ]
+  },
+  {
+   "unit": "K0112",
+   "batch": "B4",
+   "round": "r04",
+   "family": "v2e_gemm_bias_gelu_f16",
+   "shape": [
+    4096,
+    4096,
+    1024,
+    1,
+    1,
+    1
+   ],
+   "kinds": [
+    "normal",
+    "scaled"
+   ],
+   "unit_side": "E_K0112",
+   "unit_name": "SM80_Device_GemmWithBroadcast_GELU_f16n_f16n_f16n_tensor_op_f32.128x128_32x4_64x64x32_16x8x16",
+   "unit_file": "test/unit/gemm/device/gemm_with_broadcast_f16n_f16n_f16n_tensorop_f32_sm75.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "epilogue_broadcast",
+    "tensor_core_16bit",
+    "epilogue_activation",
+    "swizzle_raster"
+   ]
+  },
+  {
+   "unit": "K0113",
+   "batch": "B4",
+   "round": "r04",
+   "family": "v2e_gemm_f16",
+   "shape": [
+    32,
+    11008,
+    4096,
+    1,
+    0,
+    1
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_K0113",
+   "unit_name": "SM80_Device_Gemm_f16t_f16n_f16t_tensor_op_f32.32x256x32_32x64x32",
+   "unit_file": "test/unit/gemm/device/gemm_f16t_f16n_f16t_tensor_op_f32_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "skinny_tile",
+    "tensor_core_16bit"
+   ]
+  },
+  {
+   "unit": "K0114",
+   "batch": "B4",
+   "round": "r04",
+   "family": "v2e_gemm_f16f32",
+   "shape": [
+    2048,
+    4096,
+    4096,
+    1,
+    0,
+    1
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_K0114",
+   "unit_name": "SM80_Device_Gemm_f16t_f16n_f32t_tensor_op_f32_3x.128x128x32_64x64x32",
+   "unit_file": "test/unit/gemm/device/sm80_gemm_f16_f16_f32_tensor_op_f32.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "tensor_core_16bit",
+    "cute_sm80"
+   ]
+  },
+  {
+   "unit": "K0115",
+   "batch": "B4",
+   "round": "r04",
+   "family": "v2e_grouped_f16",
+   "shape": [
+    8,
+    1024,
+    4096,
+    4096,
+    1,
+    0,
+    1
+   ],
+   "kinds": [
+    "normal",
+    "scaled"
+   ],
+   "unit_side": "E_K0115",
+   "unit_name": "SM80_Device_GemmGrouped_f16t_f16n_f32t_tensor_op_f32.128x64x32_64x32x32",
+   "unit_file": "test/unit/gemm/device/gemm_grouped_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "grouped_gemm",
+    "tensor_core_16bit",
+    "batched"
+   ]
+  },
+  {
+   "unit": "K0116",
+   "batch": "B4",
+   "round": "r04",
+   "family": "v2e_gemm_f16",
+   "shape": [
+    2048,
+    8192,
+    1024,
+    0,
+    1,
+    1
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_K0116",
+   "unit_name": "SM80_Device_Gemm_f16n_f16t_f16t_tensor_op_f16.64x256x32_64x64x32",
+   "unit_file": "test/unit/gemm/device/gemm_f16n_f16t_f16t_tensor_op_f16_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "tensor_core_16bit",
+    "fp16_accumulate"
+   ]
+  },
+  {
+   "unit": "K0118",
+   "batch": "B4",
+   "round": "r04",
+   "family": "v2e_gemm_f16f32",
+   "shape": [
+    8192,
+    1024,
+    4096,
+    1,
+    0,
+    1
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_K0118",
+   "unit_name": "SM80_Device_Gemm_f16t_f16n_f32t_tensor_op_f32.256x64x32_64x64x32",
+   "unit_file": "test/unit/gemm/device/gemm_f16t_f16n_f32t_tensor_op_f32_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "tensor_core_16bit"
+   ]
+  },
+  {
+   "unit": "K0119",
+   "batch": "B4",
+   "round": "r04",
+   "family": "v2e_gemm_f16",
+   "shape": [
+    512,
+    512,
+    8192,
+    0,
+    1,
+    1
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_K0119",
+   "unit_name": "SM80_Device_Gemm_f16n_f16t_f16t_tensor_op_f16_sliced_k.128x64x64_64x64x32",
+   "unit_file": "test/unit/gemm/device/gemm_f16n_f16t_f16t_tensor_op_f16_slicedk_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "sliced_k",
+    "tensor_core_16bit",
+    "fp16_accumulate"
+   ]
+  },
+  {
+   "unit": "K0120",
+   "batch": "B4",
+   "round": "r04",
+   "family": "v2e_gemm_bf16f32",
+   "shape": [
+    2048,
+    4096,
+    2048,
+    0,
+    0,
+    1
+   ],
+   "kinds": [
+    "normal",
+    "scaled"
+   ],
+   "unit_side": "E_K0120",
+   "unit_name": "SM80_Device_Gemm_bf16n_bf16n_f32t_tensor_op_f32.64x128x64_32x64x64",
+   "unit_file": "test/unit/gemm/device/gemm_bf16n_bf16n_f32t_tensor_op_f32_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "tensor_core_16bit",
+    "bf16"
+   ]
+  },
+  {
+   "unit": "K0124",
+   "batch": "B4",
+   "round": "r04",
+   "family": "v2e_gemm_f16f32",
+   "shape": [
+    4096,
+    2048,
+    2048,
+    1,
+    1,
+    0
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_K0124",
+   "unit_name": "SM80_Device_Gemm_f16t_f16t_f32n_tensor_op_f32.256x64x64_64x64x64",
+   "unit_file": "test/unit/gemm/device/gemm_f16t_f16t_f32n_tensor_op_f32_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "tensor_core_16bit"
+   ]
+  },
+  {
+   "unit": "K0125",
+   "batch": "B4",
+   "round": "r04",
+   "family": "v2e_gemm_f16",
+   "shape": [
+    64,
+    4096,
+    4096,
+    1,
+    0,
+    1
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_K0125",
+   "unit_name": "SM80_Device_Gemm_f16t_f16n_f16t_tensor_op_f32.32x128x32_32x32x32",
+   "unit_file": "test/unit/gemm/device/gemm_f16t_f16n_f16t_tensor_op_f32_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "skinny_tile",
+    "tensor_core_16bit"
+   ]
+  },
+  {
+   "unit": "K0128",
+   "batch": "B4",
+   "round": "r04",
+   "family": "v2e_gemm_f16f32",
+   "shape": [
+    1024,
+    1024,
+    4096,
+    1,
+    0,
+    1
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_K0128",
+   "unit_name": "SM80_Device_Gemm_f16t_f16n_f32t_tensor_op_f32.64x64x64_32x32x64",
+   "unit_file": "test/unit/gemm/device/gemm_f16t_f16n_f32t_tensor_op_f32_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "deep_pipeline",
+    "tensor_core_16bit"
+   ]
+  },
+  {
+   "unit": "K0129",
+   "batch": "B4",
+   "round": "r04",
+   "family": "v2e_gemm_f16",
+   "shape": [
+    1024,
+    11008,
+    4096,
+    1,
+    0,
+    1
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_K0129",
+   "unit_name": "SM80_Device_Gemm_f16t_f16n_f16t_tensor_op_f16.64x256x64_64x64x64",
+   "unit_file": "test/unit/gemm/device/gemm_f16t_f16n_f16t_tensor_op_f16_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "tensor_core_16bit",
+    "fp16_accumulate"
+   ]
+  },
+  {
+   "unit": "K0130",
+   "batch": "B4",
+   "round": "r04",
+   "family": "v2e_gemm_bf16",
+   "shape": [
+    1024,
+    2048,
+    8192,
+    1,
+    1,
+    1
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_K0130",
+   "unit_name": "SM80_Device_Gemm_bf16t_bf16t_bf16t_tensor_op_f32.64x64x32_32x32x32",
+   "unit_file": "test/unit/gemm/device/gemm_bf16t_bf16t_bf16t_tensor_op_f32_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "deep_pipeline",
+    "tensor_core_16bit",
+    "bf16"
+   ]
+  },
+  {
+   "unit": "K0132",
+   "batch": "B4",
+   "round": "r04",
+   "family": "v2e_gemm_f16",
+   "shape": [
+    2048,
+    2048,
+    2048,
+    0,
+    1,
+    1
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_K0132",
+   "unit_name": "SM80_Device_Gemm_f16n_f16t_f16t_tensor_op_f16.64x128x32_32x64x32",
+   "unit_file": "test/unit/gemm/device/gemm_f16n_f16t_f16t_tensor_op_f16_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "deep_pipeline",
+    "tensor_core_16bit",
+    "fp16_accumulate"
+   ]
+  },
+  {
+   "unit": "K0133",
+   "batch": "B4",
+   "round": "r04",
+   "family": "v2e_gemm_f16",
+   "shape": [
+    128,
+    8192,
+    2048,
+    0,
+    1,
+    1
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_K0133",
+   "unit_name": "SM80_Device_Gemm_f16n_f16t_f16t_tensor_op_f32.32x128x64_32x32x64",
+   "unit_file": "test/unit/gemm/device/gemm_f16n_f16t_f16t_tensor_op_f32_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "deep_pipeline",
+    "skinny_tile",
+    "tensor_core_16bit"
+   ]
+  },
+  {
+   "unit": "K0135",
+   "batch": "B4",
+   "round": "r04",
+   "family": "v2e_gemm_bf16",
+   "shape": [
+    4096,
+    4096,
+    4096,
+    1,
+    1,
+    1
+   ],
+   "kinds": [
+    "normal",
+    "scaled"
+   ],
+   "unit_side": "E_K0135",
+   "unit_name": "SM80_Device_Gemm_bf16t_bf16t_bf16t_tensor_op_f32.128x128x64_64x64x64",
+   "unit_file": "test/unit/gemm/device/gemm_bf16t_bf16t_bf16t_tensor_op_f32_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "tensor_core_16bit",
+    "bf16"
+   ]
+  },
+  {
+   "unit": "K0138",
+   "batch": "B4",
+   "round": "r04",
+   "family": "v2e_gemm_f16",
+   "shape": [
+    8192,
+    16,
+    4096,
+    1,
+    0,
+    1
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_K0138",
+   "unit_name": "SM80_Device_Gemm_f16t_f16n_f16t_tensor_op_f32.256x16x64_64x16x64",
+   "unit_file": "test/unit/gemm/device/gemm_f16t_f16n_f16t_tensor_op_f32_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "skinny_tile",
+    "tensor_core_16bit"
+   ]
+  },
+  {
+   "unit": "K0139",
+   "batch": "B4",
+   "round": "r04",
+   "family": "v2e_gemm_f16",
+   "shape": [
+    4096,
+    8192,
+    4096,
+    1,
+    0,
+    1
+   ],
+   "kinds": [
+    "normal",
+    "scaled"
+   ],
+   "unit_side": "E_K0139",
+   "unit_name": "SM80_Device_Gemm_f16t_f16n_f16t_tensor_op_f16.128x256x32_64x64x32",
+   "unit_file": "test/unit/gemm/device/gemm_f16t_f16n_f16t_tensor_op_f16_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "tensor_core_16bit",
+    "large_tile",
+    "fp16_accumulate"
+   ]
+  },
+  {
+   "unit": "K0173",
+   "batch": "B4",
+   "round": "r04",
+   "family": "v2e_gemm_kreduce_bf16",
+   "shape": [
+    1024,
+    1024,
+    1024,
+    0,
+    1,
+    0
+   ],
+   "kinds": [
+    "normal",
+    "scaled"
+   ],
+   "unit_side": "E_cutlass23_kreduce",
+   "unit_name": "ampere_gemm_operand_reduction_fusion",
+   "unit_file": "examples/23_ampere_gemm_operand_reduction_fusion/ampere_gemm_operand_reduction_fusion.cu",
+   "unit_kind": "example program",
+   "mechanisms": [
+    "operand_reduction",
+    "epilogue_reduction",
+    "tensor_core_16bit",
+    "swizzle_raster",
+    "bf16"
+   ]
+  },
+  {
+   "unit": "K0436",
+   "batch": "B4",
+   "round": "r04",
+   "family": "v2e_gemm_f32",
+   "shape": [
+    2048,
+    2048,
+    2048,
+    0,
+    0,
+    1
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_K0436",
+   "unit_name": "SM80_Device_Gemm_f32n_f32n_f32t_tensor_op_f32.128x128x32_64x64x32",
+   "unit_file": "test/unit/gemm/device/gemm_f32n_f32n_f32t_tensor_op_f32_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "tf32_mma"
+   ]
+  },
+  {
+   "unit": "K0440",
+   "batch": "B4",
+   "round": "r04",
+   "family": "v2e_gemm_f32",
+   "shape": [
+    256,
+    512,
+    1024,
+    1,
+    0,
+    1
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_K0440",
+   "unit_name": "SM80_Device_Gemm_f32t_f32n_f32t_simt_f32.32x64x8_32x64x1",
+   "unit_file": "test/unit/gemm/device/simt_sgemm_tn_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "skinny_tile",
+    "simt_fp32"
+   ]
+  },
+  {
+   "unit": "K0442",
+   "batch": "B4",
+   "round": "r04",
+   "family": "v2e_grouped_f32",
+   "shape": [
+    8,
+    512,
+    1024,
+    1024,
+    1,
+    1,
+    0
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_K0442",
+   "unit_name": "SM80_Device_GemmGrouped_f32t_f32t_f32n_simt_f32.128x64x8_64x32x1",
+   "unit_file": "test/unit/gemm/device/gemm_grouped_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "grouped_gemm",
+    "simt_fp32",
+    "batched"
+   ]
+  },
+  {
+   "unit": "K0447",
+   "batch": "B4",
+   "round": "r04",
+   "family": "v2e_gemm_f32",
+   "shape": [
+    1024,
+    1024,
+    1024,
+    0,
+    0,
+    0
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_K0447",
+   "unit_name": "SM80_Device_Gemm_f32n_f32n_f32n_simt_f32.128x128x64_64x64x64",
+   "unit_file": "test/unit/gemm/device/sm80_gemm_f32_f32_f32_simt.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "cute_sm80",
+    "simt_fp32"
+   ]
+  },
+  {
+   "unit": "K0448",
+   "batch": "B4",
+   "round": "r04",
+   "family": "v2e_grouped_f32",
+   "shape": [
+    16,
+    1024,
+    512,
+    512,
+    1,
+    1,
+    0
+   ],
+   "kinds": [
+    "normal",
+    "scaled"
+   ],
+   "unit_side": "E_K0448",
+   "unit_name": "SM80_Device_GemmGrouped_f32t_f32t_f32n_simt_f32.128x128x8_64x32x1",
+   "unit_file": "test/unit/gemm/device/gemm_grouped_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "grouped_gemm",
+    "simt_fp32",
+    "batched"
+   ]
+  },
+  {
+   "unit": "K0449",
+   "batch": "B4",
+   "round": "r04",
+   "family": "v2e_gemm_f32",
+   "shape": [
+    2048,
+    4096,
+    1024,
+    1,
+    0,
+    1
+   ],
+   "kinds": [
+    "normal",
+    "scaled"
+   ],
+   "unit_side": "E_K0449",
+   "unit_name": "SM80_Device_Gemm_f32t_f32n_f32t_simt_f32.128x256x8_64x64x1",
+   "unit_file": "test/unit/gemm/device/simt_sgemm_tn_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "large_tile",
+    "simt_fp32"
+   ]
+  },
+  {
+   "unit": "K0451",
+   "batch": "B4",
+   "round": "r04",
+   "family": "v2e_gemm_f32",
+   "shape": [
+    1024,
+    1024,
+    1024,
+    0,
+    1,
+    1
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_K0451",
+   "unit_name": "SM80_Device_Gemm_f32an_f32at_f32at_simt_f32.128x128x8_32x64x1",
+   "unit_file": "test/unit/gemm/device/simt_sgemm_nt_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "affine_layout",
+    "simt_fp32"
+   ]
+  },
+  {
+   "unit": "K0465",
+   "batch": "B4",
+   "round": "r04",
+   "family": "v2e_grouped_f16",
+   "shape": [
+    15,
+    2048,
+    1024,
+    1024,
+    0,
+    0,
+    0
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_cutlass24_grouped",
+   "unit_name": "gemm_grouped",
+   "unit_file": "examples/24_gemm_grouped/gemm_grouped.cu",
+   "unit_kind": "example program",
+   "mechanisms": [
+    "grouped_gemm",
+    "tensor_core_16bit",
+    "swizzle_raster",
+    "batched"
+   ]
+  },
+  {
+   "unit": "K0466",
+   "batch": "B4",
+   "round": "r04",
+   "family": "v2e_gemm_f16",
+   "shape": [
+    2048,
+    2048,
+    2048,
+    1,
+    1,
+    1
+   ],
+   "kinds": [
+    "normal",
+    "scaled"
+   ],
+   "unit_side": "E_cutlass47_streamk",
+   "unit_name": "ampere_gemm_universal_streamk",
+   "unit_file": "examples/47_ampere_gemm_universal_streamk/ampere_gemm_universal_streamk.cu",
+   "unit_kind": "example program",
+   "mechanisms": [
+    "stream_k",
+    "tensor_core_16bit"
+   ]
+  },
+  {
+   "unit": "K0467",
+   "batch": "B4",
+   "round": "r04",
+   "family": "v2e_gemm_bias_res2_f16",
+   "shape": [
+    2048,
+    2048,
+    2048,
+    1,
+    1,
+    1
+   ],
+   "kinds": [
+    "normal",
+    "scaled"
+   ],
+   "unit_side": "E_cutlass47_res2",
+   "unit_name": "ampere_gemm_universal_streamk_broadcast",
+   "unit_file": "examples/47_ampere_gemm_universal_streamk/ampere_gemm_universal_streamk_broadcast.cu",
+   "unit_kind": "example program",
+   "mechanisms": [
+    "stream_k",
+    "epilogue_visitor_tree",
+    "epilogue_broadcast",
+    "epilogue_residual",
+    "tensor_core_16bit",
+    "cute_sm80"
+   ]
+  },
+  {
+   "unit": "K0468",
+   "batch": "B4",
+   "round": "r04",
+   "family": "v2e_gemm_s8f16",
+   "shape": [
+    2048,
+    4096,
+    4096,
+    1,
+    0,
+    1
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_K0468",
+   "unit_name": "SM80_Device_Gemm_s8t_s8n_f16t_tensor_op_s32.128x128x64_64x64x64",
+   "unit_file": "test/unit/gemm/device/gemm_s8t_s8n_f16t_tensor_op_s32_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "int8_imma"
+   ]
+  },
+  {
+   "unit": "K0535",
+   "batch": "B4",
+   "round": "r04",
+   "family": "v2e_gemm_f32",
+   "shape": [
+    5120,
+    4096,
+    4096,
+    1,
+    0,
+    1
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_cutlass14_tf32",
+   "unit_name": "ampere_tf32_tensorop_gemm",
+   "unit_file": "examples/14_ampere_tf32_tensorop_gemm/ampere_tf32_tensorop_gemm.cu",
+   "unit_kind": "example program",
+   "mechanisms": [
+    "tf32_mma"
+   ]
+  },
+  {
+   "unit": "K0536",
+   "batch": "B4",
+   "round": "r04",
+   "family": "v2e_gemm_f32",
+   "shape": [
+    1024,
+    1024,
+    2048,
+    1,
+    0,
+    1
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_K0536",
+   "unit_name": "SM80_Device_Gemm_tf32t_tf32n_f32t_tensor_op_f32.64x64x32_32x32x32",
+   "unit_file": "test/unit/gemm/device/gemm_tf32t_tf32n_f32t_tensor_op_f32_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "deep_pipeline",
+    "tf32_mma"
+   ]
+  },
+  {
+   "unit": "K0541",
+   "batch": "B4",
+   "round": "r04",
+   "family": "v2e_gemm_f32",
+   "shape": [
+    2048,
+    2048,
+    2048,
+    1,
+    0,
+    1
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_K0541",
+   "unit_name": "SM80_Device_Gemm_tf32t_tf32n_f32n_tensor_op_f32.128x128x32_64x64x64",
+   "unit_file": "test/unit/gemm/device/sm80_gemm_tf32_tf32_f32_tensor_op_f32.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "tf32_mma",
+    "cute_sm80"
+   ]
+  },
+  {
+   "unit": "K0542",
+   "batch": "B4",
+   "round": "r04",
+   "family": "v2e_gemm_f32",
+   "shape": [
+    4096,
+    4096,
+    2048,
+    0,
+    0,
+    1
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_K0542",
+   "unit_name": "SM80_Device_Gemm_tf32n_tf32n_f32t_tensor_op_f32.128x256x16_64x64x16",
+   "unit_file": "test/unit/gemm/device/gemm_tf32n_tf32n_f32t_tensor_op_f32_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "tf32_mma",
+    "large_tile"
+   ]
+  },
+  {
+   "unit": "K0544",
+   "batch": "B4",
+   "round": "r04",
+   "family": "v2e_gemm_f32",
+   "shape": [
+    1024,
+    1024,
+    4096,
+    0,
+    1,
+    1
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_K0544",
+   "unit_name": "SM80_Device_Gemm_tf32n_tf32t_f32t_tensor_op_f32.64x64x16_32x32x16",
+   "unit_file": "test/unit/gemm/device/gemm_tf32n_tf32t_f32t_tensor_op_f32_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "deep_pipeline",
+    "tf32_mma"
+   ]
+  },
+  {
+   "unit": "K0768",
+   "batch": "B4",
+   "round": "r04",
+   "family": "v2e_gemm_f64",
+   "shape": [
+    27,
+    31,
+    17,
+    1,
+    0,
+    1
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_cutlass19_canonical",
+   "unit_name": "tensorop_canonical",
+   "unit_file": "examples/19_tensorop_canonical/tensorop_canonical.cu",
+   "unit_kind": "example program",
+   "mechanisms": [
+    "dmma_f64"
+   ]
+  },
+  {
+   "unit": "K0773",
+   "batch": "B4",
+   "round": "r04",
+   "family": "v2e_grouped_f64",
+   "shape": [
+    8,
+    512,
+    512,
+    512,
+    1,
+    1,
+    0
+   ],
+   "kinds": [
+    "normal",
+    "scaled"
+   ],
+   "unit_side": "E_K0773",
+   "unit_name": "SM80_Device_GemmGrouped_f64t_f64t_f64n_tensor_op_f64.64x64x16_32x32x16",
+   "unit_file": "test/unit/gemm/device/gemm_grouped_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "grouped_gemm",
+    "batched"
+   ]
+  },
+  {
+   "unit": "K0779",
+   "batch": "B4",
+   "round": "r04",
+   "family": "v2e_gemm_f64",
+   "shape": [
+    1024,
+    1024,
+    1024,
+    0,
+    1,
+    1
+   ],
+   "kinds": [
+    "normal",
+    "scaled"
+   ],
+   "unit_side": "E_K0779",
+   "unit_name": "SM80_Device_Gemm_f64an_f64at_f64at_tensor_op_f64.128x128x16_32x64x16",
+   "unit_file": "test/unit/gemm/device/gemm_f64n_f64t_f64t_tensor_op_f64_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "affine_layout",
+    "dmma_f64"
+   ]
+  },
+  {
+   "unit": "K0809",
+   "batch": "B4",
+   "round": "r04",
+   "family": "v2e_gemm_f64",
+   "shape": [
+    1024,
+    512,
+    1024,
+    0,
+    1,
+    1
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_cutlass18_affine2",
+   "unit_name": "ampere_fp64_tensorop_affine2_gemm",
+   "unit_file": "examples/18_ampere_fp64_tensorop_affine2_gemm/ampere_fp64_tensorop_affine2_gemm.cu",
+   "unit_kind": "example program",
+   "mechanisms": [
+    "affine_layout",
+    "swizzle_raster",
+    "dmma_f64"
+   ]
+  },
+  {
+   "unit": "K0810",
+   "batch": "B4",
+   "round": "r04",
+   "family": "v2e_gemm_f32",
+   "shape": [
+    3456,
+    4096,
+    4096,
+    1,
+    0,
+    1
+   ],
+   "kinds": [
+    "normal",
+    "scaled"
+   ],
+   "unit_side": "E_cutlass27_3xtf32",
+   "unit_name": "27_ampere_3xtf32_fast_accurate_tensorop_gemm",
+   "unit_file": "examples/27_ampere_3xtf32_fast_accurate_tensorop_gemm/27_ampere_3xtf32_fast_accurate_tensorop_gemm.cu",
+   "unit_kind": "example program",
+   "mechanisms": [
+    "fast_f32_3xtf32"
+   ]
+  },
+  {
+   "unit": "K0812",
+   "batch": "B4",
+   "round": "r04",
+   "family": "v2e_gemm_s8",
+   "shape": [
+    32,
+    8192,
+    4096,
+    1,
+    0,
+    1,
+    14
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_K0812",
+   "unit_name": "SM80_Device_Gemm_s8t_s8n_s8t_tensor_op_s32.32x256x64_32x64x64",
+   "unit_file": "test/unit/gemm/device/gemm_s8t_s8n_s8t_tensor_op_s32_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "skinny_tile",
+    "int8_imma",
+    "int_requant_epilogue"
+   ]
+  },
+  {
+   "unit": "K0816",
+   "batch": "B4",
+   "round": "r04",
+   "family": "v2e_gemm_s8",
+   "shape": [
+    512,
+    512,
+    8192,
+    1,
+    0,
+    1,
+    14
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_K0816",
+   "unit_name": "SM80_Device_Gemm_s8t_s8n_s8t_tensor_op_s32.64x32x128_32x16x128",
+   "unit_file": "test/unit/gemm/device/gemm_s8t_s8n_s8t_tensor_op_s32_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "skinny_tile",
+    "int8_imma",
+    "int_requant_epilogue"
+   ]
+  },
+  {
+   "unit": "K0828",
+   "batch": "B4",
+   "round": "r04",
+   "family": "v2e_gemm_s8s32",
+   "shape": [
+    4096,
+    4096,
+    4096,
+    1,
+    0,
+    0
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_K0828",
+   "unit_name": "SM80_Device_Gemm_s8t_s8n_s32n_tensor_op_s32.128x64x128_64x32x128",
+   "unit_file": "test/unit/gemm/device/gemm_s8t_s8n_s32n_tensor_op_s32_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "int8_imma",
+    "int_requant_epilogue"
+   ]
+  },
+  {
+   "unit": "K0837",
+   "batch": "B4",
+   "round": "r04",
+   "family": "v2e_gemm_s8",
+   "shape": [
+    4096,
+    4096,
+    4096,
+    1,
+    0,
+    1,
+    14
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_K0837",
+   "unit_name": "SM80_Device_Gemm_s8n_s8t_s8n_tensor_op_s32.128x64x64_64x32x64",
+   "unit_file": "test/unit/gemm/device/gemm_s8n_s8t_s8n_tensor_op_s32_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "int8_imma",
+    "int_requant_epilogue"
+   ]
+  },
+  {
+   "unit": "K0033",
+   "batch": "B5",
+   "round": "r05",
+   "family": "v2f_b2b2d_s8",
+   "shape": [
+    32,
+    56,
+    56,
+    64,
+    64,
+    128,
+    12,
+    9
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_cutlass13_s8_conv_rf",
+   "unit_name": "fused_two_convs_s8_sm80_rf",
+   "unit_file": "examples/13_two_tensor_op_fusion/fused_two_convs_s8_sm80_rf.cu",
+   "unit_kind": "example program",
+   "mechanisms": [
+    "b2b_fusion",
+    "int8_imma",
+    "epilogue_activation",
+    "int_requant_epilogue"
+   ]
+  },
+  {
+   "unit": "K0034",
+   "batch": "B5",
+   "round": "r05",
+   "family": "v2f_b2b_gemm_s8",
+   "shape": [
+    81920,
+    576,
+    64,
+    256,
+    12,
+    9
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_cutlass13_s8_gemm_shmem",
+   "unit_name": "fused_two_gemms_s8_sm80_shmem",
+   "unit_file": "examples/13_two_tensor_op_fusion/fused_two_gemms_s8_sm80_shmem.cu",
+   "unit_kind": "example program",
+   "mechanisms": [
+    "b2b_fusion",
+    "int8_imma",
+    "epilogue_activation",
+    "int_requant_epilogue"
+   ]
+  },
+  {
+   "unit": "K0035",
+   "batch": "B5",
+   "round": "r05",
+   "family": "v2f_b2b_gemm_s8",
+   "shape": [
+    81920,
+    576,
+    64,
+    128,
+    12,
+    9
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_cutlass13_s8_gemm_rf",
+   "unit_name": "fused_two_gemms_s8_sm80_rf",
+   "unit_file": "examples/13_two_tensor_op_fusion/fused_two_gemms_s8_sm80_rf.cu",
+   "unit_kind": "example program",
+   "mechanisms": [
+    "b2b_fusion",
+    "int8_imma",
+    "epilogue_activation",
+    "int_requant_epilogue"
+   ]
+  },
+  {
+   "unit": "K0036",
+   "batch": "B5",
+   "round": "r05",
+   "family": "v2f_b2b2d_s8",
+   "shape": [
+    32,
+    56,
+    56,
+    64,
+    64,
+    256,
+    12,
+    9
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_cutlass13_s8_conv_shmem",
+   "unit_name": "fused_two_convs_s8_sm80_shmem",
+   "unit_file": "examples/13_two_tensor_op_fusion/fused_two_convs_s8_sm80_shmem.cu",
+   "unit_kind": "example program",
+   "mechanisms": [
+    "b2b_fusion",
+    "int8_imma",
+    "epilogue_activation",
+    "int_requant_epilogue"
+   ]
+  },
+  {
+   "unit": "K0048",
+   "batch": "B5",
+   "round": "r05",
+   "family": "v2f_mixed_bf16",
+   "shape": [
+    4096,
+    4096,
+    4096,
+    1,
+    0,
+    1,
+    0,
+    1
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_K0048",
+   "unit_name": "SM80_Device_GemmUniversal_bf16t_s8n_bf16t_mixed_input_tensor_op_f32.128x128x32_64x64x32",
+   "unit_file": "test/unit/gemm/device/gemm_universal_bf16t_s8n_bf16t_mixed_input_tensor_op_f32_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "mixed_input_upcast",
+    "tensor_core_16bit",
+    "bf16"
+   ]
+  },
+  {
+   "unit": "K0049",
+   "batch": "B5",
+   "round": "r05",
+   "family": "v2f_mixed_bf16",
+   "shape": [
+    11008,
+    32,
+    4096,
+    1,
+    0,
+    1,
+    1,
+    1
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_K0049",
+   "unit_name": "SM80_Device_GemmUniversal_s8t_bf16n_bf16t_mixed_input_tensor_op_f32.128x32x32_64x32x32",
+   "unit_file": "test/unit/gemm/device/gemm_universal_s8t_bf16n_bf16t_mixed_input_tensor_op_f32_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "mixed_input_upcast",
+    "skinny_tile",
+    "tensor_core_16bit",
+    "bf16"
+   ]
+  },
+  {
+   "unit": "K0052",
+   "batch": "B5",
+   "round": "r05",
+   "family": "v2f_mixed_bf16",
+   "shape": [
+    4096,
+    2048,
+    4096,
+    1,
+    0,
+    1,
+    1,
+    0
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_K0052",
+   "unit_name": "SM80_Device_GemmUniversal_u8t_bf16n_bf16t_mixed_input_tensor_op_f32.128x128x64_64x64x64",
+   "unit_file": "test/unit/gemm/device/gemm_universal_u8t_bf16n_bf16t_mixed_input_tensor_op_f32_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "mixed_input_upcast",
+    "tensor_core_16bit",
+    "bf16"
+   ]
+  },
+  {
+   "unit": "K0053",
+   "batch": "B5",
+   "round": "r05",
+   "family": "v2f_mixed_f16",
+   "shape": [
+    4096,
+    2048,
+    4096,
+    1,
+    0,
+    1,
+    1,
+    1
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_K0053",
+   "unit_name": "SM80_Device_GemmUniversal_s8t_f16n_f16t_mixed_input_tensor_op_f16.128x128x64_64x64x64",
+   "unit_file": "test/unit/gemm/device/gemm_universal_s8t_f16n_f16t_mixed_input_tensor_op_f16_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "mixed_input_upcast",
+    "tensor_core_16bit",
+    "fp16_accumulate"
+   ]
+  },
+  {
+   "unit": "K0055",
+   "batch": "B5",
+   "round": "r05",
+   "family": "v2f_mixed_f16",
+   "shape": [
+    4096,
+    2048,
+    4096,
+    1,
+    0,
+    1,
+    1,
+    0
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_K0055",
+   "unit_name": "SM80_Device_GemmUniversal_u8t_f16n_f16t_mixed_input_tensor_op_f16.128x128x64_64x64x64",
+   "unit_file": "test/unit/gemm/device/gemm_universal_u8t_f16n_f16t_mixed_input_tensor_op_f16_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "mixed_input_upcast",
+    "tensor_core_16bit",
+    "fp16_accumulate"
+   ]
+  },
+  {
+   "unit": "K0058",
+   "batch": "B5",
+   "round": "r05",
+   "family": "v2f_mixed_bf16",
+   "shape": [
+    8192,
+    64,
+    4096,
+    1,
+    0,
+    1,
+    1,
+    1
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_K0058",
+   "unit_name": "SM80_Device_GemmUniversal_s8t_bf16n_bf16t_mixed_input_tensor_op_f32.128x64x32_64x32x32",
+   "unit_file": "test/unit/gemm/device/gemm_universal_s8t_bf16n_bf16t_mixed_input_tensor_op_f32_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "mixed_input_upcast",
+    "tensor_core_16bit",
+    "bf16"
+   ]
+  },
+  {
+   "unit": "K0060",
+   "batch": "B5",
+   "round": "r05",
+   "family": "v2f_mixed_bf16",
+   "shape": [
+    2048,
+    4096,
+    4096,
+    1,
+    0,
+    1,
+    0,
+    0
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_K0060",
+   "unit_name": "SM80_Device_GemmUniversal_bf16t_u8n_bf16t_mixed_input_tensor_op_f32.128x128x64_64x64x64",
+   "unit_file": "test/unit/gemm/device/gemm_universal_bf16t_u8n_bf16t_mixed_input_tensor_op_f32_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "mixed_input_upcast",
+    "tensor_core_16bit",
+    "bf16"
+   ]
+  },
+  {
+   "unit": "K0061",
+   "batch": "B5",
+   "round": "r05",
+   "family": "v2f_mixed_bf16f32",
+   "shape": [
+    4096,
+    1024,
+    4096,
+    1,
+    0,
+    1,
+    1,
+    1
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_K0061",
+   "unit_name": "SM80_Device_GemmUniversal_s8t_bf16n_f32t_mixed_input_tensor_op_f32.128x128x64_64x64x64",
+   "unit_file": "test/unit/gemm/device/gemm_universal_s8t_bf16n_f32t_mixed_input_tensor_op_f32_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "mixed_input_upcast",
+    "tensor_core_16bit",
+    "bf16"
+   ]
+  },
+  {
+   "unit": "K0062",
+   "batch": "B5",
+   "round": "r05",
+   "family": "v2f_mixed_bf16",
+   "shape": [
+    4096,
+    128,
+    4096,
+    1,
+    0,
+    1,
+    1,
+    1
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_K0062",
+   "unit_name": "SM80_Device_GemmUniversal_s8t_bf16n_bf16t_mixed_input_tensor_op_f32.128x64x32_64x64x32",
+   "unit_file": "test/unit/gemm/device/gemm_universal_s8t_bf16n_bf16t_mixed_input_tensor_op_f32_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "mixed_input_upcast",
+    "tensor_core_16bit",
+    "bf16"
+   ]
+  },
+  {
+   "unit": "K0063",
+   "batch": "B5",
+   "round": "r05",
+   "family": "v2f_mixed_bf16",
+   "shape": [
+    4096,
+    4096,
+    4096,
+    1,
+    0,
+    1,
+    1,
+    1
+   ],
+   "kinds": [
+    "normal",
+    "scaled"
+   ],
+   "unit_side": "E_K0063",
+   "unit_name": "SM80_Device_GemmUniversal_s8t_bf16n_bf16t_mixed_input_tensor_op_f32.128x128x32_64x64x32",
+   "unit_file": "test/unit/gemm/device/gemm_universal_s8t_bf16n_bf16t_mixed_input_tensor_op_f32_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "mixed_input_upcast",
+    "tensor_core_16bit",
+    "bf16"
+   ]
+  },
+  {
+   "unit": "K0066",
+   "batch": "B5",
+   "round": "r05",
+   "family": "v2f_mixed_bf16",
+   "shape": [
+    1024,
+    4096,
+    4096,
+    1,
+    0,
+    1,
+    0,
+    1
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_K0066",
+   "unit_name": "SM80_Device_GemmUniversal_bf16t_s8n_bf16t_mixed_input_tensor_op_f32.128x64x32_64x32x32",
+   "unit_file": "test/unit/gemm/device/gemm_universal_bf16t_s8n_bf16t_mixed_input_tensor_op_f32_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "mixed_input_upcast",
+    "tensor_core_16bit",
+    "bf16"
+   ]
+  },
+  {
+   "unit": "K0067",
+   "batch": "B5",
+   "round": "r05",
+   "family": "v2f_mixed_bf16",
+   "shape": [
+    512,
+    2048,
+    2048,
+    1,
+    0,
+    1,
+    0,
+    1
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_K0067",
+   "unit_name": "SM80_Device_GemmUniversal_bf16t_s8n_bf16t_mixed_input_tensor_op_f32.64x64x32_32x32x32",
+   "unit_file": "test/unit/gemm/device/gemm_universal_bf16t_s8n_bf16t_mixed_input_tensor_op_f32_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "mixed_input_upcast",
+    "tensor_core_16bit",
+    "bf16"
+   ]
+  },
+  {
+   "unit": "K0068",
+   "batch": "B5",
+   "round": "r05",
+   "family": "v2f_mixed_bf16",
+   "shape": [
+    2048,
+    1024,
+    4096,
+    1,
+    0,
+    1,
+    1,
+    1
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_K0068",
+   "unit_name": "SM80_Device_GemmUniversal_s8t_bf16n_bf16t_mixed_input_tensor_op_f32.64x128x32_32x64x32",
+   "unit_file": "test/unit/gemm/device/gemm_universal_s8t_bf16n_bf16t_mixed_input_tensor_op_f32_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "mixed_input_upcast",
+    "tensor_core_16bit",
+    "bf16"
+   ]
+  },
+  {
+   "unit": "K0070",
+   "batch": "B5",
+   "round": "r05",
+   "family": "v2f_mixed_bf16",
+   "shape": [
+    4096,
+    16,
+    4096,
+    1,
+    0,
+    1,
+    1,
+    1
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_K0070",
+   "unit_name": "SM80_Device_GemmUniversal_s8t_bf16n_bf16t_mixed_input_tensor_op_f32.128x16x32_64x16x32",
+   "unit_file": "test/unit/gemm/device/gemm_universal_s8t_bf16n_bf16t_mixed_input_tensor_op_f32_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "mixed_input_upcast",
+    "skinny_tile",
+    "tensor_core_16bit",
+    "bf16"
+   ]
+  },
+  {
+   "unit": "K0071",
+   "batch": "B5",
+   "round": "r05",
+   "family": "v2f_mixed_bf16",
+   "shape": [
+    1024,
+    512,
+    2048,
+    1,
+    0,
+    1,
+    1,
+    1
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_K0071",
+   "unit_name": "SM80_Device_GemmUniversal_s8t_bf16n_bf16t_mixed_input_tensor_op_f32.64x64x32_32x32x32",
+   "unit_file": "test/unit/gemm/device/gemm_universal_s8t_bf16n_bf16t_mixed_input_tensor_op_f32_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "mixed_input_upcast",
+    "tensor_core_16bit",
+    "bf16"
+   ]
+  },
+  {
+   "unit": "K0075",
+   "batch": "B5",
+   "round": "r05",
+   "family": "v2f_mixed_bf16",
+   "shape": [
+    11008,
+    16,
+    4096,
+    1,
+    0,
+    1,
+    1,
+    1
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_K0075",
+   "unit_name": "SM80_Device_GemmUniversal_s8t_bf16n_bf16t_mixed_input_tensor_op_f32.128x16x64_64x16x64",
+   "unit_file": "test/unit/gemm/device/gemm_universal_s8t_bf16n_bf16t_mixed_input_tensor_op_f32_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "mixed_input_upcast",
+    "skinny_tile",
+    "tensor_core_16bit",
+    "bf16"
+   ]
+  },
+  {
+   "unit": "K0076",
+   "batch": "B5",
+   "round": "r05",
+   "family": "v2f_mixed_f16",
+   "shape": [
+    2048,
+    4096,
+    4096,
+    1,
+    0,
+    1,
+    0,
+    1
+   ],
+   "kinds": [
+    "normal",
+    "scaled"
+   ],
+   "unit_side": "E_K0076",
+   "unit_name": "SM80_Device_GemmUniversal_f16t_s8n_f16t_mixed_input_tensor_op_f16.128x128x64_64x64x64",
+   "unit_file": "test/unit/gemm/device/gemm_universal_f16t_s8n_f16t_mixed_input_tensor_op_f16_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "mixed_input_upcast",
+    "tensor_core_16bit",
+    "fp16_accumulate"
+   ]
+  },
+  {
+   "unit": "K0078",
+   "batch": "B5",
+   "round": "r05",
+   "family": "v2f_mixed_bf16f32",
+   "shape": [
+    2048,
+    4096,
+    4096,
+    1,
+    0,
+    1,
+    0,
+    1
+   ],
+   "kinds": [
+    "normal",
+    "scaled"
+   ],
+   "unit_side": "E_K0078",
+   "unit_name": "SM80_Device_GemmUniversal_bf16t_s8n_f32t_mixed_input_tensor_op_f32.128x128x64_64x64x64",
+   "unit_file": "test/unit/gemm/device/gemm_universal_bf16t_s8n_f32t_mixed_input_tensor_op_f32_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "mixed_input_upcast",
+    "tensor_core_16bit",
+    "bf16"
+   ]
+  },
+  {
+   "unit": "K0079",
+   "batch": "B5",
+   "round": "r05",
+   "family": "v2f_mixed_f16",
+   "shape": [
+    2048,
+    4096,
+    4096,
+    1,
+    0,
+    1,
+    0,
+    0
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_K0079",
+   "unit_name": "SM80_Device_GemmUniversal_f16t_u8n_f16t_mixed_input_tensor_op_f16.128x128x64_64x64x64",
+   "unit_file": "test/unit/gemm/device/gemm_universal_f16t_u8n_f16t_mixed_input_tensor_op_f16_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "mixed_input_upcast",
+    "tensor_core_16bit",
+    "fp16_accumulate"
+   ]
+  },
+  {
+   "unit": "K0082",
+   "batch": "B5",
+   "round": "r05",
+   "family": "v2f_symm_f32",
+   "shape": [
+    2048,
+    2048,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_K0082",
+   "unit_name": "SM80_Device_Symm_f32n_f32n_rs_u_tensor_op_f32_align1_align1.128x64x32_32x64x32",
+   "unit_file": "test/unit/gemm/device/symm_tf32n_f32n_tensor_op_f32_rs_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "unaligned_access",
+    "tf32_mma",
+    "triangular_structure",
+    "swizzle_raster"
+   ]
+  },
+  {
+   "unit": "K0182",
+   "batch": "B5",
+   "round": "r05",
+   "family": "v2f_syrk_f32",
+   "shape": [
+    4096,
+    2048,
+    0,
+    1,
+    1
+   ],
+   "kinds": [
+    "normal",
+    "scaled"
+   ],
+   "unit_side": "E_K0182",
+   "unit_name": "SM80_Device_Syrk_f32n_f32t_l_tensor_op_fast_f32.64x128x16_32x64x16",
+   "unit_file": "test/unit/gemm/device/syrk_f32n_f32t_tensor_op_fast_f32_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "fast_f32_3xtf32",
+    "deep_pipeline",
+    "triangular_structure"
+   ]
+  },
+  {
+   "unit": "K0204",
+   "batch": "B5",
+   "round": "r05",
+   "family": "v2f_symm_f32",
+   "shape": [
+    4096,
+    4096,
+    1,
+    1,
+    0,
+    0,
+    0
+   ],
+   "kinds": [
+    "normal",
+    "scaled"
+   ],
+   "unit_side": "E_cutlass33_symm",
+   "unit_name": "ampere_3xtf32_tensorop_symm",
+   "unit_file": "examples/33_ampere_3xtf32_tensorop_symm/ampere_3xtf32_tensorop_symm.cu",
+   "unit_kind": "example program",
+   "mechanisms": [
+    "fast_f32_3xtf32",
+    "triangular_structure"
+   ]
+  },
+  {
+   "unit": "K0290",
+   "batch": "B5",
+   "round": "r05",
+   "family": "v2f_gather_conv3d_f32",
+   "shape": [
+    4320,
+    6,
+    4,
+    4,
+    64,
+    128,
+    3,
+    3,
+    3
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_cutlass59_gather",
+   "unit_name": "ampere_gather_scatter_conv",
+   "unit_file": "examples/59_ampere_gather_scatter_conv/ampere_gather_scatter_conv.cu",
+   "unit_kind": "example program",
+   "mechanisms": [
+    "gather_scatter_fusion",
+    "cute_sm80"
+   ]
+  },
+  {
+   "unit": "K0336",
+   "batch": "B5",
+   "round": "r05",
+   "family": "v2f_sparse_s8s32",
+   "shape": [
+    512,
+    512,
+    1024,
+    1,
+    0,
+    1
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_cutlass15_visitor",
+   "unit_name": "ampere_sparse_tensorop_gemm_with_visitor",
+   "unit_file": "examples/15_ampere_sparse_tensorop_gemm/ampere_sparse_tensorop_gemm_with_visitor.cu",
+   "unit_kind": "example program",
+   "mechanisms": [
+    "epilogue_visitor_tree",
+    "int8_imma",
+    "sparse_2_4",
+    "cute_sm80",
+    "int4_imma",
+    "int_requant_epilogue"
+   ]
+  },
+  {
+   "unit": "K0340",
+   "batch": "B5",
+   "round": "r05",
+   "family": "v2f_sparse_s8s32",
+   "shape": [
+    512,
+    8192,
+    4096,
+    1,
+    0,
+    1
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_K0340",
+   "unit_name": "SM80_Device_Sparse_Gemm_s8t_s8n_s32t_tensor_op_s32.32x128x128_32x32x128",
+   "unit_file": "test/unit/gemm/device/gemm_s8t_s8n_s32t_tensor_op_s32_sparse_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "deep_pipeline",
+    "skinny_tile",
+    "int8_imma",
+    "sparse_2_4",
+    "int_requant_epilogue"
+   ]
+  },
+  {
+   "unit": "K0367",
+   "batch": "B5",
+   "round": "r05",
+   "family": "v2f_trmm_f32",
+   "shape": [
+    2048,
+    2048,
+    0,
+    0,
+    0,
+    0,
+    1,
+    1
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_K0367",
+   "unit_name": "SM80_Device_Trmm_tf32n_tf32t_f32t_rs_u_nu_tensor_op_f32_align1_align1.128x64x32_32x64x32",
+   "unit_file": "test/unit/gemm/device/trmm_tf32n_tf32t_f32t_tensor_op_f32_rs_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "unaligned_access",
+    "tf32_mma",
+    "triangular_structure",
+    "swizzle_raster"
+   ]
+  },
+  {
+   "unit": "K0398",
+   "batch": "B5",
+   "round": "r05",
+   "family": "v2f_ell_f16",
+   "shape": [
+    1024,
+    1024,
+    1024,
+    1,
+    0,
+    0,
+    512,
+    16
+   ],
+   "kinds": [
+    "normal",
+    "scaled"
+   ],
+   "unit_side": "E_cutlass43_ell",
+   "unit_name": "ell_block_sparse_gemm",
+   "unit_file": "examples/43_ell_block_sparse_gemm/ell_block_sparse_gemm.cu",
+   "unit_kind": "example program",
+   "mechanisms": [
+    "blocked_ell",
+    "tensor_core_16bit",
+    "swizzle_raster"
+   ]
+  },
+  {
+   "unit": "K0406",
+   "batch": "B5",
+   "round": "r05",
+   "family": "v2f_sparse_f16f32",
+   "shape": [
+    8192,
+    256,
+    4096,
+    0,
+    1,
+    1
+   ],
+   "kinds": [
+    "normal",
+    "scaled"
+   ],
+   "unit_side": "E_K0406",
+   "unit_name": "SM80_Device_Sparse_Gemm_f16n_f16t_f32t_tensor_op_f32.128x32x128_32x32x128",
+   "unit_file": "test/unit/gemm/device/gemm_f16n_f16t_f32t_tensor_op_f32_sparse_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "deep_pipeline",
+    "skinny_tile",
+    "sparse_2_4",
+    "tensor_core_16bit"
+   ]
+  },
+  {
+   "unit": "K0410",
+   "batch": "B5",
+   "round": "r05",
+   "family": "v2f_sparse_f16",
+   "shape": [
+    2048,
+    2048,
+    8192,
+    0,
+    0,
+    1
+   ],
+   "kinds": [
+    "normal",
+    "scaled"
+   ],
+   "unit_side": "E_K0410",
+   "unit_name": "SM80_Device_Sparse_Gemm_f16n_f16n_f16t_tensor_op_f32.64x64x64_32x32x64",
+   "unit_file": "test/unit/gemm/device/gemm_f16n_f16n_f16t_tensor_op_f32_sparse_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "deep_pipeline",
+    "sparse_2_4",
+    "tensor_core_16bit"
+   ]
+  },
+  {
+   "unit": "K0429",
+   "batch": "B5",
+   "round": "r05",
+   "family": "v2f_sparse_f16f32",
+   "shape": [
+    512,
+    8192,
+    4096,
+    1,
+    0,
+    1
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_K0429",
+   "unit_name": "SM80_Device_Sparse_Gemm_f16t_f16n_f32t_tensor_op_f32.32x128x128_32x32x128",
+   "unit_file": "test/unit/gemm/device/gemm_f16t_f16n_f32t_tensor_op_f32_sparse_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "skinny_tile",
+    "sparse_2_4",
+    "tensor_core_16bit"
+   ]
+  },
+  {
+   "unit": "K0503",
+   "batch": "B5",
+   "round": "r05",
+   "family": "v2f_cgemm_c64",
+   "shape": [
+    3456,
+    4096,
+    4096,
+    0,
+    1,
+    1,
+    0,
+    0
+   ],
+   "kinds": [
+    "normal",
+    "scaled"
+   ],
+   "unit_side": "E_cutlass29_3xtf32",
+   "unit_name": "29_3xtf32_complex_gemm",
+   "unit_file": "examples/29_ampere_3xtf32_fast_accurate_tensorop_complex_gemm/29_3xtf32_complex_gemm.cu",
+   "unit_kind": "example program",
+   "mechanisms": [
+    "fast_f32_3xtf32",
+    "complex"
+   ]
+  },
+  {
+   "unit": "K0505",
+   "batch": "B5",
+   "round": "r05",
+   "family": "v2f_cgemm_planar_f16",
+   "shape": [
+    2048,
+    2048,
+    2048,
+    1,
+    0,
+    1,
+    1,
+    1
+   ],
+   "kinds": [
+    "normal",
+    "scaled"
+   ],
+   "unit_side": "E_K0505",
+   "unit_name": "SM80_Device_GemmPlanarComplex_f16h_f16c_f16n_tensor_op_f32_16816.64x64x32_32x32x32",
+   "unit_file": "test/unit/gemm/device/gemm_planar_complex_f16_f16_f32_tensor_op_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "planar_complex",
+    "tensor_core_16bit"
+   ]
+  },
+  {
+   "unit": "K0516",
+   "batch": "B5",
+   "round": "r05",
+   "family": "v2f_cgemm_c128",
+   "shape": [
+    1024,
+    1024,
+    1024,
+    1,
+    1,
+    0,
+    1,
+    0
+   ],
+   "kinds": [
+    "normal",
+    "scaled"
+   ],
+   "unit_side": "E_K0516",
+   "unit_name": "SM80_Device_GemmUniversal_cf64h_cf64t_cf64n_tensor_op_f64_gaussian.64x32x32_32x16x32",
+   "unit_file": "test/unit/gemm/device/gemm_universal_cf64n_cf64t_cf64t_tensor_op_f64_gaussian_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "skinny_tile",
+    "complex_gaussian",
+    "batched",
+    "complex"
+   ]
+  },
+  {
+   "unit": "K0519",
+   "batch": "B5",
+   "round": "r05",
+   "family": "v2f_cgemm_c64",
+   "shape": [
+    2048,
+    2048,
+    2048,
+    1,
+    0,
+    1,
+    0,
+    0
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_K0519",
+   "unit_name": "SM80_Device_Gemm_cf32t_cf32n_cf32t_tensor_op_tf32_f32.64x128x16_32x64x16",
+   "unit_file": "test/unit/gemm/device/gemm_cf32t_cf32n_cf32t_tensor_op_tf32_f32_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "tf32_mma",
+    "complex"
+   ]
+  },
+  {
+   "unit": "K0608",
+   "batch": "B5",
+   "round": "r05",
+   "family": "v2f_b2b_gemm_f16",
+   "shape": [
+    81920,
+    576,
+    64,
+    128
+   ],
+   "kinds": [
+    "normal",
+    "scaled"
+   ],
+   "unit_side": "E_cutlass13_gemm_rf",
+   "unit_name": "fused_two_gemms_f16_sm80_rf",
+   "unit_file": "examples/13_two_tensor_op_fusion/fused_two_gemms_f16_sm80_rf.cu",
+   "unit_kind": "example program",
+   "mechanisms": [
+    "b2b_fusion",
+    "tensor_core_16bit",
+    "epilogue_activation"
+   ]
+  },
+  {
+   "unit": "K0609",
+   "batch": "B5",
+   "round": "r05",
+   "family": "v2f_b2b_grouped_f16",
+   "shape": [
+    15,
+    2048,
+    1024,
+    64,
+    128
+   ],
+   "kinds": [
+    "normal",
+    "scaled"
+   ],
+   "unit_side": "E_cutlass13_grouped",
+   "unit_name": "fused_two_gemms_grouped_f16_sm80_rf",
+   "unit_file": "examples/13_two_tensor_op_fusion/fused_two_gemms_grouped_f16_sm80_rf.cu",
+   "unit_kind": "example program",
+   "mechanisms": [
+    "b2b_fusion",
+    "grouped_gemm",
+    "tensor_core_16bit",
+    "epilogue_activation"
+   ]
+  },
+  {
+   "unit": "K0611",
+   "batch": "B5",
+   "round": "r05",
+   "family": "v2f_b2b_gemm_f16",
+   "shape": [
+    81920,
+    576,
+    64,
+    256
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_cutlass13_gemm_shmem",
+   "unit_name": "fused_two_gemms_f16_sm80_shmem",
+   "unit_file": "examples/13_two_tensor_op_fusion/fused_two_gemms_f16_sm80_shmem.cu",
+   "unit_kind": "example program",
+   "mechanisms": [
+    "b2b_fusion",
+    "tensor_core_16bit",
+    "epilogue_activation"
+   ]
+  },
+  {
+   "unit": "K0686",
+   "batch": "B5",
+   "round": "r05",
+   "family": "v2f_syrk_f32",
+   "shape": [
+    2048,
+    4096,
+    0,
+    1,
+    1
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_K0686",
+   "unit_name": "SM80_Device_Syrk_tf32n_f32t_l_tensor_op_f32.64x128x16_32x64x16",
+   "unit_file": "test/unit/gemm/device/syrk_tf32n_f32t_tensor_op_f32_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "deep_pipeline",
+    "tf32_mma",
+    "triangular_structure"
+   ]
+  },
+  {
+   "unit": "K0707",
+   "batch": "B5",
+   "round": "r05",
+   "family": "v2f_trmm_f64",
+   "shape": [
+    128,
+    128,
+    1,
+    1,
+    0,
+    0,
+    0,
+    0
+   ],
+   "kinds": [
+    "normal",
+    "scaled"
+   ],
+   "unit_side": "E_cutlass32_trmm",
+   "unit_name": "basic_trmm",
+   "unit_file": "examples/32_basic_trmm/basic_trmm.cu",
+   "unit_kind": "example program",
+   "mechanisms": [
+    "triangular_structure",
+    "dmma_f64"
+   ]
+  },
+  {
+   "unit": "K0892",
+   "batch": "B5",
+   "round": "r05",
+   "family": "v2f_syrk_f64",
+   "shape": [
+    128,
+    128,
+    0,
+    0,
+    1
+   ],
+   "kinds": [
+    "normal",
+    "scaled"
+   ],
+   "unit_side": "E_cutlass31_syrk",
+   "unit_name": "basic_syrk",
+   "unit_file": "examples/31_basic_syrk/basic_syrk.cu",
+   "unit_kind": "example program",
+   "mechanisms": [
+    "triangular_structure",
+    "swizzle_raster",
+    "dmma_f64"
+   ]
+  },
+  {
+   "unit": "K0928",
+   "batch": "B5",
+   "round": "r05",
+   "family": "v2f_sparse_f32",
+   "shape": [
+    4096,
+    64,
+    4096,
+    1,
+    0,
+    1
+   ],
+   "kinds": [
+    "normal"
+   ],
+   "unit_side": "E_K0928",
+   "unit_name": "SM80_Device_Sparse_Gemm_f32t_f32n_f32t_tensor_op_f32.128x16x32_32x16x32",
+   "unit_file": "test/unit/gemm/device/gemm_f32t_f32n_f32t_tensor_op_f32_sparse_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "deep_pipeline",
+    "skinny_tile",
+    "sparse_2_4",
+    "tf32_mma"
+   ]
+  },
+  {
+   "unit": "K0960",
+   "batch": "B5",
+   "round": "r05",
+   "family": "v2f_trmm_f32",
+   "shape": [
+    4096,
+    4096,
+    1,
+    1,
+    0,
+    0,
+    1,
+    1
+   ],
+   "kinds": [
+    "normal",
+    "scaled"
+   ],
+   "unit_side": "E_K0960",
+   "unit_name": "SM80_Device_Trmm_f32n_f32t_f32t_ls_l_nu_tensor_op_fast_f32_align1_align4.256x128x16_64x64x16",
+   "unit_file": "test/unit/gemm/device/trmm_f32n_f32t_f32t_tensor_op_fast_f32_ls_sm80.cu",
+   "unit_kind": "unit-test config",
+   "mechanisms": [
+    "fast_f32_3xtf32",
+    "unaligned_access",
+    "triangular_structure",
+    "large_tile"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,63 @@
+{
+ "wid": "v2_gather_gemm_f16/8192x4096x4096x2048/scaled",
+ "sides": {
+  "v1": {
+   "program_sha256": "246d24b066be674388493dd39009aaca17d8fb3fb3dc427d382017c38e870461",
+   "xla_sha256": "8981519a492fe453349999355174f583787c9125385a1112e8cd1067a1dda4d1",
+   "executables": {
+    "hlo::fused_computation.1.gemm_fusion_dot.1_computation": "d3060fd6256e2d55a83049689781748dcb8706a06b2f762a39c6240ca577ebce",
+    "hlo::region_0.1": "6479bf626e048a7f989b7e54f811b3b92f1946da1f43bdfa31c66e11962c55ff",
+    "hlo::fused_scatter": "83603ae0fa7c9621471fe579ea35a8db98465c51057e03a9615262f9298c43f4",
+    "hlo::fused_gather": "3b72009347745a48529d2a28e6663e9899c17e4f97defd90a26e24ab9e12a810",
+    "hlo::fused_broadcast": "dcd2a763b0997b2f6478cdc7e73d460557ccf76eca83ae4b09a606288ae08246",
+    "hlo::ENTRY": "e12b74396993c04de8d5bdd28ccd15d94f1ad87c8df424354cb4e8a22ed889a9",
+    "ptx::loop_gather_fusion": "e65746adf9d43e21471dd9e67833aea2e44b8e8636717b1e3418b1020be0ace0",
+    "ptx::loop_broadcast_fusion": "1f55d06c2e38feac561ff1a1d0da24667a97b31be648a650097f7096c913824a",
+    "ptx::input_scatter_fusion": "b885d658bac3c011b6777147bec3f461ce64d688d690c8cbd0b9731158c67ee4",
+    "ptx::gemm_fusion_dot_1": "44f14ee53bcf67fdcd49947a50268eff01e498c931c6391a2b67632555fb7a54"
+   }
+  },
+  "vr": {
+   "program_sha256": "246d24b066be674388493dd39009aaca17d8fb3fb3dc427d382017c38e870461",
+   "xla_sha256": "e137b704b87ab0ca9bf0b6211511dcf8a8e084854ece4e73f1234b9f2db1dae1",
+   "executables": {
+    "hlo::fused_computation.1.gemm_fusion_dot.1_computation": "d3060fd6256e2d55a83049689781748dcb8706a06b2f762a39c6240ca577ebce",
+    "hlo::region_0.1": "6479bf626e048a7f989b7e54f811b3b92f1946da1f43bdfa31c66e11962c55ff",
+    "hlo::fused_scatter": "83603ae0fa7c9621471fe579ea35a8db98465c51057e03a9615262f9298c43f4",
+    "hlo::fused_gather": "3b72009347745a48529d2a28e6663e9899c17e4f97defd90a26e24ab9e12a810",
+    "hlo::fused_broadcast": "dcd2a763b0997b2f6478cdc7e73d460557ccf76eca83ae4b09a606288ae08246",
+    "hlo::ENTRY": "e12b74396993c04de8d5bdd28ccd15d94f1ad87c8df424354cb4e8a22ed889a9",
+    "ptx::loop_gather_fusion": "e65746adf9d43e21471dd9e67833aea2e44b8e8636717b1e3418b1020be0ace0",
+    "ptx::loop_broadcast_fusion": "1f55d06c2e38feac561ff1a1d0da24667a97b31be648a650097f7096c913824a",
+    "ptx::input_scatter_fusion": "b885d658bac3c011b6777147bec3f461ce64d688d690c8cbd0b9731158c67ee4",
+    "ptx::gemm_fusion_dot_1": "44f14ee53bcf67fdcd49947a50268eff01e498c931c6391a2b67632555fb7a54"
+   }
+  },
+  "cand": {
+   "program_sha256": "246d24b066be674388493dd39009aaca17d8fb3fb3dc427d382017c38e870461",
+   "xla_sha256": "3e75f27e7e29b2f476c3eddd3d77fdb71381c95fa422cbd646d9c2b943472aca",
+   "executables": {
+    "hlo::fused_computation.1.gemm_fusion_dot.1_computation": "d3060fd6256e2d55a83049689781748dcb8706a06b2f762a39c6240ca577ebce",
+    "hlo::region_0.1": "6479bf626e048a7f989b7e54f811b3b92f1946da1f43bdfa31c66e11962c55ff",
+    "hlo::fused_scatter": "83603ae0fa7c9621471fe579ea35a8db98465c51057e03a9615262f9298c43f4",
+    "hlo::fused_gather": "3b72009347745a48529d2a28e6663e9899c17e4f97defd90a26e24ab9e12a810",
+    "hlo::fused_broadcast": "dcd2a763b0997b2f6478cdc7e73d460557ccf76eca83ae4b09a606288ae08246",
+    "hlo::ENTRY": "e12b74396993c04de8d5bdd28ccd15d94f1ad87c8df424354cb4e8a22ed889a9",
+    "ptx::loop_gather_fusion": "e65746adf9d43e21471dd9e67833aea2e44b8e8636717b1e3418b1020be0ace0",
+    "ptx::loop_broadcast_fusion": "1f55d06c2e38feac561ff1a1d0da24667a97b31be648a650097f7096c913824a",
+    "ptx::input_scatter_fusion": "b885d658bac3c011b6777147bec3f461ce64d688d690c8cbd0b9731158c67ee4",
+    "ptx::gemm_fusion_dot_1": "44f14ee53bcf67fdcd49947a50268eff01e498c931c6391a2b67632555fb7a54"
+   }
+  }
+ },
+ "program_identical_vs_vr": true,
+ "both_failed_compile_vs_vr": false,
+ "executables_identical_vs_vr": true,
+ "changed_vs_vr": false,
+ "changed_dispatches_vs_vr": [],
+ "program_identical_vs_v1": true,
+ "both_failed_compile_vs_v1": false,
+ "executables_identical_vs_v1": true,
+ "changed_vs_v1": false,
+ "changed_dispatches_vs_v1": []
+}

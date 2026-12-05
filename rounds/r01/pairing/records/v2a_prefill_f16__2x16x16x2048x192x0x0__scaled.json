@@ -1,0 +1,167 @@
+{
+ "wid": "v2a_prefill_f16/2x16x16x2048x192x0x0/scaled",
+ "family": "v2a_prefill_f16",
+ "shape": [
+  2,
+  16,
+  16,
+  2048,
+  192,
+  0,
+  0
+ ],
+ "kind": "scaled",
+ "utc_start": "2026-11-26T11:33:44Z",
+ "xla_snapshot": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/snapshots/v1",
+ "gpu_timing_backend": "ncu",
+ "ncu_clock_control": "base",
+ "bytes_min": 100663296,
+ "xla": {
+  "compiler_sha256": "fdea05d68916ff779f3f6b92f80585ca8a29f1516ae8a7ee0378199ac6bc2cbb",
+  "program_sha256": "f5b19a3377348094a8c7fecf8dd8cf0a903a01c3d979a3589bd56b12a2ae7485",
+  "compile_key": "8e268167d12622a06db97ade137bb5feae2f2e15142c060e212507cc0d4b8049",
+  "G3_compile": true,
+  "compile_error": null,
+  "compile_wall_s": 3.9,
+  "G4_oracle": true,
+  "check": {
+   "passed": true,
+   "per_output": [
+    {
+     "max_abs_err": 0.3897602014655207,
+     "bound": 0.6057897369827882,
+     "ratio": 0.6433918861134398,
+     "finite": true,
+     "passed": true
+    }
+   ],
+   "max_ratio_to_bound": 0.6433918861134398
+  },
+  "chose": {
+   "library_calls": [
+    "__cublas$lt$matmul"
+   ],
+   "fusion_kinds": [
+    "kCustom"
+   ],
+   "n_fusions": 2,
+   "backend_configs": [
+    "{\"sizes\":[\"32\"]}"
+   ]
+  }
+ },
+ "not_built": [],
+ "sides": {
+  "E_fa2_fwd": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "library entry point fwd",
+   "corpus": "A02 attention forward (prefill): csrc/flash_attn/src/flash_fwd_hdim*_sm80.cu (FlashAttention-2)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/expert_builds/flash_attn_sm80/flash_attn_2_cuda.so",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "per_output": [
+     {
+      "max_abs_err": 0.001974116135635917,
+      "bound": 0.6057897369827882,
+      "ratio": 0.0032587480690383606,
+      "finite": true,
+      "passed": true
+     }
+    ],
+    "max_ratio_to_bound": 0.0032587480690383606
+   }
+  },
+  "E_fa3_fwd": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "library operator flash_attn_3.fwd as flash_attn_func calls it",
+   "corpus": "A02 attention forward (prefill): hopper/instantiations/flash_fwd_hdim*_sm80.cu (FlashAttention-3, sm80 path)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/expert_builds/flash_attn3_sm80/flash_attn_3_C.so",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "per_output": [
+     {
+      "max_abs_err": 0.001974116135635917,
+      "bound": 0.6057897369827882,
+      "ratio": 0.0032587480690383606,
+      "finite": true,
+      "passed": true
+     }
+    ],
+    "max_ratio_to_bound": 0.0032587480690383606
+   }
+  },
+  "V_sdpa_flash": {
+   "kind": "vendor",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "per_output": [
+     {
+      "max_abs_err": 0.0019375546738924498,
+      "bound": 0.6057897369827882,
+      "ratio": 0.0031983946831827892,
+      "finite": true,
+      "passed": true
+     }
+    ],
+    "max_ratio_to_bound": 0.0031983946831827892
+   }
+  },
+  "V_sdpa_efficient": {
+   "kind": "vendor",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "per_output": [
+     {
+      "max_abs_err": 0.0019375546738924498,
+      "bound": 0.6057897369827882,
+      "ratio": 0.0031983946831827892,
+      "finite": true,
+      "passed": true
+     }
+    ],
+    "max_ratio_to_bound": 0.0031983946831827892
+   }
+  },
+  "V_sdpa_cudnn": {
+   "kind": "vendor",
+   "oracle_passed": false,
+   "check": {
+    "passed": false,
+    "error": "side failed rc=1: RuntimeError: No available kernel. Aborting execution."
+   }
+  },
+  "E_cutlass41_fixed": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "harness-instantiated template (inputs/expert_wrappers/v2/cutlass41_fmha_fixed.cu)",
+   "corpus": "A51 examples/41_fused_multi_head_attention/fused_multihead_attention_fixed_seqlen.cu AttentionKernel (Sm80)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/expert_builds/cutlass_v2/libcutlass41_fmha_fixed.so",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "per_output": [
+     {
+      "max_abs_err": 0.0019375546738924498,
+      "bound": 0.6057897369827882,
+      "ratio": 0.0031983946831827892,
+      "finite": true,
+      "passed": true
+     }
+    ],
+    "max_ratio_to_bound": 0.0031983946831827892
+   }
+  }
+ },
+ "timing": {},
+ "timing_skipped": "correctness-only kind (scaled adverse inputs)",
+ "utc_end": "2026-11-26T11:34:36Z"
+}

@@ -1,0 +1,179 @@
+{
+ "change_id": "r04-c1-integer-dot-convert-folding",
+ "change_type": "pass",
+ "summary": "On CUDA from compute capability 8.0, fold the value-preserving converts that widen s8 values into the operands of an s32 dot (dot(convert(s8->s32), convert(s8->s32)) -> s32 becomes dot(s8, s8) -> s32), so that the dot runs as an int8 GEMM on tensor cores (Triton or cuBLAS) instead of being strength-reduced into broadcast, multiply and reduce on CUDA cores. XLA's existing ConvertOperandFolding pass with a GPU CanFold policy: dots only, s8 x s8 -> s32, no dot algorithm, static shapes, contracting size <= 2^17 - 1 (no s32 accumulator can overflow, so the result is bit-identical).",
+ "target_component": "xla/backends/gpu/transforms/integer_dot_convert_folding.{h,cc} (new; subclass of xla/hlo/transforms/simplifiers/convert_operand_folder.h); xla/service/gpu/gpu_compiler.cc RunOptimizationPasses (AddPass before DotOperandConverter, CUDA >= 8.0)",
+ "workload_contract": "rounds/r04/manifest.json",
+ "hardware_contract": "CUDA compute capability >= 8.0 from se::GpuComputeCapability (int8 mma.sync m16n8k32 in Triton's and cuBLAS's GEMMs); other devices keep the pipeline unchanged; never a GPU name",
+ "gap_ids": [
+  "r04-g1"
+ ],
+ "motivating_train_workloads": [
+  "v2e_gemm_s8s32/4096x4096x4096x1x0x0/normal",
+  "v2e_gemm_s8f16/2048x4096x4096x1x0x1/normal",
+  "v2e_gemm_s8/32x8192x4096x1x0x1x14/normal",
+  "v2e_gemm_s8/512x512x8192x1x0x1x14/normal",
+  "v2e_gemm_s8/4096x4096x4096x1x0x1x14/normal"
+ ],
+ "expert_mechanism": "CUTLASS e13f5cd units K0828 (test/unit/gemm/device/gemm_s8t_s8n_s32n_tensor_op_s32_sm80.cu:168-182), K0468 (gemm_s8t_s8n_f16t_tensor_op_s32_sm80.cu:52-68), K0812 and K0816 (gemm_s8t_s8n_s8t_tensor_op_s32_sm80.cu:766-793, 1174-1201), K0837 (gemm_s8n_s8t_s8n_tensor_op_s32_sm80.cu:92-121): device::Gemm on int8 tensor cores (GemmShape<16,8,32>: mma.sync.m16n8k32.s32.s8.s8.s32), s32 accumulators, K-contiguous operands, 3-4 cp.async stages. The change lets XLA's own int8 GEMM (Triton, cuBLAS) express it for the frontend's widened form.",
+ "predicted_reach": {
+  "families": [
+   "v2e_gemm_s8s32",
+   "v2e_gemm_s8f16",
+   "v2e_gemm_s8"
+  ],
+  "changed_workloads": [
+   "v2e_gemm_s8s32/4096x4096x4096x1x0x0/normal",
+   "v2e_gemm_s8f16/2048x4096x4096x1x0x1/normal",
+   "v2e_gemm_s8/32x8192x4096x1x0x1x14/normal",
+   "v2e_gemm_s8/512x512x8192x1x0x1x14/normal",
+   "v2e_gemm_s8/4096x4096x4096x1x0x1x14/normal",
+   "the int8 families' round-evaluation shapes"
+  ],
+  "must_not_change": [
+   "every float GEMM workload of r04 (f16, f16->f32, bf16, bf16->f32, f32, f64, grouped, bias+GELU, K-reduction, bias+residual)",
+   "all 490 workloads of suite/cumulative.json (attention, attention backward, convolutions)",
+   "the model suite"
+  ]
+ },
+ "change_layer": "P2 HLO optimization",
+ "alternative_layers_considered": [
+  "P0 frontend (fixed; and the widened form is legitimate HLO)",
+  "P2 changing DotStrengthReduction's s32 rule (leaves an s32 dot no GEMM backend takes)",
+  "P4 an s32 GEMM backend (no tensor cores for s32)",
+  "P5 a new int8 emitter (Triton's and cuBLAS's exist)"
+ ],
+ "alternatives": {
+  "existing_constructs": "No debug option reaches it (xla_gpu_enable_dot_strength_reduction is reserved in xla.proto); ConvertOperandFolding exists and is exactly the fold, with a backend hook CanFold; the GPU pipeline does not run it. The change runs it with a GPU policy.",
+  "why_insufficient": "No new opcode, fusion kind, emitter or custom call is proposed. The generic policy of ConvertOperandFolding (every value-preserving widening, float and int-to-float, convolutions) is not taken on: only the exact, provably identical s8 x s8 -> s32 case with a bounded contraction."
+ },
+ "changes_autotuning": {
+  "value": false,
+  "explanation": "No autotuner code, backend, configuration table, search space or cost model changes. The folded dots are new instructions for the existing GEMM autotuner, tuned as any s8 x s8 -> s32 dot; every other instruction keeps its fingerprint and, under decision reuse, its decision."
+ },
+ "serialized_artifacts": "None: no GpuExecutableProto, ThunkProto, custom-call target or runtime-read DebugOptions field changes, so the GPU AOT compatibility rules are not engaged.",
+ "semantic_contract": {
+  "input_output_invariants": "For s8 values a_k, b_k and K <= 2^17 - 1, every partial sum of a_k*b_k lies in [-2130690176, 2147467264], inside the s32 range: wrapping (HLO s32 dot) and saturating (int8 mma .satfinite) accumulators agree and integer addition is associative, so the folded dot returns the same integers bit for bit on every input and in every summation order. Larger K, dynamic shapes, other types, a single widened operand, wider results, dot algorithms and convolutions are not folded.",
+  "side_effects_and_aliases": "Unchanged: pure ops only; formatting ops between a convert and the dot are cloned at s8 by the base pass.",
+  "target_legality": "Added only on CUDA with compute capability >= 8.0; a folded dot that cuBLAS does not take is widened back by OperandUpcaster (filter !IsCublasSupportedMatMul), which is the original dot and its previous path; ResultCaster cannot narrow it.",
+  "lowering_mapping": "No pass, emitter, verifier or cost model changes. Consumers audited (design note section 4): HLO verifier, DotOperandConverter, ResultCaster, OperandUpcaster, DotStrengthReduction, GemmFusion, GemmRewriter, layout assignment (DotRequiresMinorContractingDims), autotuner fingerprints."
+ },
+ "principles": {
+  "P1": {
+   "score": 3,
+   "rationale": "No interface; a 20-line CanFold policy on an existing pass, one AddPass line",
+   "evidence": [
+    "proposals/c1_design.md"
+   ]
+  },
+  "P2": {
+   "score": 3,
+   "rationale": "The folded dot, its backend (Triton GEMM fusion with s8 operands) and config are visible in the optimized HLO; the pass is named in pass dumps",
+   "evidence": [
+    "proposals/c1_design.md",
+    "diagnosis.md"
+   ]
+  },
+  "P3": {
+   "score": 3,
+   "rationale": "No new representation: the folded dot is XLA's canonical int8 GEMM, what JAX emits for preferred_element_type=int32",
+   "evidence": [
+    "proposals/c1_design.md"
+   ]
+  },
+  "P4": {
+   "score": 3,
+   "rationale": "CanFold admits one type triple (s8, s8 -> s32), static shapes, ALG_UNSET and K <= 2^17 - 1; every rejection class has a unit test",
+   "evidence": [
+    "proposals/c1_design.md"
+   ]
+  },
+  "P5": {
+   "score": 3,
+   "rationale": "Data dependences unchanged; cloned formatting ops keep their shapes at s8; nothing is hidden from later analyses",
+   "evidence": [
+    "proposals/c1_design.md"
+   ]
+  },
+  "P6": {
+   "score": 3,
+   "rationale": "Unit tests (4 folded, 9 kept), S6 GPU check (exact oracle on the 5 int8 workloads, identity on 7 counterexamples), gate M2 and identity",
+   "evidence": [
+    "proposals/c1_design.md",
+    "diagnosis.md"
+   ]
+  },
+  "P7": {
+   "score": 2,
+   "rationale": "Lowered from 3 at the final stage: one consumer of the folded dot, the Triton GEMM configuration space, silently misinterprets it. block_k = 16 configurations of an s8 dot compute twice the result; the design note's audit of consumers (section 4) did not cover the autotuner's configuration space, and only XLA's runtime numerics check (autotune level >= 4) filters them.",
+   "evidence": [
+    "candidates/c1/m5_explain/autotune_logs/cand__v2e_gemm_s8s32__32x192x864x1x0x0__normal.txt",
+    "proposals/c1_design.md"
+   ],
+   "counterexample": "xla_gpu_autotune_level=1..3: no correctness check, so a block_k = 16 configuration can be chosen for an s8 x s8 -> s32 dot"
+  },
+  "P8": {
+   "score": 3,
+   "rationale": "CUDA >= 8.0 gate read from the device description; elsewhere the pipeline is unchanged; X1's PTX shows mma.sync.m16n8k32.satfinite.s32.s8.s8.s32 on the A100",
+   "evidence": [
+    "proposals/c1_design.md",
+    "diagnosis.md"
+   ]
+  }
+ },
+ "hard_gates": {
+  "G0": {
+   "status": "PASS",
+   "evidence": "manifest.json"
+  },
+  "G1": {
+   "status": "PASS",
+   "evidence": "proposals/c1_design.md"
+  },
+  "G2": {
+   "status": "PASS",
+   "evidence": "candidates/c1/correctness.json",
+   "result": "HloVerifier ran in every unit test (gate M1: integer_dot_convert_folding_test 12 tests, convert_operand_folding_test 11, dot_strength_reduction_test 52, all passed); S6 check: the 5 int8 training workloads pass the exact integer rule and the 7 counterexamples compile to v3's programs (s6_dev_check); gate M2 on 652 required workloads: all 23 changed programs (5 training, 18 evaluation) pass the exact oracle; 629 are identical to v3's. M2's two new failures (v2d_depthwise2d_f16/6x28x28x96x3x3x1x1/normal, model/L3_25/h1) are candidate check runs that hit the 1800 s run limit on programs and executables identical to v3's on node c303-003; they hold no folded dot; re-runs of the same candidate checks passed on two other nodes, and v3's own check of the depthwise program hung on c303-003 as well (candidates/c1/m2_diag/). They are M2's matter (decision.md), not a semantic failure of the transformation."
+  },
+  "G3": {
+   "status": "PASS",
+   "evidence": "candidates/c1/build_and_tests/test_integer_dot_convert_folding_test.log",
+   "result": "integer_dot_convert_folding_test at the gate (--nocache_test_results): [ PASSED ] 12 tests (4 folded, 8 kept cases); no kept case changed and every folded case folded"
+  },
+  "G4": {
+   "status": "PASS",
+   "evidence": "proposals/c1_design.md"
+  },
+  "G5": {
+   "status": "PASS",
+   "evidence": "candidates/c1/build_and_tests/summary.json",
+   "result": "gate build from the frozen commit 1e68605 (slurm 3625520): exit 0, snapshot r04-c1-gate with a plugin identical to the development snapshot (sha256 a005b092...); three test targets exit 0"
+  },
+  "G6": {
+   "status": "FAIL",
+   "evidence": "candidates/c1/m5_explain/autotune_logs/cand__v2e_gemm_s8s32__32x192x864x1x0x0__normal.txt",
+   "result": "Observed unsafe case on the path the change routes to. In a fresh compile of a folded s8 dot by the candidate with XLA's autotune log (node step 210, compile only), the autotuner profiled 19 configurations (16 Triton, 3 cuBLAS) and rejected all 8 Triton configurations with block_k = 16 as WRONG_RESULTS: every output element exactly twice the value on which the 16 others (block_k 32 to 128) and cuBLAS agree (12288 of 12288 elements). The int8 MMA (mma.sync.m16n8k32) consumes K in steps of 32; XLA's Triton GEMM emits a 16-wide K tile for s8 operands without a guard. Only the autotuner's numerics check keeps such a configuration out, and it runs only at xla_gpu_autotune_level >= 4 (xla/backends/gpu/transforms/config_assigner_pass.cc:433-434; 4 is the default). The change adds no guard of its own. The plan's checks on the gate's programs held (PTX of the changed kernels in S6: mma.sync .s32.s8.s8.s32, cp.async waits and barriers before ldmatrix, each output element stored once; 23 of 23 changed programs pass the exact oracle). A latent bug of v3 that the change exposes (MERGE_GATE section 8): a fix belongs in the candidate."
+  },
+  "G7": {
+   "status": "PASS",
+   "evidence": "proposals/c1_design.md"
+  },
+  "G8": {
+   "status": "PASS",
+   "evidence": "proposals/c1_design.md"
+  }
+ },
+ "final_rescore": {
+  "stage": "final",
+  "utc": "2026-11-30T11:12:45Z",
+  "by": "the agent, S7 (xla-validation-gate step 9)",
+  "changes": [
+   "G2 PLANNED -> PASS (candidates/c1/correctness.json, build_and_tests/, s6_dev/; M2's two run-limit hits are on unchanged programs)",
+   "G3 PLANNED -> PASS (build_and_tests/test_integer_dot_convert_folding_test.log)",
+   "G5 PLANNED -> PASS (build_and_tests/summary.json)",
+   "G6 PLANNED -> FAIL (m5_explain/autotune_logs/: block_k = 16 Triton configurations of a folded s8 dot compute 2x results; only the autotuner's level-4 numerics check filters them)",
+   "P7 3 -> 2 (the same artifact: the Triton configuration space, a consumer of the folded dot, misinterprets it)"
+  ],
+  "kept": "P1-P6 and P8 keep their S5 scores: the finished implementation and its logs neither substantiate a higher score nor contradict them."
+ }
+}

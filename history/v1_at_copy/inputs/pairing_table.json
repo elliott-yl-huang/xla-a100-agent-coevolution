@@ -1,0 +1,1580 @@
+{
+ "written_by": "tools/corpus/make_round_inputs.py",
+ "compiler": "XLA v1 (config/experiment.json xla_v1)",
+ "gpu": "NVIDIA A100 (sm_80)",
+ "timing": "none yet: every family is unpaired",
+ "note": "Contracts and training shapes are the IREE part's (same contract_sha256). Experts are sm80-native units of inputs/expert_corpus_a100/corpus.json. Held-out families were removed with --heldout-file; this file does not say which or how many.",
+ "heldout_removed": true,
+ "families": [
+  {
+   "family": "fam01",
+   "name": "GEMM, 16-bit float",
+   "category": "gemm",
+   "status": "unpaired",
+   "status_note": "contract and shapes are frozen; no A100 measurement yet (run tools/pair.py, then relabel)",
+   "contract": {
+    "name": "GEMM, 16-bit float",
+    "workload": "KB matmul problems, 16-bit inputs (f32 accumulate)",
+    "contract": {
+     "semantics": "D = A @ B; fp16 A [M, K] row-major, fp16 B [K, N] row-major, f32 accumulate, fp16 D [M, N]",
+     "dtype": "fp16 in and out, f32 accumulation",
+     "expert_instantiation": "harness/cutlass_fam01.cu: example 47 tile configuration with ElementAccumulator = float (Amendment 4, A4.1); configs: 0 stream-K (default), 1 data-parallel, 2 split-K 2, 3 split-K 4",
+     "precondition": "N % 8 == 0 and K % 8 == 0 (16-byte alignment of the example; A4.2)",
+     "inputs": {
+      "A": "[M, K] fp16",
+      "B": "[K, N] fp16"
+     },
+     "outputs": {
+      "D": "[M, N] fp16"
+     },
+     "oracle": "float64 matmul of the fp16 inputs",
+     "tolerance": {
+      "rule": "PLAN default for 16-bit",
+      "check": "max |D - ref64| <= 2 * max |torch_fp16 - ref64| + 1e-5, all finite; torch_fp16 = torch.matmul on the GPU (cuBLAS), computed at case creation"
+     },
+     "size_range": {
+      "M": "log-uniform integer in [16, 8192]",
+      "N": "8 * log-uniform integer in [2, 1024]",
+      "K": "8 * log-uniform integer in [2, 1024]",
+      "cap": "M*N*K <= 2**36 and each operand <= 2**26 elements",
+      "why": "KB 1-18 matmuls span 16 to 16384 per dim; capped for the float64 oracle"
+     },
+     "shapes": {
+      "library": "example 47 default problem 2048 x 2048 x 2048 (Options, ampere_gemm_universal_streamk.cu:239), else the next candidate the exclusion check keeps",
+      "random": "2 draws, seed 20261123",
+      "boundary": "M odd, N and K = 8 * odd (inside the alignment precondition, not a multiple of any tile)"
+     },
+     "kinds": {
+      "normal": "A, B ~ N(0, 1)",
+      "scaled": "A * 100, on the library shape only"
+     },
+     "timing": "normal kind only; every shape",
+     "bytes_min": "(M*K + K*N + M*N) * 2"
+    },
+    "fast_reference": {
+     "kind": "vendor",
+     "call": "torch.matmul (cuBLAS/cuBLASLt), fp16 in and out"
+    },
+    "main_risk": null,
+    "notes": null,
+    "experts": [
+     {
+      "source": "CUTLASS@e13f5cd4",
+      "path": "examples/47_ampere_gemm_universal_streamk",
+      "static_class": "portable: warp MMA",
+      "tuned_for": "other: sm_80",
+      "tuned_for_evidence": "ArchTag = cutlass::arch::Sm80 (ampere_gemm_universal_streamk.cu:132)",
+      "provenance": "library"
+     },
+     {
+      "source": "CUTLASS@e13f5cd4",
+      "path": "test/unit/gemm/device (sm80 f16/bf16 tensor-op tests)",
+      "static_class": "portable: warp MMA",
+      "tuned_for": "other: sm_80",
+      "tuned_for_evidence": "file names and arch::Sm80 tags of the sm80 tests",
+      "provenance": "library"
+     },
+     {
+      "source": "TileLang@cc903dcb",
+      "path": "examples/gemm/example_gemm.py",
+      "static_class": "DSL",
+      "tuned_for": "generic (TileLang lowers for the target; sm_120a here)",
+      "tuned_for_evidence": "../kernel_ref_tilelang_sm120/RESULTS.md",
+      "provenance": "library",
+      "note": "Listed in PLAN section 6, but PLAN 3.2 admits DSL kernels only through an amendment (section 8). Not eligible until then."
+     }
+    ],
+    "kb_level1": [
+     1,
+     2,
+     6,
+     7,
+     8,
+     9,
+     16,
+     17,
+     18
+    ]
+   },
+   "contract_sha256": "acbe6c6886d78cd9c51af037436c039894813e57179b3ffc7cbb723c481bdf08",
+   "experts_a100": {
+    "rule": "config/experiment.json expert_filter: sm80-native units of the A100 corpus only",
+    "tuned_for": "sm_80 family",
+    "corpus_families": [
+     "A55",
+     "A60"
+    ],
+    "corpus_batches": [
+     "b02",
+     "b05"
+    ],
+    "n_units": 35,
+    "unit_ids": [
+     "K0108",
+     "K0109",
+     "K0110",
+     "K0111",
+     "K0112",
+     "K0113",
+     "K0114",
+     "K0115",
+     "K0116",
+     "K0117",
+     "K0118",
+     "K0119",
+     "K0120",
+     "K0121",
+     "K0122",
+     "K0123",
+     "K0124",
+     "K0125",
+     "K0126",
+     "K0127",
+     "K0128",
+     "K0129",
+     "K0130",
+     "K0131",
+     "K0132",
+     "K0133",
+     "K0134",
+     "K0135",
+     "K0136",
+     "K0137",
+     "K0138",
+     "K0139",
+     "K0140",
+     "K0466",
+     "K0467"
+    ],
+    "sources": [
+     "CUTLASS@e13f5cd4"
+    ],
+    "wrapper_files": [
+     "inputs/expert_wrappers/fam01/cutlass_fam01.cu"
+    ],
+    "wrapper_note": "the IREE part's wrapper instantiates the same sm80 kernel; rebuild it for sm_80 (inputs/expert_wrappers/README.md)"
+   },
+   "experts": [],
+   "references": [
+    "V_cublas"
+   ],
+   "shapes": [
+    {
+     "shape": [
+      43,
+      2552,
+      24
+     ],
+     "role": "random",
+     "kinds": [
+      "normal"
+     ]
+    },
+    {
+     "shape": [
+      1775,
+      4320,
+      952
+     ],
+     "role": "random",
+     "kinds": [
+      "normal"
+     ]
+    },
+    {
+     "shape": [
+      2048,
+      2048,
+      2048
+     ],
+     "role": "library",
+     "kinds": [
+      "normal",
+      "scaled"
+     ]
+    },
+    {
+     "shape": [
+      3277,
+      184,
+      56
+     ],
+     "role": "boundary",
+     "kinds": [
+      "normal"
+     ]
+    }
+   ],
+   "outcome": null
+  },
+  {
+   "family": "fam04",
+   "name": "GEMM, f32 accuracy",
+   "category": "gemm",
+   "status": "unpaired",
+   "status_note": "contract and shapes are frozen; no A100 measurement yet (run tools/pair.py, then relabel)",
+   "contract": {
+    "name": "GEMM, f32 accuracy",
+    "workload": "KB matmul problems in f32",
+    "contract": {
+     "semantics": "C = A @ B, f32 in, f32 accumulate, f32 out, no TF32; A [M, K], B [K, N], C [M, N] row-major",
+     "expert_instantiation": "harness/cutlass_simt_fam04_fam05.cu: example 00's device::Gemm<float, ColumnMajor x3> (SIMT default), called as C^T = B^T A^T",
+     "inputs": {
+      "A": "[M, K] f32",
+      "B": "[K, N] f32"
+     },
+     "outputs": {
+      "C": "[M, N] f32"
+     },
+     "oracle": "float64 matmul",
+     "tolerance": {
+      "rule": "PLAN default for f32",
+      "check": "relative Frobenius error <= 1e-4; all finite"
+     },
+     "size_range": {
+      "M": "log-uniform integer in [16, 8192]",
+      "N": "same",
+      "K": "same",
+      "cap": "M*N*K <= 2**36, each operand <= 2**26 elements"
+     },
+     "shapes": {
+      "library": "none: example 00 takes its problem size from the command line; a third random draw replaces it (S1 carries the scaled kind)",
+      "random": "3 draws, seed 20261123",
+      "boundary": "M, N, K odd"
+     },
+     "kinds": {
+      "normal": "A, B ~ N(0, 1)",
+      "scaled": "A * 100 on S1"
+     },
+     "timing": "normal kind only",
+     "bytes_min": "(M*K + K*N + M*N) * 4"
+    },
+    "fast_reference": {
+     "kind": "vendor",
+     "call": "torch.matmul with allow_tf32=False (cuBLAS)"
+    },
+    "main_risk": "plain TF32 (C3) changes numerics, so it is not this contract",
+    "notes": null,
+    "experts": [
+     {
+      "source": "CUTLASS@e13f5cd4",
+      "path": "examples/00_basic_gemm",
+      "static_class": "portable: CUDA cores",
+      "tuned_for": "generic",
+      "tuned_for_evidence": "device::Gemm with default SIMT configuration, no arch tag",
+      "provenance": "library"
+     },
+     {
+      "source": "CUTLASS@e13f5cd4",
+      "path": "examples/27_ampere_3xtf32_fast_accurate_tensorop_gemm",
+      "static_class": "portable: warp MMA",
+      "tuned_for": "other: sm_80",
+      "tuned_for_evidence": "arch::Sm80 tag",
+      "provenance": "library"
+     }
+    ],
+    "kb_level1": [
+     1,
+     2,
+     8
+    ]
+   },
+   "contract_sha256": "2a124e570b462a9a71415699db704209df7cf70e57438ea2af0b3d958c588720",
+   "experts_a100": {
+    "rule": "config/experiment.json expert_filter: sm80-native units of the A100 corpus only",
+    "tuned_for": "sm_80 family",
+    "corpus_families": [
+     "A56"
+    ],
+    "corpus_batches": [
+     "b05"
+    ],
+    "n_units": 32,
+    "unit_ids": [
+     "K0433",
+     "K0434",
+     "K0435",
+     "K0436",
+     "K0437",
+     "K0438",
+     "K0439",
+     "K0440",
+     "K0441",
+     "K0442",
+     "K0443",
+     "K0444",
+     "K0445",
+     "K0446",
+     "K0447",
+     "K0448",
+     "K0449",
+     "K0450",
+     "K0451",
+     "K0452",
+     "K0453",
+     "K0454",
+     "K0455",
+     "K0456",
+     "K0457",
+     "K0458",
+     "K0459",
+     "K0460",
+     "K0461",
+     "K0462",
+     "K0463",
+     "K0464"
+    ],
+    "sources": [
+     "CUTLASS@e13f5cd4"
+    ],
+    "wrapper_files": [],
+    "wrapper_note": "no wrapper yet: instantiate one corpus unit through the library's public template parameters"
+   },
+   "experts": [],
+   "references": [
+    "V_cublas"
+   ],
+   "shapes": [
+    {
+     "shape": [
+      43,
+      2549,
+      28
+     ],
+     "role": "random",
+     "kinds": [
+      "normal"
+     ]
+    },
+    {
+     "shape": [
+      949,
+      25,
+      227
+     ],
+     "role": "boundary",
+     "kinds": [
+      "normal"
+     ]
+    },
+    {
+     "shape": [
+      1775,
+      4322,
+      952
+     ],
+     "role": "random",
+     "kinds": [
+      "normal",
+      "scaled"
+     ]
+    },
+    {
+     "shape": [
+      3277,
+      181,
+      51
+     ],
+     "role": "random",
+     "kinds": [
+      "normal"
+     ]
+    }
+   ],
+   "outcome": null
+  },
+  {
+   "family": "fam11",
+   "name": "Attention prefill, forward",
+   "category": "attention_softmax",
+   "status": "unpaired",
+   "status_note": "contract and shapes are frozen; no A100 measurement yet (run tools/pair.py, then relabel)",
+   "contract": {
+    "name": "Attention prefill, forward",
+    "workload": "KB 97 (SDPA)",
+    "contract": {
+     "semantics": "o = softmax(q k^T / sqrt(D)) v, non-causal, no dropout (torch SDPA defaults)",
+     "dtype": "fp16 q, k, v (and dO) in [B, H, S, D]; fp32 softmax inside every side",
+     "oracle": "float64 on the CPU, one (batch, head) at a time, query blocks of <= 1024 rows (A2.5, A3.5)",
+     "tolerance": {
+      "rule": "library",
+      "source": "FlashAttention tests/test_flash_attn.py: error <= 2 x (error of the fp16 torch reference attention_ref(upcast=False)) (+ 1e-5, as the fam13-F5 sample checks)",
+      "check": "per output tensor: max |out - ref64| <= 2 * max |torch_fp16 - ref64| + 1e-5, all finite; torch_fp16 is computed on the GPU at case creation and stored in case.json"
+     },
+     "layout": "each side receives its native layout before the timed range (A3.4)",
+     "import_rule": "aten.scaled_dot_product_attention is kept out of the decomposition table (A3.1)",
+     "inputs": {
+      "q": "[B, H, Sq, D]",
+      "k": "[B, H, Sk, D]",
+      "v": "[B, H, Sk, D]"
+     },
+     "outputs": {
+      "o": "[B, H, Sq, D] fp16"
+     },
+     "size_range": {
+      "D": "128 (FA2 and FlashInfer instances in the existing builds)",
+      "H": "uniform in {8, 16, 32}",
+      "S": "Sq = Sk, log-uniform integer in [128, 4096]",
+      "B": "log-uniform integer in [1, 8]",
+      "cap": "B*H*Sq*Sk <= 2**30 (A3.5)",
+      "why": "KB 97 has B 32, H 32, S 512, D 1024; D is not supported by the experts, so D = 128"
+     },
+     "shapes": {
+      "library": "FlashAttention test_flash_attn_output: batch 4, nheads 6, (seqlen_q, seqlen_k) from its list, d 128; the pair with the most elements that the exclusion check keeps",
+      "random": "2 draws, seed 20261123",
+      "boundary": "B = 1, Sq = Sk odd (not a multiple of any tile), H from the range"
+     },
+     "kinds": {
+      "normal": "q, k, v ~ N(0, 1)",
+      "scaled": "q * 100, on the library shape only"
+     },
+     "expert_applicability": "FlashInfer single_prefill_with_kv_cache is a single-request API: B = 1 shapes only",
+     "timing": "normal kind only; every shape",
+     "bytes_min": "(2*B*H*Sq*D + 2*B*H*Sk*D) * 2"
+    },
+    "fast_reference": {
+     "kind": "vendor",
+     "call": "torch SDPA: FLASH, EFFICIENT, CUDNN, MATH all ran (phase0/env_probe.json)"
+    },
+    "main_risk": "IREE attention lowering on sm_120 untested",
+    "notes": null,
+    "experts": [
+     {
+      "source": "FlashAttention@cc7b69d4",
+      "path": "csrc/flash_attn (FA2 forward)",
+      "static_class": "portable: warp MMA",
+      "tuned_for": "other: sm_80 / sm_8x",
+      "tuned_for_evidence": "launch heuristics branch on is_sm8x = (major == 8 && minor > 0); sm_120 takes the A100 branch (flash_fwd_launch_template.h:228)",
+      "provenance": "library"
+     },
+     {
+      "source": "FlashInfer@94666bab",
+      "path": "include/flashinfer/attention/prefill.cuh (fa2 backend)",
+      "static_class": "portable: warp MMA",
+      "tuned_for": "generic (Ampere-class mma.sync path)",
+      "tuned_for_evidence": "fa2 backend; the sm90 backend is not used",
+      "provenance": "library"
+     },
+     {
+      "source": "CUTLASS@e13f5cd4",
+      "path": "examples/41_fused_multi_head_attention",
+      "static_class": "portable: warp MMA",
+      "tuned_for": "other: sm_80 / sm_75",
+      "tuned_for_evidence": "arch::Sm80 and Sm75 tags",
+      "provenance": "library"
+     }
+    ],
+    "kb_level1": [
+     97
+    ]
+   },
+   "contract_sha256": "6493232fd9f4093ba067443467d51f363b513b922f2107bd84108f9a787e7c54",
+   "experts_a100": {
+    "rule": "config/experiment.json expert_filter: sm80-native units of the A100 corpus only",
+    "tuned_for": "sm_80 family",
+    "corpus_families": [
+     "A02"
+    ],
+    "corpus_batches": [
+     "b04"
+    ],
+    "n_units": 33,
+    "unit_ids": [
+     "K0301",
+     "K0302",
+     "K0303",
+     "K0304",
+     "K0305",
+     "K0306",
+     "K0307",
+     "K0308",
+     "K0309",
+     "K0310",
+     "K0311",
+     "K0312",
+     "K0313",
+     "K0314",
+     "K0315",
+     "K0316",
+     "K0317",
+     "K0318",
+     "K0319",
+     "K0320",
+     "K0321",
+     "K0322",
+     "K0323",
+     "K0324",
+     "K0325",
+     "K0326",
+     "K0327",
+     "K0328",
+     "K0329",
+     "K0330",
+     "K0331",
+     "K0332",
+     "K0333"
+    ],
+    "sources": [
+     "FlashAttention@cc7b69d4"
+    ],
+    "wrapper_files": [
+     "inputs/expert_wrappers/fam11/attn.py"
+    ],
+    "wrapper_note": "the IREE part's wrapper instantiates the same sm80 kernel; rebuild it for sm_80 (inputs/expert_wrappers/README.md)"
+   },
+   "experts": [],
+   "references": [
+    "V_sdpa_flash",
+    "V_sdpa_efficient",
+    "V_sdpa_cudnn"
+   ],
+   "shapes": [
+    {
+     "shape": [
+      1,
+      32,
+      2463,
+      2463,
+      128
+     ],
+     "role": "boundary",
+     "kinds": [
+      "normal"
+     ]
+    },
+    {
+     "shape": [
+      3,
+      8,
+      233,
+      233,
+      128
+     ],
+     "role": "random",
+     "kinds": [
+      "normal"
+     ]
+    },
+    {
+     "shape": [
+      4,
+      6,
+      2048,
+      2048,
+      128
+     ],
+     "role": "library",
+     "kinds": [
+      "normal",
+      "scaled"
+     ]
+    },
+    {
+     "shape": [
+      4,
+      32,
+      2871,
+      2871,
+      128
+     ],
+     "role": "random",
+     "kinds": [
+      "normal"
+     ]
+    }
+   ],
+   "outcome": null
+  },
+  {
+   "family": "fam14",
+   "name": "Grouped GEMM, 16-bit float (per-group M)",
+   "category": "gemm",
+   "status": "unpaired",
+   "status_note": "contract and shapes are frozen; no A100 measurement yet (run tools/pair.py, then relabel)",
+   "contract": {
+    "name": "Grouped GEMM, 16-bit float (per-group M)",
+    "workload": "MoE expert shapes from FlashInfer / TRT-LLM tests",
+    "contract": {
+     "semantics": "C_i = A_i @ B_i for i < G; fp16 in and out, f32 accumulate; A_i [M_i, K] row-major, concatenated as A_cat [sum M_i, K]; B [G, K, N]; C concatenated [sum M_i, N]",
+     "shape_encoding": "(N, K, M_1, ..., M_G)",
+     "expert_instantiation": "harness/cutlass_fam14.cu: example 24's DefaultGemmGrouped configuration unchanged, called as C_i^T = B_i^T A_i^T",
+     "iree_workload": "Fam14Module(shape): static per-group matmuls with the group sizes of the case baked in, then concatenated",
+     "precondition": "N % 8 == 0 and K % 8 == 0 (alignment 8)",
+     "inputs": {
+      "a_cat": "[sum M_i, K] fp16",
+      "b": "[G, K, N] fp16"
+     },
+     "outputs": {
+      "c_cat": "[sum M_i, N] fp16"
+     },
+     "oracle": "float64 per-group matmul",
+     "tolerance": {
+      "rule": "PLAN default for 16-bit",
+      "check": "max |C - ref64| <= 2 * max |torch_fp16 - ref64| + 1e-5; torch_fp16 = per-group torch.matmul on the GPU"
+     },
+     "size_range": {
+      "G": "uniform integer in [2, 8]",
+      "N": "8 * log-uniform integer in [16, 1024]",
+      "K": "8 * log-uniform integer in [16, 1024]",
+      "M_i": "log-uniform integer in [1, 2048]",
+      "cap": "sum(M_i)*N*K <= 2**35 and G*K*N <= 2**26"
+     },
+     "shapes": {
+      "library": "none: example 24 draws its problems at random (--groups=15 default); a third random draw (S1 carries the scaled kind)",
+      "random": "3 draws, seed 20261123",
+      "boundary": "N and K = 8 * odd; M_1 = 1 and the other M_i odd"
+     },
+     "kinds": {
+      "normal": "N(0, 1)",
+      "scaled": "A * 100 on S1"
+     },
+     "timing": "normal kind only",
+     "bytes_min": "(sum(M_i)*K + G*K*N + sum(M_i)*N) * 2"
+    },
+    "fast_reference": {
+     "kind": "vendor if available",
+     "call": "torch._grouped_mm if it runs on sm_120; else per-group torch.matmul"
+    },
+    "main_risk": "ragged M hard to express in IREE",
+    "notes": "FP8 grouped GEMM (CUTLASS 64, sm120_gemm_f8_f8_*_group_gemm) is another precision class, so another family; it is not in the candidate list",
+    "experts": [
+     {
+      "source": "CUTLASS@e13f5cd4",
+      "path": "examples/24_gemm_grouped",
+      "static_class": "portable: warp MMA",
+      "tuned_for": "other: sm_80",
+      "tuned_for_evidence": "arch::Sm80 tag",
+      "provenance": "library"
+     }
+    ],
+    "kb_level1": []
+   },
+   "contract_sha256": "c1edfa38d34e3c6d12e2988bafa3d5468176375aae4c579fb6c78b50cbd29bbd",
+   "experts_a100": {
+    "rule": "config/experiment.json expert_filter: sm80-native units of the A100 corpus only",
+    "tuned_for": "sm_80 family",
+    "corpus_families": [
+     "A60"
+    ],
+    "corpus_batches": [
+     "b05"
+    ],
+    "n_units": 1,
+    "unit_ids": [
+     "K0465"
+    ],
+    "sources": [
+     "CUTLASS@e13f5cd4"
+    ],
+    "wrapper_files": [
+     "inputs/expert_wrappers/fam14/cutlass_fam14.cu"
+    ],
+    "wrapper_note": "the IREE part's wrapper instantiates the same sm80 kernel; rebuild it for sm_80 (inputs/expert_wrappers/README.md)"
+   },
+   "experts": [],
+   "references": [
+    "V_cublas_loop",
+    "V_grouped_mm"
+   ],
+   "shapes": [
+    {
+     "shape": [
+      528,
+      2000,
+      1,
+      2,
+      8,
+      36
+     ],
+     "role": "random",
+     "kinds": [
+      "normal"
+     ]
+    },
+    {
+     "shape": [
+      752,
+      400,
+      2,
+      459
+     ],
+     "role": "random",
+     "kinds": [
+      "normal",
+      "scaled"
+     ]
+    },
+    {
+     "shape": [
+      1928,
+      728,
+      249,
+      60,
+      556,
+      52,
+      11,
+      3
+     ],
+     "role": "random",
+     "kinds": [
+      "normal"
+     ]
+    },
+    {
+     "shape": [
+      2120,
+      1000,
+      1,
+      5,
+      1,
+      25
+     ],
+     "role": "boundary",
+     "kinds": [
+      "normal"
+     ]
+    }
+   ],
+   "outcome": null
+  },
+  {
+   "family": "fam17",
+   "name": "Conv2d forward",
+   "category": "conv",
+   "status": "unpaired",
+   "status_note": "contract and shapes are frozen; no A100 measurement yet (run tools/pair.py, then relabel)",
+   "contract": {
+    "name": "Conv2d forward",
+    "workload": "KB standard conv2d problems",
+    "contract": {
+     "semantics": "y = conv2d(x, w), cross-correlation, stride 1, padding R // 2 (R = S, odd), dilation 1; fp16 in, f32 accumulate, f32 out (example 16's output type)",
+     "shape_encoding": "(N, H, W, C, K, R)",
+     "dtype": "x [N, H, W, C] fp16 NHWC; w [K, R, R, C] fp16 KRSC; y [N, P, Q, K] f32 NHWC",
+     "expert_instantiation": "harness/cutlass_fam17.cu: example 16's configuration unchanged; problem built as the example (padding R/2, stride 1)",
+     "iree_workload": "Fam17Module: permute to NCHW, upcast to f32, F.conv2d, permute back (exactly the contract's math)",
+     "precondition": "C % 8 == 0 and K % 8 == 0 (example's kAlignment = 8 check, ampere_tensorop_conv2dfprop.cu:347)",
+     "oracle": "float64 conv2d of the fp16 inputs",
+     "tolerance": {
+      "rule": "PLAN default for f32 results",
+      "check": "relative Frobenius error <= 1e-4; all finite"
+     },
+     "size_range": {
+      "N": "log-uniform integer in [1, 32]",
+      "H": "W, log-uniform integer in [8, 256]",
+      "C": "8 * log-uniform integer in [1, 64]",
+      "K": "8 * log-uniform integer in [1, 64]",
+      "R": "uniform in {1, 3, 5}",
+      "cap": "N*H*W*max(C, K) <= 2**25 and N*H*W*K*C*R*R <= 2**36"
+     },
+     "shapes": {
+      "library": "example 16 defaults: n 1, h = w = 32, c 32, k 32, r = s = 3 (Options, ampere_tensorop_conv2dfprop.cu:325-329)",
+      "random": "2 draws, seed 20261123",
+      "boundary": "H = W odd, C and K = 8 * odd, R = 3"
+     },
+     "kinds": {
+      "normal": "N(0, 1)",
+      "scaled": "x * 100 on the library shape"
+     },
+     "timing": "normal kind only",
+     "bytes_min": "(N*H*W*C + K*R*R*C) * 2 + N*P*Q*K * 4"
+    },
+    "fast_reference": {
+     "kind": "vendor",
+     "call": "torch conv2d (cuDNN) on the f32 upcast inputs, channels_last, cudnn.allow_tf32=False"
+    },
+    "main_risk": "configurations needing more than 99 KB shared memory",
+    "notes": null,
+    "experts": [
+     {
+      "source": "CUTLASS@e13f5cd4",
+      "path": "examples/16_ampere_tensorop_conv2dfprop",
+      "static_class": "portable: warp MMA",
+      "tuned_for": "other: sm_80",
+      "tuned_for_evidence": "arch::Sm80 tag",
+      "provenance": "library"
+     }
+    ],
+    "kb_level1": [
+     50,
+     55,
+     56,
+     62,
+     63
+    ]
+   },
+   "contract_sha256": "5591cd39d99900108399b436081291595c38f2ad2ee66e0d34b56cd65aa4b0ff",
+   "experts_a100": {
+    "rule": "config/experiment.json expert_filter: sm80-native units of the A100 corpus only",
+    "tuned_for": "sm_80 family",
+    "corpus_families": [
+     "A26",
+     "A29"
+    ],
+    "corpus_batches": [
+     "b03"
+    ],
+    "n_units": 6,
+    "unit_ids": [
+     "K0282",
+     "K0283",
+     "K0284",
+     "K0285",
+     "K0286",
+     "K0289"
+    ],
+    "sources": [
+     "CUTLASS@e13f5cd4"
+    ],
+    "wrapper_files": [
+     "inputs/expert_wrappers/fam17/cutlass_fam17.cu"
+    ],
+    "wrapper_note": "the IREE part's wrapper instantiates the same sm80 kernel; rebuild it for sm_80 (inputs/expert_wrappers/README.md)"
+   },
+   "experts": [],
+   "references": [
+    "V_cudnn_f32"
+   ],
+   "shapes": [
+    {
+     "shape": [
+      1,
+      32,
+      32,
+      32,
+      32,
+      3
+     ],
+     "role": "library",
+     "kinds": [
+      "normal",
+      "scaled"
+     ]
+    },
+    {
+     "shape": [
+      1,
+      131,
+      131,
+      24,
+      56,
+      3
+     ],
+     "role": "boundary",
+     "kinds": [
+      "normal"
+     ]
+    },
+    {
+     "shape": [
+      1,
+      154,
+      154,
+      40,
+      16,
+      5
+     ],
+     "role": "random",
+     "kinds": [
+      "normal"
+     ]
+    },
+    {
+     "shape": [
+      30,
+      11,
+      11,
+      120,
+      168,
+      5
+     ],
+     "role": "random",
+     "kinds": [
+      "normal"
+     ]
+    }
+   ],
+   "outcome": null
+  },
+  {
+   "family": "fam19",
+   "name": "Transposed conv2d",
+   "category": "conv",
+   "status": "unpaired",
+   "status_note": "contract and shapes are frozen; no A100 measurement yet (run tools/pair.py, then relabel)",
+   "contract": {
+    "name": "Transposed conv2d",
+    "workload": "KB transposed conv problems",
+    "contract": {
+     "semantics": "y = conv_transpose2d(x, W, stride=2, padding=R // 2, output_padding=1, dilation=1) with torch's weight W[c, k, r, s] = w[c, r, s, k]: y[n, 2p - R//2 + r, 2q - R//2 + s, k] += x[n, p, q, c] * w[c, r, s, k]; fp16 in, f32 accumulate, fp16 out; P = 2H, Q = 2W",
+     "shape_encoding": "(N, H, W, C, K, R): input [N, H, W, C], C input channels, K output channels, filter R x R, R in {1, 3}",
+     "dtype": "x [N, H, W, C] fp16 NHWC; w [C, R, R, K] fp16 (example 34's CRSK filter layout); y [N, 2H, 2W, K] fp16 NHWC",
+     "expert_instantiation": "harness/cutlass_fam19.cu: example 34's configuration unchanged (strided Dgrad, Sm80 tensor-op 128x128x32 / 64x64x32 / 16x8x16, 3 stages, StridedDgradIdentityThreadblockSwizzle<1>, kOptimized, kStrided), ElementAccumulator and epilogue compute = float (A4.1; the example uses half_t), output element half_t; split-K 1",
+     "iree_workload": "Fam19Module: permute to NCHW, upcast to f32, F.conv_transpose2d(stride 2, padding R // 2, output_padding 1), cast to fp16, permute back (exactly the contract's math)",
+     "precondition": "C % 8 == 0 (example's kAlignment = 8 check, 34_transposed_conv2d.cu:168-171) and K % 8 == 0 (the output iterator's 8-element access, checked by can_implement); A4.2",
+     "oracle": "float64 conv_transpose2d of the fp16 inputs",
+     "tolerance": {
+      "rule": "PLAN default for 16-bit",
+      "check": "max |y - ref64| <= 2 * max |torch_fp16 - ref64| + 1e-5, all finite; torch_fp16 = torch conv_transpose2d on the GPU with the fp16 channels_last inputs, computed at case creation"
+     },
+     "size_range": {
+      "N": "log-uniform integer in [1, 64]",
+      "H": "log-uniform integer in [8, 256]",
+      "W": "log-uniform integer in [8, 256], drawn independently of H",
+      "C": "8 * log-uniform integer in [1, 32]",
+      "K": "8 * log-uniform integer in [1, 32]",
+      "R": "uniform in {1, 3}",
+      "cap": "N*(2H)*(2W)*max(C, K) <= 2**25 and N*H*W*C*K*R*R <= 2**35",
+      "why": "KB 57/65/69: batch 8-64, channels 64-128, spatial 128-1024 inputs; KB uses stride 1 and other filter sizes, which are outside the example's 2x-upscaling configuration"
+     },
+     "shapes": {
+      "library": "example 34 defaults: n 1, h = w = 32, c 32, k 16, r = s = 3 (Options, 34_transposed_conv2d.cu:150-154)",
+      "random": "2 draws, seed 20261123",
+      "boundary": "N = 1, H and W odd, C and K = 8 * odd, R = 3"
+     },
+     "kinds": {
+      "normal": "x, w ~ N(0, 1)",
+      "scaled": "x * 100 on the library shape"
+     },
+     "timing": "normal kind only; every shape",
+     "bytes_min": "(N*H*W*C + C*R*R*K + N*4*H*W*K) * 2"
+    },
+    "fast_reference": {
+     "kind": "vendor",
+     "call": "torch conv_transpose2d on the fp16 NHWC (channels_last) inputs: cuDNN sm80_xmma_dgrad_implicit_gemm f16 kernel (phase2/probe_torch_conv_kernels.log)"
+    },
+    "main_risk": "the example fixes stride 2 (2x upscaling) and filters 1 x 1 or 3 x 3",
+    "notes": null,
+    "experts": [
+     {
+      "source": "CUTLASS@e13f5cd4",
+      "path": "examples/34_transposed_conv2d",
+      "static_class": "portable: warp MMA",
+      "tuned_for": "other: sm_80",
+      "tuned_for_evidence": "arch::Sm80 tag",
+      "provenance": "library"
+     }
+    ],
+    "kb_level1": [
+     57,
+     65,
+     69
+    ]
+   },
+   "contract_sha256": "f68cd19c0c7acca767fe056edd8f08c5e313ab94757dfd41f7061ff844260dba",
+   "experts_a100": {
+    "rule": "config/experiment.json expert_filter: sm80-native units of the A100 corpus only",
+    "tuned_for": "sm_80 family",
+    "corpus_families": [
+     "A23",
+     "A25"
+    ],
+    "corpus_batches": [
+     "b09"
+    ],
+    "n_units": 7,
+    "unit_ids": [
+     "K0883",
+     "K0884",
+     "K0885",
+     "K0886",
+     "K0887",
+     "K0888",
+     "K0890"
+    ],
+    "sources": [
+     "CUTLASS@e13f5cd4"
+    ],
+    "wrapper_files": [
+     "inputs/expert_wrappers/fam19/cutlass_fam19.cu"
+    ],
+    "wrapper_note": "the IREE part's wrapper instantiates the same sm80 kernel; rebuild it for sm_80 (inputs/expert_wrappers/README.md)"
+   },
+   "experts": [],
+   "references": [
+    "V_cudnn_fp16"
+   ],
+   "shapes": [
+    {
+     "shape": [
+      1,
+      32,
+      32,
+      32,
+      16,
+      3
+     ],
+     "role": "library",
+     "kinds": [
+      "normal",
+      "scaled"
+     ]
+    },
+    {
+     "shape": [
+      1,
+      79,
+      9,
+      8,
+      24,
+      3
+     ],
+     "role": "boundary",
+     "kinds": [
+      "normal"
+     ]
+    },
+    {
+     "shape": [
+      6,
+      21,
+      12,
+      128,
+      24,
+      3
+     ],
+     "role": "random",
+     "kinds": [
+      "normal"
+     ]
+    },
+    {
+     "shape": [
+      9,
+      30,
+      103,
+      8,
+      240,
+      1
+     ],
+     "role": "random",
+     "kinds": [
+      "normal"
+     ]
+    }
+   ],
+   "outcome": null
+  },
+  {
+   "family": "fam20",
+   "name": "Attention backward",
+   "category": "attention_softmax",
+   "status": "unpaired",
+   "status_note": "contract and shapes are frozen; no A100 measurement yet (run tools/pair.py, then relabel)",
+   "contract": {
+    "name": "Attention backward",
+    "workload": "autograd of SDPA",
+    "contract": {
+     "semantics": "(dq, dk, dv) = gradients of o = softmax(q k^T / sqrt(D)) v with respect to q, k, v for the incoming gradient dO; non-causal",
+     "dtype": "fp16 q, k, v (and dO) in [B, H, S, D]; fp32 softmax inside every side",
+     "oracle": "float64 on the CPU, one (batch, head) at a time, query blocks of <= 1024 rows (A2.5, A3.5)",
+     "tolerance": {
+      "rule": "library",
+      "source": "FlashAttention tests/test_flash_attn.py: error <= 2 x (error of the fp16 torch reference attention_ref(upcast=False)) (+ 1e-5, as the fam13-F5 sample checks)",
+      "check": "per output tensor: max |out - ref64| <= 2 * max |torch_fp16 - ref64| + 1e-5, all finite; torch_fp16 is computed on the GPU at case creation and stored in case.json"
+     },
+     "layout": "each side receives its native layout before the timed range (A3.4)",
+     "import_rule": "explicit backward composition AttnBwdModule (A3.2): fp16 matmuls; softmax and its backward in f32, then cast",
+     "inputs": {
+      "q": "[B, H, Sq, D]",
+      "k": "[B, H, Sk, D]",
+      "v": "[B, H, Sk, D]",
+      "dO": "[B, H, Sq, D]"
+     },
+     "outputs": {
+      "dq": "[B, H, Sq, D] fp16",
+      "dk": "[B, H, Sk, D] fp16",
+      "dv": "[B, H, Sk, D] fp16"
+     },
+     "size_range": {
+      "D": "128",
+      "H": "uniform in {8, 16}",
+      "S": "Sq = Sk, log-uniform integer in [128, 2048]",
+      "B": "log-uniform integer in [1, 4]",
+      "cap": "B*H*Sq*Sk <= 2**28 (A3.5)"
+     },
+     "shapes": {
+      "library": "FlashAttention test_flash_attn_output (it also checks dq, dk, dv): batch 4, nheads 6, pair from its list within the cap, d 128",
+      "random": "2 draws, seed 20261123",
+      "boundary": "B = 1, Sq = Sk odd"
+     },
+     "kinds": {
+      "normal": "q, k, v, dO ~ N(0, 1)",
+      "scaled": "q * 100, on the library shape only"
+     },
+     "timing": "normal kind only; every shape; every side computes its own forward pass (o and lse) inside the timed range, as IREE recomputes the softmax (amended 2026-11-23; before, the references' forward ran before the range)",
+     "bytes_min": "(4*B*H*Sq*D + 2*B*H*Sk*D) * 2 inputs + (B*H*Sq*D + 2*B*H*Sk*D) * 2 outputs"
+    },
+    "fast_reference": {
+     "kind": "vendor",
+     "call": "torch SDPA forward and backward (autograd), each backend that runs"
+    },
+    "main_risk": "exporting the backward graph to IREE may not work",
+    "notes": null,
+    "experts": [
+     {
+      "source": "FlashAttention@cc7b69d4",
+      "path": "csrc/flash_attn (FA2 forward and backward)",
+      "static_class": "portable: warp MMA",
+      "tuned_for": "other: sm_80 / sm_8x",
+      "tuned_for_evidence": "FA2 forward and backward launch heuristics",
+      "provenance": "library"
+     }
+    ],
+    "kb_level1": []
+   },
+   "contract_sha256": "76b33f0cf01caee55f665c26bdfed7c6fca7bc6a098e2c6099c3e396689614d8",
+   "experts_a100": {
+    "rule": "config/experiment.json expert_filter: sm80-native units of the A100 corpus only",
+    "tuned_for": "sm_80 family",
+    "corpus_families": [
+     "A01"
+    ],
+    "corpus_batches": [
+     "b02"
+    ],
+    "n_units": 32,
+    "unit_ids": [
+     "K0141",
+     "K0142",
+     "K0143",
+     "K0144",
+     "K0145",
+     "K0146",
+     "K0147",
+     "K0148",
+     "K0149",
+     "K0150",
+     "K0151",
+     "K0152",
+     "K0153",
+     "K0154",
+     "K0155",
+     "K0156",
+     "K0157",
+     "K0158",
+     "K0159",
+     "K0160",
+     "K0161",
+     "K0162",
+     "K0163",
+     "K0164",
+     "K0165",
+     "K0166",
+     "K0167",
+     "K0168",
+     "K0169",
+     "K0170",
+     "K0171",
+     "K0172"
+    ],
+    "sources": [
+     "FlashAttention@cc7b69d4"
+    ],
+    "wrapper_files": [
+     "inputs/expert_wrappers/fam20/attn.py"
+    ],
+    "wrapper_note": "the IREE part's wrapper instantiates the same sm80 kernel; rebuild it for sm_80 (inputs/expert_wrappers/README.md)"
+   },
+   "experts": [],
+   "references": [
+    "V_sdpa_fb_flash",
+    "V_sdpa_fb_efficient",
+    "V_sdpa_fb_cudnn"
+   ],
+   "shapes": [
+    {
+     "shape": [
+      1,
+      8,
+      139,
+      139,
+      128
+     ],
+     "role": "boundary",
+     "kinds": [
+      "normal"
+     ]
+    },
+    {
+     "shape": [
+      2,
+      8,
+      571,
+      571,
+      128
+     ],
+     "role": "random",
+     "kinds": [
+      "normal"
+     ]
+    },
+    {
+     "shape": [
+      3,
+      16,
+      199,
+      199,
+      128
+     ],
+     "role": "random",
+     "kinds": [
+      "normal"
+     ]
+    },
+    {
+     "shape": [
+      4,
+      6,
+      2048,
+      2048,
+      128
+     ],
+     "role": "library",
+     "kinds": [
+      "normal",
+      "scaled"
+     ]
+    }
+   ],
+   "outcome": null
+  }
+ ],
+ "contracts_to_write": [
+  {
+   "corpus_family": "A04",
+   "operator": "rank-2k update",
+   "precision": "complex",
+   "corpus_batch": "b01"
+  },
+  {
+   "corpus_family": "A05",
+   "operator": "rank-2k update",
+   "precision": "f32",
+   "corpus_batch": "b10"
+  },
+  {
+   "corpus_family": "A06",
+   "operator": "rank-2k update",
+   "precision": "f32 on TF32 tensor cores",
+   "corpus_batch": "b10"
+  },
+  {
+   "corpus_family": "A07",
+   "operator": "rank-2k update",
+   "precision": "f64",
+   "corpus_batch": "b03"
+  },
+  {
+   "corpus_family": "A08",
+   "operator": "rank-2k update",
+   "precision": "integer",
+   "corpus_batch": "b02"
+  },
+  {
+   "corpus_family": "A09",
+   "operator": "rank-2k update",
+   "precision": "not stated in the unit",
+   "corpus_batch": "b03"
+  },
+  {
+   "corpus_family": "A10",
+   "operator": "rank-k update",
+   "precision": "complex",
+   "corpus_batch": "b05"
+  },
+  {
+   "corpus_family": "A11",
+   "operator": "rank-k update",
+   "precision": "f32",
+   "corpus_batch": "b02"
+  },
+  {
+   "corpus_family": "A12",
+   "operator": "rank-k update",
+   "precision": "f32 on TF32 tensor cores",
+   "corpus_batch": "b07"
+  },
+  {
+   "corpus_family": "A13",
+   "operator": "rank-k update",
+   "precision": "f64",
+   "corpus_batch": "b09"
+  },
+  {
+   "corpus_family": "A14",
+   "operator": "symmetric matmul",
+   "precision": "complex",
+   "corpus_batch": "b09"
+  },
+  {
+   "corpus_family": "A15",
+   "operator": "symmetric matmul",
+   "precision": "f32",
+   "corpus_batch": "b06"
+  },
+  {
+   "corpus_family": "A16",
+   "operator": "symmetric matmul",
+   "precision": "f32 on TF32 tensor cores",
+   "corpus_batch": "b01"
+  },
+  {
+   "corpus_family": "A17",
+   "operator": "symmetric matmul",
+   "precision": "f64",
+   "corpus_batch": "b07"
+  },
+  {
+   "corpus_family": "A18",
+   "operator": "symmetric matmul",
+   "precision": "integer",
+   "corpus_batch": "b02"
+  },
+  {
+   "corpus_family": "A19",
+   "operator": "triangular matmul",
+   "precision": "complex",
+   "corpus_batch": "b08"
+  },
+  {
+   "corpus_family": "A20",
+   "operator": "triangular matmul",
+   "precision": "f32",
+   "corpus_batch": "b10"
+  },
+  {
+   "corpus_family": "A21",
+   "operator": "triangular matmul",
+   "precision": "f32 on TF32 tensor cores",
+   "corpus_batch": "b04"
+  },
+  {
+   "corpus_family": "A22",
+   "operator": "triangular matmul",
+   "precision": "f64",
+   "corpus_batch": "b08"
+  },
+  {
+   "corpus_family": "A24",
+   "operator": "conv2d data gradient",
+   "precision": "f32",
+   "corpus_batch": "b10"
+  },
+  {
+   "corpus_family": "A27",
+   "operator": "conv2d forward",
+   "precision": "f32",
+   "corpus_batch": "b08"
+  },
+  {
+   "corpus_family": "A28",
+   "operator": "conv2d forward",
+   "precision": "integer",
+   "corpus_batch": "b09"
+  },
+  {
+   "corpus_family": "A30",
+   "operator": "conv2d forward",
+   "precision": "not stated in the unit",
+   "corpus_batch": "b03"
+  },
+  {
+   "corpus_family": "A31",
+   "operator": "conv2d forward",
+   "precision": "quaternion",
+   "corpus_batch": "b10"
+  },
+  {
+   "corpus_family": "A32",
+   "operator": "conv2d weight gradient",
+   "precision": "16-bit float",
+   "corpus_batch": "b05"
+  },
+  {
+   "corpus_family": "A33",
+   "operator": "conv2d weight gradient",
+   "precision": "f32",
+   "corpus_batch": "b01"
+  },
+  {
+   "corpus_family": "A34",
+   "operator": "conv2d weight gradient",
+   "precision": "mixed integer and 16-bit float",
+   "corpus_batch": "b10"
+  },
+  {
+   "corpus_family": "A35",
+   "operator": "conv3d data gradient",
+   "precision": "f32",
+   "corpus_batch": "b08"
+  },
+  {
+   "corpus_family": "A36",
+   "operator": "conv3d forward",
+   "precision": "f32",
+   "corpus_batch": "b03"
+  },
+  {
+   "corpus_family": "A37",
+   "operator": "conv3d weight gradient",
+   "precision": "f32",
+   "corpus_batch": "b05"
+  },
+  {
+   "corpus_family": "A38",
+   "operator": "depthwise conv2d forward",
+   "precision": "mixed integer and 16-bit float",
+   "corpus_batch": "b03"
+  },
+  {
+   "corpus_family": "A39",
+   "operator": "grouped conv2d forward",
+   "precision": "f32",
+   "corpus_batch": "b09"
+  },
+  {
+   "corpus_family": "A40",
+   "operator": "grouped conv2d forward",
+   "precision": "mixed integer and 16-bit float",
+   "corpus_batch": "b03"
+  },
+  {
+   "corpus_family": "A41",
+   "operator": "fusion example: 13_two_tensor_op_fusion",
+   "precision": "16-bit float",
+   "corpus_batch": "b07"
+  },
+  {
+   "corpus_family": "A42",
+   "operator": "fusion example: 13_two_tensor_op_fusion",
+   "precision": "integer",
+   "corpus_batch": "b01"
+  },
+  {
+   "corpus_family": "A43",
+   "operator": "fusion example: 17_fprop_per_channel_bias",
+   "precision": "mixed integer and 16-bit float",
+   "corpus_batch": "b10"
+  },
+  {
+   "corpus_family": "A44",
+   "operator": "fusion example: 23_ampere_gemm_operand_reduction_fusion",
+   "precision": "mixed integer and 16-bit float",
+   "corpus_batch": "b02"
+  },
+  {
+   "corpus_family": "A45",
+   "operator": "fusion example: 25_ampere_fprop_mainloop_fusion",
+   "precision": "mixed integer and 16-bit float",
+   "corpus_batch": "b05"
+  },
+  {
+   "corpus_family": "A46",
+   "operator": "fusion example: 26_ampere_wgrad_mainloop_fusion",
+   "precision": "mixed integer and 16-bit float",
+   "corpus_batch": "b02"
+  },
+  {
+   "corpus_family": "A48",
+   "operator": "fusion example: 36_gather_scatter_fusion",
+   "precision": "mixed integer and 16-bit float",
+   "corpus_batch": "b06"
+  },
+  {
+   "corpus_family": "A49",
+   "operator": "fusion example: 37_gemm_layernorm_gemm_fusion",
+   "precision": "16-bit float",
+   "corpus_batch": "b05"
+  },
+  {
+   "corpus_family": "A50",
+   "operator": "fusion example: 39_gemm_permute",
+   "precision": "16-bit float",
+   "corpus_batch": "b09"
+  },
+  {
+   "corpus_family": "A51",
+   "operator": "fusion example: 41_fused_multi_head_attention",
+   "precision": "16-bit float",
+   "corpus_batch": "b03"
+  },
+  {
+   "corpus_family": "A52",
+   "operator": "fusion example: 41_fused_multi_head_attention",
+   "precision": "mixed integer and 16-bit float",
+   "corpus_batch": "b07"
+  },
+  {
+   "corpus_family": "A53",
+   "operator": "fusion example: 45_dual_gemm",
+   "precision": "16-bit float",
+   "corpus_batch": "b03"
+  },
+  {
+   "corpus_family": "A54",
+   "operator": "fusion example: 59_ampere_gather_scatter_conv",
+   "precision": "f32",
+   "corpus_batch": "b03"
+  },
+  {
+   "corpus_family": "A57",
+   "operator": "gemm",
+   "precision": "f32 on TF32 tensor cores",
+   "corpus_batch": "b06"
+  },
+  {
+   "corpus_family": "A58",
+   "operator": "gemm",
+   "precision": "f64",
+   "corpus_batch": "b08"
+  },
+  {
+   "corpus_family": "A59",
+   "operator": "gemm",
+   "precision": "integer",
+   "corpus_batch": "b09"
+  },
+  {
+   "corpus_family": "A61",
+   "operator": "gemm",
+   "precision": "not stated in the unit",
+   "corpus_batch": "b06"
+  },
+  {
+   "corpus_family": "A62",
+   "operator": "mixed-precision gemm",
+   "precision": "integer",
+   "corpus_batch": "b03"
+  },
+  {
+   "corpus_family": "A63",
+   "operator": "mixed-precision gemm",
+   "precision": "mixed integer and 16-bit float",
+   "corpus_batch": "b01"
+  },
+  {
+   "corpus_family": "A64",
+   "operator": "complex gemm",
+   "precision": "complex",
+   "corpus_batch": "b06"
+  },
+  {
+   "corpus_family": "A65",
+   "operator": "structured-sparse gemm",
+   "precision": "16-bit float",
+   "corpus_batch": "b05"
+  },
+  {
+   "corpus_family": "A66",
+   "operator": "structured-sparse gemm",
+   "precision": "f32",
+   "corpus_batch": "b10"
+  },
+  {
+   "corpus_family": "A67",
+   "operator": "structured-sparse gemm",
+   "precision": "integer",
+   "corpus_batch": "b04"
+  }
+ ]
+}

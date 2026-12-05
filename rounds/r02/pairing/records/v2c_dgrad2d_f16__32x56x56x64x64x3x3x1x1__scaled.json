@@ -1,0 +1,208 @@
+{
+ "wid": "v2c_dgrad2d_f16/32x56x56x64x64x3x3x1x1/scaled",
+ "family": "v2c_dgrad2d_f16",
+ "shape": [
+  32,
+  56,
+  56,
+  64,
+  64,
+  3,
+  3,
+  1,
+  1
+ ],
+ "kind": "scaled",
+ "utc_start": "2026-11-28T13:19:32Z",
+ "xla_snapshot": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/snapshots/v2",
+ "gpu_timing_backend": "ncu",
+ "ncu_clock_control": "base",
+ "bytes_min": 25763840,
+ "xla": {
+  "compiler_sha256": "5ce79ea7ffc2b3f6fca1ec67062188e884fadada31305f18803095d0d5589e7d",
+  "program_sha256": "b0ef7f336c88998f7b44d48b4f92ba29c2fc3071c55a460038fdb4790d86a3b8",
+  "compile_key": "1f889474f6a45a3b3995ea9404ac672df3678fe5ce34d87f4a8db37eb64a966e",
+  "G3_compile": true,
+  "compile_error": null,
+  "compile_wall_s": 28.3,
+  "G4_oracle": true,
+  "check": {
+   "passed": true,
+   "per_output": [
+    {
+     "max_abs_err": 0.24612510949373245,
+     "bound": 0.4922602189874649,
+     "ratio": 0.4999898427705365,
+     "finite": true,
+     "passed": true
+    }
+   ],
+   "max_ratio_to_bound": 0.4999898427705365
+  },
+  "chose": {
+   "library_calls": [
+    "__cudnn$convBackwardInput"
+   ],
+   "fusion_kinds": [],
+   "n_fusions": 0,
+   "backend_configs": [
+    "{\"cudnn_conv_backend_config\":{\"activation_mode\":\"kNone\",\"algorithm\":{\"algo_id\":\"22\",\"is_cudnn_frontend\":false,\"math_type\":\"DEFAULT_MATH\",\"tuning_knobs\":{\"13\":\"0\",\"14\":\"2\",\"2\":\"4\",\"23\":\"0\"}"
+   ]
+  }
+ },
+ "not_built": [],
+ "sides": {
+  "V_torch_cudnn": {
+   "kind": "vendor",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "per_output": [
+     {
+      "max_abs_err": 0.24612510949373245,
+      "bound": 0.4922602189874649,
+      "ratio": 0.4999898427705365,
+      "finite": true,
+      "passed": true
+     }
+    ],
+    "max_ratio_to_bound": 0.4999898427705365
+   }
+  },
+  "E_K0883": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "unit-test kernel type, harness-instantiated (inputs/expert_wrappers/v2/cutlass_conv_v2c_dgrad2d_f16.cu)",
+   "corpus": "CUTLASS test/unit/conv/device (inputs/expert_wrappers/v2/cutlass_conv_units.json: K0883)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/expert_builds/cutlass_v2/libcutlass_conv_v2c_dgrad2d_f16.so",
+   "oracle_passed": false,
+   "check": {
+    "passed": false,
+    "per_output": [
+     {
+      "max_abs_err": 1.6802284680306911,
+      "bound": 0.4922602189874649,
+      "ratio": 3.4132932201727986,
+      "finite": true,
+      "passed": false
+     }
+    ],
+    "max_ratio_to_bound": 3.4132932201727986
+   }
+  },
+  "E_K0884": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "unit-test kernel type, harness-instantiated (inputs/expert_wrappers/v2/cutlass_conv_v2c_dgrad2d_f16.cu)",
+   "corpus": "CUTLASS test/unit/conv/device (inputs/expert_wrappers/v2/cutlass_conv_units.json: K0884)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/expert_builds/cutlass_v2/libcutlass_conv_v2c_dgrad2d_f16.so",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "per_output": [
+     {
+      "max_abs_err": 0.24612510949373245,
+      "bound": 0.4922602189874649,
+      "ratio": 0.4999898427705365,
+      "finite": true,
+      "passed": true
+     }
+    ],
+    "max_ratio_to_bound": 0.4999898427705365
+   }
+  },
+  "E_K0885": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "unit-test kernel type, harness-instantiated (inputs/expert_wrappers/v2/cutlass_conv_v2c_dgrad2d_f16.cu)",
+   "corpus": "CUTLASS test/unit/conv/device (inputs/expert_wrappers/v2/cutlass_conv_units.json: K0885)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/expert_builds/cutlass_v2/libcutlass_conv_v2c_dgrad2d_f16.so",
+   "oracle_passed": false,
+   "check": {
+    "passed": false,
+    "per_output": [
+     {
+      "max_abs_err": 1.7483573891222477,
+      "bound": 0.4922602189874649,
+      "ratio": 3.55169343709809,
+      "finite": true,
+      "passed": false
+     }
+    ],
+    "max_ratio_to_bound": 3.55169343709809
+   }
+  },
+  "E_K0886": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "unit-test kernel type, harness-instantiated (inputs/expert_wrappers/v2/cutlass_conv_v2c_dgrad2d_f16.cu)",
+   "corpus": "CUTLASS test/unit/conv/device (inputs/expert_wrappers/v2/cutlass_conv_units.json: K0886)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/expert_builds/cutlass_v2/libcutlass_conv_v2c_dgrad2d_f16.so",
+   "oracle_passed": false,
+   "check": {
+    "passed": false,
+    "per_output": [
+     {
+      "max_abs_err": 1.6802284680306911,
+      "bound": 0.4922602189874649,
+      "ratio": 3.4132932201727986,
+      "finite": true,
+      "passed": false
+     }
+    ],
+    "max_ratio_to_bound": 3.4132932201727986
+   }
+  },
+  "E_K0887": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "unit-test kernel type, harness-instantiated (inputs/expert_wrappers/v2/cutlass_conv_v2c_dgrad2d_f16.cu)",
+   "corpus": "CUTLASS test/unit/conv/device (inputs/expert_wrappers/v2/cutlass_conv_units.json: K0887)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/expert_builds/cutlass_v2/libcutlass_conv_v2c_dgrad2d_f16.so",
+   "oracle_passed": false,
+   "check": {
+    "passed": false,
+    "per_output": [
+     {
+      "max_abs_err": 1.6802284680306911,
+      "bound": 0.4922602189874649,
+      "ratio": 3.4132932201727986,
+      "finite": true,
+      "passed": false
+     }
+    ],
+    "max_ratio_to_bound": 3.4132932201727986
+   }
+  },
+  "E_K0888": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "unit-test kernel type, harness-instantiated (inputs/expert_wrappers/v2/cutlass_conv_v2c_dgrad2d_f16.cu)",
+   "corpus": "CUTLASS test/unit/conv/device (inputs/expert_wrappers/v2/cutlass_conv_units.json: K0888)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/expert_builds/cutlass_v2/libcutlass_conv_v2c_dgrad2d_f16.so",
+   "oracle_passed": false,
+   "check": {
+    "passed": false,
+    "per_output": [
+     {
+      "max_abs_err": 1.6802284680306911,
+      "bound": 0.4922602189874649,
+      "ratio": 3.4132932201727986,
+      "finite": true,
+      "passed": false
+     }
+    ],
+    "max_ratio_to_bound": 3.4132932201727986
+   }
+  }
+ },
+ "timing": {},
+ "timing_skipped": "correctness-only kind (scaled adverse inputs)",
+ "utc_end": "2026-11-28T13:23:28Z"
+}

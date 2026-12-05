@@ -1,0 +1,181 @@
+{
+ "change_id": "r01-c1-triton-fused-attention-rev1",
+ "change_type": "emitter",
+ "summary": "A fusion kind for attention (dot -> elementwise -> softmax over the key dimension -> convert -> dot) whose fused computation is the unchanged attention HLO, formed by a pass (FusedAttentionRewriter) and emitted as one Triton kernel with an online softmax (the FlashAttention-2 algorithm): the score and probability matrices are never materialized, causal programs stop at the diagonal, grouped-query K/V are read in place. Gated on CUDA compute capability >= 8.0, 16-bit q/k/v, head size <= 128, q_len >= 64 and enough programs for the device; everything else keeps the previous path.",
+ "target_component": "xla/backends/gpu/codegen/triton/fused_attention.{h,cc} (matcher, tiling, kernel template), xla/backends/gpu/transforms/fused_attention_rewriter.{h,cc} (pass), xla/backends/gpu/codegen/triton/fusion.cc (emitter branch), xla/service/gpu/{ir_emission_utils.h,hlo_fusion_analysis.cc,gpu_compiler.cc,gpu_float_support.{h,cc}}, xla/backends/gpu/transforms/{horizontal_fusion.cc,gpu_cost_model_stats_collection.cc}, xla/xla.proto, xla/debug_options_flags.cc",
+ "workload_contract": "rounds/r01/manifest.json",
+ "hardware_contract": "se::DeviceDescription: gpu_compute_capability().cuda_compute_capability()->IsAtLeastAmpere() (compute capability 8.0 on the A100: mma.sync via Triton's MMAv2 lowering of tt.dot, cp.async pipelining by Triton), shared_memory_per_block_optin (tiles estimated and checked before the fusion is formed; real usage checked again at compile time), core_count (programs >= SMs). No GPU name; ROCm and pre-Ampere devices keep the previous path.",
+ "gap_ids": [
+  "r01-g1"
+ ],
+ "motivating_train_workloads": [
+  "v2a_prefill_f16/4x32x8x2048x64x1x0/normal",
+  "v2a_prefill_f16/16x12x12x1024x64x0x0/normal",
+  "v2a_prefill_f16/4x32x8x2048x96x1x50/normal",
+  "v2a_prefill_f16/4x32x8x2048x96x0x0/normal",
+  "v2a_prefill_f16/4x32x32x2048x64x1x0/normal",
+  "v2a_prefill_bf16/2x32x8x2048x128x1x0/normal",
+  "v2a_prefill_bf16/4x32x32x2048x32x1x0/normal"
+ ],
+ "expert_mechanism": "FlashAttention-2 forward (K0314, K0323, K0328, K0333; csrc/flash_attn/src/flash_fwd_kernel.h, launch template flash_fwd_launch_template.h:63-64) and FlashAttention-3's sm80 path (K0308, K0311, K0312, K0316, K0327, K0331, K0325, K0322; PackGQA forced on sm8x, hopper/flash_api_stable.cpp:442,494): one kernel per attention, a CTA owns a query tile of one (batch, head), streams K/V tiles, keeps the score tile in registers, online softmax, probabilities rounded to the input type in registers for the second MMA, causal loop bounded by the diagonal; CUTLASS example 41 (K0287) the same in CUTLASS. Notes: rounds/r01/inspect/v2a_prefill_f16/expert.md.",
+ "predicted_reach": {
+  "families": [
+   "v2a_prefill_f16",
+   "v2a_prefill_bf16"
+  ],
+  "changed_workloads": "every prefill training workload with head size <= 128 (9 of the 13 timed ones and the scaled bf16 one), prefill evaluation shapes with head size <= 128; paged/variable-length workloads of the same form with q_len >= 64 if any (S6 check)",
+  "must_not_change": "decode workloads (q_len < 64), prefill workloads with head size 192/256, the fusion families (no softmax between two dots), models without attention"
+ },
+ "change_layer": "P3 fusion + P5 code generation",
+ "alternative_layers_considered": [
+  "P2 HLO optimization: an HLO rewrite cannot express an online softmax without a new op",
+  "P4 backend and configuration: no option or tile setting removes the S x S intermediates (diagnosis g1, explanation 2)",
+  "P5 code generation alone: the generic Triton emitter tiles outputs independently and cannot express the recurrence"
+ ],
+ "alternatives": {
+  "existing_constructs": "Debug options (none fuses attention; xla_gpu_enable_cudnn_fmha is a reserved removed field), __triton block-level fusions (SymbolicTileAnalysis tiles each output independently), __triton_nested_gemm_fusion (one dot), __cudnn$fusion (pointwise ops and an amax reduce only: cudnn_fusion_compiler.cc 97-182, 1391-1404), cuDNN fMHA custom calls (no forming pass; no head size above 128 or softcap on sm_80; opaque), a __gpu$xla.gpu.triton custom call (opaque to analyses).",
+  "why_insufficient": "rounds/r01/proposals/c1_design.md section 1: none expresses two chained dots with an online-softmax recurrence between them while keeping the computation visible to the compiler; hence a fusion kind whose body is the unchanged HLO, not a new opcode."
+ },
+ "changes_autotuning": {
+  "value": false,
+  "explanation": "By the rubric's definition (backends, configuration tables, search space, cost model) c1 changes none of them: it removes the attention's GEMM and softmax fusions from the module, replacing them with one fusion whose tiling is a deterministic function of the HLO and the device and which no autotuner tunes; every remaining instruction reaches the autotuner unchanged. With decision reuse (the default, MEASUREMENT.md section 9) the candidate's compile reuses v1's decisions for instructions XLA fingerprints as identical, which is the clean A/B for this change; --fresh-autotune would only add autotune noise to unchanged workloads (S0 on the v2 node: the decode reduce fusion compiles to different programs from empty caches in 2 of 3 compiles), each needing a second compile to rule out a false 'changed'."
+ },
+ "serialized_artifacts": "One new DebugOptions field (xla_gpu_experimental_enable_triton_fused_attention = 584, default true), read at compile time only; no GpuExecutableProto, ThunkProto or custom-call target change: the kernel is an ordinary CustomKernelThunk like every Triton fusion's.",
+ "semantic_contract": {
+  "input_output_invariants": "rounds/r01/proposals/c1_design.md section 2: kept op by op: the q chain and score chain with their element types (16-bit ops in f32 and rounded), the first dot's result rounding, f32 mask and softmax, NaN-propagating max, fully masked rows give NaN as before, probabilities rounded to the input type before the second dot, f32 accumulation. Changed: online normalization (probabilities rounded before the division by the row sum), reduction order; checked by the float64 oracle at the contract tolerance.",
+  "side_effects_and_aliases": "None. The fusion reads q, k, v and writes one buffer; no aliasing.",
+  "target_legality": "Formed only on CUDA >= 8.0 with a tiling that fits shared_memory_per_block_optin and >= core_count programs; otherwise the module is unchanged. The option turns the pass off.",
+  "lowering_mapping": "Passes: FusedAttentionRewriter (new), FloatNormalization skips the fused computation (GpuFloatSupport::ShouldSkipComputationsOf), horizontal fusion and cost-model statistics refuse the kind; emitters: TritonFusion builds the module from the template (CreateFusedAttentionModule) and accepts the kind; analyses: HloFusionAnalysis maps the kind to kTriton; IsGenericTritonFusion, ConfigAssigner, PriorityFusion, MOF and ConfigAwareCSE leave it alone by design (rounds/r01/proposals/c1_consumer_audit.md). No verifier change: the body is ordinary HLO."
+ },
+ "principles": {
+  "P1": {
+   "score": 3,
+   "rationale": "No user-facing interface: the frontend's plain attention is recognized; the construct is one kind string and the existing block-level config (output tile, warps, stages). Side-by-side: the three-kernel program vs one fusion (rounds/r01/inspect/xla_passes and the X1b modules).",
+   "evidence": [
+    "proposals/c1_design.md",
+    "inspect/xla_passes/pf_causal_gqa.hlo.txt",
+    "inspect/experiments/inputs/x1_fused_attention/gen_x1b.py"
+   ]
+  },
+  "P2": {
+   "score": 3,
+   "rationale": "Every consequential choice is in the optimized HLO: the fusion's computation, its kind and its block-level config (query tile, padded head size, warps, stages); the key tile is a pure function of the padded head size; the generated Triton IR is dumpable (X1b's .ttir files are the template's output). Measured attribution: X1b per-shape speed-ups with one kernel instead of three.",
+   "evidence": [
+    "inspect/experiments/x1b_template/summary.txt",
+    "inspect/experiments/inputs/x1_fused_attention/gen_x1b.py",
+    "diagnosis.md",
+    "inspect/experiments/x1d_sweep/summary.txt"
+   ]
+  },
+  "P3": {
+   "score": 3,
+   "rationale": "No new opcode; one fusion kind whose body is the unchanged HLO, one meaning per kind (kept out of IsGenericTritonFusion). Alternatives listed in the design note section 1 with why each fails.",
+   "evidence": [
+    "proposals/c1_design.md",
+    "proposals/c1_consumer_audit.md"
+   ]
+  },
+  "P4": {
+   "score": 3,
+   "rationale": "Illegal forms are rejected before the fusion is formed: the matcher returns an explicit reason for every unsupported form (types, layouts, dot dimensions or algorithm, masks that are not row/column predicates, users outside the pattern, duplicated sources); the tiling gate rejects devices, short queries and shared-memory overruns; the emitter re-matches the fused computation and fails the compile with an error instead of emitting a kernel for a body it does not understand. Positive and negative tests specified (design note section 6), not yet run.",
+   "evidence": [
+    "proposals/c1_draft/xla/backends/gpu/codegen/triton/fused_attention.cc",
+    "proposals/c1_draft/xla/backends/gpu/codegen/triton/fused_attention_test.cc",
+    "proposals/c1_draft/xla/backends/gpu/transforms/fused_attention_rewriter_test.cc"
+   ]
+  },
+  "P5": {
+   "score": 3,
+   "rationale": "The data dependencies stay visible (the fusion's operands are q, k, v; its body is the attention); buffer assignment correctly sees no S x S intermediate; analyses that cannot model the body are kept away explicitly (cost-model statistics, horizontal fusion) or by design (IsGenericTritonFusion, ConfigAssigner); FloatNormalization skips the body (test pinned). Audit of the affected analyses written.",
+   "evidence": [
+    "proposals/c1_consumer_audit.md",
+    "proposals/c1_design.md"
+   ]
+  },
+  "P6": {
+   "score": 3,
+   "rationale": "Executable test plan: 2 new unit tests (matcher, rejections, tiling gate, generated IR parses for 4 variants; pass positive and 4 negative cases incl. bf16 float normalization), 4 existing tests of touched files (hlo_fusion_analysis_test, gpu_float_support_test, horizontal_fusion_test, gpu_cost_model_stats_collection_test), GPU development check of all 67 training workloads (normal and scaled) before the freeze, then the gate.",
+   "evidence": [
+    "proposals/c1_design.md",
+    "proposals/c1_draft/apply_c1.py"
+   ]
+  },
+  "P7": {
+   "score": 3,
+   "rationale": "Every consumer of fusion kinds and of EmitterFusionKind::kTriton audited (35 call sites); the ones that would misbehave are changed (analysis mapping, emitter branch and accepted kinds, FloatNormalization skip, horizontal fusion, cost-model statistics); the ones that must not see the kind are documented (IsGenericTritonFusion, ConfigAssigner). Differential regression: the gate's model suite and all non-attention families.",
+   "evidence": [
+    "proposals/c1_consumer_audit.md",
+    "proposals/c1_draft/apply_c1.py"
+   ]
+  },
+  "P8": {
+   "score": 3,
+   "rationale": "Target semantics explicit: CUDA >= 8.0 gate from DeviceDescription, shared memory and SM count from DeviceDescription; non-CUDA/pre-Ampere and decode-like shapes keep the previous path (tests planned); head size limited to 128 where the kernel's tiles fit the registers of a 4-warp program (X1c: no tiling beats v1 at 192); the kernel uses only tt.dot, masked loads/stores, reductions and, for tanh, libdevice tanhf (f32 ops) or the sm_75+ tanh.approx.f32 instruction (16-bit ops, error about one rounding step of the result type), all lowered by Triton for sm_80 (X1b/X1c/X1d compiled and ran on the A100). G6 checks planned.",
+   "evidence": [
+    "proposals/c1_design.md",
+    "inspect/experiments/x1b_template/summary.txt",
+    "inspect/a100_gpu_target_config.pbtxt",
+    "inspect/experiments/x1c_sweep/summary.txt",
+    "inspect/experiments/x1d_sweep/summary.txt",
+    "diagnosis.md"
+   ]
+  }
+ },
+ "hard_gates": {
+  "G0": {
+   "status": "PASS",
+   "evidence": "manifest.json",
+   "note": "manifest.json; tools/harness/workloads_v2.py contracts (v2a_prefill_*: float64 attn64 oracle, tolerance 2 x torch same-dtype error + 1e-5); pairing records rounds/r01/pairing/records/v2a_prefill_*"
+  },
+  "G1": {
+   "status": "PASS",
+   "evidence": "proposals/c1_design.md",
+   "note": "proposals/c1_design.md section 1 (existing options, fusion kinds, cuDNN fusion compiler, fMHA custom calls, Triton custom calls each insufficient); diagnosis.md g1 (first divergent phase)"
+  },
+  "G2": {
+   "status": "PLANNED",
+   "evidence": "inspect/experiments/x1b_template/summary.txt",
+   "plan": "HloVerifier in every pass test; S6 GPU check with tools/run_workload.py --steps check on all 67 training workloads (v1 and candidate sides, normal and scaled); gate M2 on training, evaluation, cumulative and model workloads. Failure: any oracle failure, NaN or Inf in a workload that passes at v1, or a changed program in a workload the rule must not change (decode, head size > 128, fusion families).",
+   "note": "X1b: the template passes the oracle on 9 of 9 training checks (7 normal, 2 scaled), max ratio 0.706"
+  },
+  "G3": {
+   "status": "PLANNED",
+   "evidence": "proposals/c1_consumer_audit.md",
+   "plan": "Unit tests: rejections (probabilities with an outside user, tensor mask, non-CUDA device, q_len = 1), the emitter re-match of the fused computation, bf16 body unchanged by FloatNormalization; existing tests hlo_fusion_analysis_test, gpu_float_support_test, horizontal_fusion_test, gpu_cost_model_stats_collection_test. Failure: any test failure, or a compile error of any gate workload or model.",
+   "note": "proposals/c1_consumer_audit.md"
+  },
+  "G4": {
+   "status": "PASS",
+   "evidence": "proposals/c1_design.md",
+   "note": "Gate in ChooseFusedAttentionTiling (CUDA >= 8.0 from DeviceDescription; previous path otherwise) and in gpu_compiler.cc (IsTritonEnabled, option); X1b: the template lowers through XLA v1's Triton pipeline to sm_80 code and runs on the A100 (inspect/experiments/x1b_template, 9 workloads)"
+  },
+  "G5": {
+   "status": "PLANNED",
+   "evidence": "proposals/c1_design.md",
+   "plan": "S6 build and tests with tools/build_and_test.py --phase dev (logs under candidates/c1/s6_dev), gate M1 rebuild from the frozen branch, model suite and training/evaluation workloads with --fresh-autotune; raw logs kept. Failure: missing logs, a build or test failure, a model that changes program without a reason.",
+   "note": "pinned XLA v1 97b8433b, bazel flags config/experiment.json xla_v1.bazel_flags"
+  },
+  "G6": {
+   "status": "PLANNED",
+   "evidence": "diagnosis.md",
+   "plan": "Before the freeze: PTX of the candidate's kernel for 3 training workloads (largest head size 128, q_len not a multiple of the query tile from the evaluation draw at the gate, causal GQA): barriers between Triton's shared-memory stores and ldmatrix loads of each pipeline stage, per-thread accumulator share = block_q * padded_head / (warps * 32); compute-sanitizer --tool racecheck and --tool memcheck on 2 training workloads with the candidate's program on the GPU node; oracle on scaled kinds. Failure: a race or out-of-bounds report, a missing barrier, or an oracle failure on adverse inputs.",
+   "note": "X1b thread mapping (diagnosis.md g1, discriminating experiment)"
+  },
+  "G7": {
+   "status": "PASS",
+   "evidence": "proposals/c1_design.md",
+   "note": "The rule has no shape lookup: predicates are dtype, head size <= 128 (from the kernel's register limits, X1c), q_len >= 64 and programs >= SMs; the round evaluation set is sealed until the freeze; v2 has no hidden held-out set in this repository (versions/ledger.jsonl decision record)."
+  },
+  "G8": {
+   "status": "PASS",
+   "evidence": "proposals/c1_design.md",
+   "note": "No change to the oracle, the harness, the inputs or any existing test (proposals/c1_draft/apply_c1.py edits compiler sources and BUILD only)."
+  }
+ },
+ "revision": {
+  "of": "rounds/r01/proposals/c1.json (S5 review READY_FOR_IMPLEMENTATION, S 3.0)",
+  "rev": 1,
+  "changed": "changes_autotuning: true -> false (classification only; the patch is unchanged, commit c645302)",
+  "reason": "By the rubric's definition (backends, configuration tables, search space, cost model) c1 changes none of them: it removes the attention's GEMM and softmax fusions from the module, replacing them with one fusion whose tiling is a deterministic function of the HLO and the device and which no autotuner tunes; every remaining instruction reaches the autotuner unchanged. With decision reuse (the default, MEASUREMENT.md section 9) the candidate's compile reuses v1's decisions for instructions XLA fingerprints as identical, which is the clean A/B for this change; --fresh-autotune would only add autotune noise to unchanged workloads (S0 on the v2 node: the decode reduce fusion compiles to different programs from empty caches in 2 of 3 compiles), each needing a second compile to rule out a false 'changed'."
+ }
+}

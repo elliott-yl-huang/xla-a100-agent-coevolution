@@ -1,0 +1,280 @@
+{
+  "_comment": "Experiment knobs of the XLA part (A100, sm_80). Statuses: INHERITED = taken unchanged from the IREE part's config (main @ ee739c23); PROPOSED = new for XLA; CONFIRMED / CHANGED = decided for XLA, with the date, who decided and why. On 2026-11-25 the user delegated the decisions before round 1 that need no significant human judgment to the agent (docs/XLA_PORT_NOTES.md section 3, 'Decisions before round 1'). Freeze this file (record its sha256 in versions/v1/manifest.json) before round 1; later changes need a ledger record and the user's OK.",
+  "target": {
+    "device": "cuda",
+    "cuda_target": "sm_80",
+    "gpu": "NVIDIA A100",
+    "xla_flags": [],
+    "xla_flags_note": "XLA DebugOptions (NAME=VALUE) that every compile gets. Empty: v1 is XLA with its default options.",
+    "deviceless_target_config": "xla/backends/gpu/target_config/specs/a100_pcie_80.txtpb (hlo-opt only; pick the spec matching the node's A100 variant, references/XLA_INTEGRATION.md section 5)"
+  },
+  "xla_v1": {
+    "upstream": "https://github.com/openxla/xla",
+    "commit": "97b8433b3ed82b78b742f751d2c7f510e5d78d25",
+    "pinned_by": "jax / jaxlib 0.12.1 (jax MODULE.bazel archive_override at tag jax-v0.12.1)",
+    "bazel_version": "8.8.2 (.bazelversion)",
+    "bazel_config": "pjrt_x86_release + cuda_clang, CUDA 12.9.1, sm_80",
+    "bazel_flags": [
+      "--config=pjrt_x86_release",
+      "--config=cuda_clang",
+      "--config=cuda_libraries_from_stubs",
+      "--repo_env=HERMETIC_CUDA_VERSION=12.9.1",
+      "--repo_env=HERMETIC_CUDNN_VERSION=9.10.2",
+      "--repo_env=HERMETIC_NVSHMEM_VERSION=3.3.9",
+      "--repo_env=HERMETIC_NCCL_VERSION=2.30.7",
+      "--repo_env=HERMETIC_CUDA_COMPUTE_CAPABILITIES=sm_80",
+      "--copt=--no-cuda-version-check"
+    ],
+    "bazel_flags_why": "XLA's own pjrt_x86_cuda12_release compiles the CUDA sources with nvcc 12.9, which cannot parse the hermetic toolchain's libc++ 22 headers (Lonestar6 build job 3613009). The jax 0.12.1 release builds its cuda12 plugin with clang for that reason (jax .bazelrc at jax-v0.12.1: ci_linux_x86_64_cuda12 -> cuda12 + build_cuda_with_clang, with these CUDA, cuDNN, NVSHMEM and NCCL versions and --copt=--no-cuda-version-check; the wheel adds cuda_libraries_from_stubs). These flags are the same choices written with XLA's config names. Device code of XLA's own helper kernels is built for sm_80 only. Every version and every candidate is built with exactly these flags.",
+    "plugin_target": "//xla/pjrt/c:pjrt_c_api_gpu_plugin.so",
+    "tool_targets": [
+      "//xla/tools:hlo-opt",
+      "//xla/tools/multihost_hlo_runner:hlo_runner_main",
+      "//xla/tools:run_hlo_module"
+    ]
+  },
+  "frontend": {
+    "status": "CONFIRMED 2026-11-25, by the agent under the user's delegation of that day (decisions before round 1 that need no significant human judgment; each with its reason): x64 on and matmul precision 'highest' are what the f32 workloads need to meet the shared contracts (with jax's default, XLA v1 uses TF32 tensor cores and fam04 fails its oracle); the attention import rule was checked on the A100 (job 3613197: all 15 attention training workloads pass)",
+    "note": "The frontend turns a PyTorch workload into one StableHLO module and loads the side's PJRT plugin. It is the same for every side and never changes during the experiment.",
+    "python": "3.12",
+    "jax": "0.12.1",
+    "jaxlib": "0.12.1",
+    "jax_cuda_packages": "jax-cuda12-plugin 0.12.1, jax-cuda12-pjrt 0.12.1",
+    "torch": "2.14.1",
+    "torchax": "0.0.14.dev20261124",
+    "torchax_wheel_sha256": "f6fb9a5e657452e20eb58122a3becc42884a75688b0aa9c8a32e327ea2416f4b",
+    "torchax_note": "torchax 0.0.13 (the latest stable) does not import with torch 2.14.1; this dev build does. Keep the wheel file: nightly builds may be removed from PyPI.",
+    "settings": "jax_enable_x64 = true; jax_default_matmul_precision = highest (tools/harness/common.py FRONTEND)",
+    "import_rules": "fam11 and fam09 (fp16 attention, keep_sdpa in tools/harness/workloads.py) are exported as the contract's reference composition, (q / sqrt(D)) @ k^T with an f32 softmax, not as torchax's lowering of F.scaled_dot_product_attention, whose twice-rounded fp16 logits missed the contract's bound on one shape with XLA v1 on the A100 (tools/harness/export.py SDPAReference; references/XLA_INTEGRATION.md section 2). Checked on the A100 on 2026-11-25 (job 3613197): all 15 attention training workloads pass their oracle",
+    "tag": "x64_prec-highest_sdpa-ref (tools/harness/common.py FRONTEND_TAG; in the path of every exported module)"
+  },
+  "inputs": {
+    "expert_corpus": "inputs/expert_corpus_a100/corpus.json",
+    "corpus_batches": "inputs/expert_corpus_a100/batches.json",
+    "pairing_table": "inputs/pairing_table.json",
+    "batches": "inputs/batches.json",
+    "model_suite": "inputs/model_suite.json"
+  },
+  "expert_filter": {
+    "status": "FIXED (group meeting 2026-11-24)",
+    "rule": "an expert kernel is paired only if it was written or tuned for the target GPU's architecture: class sm80-native in the static inventory (tools/corpus/inventory_sm80.py), tuned_for 'sm_80 family'",
+    "why": "kernels tuned on other GPUs were slower than the compiler's own output on the target in the IREE toy experiments; they show nothing to learn"
+  },
+  "model_suite": {
+    "status": "CONFIRMED for XLA 2026-11-25, by the agent under the user's delegation of that day (decisions before round 1 that need no significant human judgment; each with its reason): kept as inherited from the IREE part, so that both stacks run the same protocol; which models are eligible on XLA is established in S0; spec references/MODEL_SUITE.md",
+    "source": {
+      "repo": "KernelBench",
+      "commit": "423217d9fda9",
+      "level": 3,
+      "problems": "1-50"
+    },
+    "eligibility": {
+      "compile_timeout_s": 1800,
+      "max_host_oracle_gib": 8,
+      "max_device_gib": 8,
+      "max_batch_halvings": 3,
+      "max_kernels_per_forward": 2000
+    },
+    "per_group": 2,
+    "max_models": 14,
+    "order_seed": 20261123,
+    "order_drawn_by": "tools/draw_model_suite_order.py (drawn 2026-11-23, before any eligibility check)",
+    "order": {
+      "mlp": [
+        2,
+        1,
+        3
+      ],
+      "classic_cnn": [
+        6,
+        17,
+        12,
+        4,
+        11,
+        7,
+        18,
+        5
+      ],
+      "residual_dense_cnn": [
+        10,
+        27,
+        8,
+        9,
+        15,
+        16,
+        13,
+        14
+      ],
+      "lightweight_cnn": [
+        19,
+        25,
+        24,
+        22,
+        21,
+        20,
+        26,
+        23
+      ],
+      "transformer_attention": [
+        29,
+        32,
+        28,
+        50,
+        31,
+        44,
+        43,
+        30
+      ],
+      "rnn": [
+        34,
+        36,
+        40,
+        33,
+        39,
+        38,
+        35,
+        37,
+        41,
+        42
+      ],
+      "other": [
+        45,
+        49,
+        46,
+        47,
+        48
+      ]
+    },
+    "timing_shortcut": {
+      "status": "NOT VALIDATED on XLA: time whole forward passes until the S0 check in MEASUREMENT.md section 6 passes and the user approves",
+      "reuse_identical_dispatch_times": false
+    }
+  },
+  "rounds": {
+    "families_per_round": {
+      "value": 4,
+      "status": "CONFIRMED for XLA 2026-11-25, by the agent under the user's delegation of that day (decisions before round 1 that need no significant human judgment; each with its reason), as an upper bound only: a round of the XLA part is a corpus batch, which holds 1 or 2 contract families (inputs/batches.json). One family can still meet M3 through its round-evaluation shapes (5 of its 6)",
+      "note": "the expert corpus is cut into 10 batches of about 100 units (inputs/expert_corpus_a100/batches.json); inputs/batches.json lists, per round, the paired contract families of that batch"
+    },
+    "round_order": {
+      "value": "corpus-batch order: the corpus was cut into batches by a fixed-seed shuffle (seed 20261124, tools/corpus/build_corpus.py) before any A100 measurement, and a round is a corpus batch that holds at least one contract family (tools/corpus/make_round_inputs.py)",
+      "status": "CONFIRMED for XLA 2026-11-25, by the agent under the user's delegation of that day (decisions before round 1 that need no significant human judgment; each with its reason): the order is kept as it was drawn. The test pairing of 2026-11-25 showed that round 1's GEMM family is at parity and that conv2d, a later round, has a gap; moving conv2d forward would be a choice made after seeing results, so it was not done. A round may close without a candidate. The inherited wording (a stratified shuffle of training families) described the IREE part's batches and was replaced by the rule this part's inputs follow"
+    },
+    "eval_shapes_per_family": {
+      "value": 6,
+      "status": "CONFIRMED for XLA 2026-11-25, by the agent under the user's delegation of that day (decisions before round 1 that need no significant human judgment; each with its reason): kept as inherited from the IREE part, so that both stacks run the same protocol"
+    },
+    "max_candidate_patches_per_round": {
+      "value": 3,
+      "status": "CONFIRMED for XLA 2026-11-25, by the agent under the user's delegation of that day (decisions before round 1 that need no significant human judgment; each with its reason): kept as inherited from the IREE part, so that both stacks run the same protocol"
+    },
+    "max_build_fix_attempts_per_candidate": {
+      "value": 3,
+      "status": "CONFIRMED for XLA 2026-11-25, by the agent under the user's delegation of that day (decisions before round 1 that need no significant human judgment; each with its reason): kept as inherited from the IREE part, so that both stacks run the same protocol"
+    },
+    "max_design_revisions_per_candidate": {
+      "value": 1,
+      "note": "a design defect found in S6 returns to S5 with a revised proposal, while the evaluation set is sealed and on training evidence only; not a build-fix attempt",
+      "status": "CONFIRMED for XLA 2026-11-25, by the agent under the user's delegation of that day (decisions before round 1 that need no significant human judgment; each with its reason): kept as inherited from the IREE part, so that both stacks run the same protocol"
+    },
+    "training_families": {
+      "value": "every paired family (G1-G5 on >= 3 shapes) except hidden held-out families; families that fail only at XLA v1 G3/G4 also enter batches as capability-gap material",
+      "status": "CONFIRMED for XLA 2026-11-25, by the agent under the user's delegation of that day (decisions before round 1 that need no significant human judgment; each with its reason): kept as inherited from the IREE part, so that both stacks run the same protocol"
+    }
+  },
+  "checkpoints": {
+    "after_triage_before_implement": {
+      "value": false,
+      "status": "CHANGED 2026-11-25 on the user's instruction of that day: the user chooses among the candidates after the gate has measured them (checkpoint before_merge), and asked not to be stopped for decisions that need no significant human judgment. The gaps and proposals are still shown to the user after S4, in a progress message, without waiting. The IREE part's value is true",
+      "meaning": "stop after S4 and show gaps.json plus proposals to the user before building"
+    },
+    "before_merge": {
+      "value": true,
+      "status": "FIXED",
+      "meaning": "the user approves every merge"
+    }
+  },
+  "tuning_opportunities": {
+    "value": "record only, no patch",
+    "status": "CONFIRMED for XLA 2026-11-25, by the agent under the user's delegation of that day (decisions before round 1 that need no significant human judgment; each with its reason): kept as inherited from the IREE part, so that both stacks run the same protocol"
+  },
+  "merge_gate": {
+    "status": "CONFIRMED for XLA 2026-11-25, by the agent under the user's delegation of that day (decisions before round 1 that need no significant human judgment; each with its reason): kept as inherited from the IREE part, so that both stacks run the same protocol. Identical programs differed by 0.3 to 0.9 percent on the A100 with the base clock (references/MEASUREMENT.md section 11; halves of the test pairing), below every threshold here; S0's noise probe checks this again on round-1 workloads",
+    "spec": "references/MERGE_GATE.md",
+    "reach_min_families": 2,
+    "reach_min_eval_shapes": 5,
+    "aggregate_geomean_min": 1.02,
+    "aggregate_ci_level": 0.95,
+    "aggregate_ci_lower_min": 1.0,
+    "bootstrap_resamples": 10000,
+    "bootstrap_seed": 20261123,
+    "max_slowdown_vs_previous": 1.05,
+    "max_slowdown_vs_v1": 1.05,
+    "known_regression_max_worsening": 1.05,
+    "capability_path_min_new_passing_eval_workloads": 2,
+    "m4_rule": {
+      "rule": "speed condition and capability condition are both computed for every candidate; M4 passes when either holds; otherwise FAIL if the speed condition was measured on >= 5 workloads, else NEEDS_EVIDENCE (MERGE_GATE section 7)",
+      "status": "CONFIRMED for XLA 2026-11-25, by the agent under the user's delegation of that day (decisions before round 1 that need no significant human judgment; each with its reason): kept as inherited from the IREE part, so that both stacks run the same protocol"
+    },
+    "design_review_min_score": {
+      "design_stage": 3.0,
+      "final_stage": 3.3,
+      "status": "CONFIRMED for XLA 2026-11-25, by the agent under the user's delegation of that day (decisions before round 1 that need no significant human judgment; each with its reason): kept as inherited from the IREE part, so that both stacks run the same protocol"
+    }
+  },
+  "timing": {
+    "primary": "cold",
+    "ncu_clock_control": "base",
+    "ncu_clock_control_status": "CONFIRMED 2026-11-25, by the agent under the user's delegation of that day (decisions before round 1 that need no significant human judgment; each with its reason). A deviation from the IREE part (its protocol passes --clock-control none), which its owner should be told about. Measured on the A100 on 2026-11-25 (job 3613196, references/MEASUREMENT.md section 11): with none the driver moves the graphics clock between about 765 and 1230 MHz during a profiled process and the kernel time follows it, so identical programs differ by 6 to 53 percent between processes; with base the clock stays at 765 MHz and they differ by 0.2 to 1.1 percent. All times are therefore times at the base clock, about 1.4 to 1.6 times those at the boosted clock. With none the gate's own rule flagged one of six comparisons of identical programs, so none cannot be used for gate decisions on these nodes",
+    "warm_also_when": "more than one kernel per call on either side, or minimal data bytes <= 40 MiB (the A100's L2 size)",
+    "abba_warmup_calls": 3,
+    "abba_timed_calls_per_half": 10,
+    "full_protocol_max_check_run_s": 60,
+    "run_limit_s": 1800,
+    "reduced_protocol": {
+      "status": "CONFIRMED for XLA 2026-11-25, by the agent under the user's delegation of that day (decisions before round 1 that need no significant human judgment; each with its reason): kept as inherited from the IREE part, so that both stacks run the same protocol. Not yet exercised by a real run on the A100: no program so far ran longer than 60 s",
+      "spec": "references/MEASUREMENT.md section 7",
+      "applies_to": "each program that passed its check with a check run longer than 60 s (at most the 1800 s run limit); faster programs of the same workload keep the full ABBA protocol",
+      "samples": 3,
+      "warmup_calls": 0,
+      "calls_per_sample": 1,
+      "kernel_count": "skipped: every launch of the one-call process is profiled and summed",
+      "warm_mode": "not measured",
+      "positions": "before half a, between the halves, after half b",
+      "estimate": "median of the 3 samples; the raw samples are kept"
+    },
+    "timeout_lower_bound": {
+      "status": "CONFIRMED for XLA 2026-11-25, by the agent under the user's delegation of that day (decisions before round 1 that need no significant human judgment; each with its reason): kept as inherited from the IREE part, so that both stacks run the same protocol. Not yet exercised by a real run on the A100: no program so far ran longer than 60 s",
+      "spec": "references/MEASUREMENT.md section 8",
+      "applies_to": "a program whose check run hit the run limit while another side of the workload passed",
+      "rule": "time per call >= that run's wall time minus the longest check-run wall time among the sides that passed",
+      "use": "a speedup lower bound for M4 and a ratio upper bound for M5 (MERGE_GATE sections 2 and 3)"
+    },
+    "warm_also_when_bytes_le": 41943040,
+    "warm_threshold_source": "A100 L2 cache 40 MB (docs/KERNEL_CORPUS_TO_WORKLOAD_CONTRACTS.md section 13 item 9; XLA's device string reports 'L2 cache: 40 MB' for the A100)",
+    "autotune": {
+      "status": "CONFIRMED 2026-11-25, by the agent under the user's delegation of that day (decisions before round 1 that need no significant human judgment; each with its reason): the seeding of autotune decisions and the count of what each compile tuned itself were verified on the A100 (jobs 3613246 and 3613260)",
+      "spec": "references/MEASUREMENT.md section 9",
+      "v1_flags": "XLA defaults (xla_gpu_autotune_level=4): compile-time autotuning stays on, as JAX users get it",
+      "one_compile_per_side": "each (side, module, flags) is compiled once; every check and timing run loads the serialized executable",
+      "decision_reuse": "a later side starts from a copy of the whole autotune cache tree of the side before it (v1 -> vr -> cand), so instructions XLA fingerprints as identical keep the earlier decision; every compile records how many instructions it tuned itself (compile.json autotune_tuned_here)",
+      "fresh_autotune_required_when": "the candidate changes what the autotuner considers (backends, config tables, cost model, autotuner code)"
+    }
+  },
+  "heldout": {
+    "status": "DRAWN 2026-11-25 by the agent on the user's instruction of that day (a random draw, the number left to the agent). The protocol gives the draw to the user (references/PROTOCOL.md section 2); this is a recorded deviation",
+    "how": "tools/corpus/draw_heldout.py, blind: a seed from the operating system, nothing that names a pick printed, the result written outside the repository; the agent has not opened it",
+    "n_families": 2,
+    "why_two": "the protocol asks for about 15 to 20 percent of the contract families; of 9 that is 1.4 to 1.8, and 2 (22 percent) is nearer to that range than 1 (11 percent). Two families of different operator categories also make a stronger test than one",
+    "candidates": 7,
+    "excluded": [
+      "fam01",
+      "fam17"
+    ],
+    "excluded_why": "their A100 pairing result was read in the test pairing of 2026-11-25, before the split was drawn",
+    "stratified": "no two held-out families share an operator category",
+    "inputs_rebuilt": "inputs/pairing_table.json and inputs/batches.json, with tools/corpus/make_round_inputs.py --heldout-file",
+    "what_the_agent_saw": "the counts only: 7 contract families and 5 rounds are left. Which families are missing can be worked out from the round inputs as rounds are run; the split keeps the families out of every round, it does not keep their names secret",
+    "kept_at": "a folder next to Final_Project/, named xla_a100_heldout_split; the user releases it for Experiment 3"
+  }
+}

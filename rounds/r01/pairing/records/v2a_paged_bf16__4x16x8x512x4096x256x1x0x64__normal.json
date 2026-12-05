@@ -1,0 +1,266 @@
+{
+ "wid": "v2a_paged_bf16/4x16x8x512x4096x256x1x0x64/normal",
+ "family": "v2a_paged_bf16",
+ "shape": [
+  4,
+  16,
+  8,
+  512,
+  4096,
+  256,
+  1,
+  0,
+  64
+ ],
+ "kind": "normal",
+ "utc_start": "2026-11-26T14:11:48Z",
+ "xla_snapshot": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/snapshots/v1",
+ "gpu_timing_backend": "ncu",
+ "ncu_clock_control": "base",
+ "bytes_min": 167773184,
+ "xla": {
+  "compiler_sha256": "fdea05d68916ff779f3f6b92f80585ca8a29f1516ae8a7ee0378199ac6bc2cbb",
+  "program_sha256": "2fd60227fa4eb06a809b34d5340ef40dbe5ad4ff7385f96ccd8582288b02d70f",
+  "compile_key": "1d9a20b82762654843b102f0c110161f714cfb49c006fb542f4fee5daef78ce4",
+  "G3_compile": true,
+  "compile_error": null,
+  "compile_wall_s": 4.1,
+  "G4_oracle": true,
+  "check": {
+   "passed": true,
+   "per_output": [
+    {
+     "max_abs_err": 0.0015587636577759217,
+     "bound": 0.0031275273155518435,
+     "ratio": 0.49840129293990904,
+     "finite": true,
+     "passed": true
+    }
+   ],
+   "max_ratio_to_bound": 0.49840129293990904
+  },
+  "chose": {
+   "library_calls": [],
+   "fusion_kinds": [
+    "kCustom",
+    "kLoop"
+   ],
+   "n_fusions": 3,
+   "backend_configs": [
+    "{\"device_type\":\"DEVICE_TYPE_INVALID\",\"force_earliest_schedule\":false,\"native_emitter_backend_config\":{\"type\":\"NATIVE_EMITTER_TYPE_INVALID\",\"unroll_factor\":0}",
+    "{\"sizes\":[\"32\"]}",
+    "{\"sizes\":[\"64\"]}"
+   ]
+  }
+ },
+ "not_built": [],
+ "sides": {
+  "E_fa3_paged": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "library operator flash_attn_3.fwd as flash_attn_with_kvcache calls it (page_table, num_splits 0)",
+   "corpus": "A02 attention forward, paged KV: hopper/instantiations/flash_fwd_hdim*_paged*_sm80.cu (FlashAttention-3)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/expert_builds/flash_attn3_sm80/flash_attn_3_C.so",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "per_output": [
+     {
+      "max_abs_err": 0.000530700081176394,
+      "bound": 0.0031275273155518435,
+      "ratio": 0.1696867933135073,
+      "finite": true,
+      "passed": true
+     }
+    ],
+    "max_ratio_to_bound": 0.1696867933135073
+   }
+  },
+  "V_sdpa_flash": {
+   "kind": "vendor",
+   "oracle_passed": false,
+   "check": {
+    "passed": false,
+    "error": "side failed rc=1: RuntimeError: not applicable: torch's is_causal is top-left aligned, the contract's bottom-right"
+   }
+  },
+  "V_sdpa_efficient": {
+   "kind": "vendor",
+   "oracle_passed": false,
+   "check": {
+    "passed": false,
+    "error": "side failed rc=1: RuntimeError: not applicable: torch's is_causal is top-left aligned, the contract's bottom-right"
+   }
+  }
+ },
+ "timing": {
+  "cold": {
+   "halves": {
+    "xla": {
+     "a": [
+      2448.096,
+      2447.9680000000003,
+      2447.2960000000003,
+      2449.664,
+      2444.096,
+      2442.176,
+      2448.8,
+      2450.08,
+      2448.224,
+      2446.3360000000002
+     ],
+     "b": [
+      2445.12,
+      2444.352,
+      2452.096,
+      2443.968,
+      2447.552,
+      2444.256,
+      2449.248,
+      2447.776,
+      2438.8160000000003,
+      2451.456
+     ]
+    },
+    "E_fa3_paged": {
+     "a": [
+      1538.592,
+      1539.3600000000001,
+      1536.3200000000002,
+      1539.584,
+      1536.4479999999999,
+      1538.2720000000002,
+      1537.5040000000001,
+      1538.5919999999999,
+      1538.3039999999999,
+      1538.304
+     ],
+     "b": [
+      1540.16,
+      1537.536,
+      1539.4560000000001,
+      1537.184,
+      1536.288,
+      1536.96,
+      1536.864,
+      1539.488,
+      1537.312,
+      1537.44
+     ]
+    }
+   },
+   "failed": [],
+   "order_a": [
+    "xla",
+    "E_fa3_paged"
+   ]
+  },
+  "warm": {
+   "halves": {
+    "xla": {
+     "a": [
+      2456.064,
+      2442.4320000000002,
+      2450.432,
+      2456.3520000000003,
+      2441.76,
+      2458.496,
+      2455.3920000000003,
+      2455.744,
+      2437.248,
+      2454.5280000000002
+     ],
+     "b": [
+      2466.784,
+      2448.064,
+      2455.072,
+      2451.488,
+      2448.192,
+      2445.952,
+      2446.624,
+      2452.544,
+      2454.656,
+      2460.032
+     ]
+    },
+    "E_fa3_paged": {
+     "a": [
+      1539.424,
+      1536.672,
+      1538.688,
+      1535.968,
+      1535.7440000000001,
+      1535.1360000000002,
+      1536.768,
+      1537.792,
+      1538.4640000000002,
+      1538.144
+     ],
+     "b": [
+      1540.6080000000002,
+      1537.1200000000001,
+      1539.6480000000001,
+      1537.408,
+      1537.088,
+      1537.088,
+      1537.7600000000002,
+      1535.7120000000002,
+      1538.8799999999999,
+      1536.832
+     ]
+    }
+   },
+   "failed": [],
+   "order_a": [
+    "xla",
+    "E_fa3_paged"
+   ]
+  }
+ },
+ "kernels_per_call": {
+  "xla": 4,
+  "E_fa3_paged": 2
+ },
+ "ratios_cold": {
+  "t_us": {
+   "xla": 2447.6639999999998,
+   "E_fa3_paged": 1537.904
+  },
+  "t_fast_ref": "E_fa3_paged",
+  "t_fast_us": 1537.904,
+  "r_fast_cold": 1.5915583807571863,
+  "r_fast_cold_halves": [
+   1.5913837576967882,
+   1.5912411797764505
+  ],
+  "t_expert_best_ref": "E_fa3_paged",
+  "t_expert_best_us": 1537.904,
+  "r_expert_cold": 1.5915583807571863,
+  "expert_weak": false,
+  "xla_beats_expert": false,
+  "gap": true,
+  "label": "gap, readable"
+ },
+ "ratios_warm": {
+  "t_us": {
+   "xla": 2453.536,
+   "E_fa3_paged": 1537.2640000000001
+  },
+  "t_fast_ref": "E_fa3_paged",
+  "t_fast_us": 1537.2640000000001,
+  "r_fast_cold": 1.5960407581261253,
+  "r_fast_cold_halves": [
+   1.5969504579517069,
+   1.595051988467823
+  ],
+  "t_expert_best_ref": "E_fa3_paged",
+  "t_expert_best_us": 1537.2640000000001,
+  "r_expert_cold": 1.5960407581261253,
+  "expert_weak": false,
+  "xla_beats_expert": false,
+  "gap": true,
+  "label": "gap, readable"
+ },
+ "utc_end": "2026-11-26T14:15:02Z"
+}

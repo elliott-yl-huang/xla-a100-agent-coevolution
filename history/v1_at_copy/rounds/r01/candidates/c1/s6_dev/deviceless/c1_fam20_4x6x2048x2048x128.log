@@ -1,0 +1,19 @@
+CAPPED start utc=2026-11-25T16:03:38Z cap=32G cmd=/work/11944/elliott_yl_huang/ls6/xla_a100/snapshots/r01-c1/bin/hlo-opt --platform=gpu --stage=hlo --xla_gpu_target_config_filename=/work/11944/elliott_yl_huang/ls6/xla_a100/repo/rounds/r01/inspect/a100_gpu_target_config.pbtxt --xla_gpu_autotune_level=0 --xla_gpu_cuda_data_dir=/work/11944/elliott_yl_huang/ls6/xla_a100/venvs/xla/lib/python3.12/site-packages/nvidia/cuda_nvcc --o=/work/11944/elliott_yl_huang/ls6/xla_a100/repo/rounds/r01/candidates/c1/s6_dev/deviceless/c1_fam20_4x6x2048x2048x128.hlo.txt /work/11944/elliott_yl_huang/ls6/xla_a100/repo/rounds/r01/inspect/fam20/xla_v1/4x6x2048x2048x128/before_optimizations.txt
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+E0000 00:00:1795622618.360619 3851120 cuda_platform.cc:57] failed call to cuInit: INTERNAL: CUDA error: Failed call to cuInit: UNKNOWN ERROR (303)
+=== Source Location Trace: === 
+xla/stream_executor/cuda/cuda_status.cc:50
+
+I0000 00:00:1795622618.385890 3851120 multi_output_fusion.cc:541] Considering fusion.1
+I0000 00:00:1795622618.388379 3851120 multi_output_fusion.cc:541] Considering fusion.2
+I0000 00:00:1795622618.447245 3851120 multi_output_fusion.cc:294] Looking at producer bitcast.22.0 and its consumer gemm_fusion_dot.8
+I0000 00:00:1795622618.447275 3851120 multi_output_fusion.cc:294] Looking at producer bitcast.22.0 and its consumer gemm_fusion_dot.9
+I0000 00:00:1795622618.447294 3851120 multi_output_fusion.cc:294] Looking at producer bitcast.20.0 and its consumer gemm_fusion_dot.7
+I0000 00:00:1795622618.447307 3851120 multi_output_fusion.cc:294] Looking at producer bitcast.20.0 and its consumer gemm_fusion_dot.6
+I0000 00:00:1795622618.470007 3851120 multi_output_fusion.cc:657] Triton siblings fusion.14 and fusion.12: estimated run time 527.88475us fused, 661.986us unfused
+I0000 00:00:1795622618.470038 3851120 multi_output_fusion.cc:687] Fuse Triton siblings fusion.14 and fusion.12
+I0000 00:00:1795622618.491228 3851120 multi_output_fusion.cc:294] Looking at producer bitcast.19.0 and its consumer gemm_fusion_dot.5
+I0000 00:00:1795622618.491253 3851120 multi_output_fusion.cc:294] Looking at producer bitcast.19.0 and its consumer gemm_fusion_dot.8
+I0000 00:00:1795622618.491267 3851120 multi_output_fusion.cc:294] Looking at producer bitcast.18.0 and its consumer gemm_fusion_dot.5
+I0000 00:00:1795622618.491279 3851120 multi_output_fusion.cc:294] Looking at producer bitcast.18.0 and its consumer gemm_fusion_dot.9
+CAPPED cap=32G enforced=no exit_code=0 mem_peak_bytes=104714240 wall_s=0.6

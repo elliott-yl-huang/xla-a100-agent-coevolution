@@ -1,0 +1,55 @@
+{
+ "steps": [
+  {
+   "name": "build",
+   "phase": "gate",
+   "command": [
+    "apptainer",
+    "exec",
+    "--bind",
+    "/work",
+    "--bind",
+    "/scratch",
+    "--bind",
+    "/tmp",
+    "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/containers/ml-build.sif",
+    "bash",
+    "/tmp/elliott_yl_huang/cand_build.sh"
+   ],
+   "exit_code": 0,
+   "log": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/repo/rounds/r02/candidates/c1/build_and_tests/build.log",
+   "mem_cap": "200G",
+   "mem_cap_class": "build",
+   "mem_peak_bytes": 167407616,
+   "wall_s": 109.0,
+   "timed_out": false,
+   "utc": "2026-11-28T18:25:50Z"
+  },
+  {
+   "name": "test_layout_assignment_test",
+   "phase": "gate",
+   "command": [
+    "apptainer",
+    "exec",
+    "--bind",
+    "/work",
+    "--bind",
+    "/scratch",
+    "--bind",
+    "/tmp",
+    "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/containers/ml-build.sif",
+    "bash",
+    "/tmp/elliott_yl_huang/cand_test.sh",
+    "//xla/backends/gpu/transforms:layout_assignment_test"
+   ],
+   "exit_code": 0,
+   "log": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/repo/rounds/r02/candidates/c1/build_and_tests/test_layout_assignment_test.log",
+   "mem_cap": "200G",
+   "mem_cap_class": "build",
+   "mem_peak_bytes": 41558016,
+   "wall_s": 17.0,
+   "timed_out": false,
+   "utc": "2026-11-28T18:26:37Z"
+  }
+ ]
+}

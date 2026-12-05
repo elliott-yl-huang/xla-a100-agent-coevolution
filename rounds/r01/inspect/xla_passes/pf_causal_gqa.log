@@ -1,0 +1,8 @@
+CAPPED start utc=2026-11-26T11:46:24Z cap=32G cmd=/work/11944/elliott_yl_huang/ls6/xla_a100_v2/snapshots/v1/bin/hlo-opt --platform=gpu --stage=hlo --xla_gpu_target_config_filename=/work/11944/elliott_yl_huang/ls6/xla_a100_v2/repo/rounds/r01/inspect/a100_gpu_target_config.pbtxt --xla_gpu_autotune_level=0 --xla_gpu_cuda_data_dir=/work/11944/elliott_yl_huang/ls6/xla_a100_v2/venvs/xla/lib/python3.12/site-packages/nvidia/cuda_nvcc --xla_dump_to=/work/11944/elliott_yl_huang/ls6/xla_a100_v2/repo/rounds/r01/inspect/xla_passes/dump_pf_causal_gqa --xla_dump_hlo_pass_re=.* --o=/work/11944/elliott_yl_huang/ls6/xla_a100_v2/repo/rounds/r01/inspect/xla_passes/pf_causal_gqa.hlo.txt /work/11944/elliott_yl_huang/ls6/xla_a100_v2/repo/artifacts/compile/67f59dc4ade4eb4c09c3ec31573ed945/program/dump/module_0000.jit_jax_func.before_optimizations.txt
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+E0000 00:00:1795693601.689066 1470698 cuda_platform.cc:57] failed call to cuInit: INTERNAL: CUDA error: Failed call to cuInit: UNKNOWN ERROR (303)
+=== Source Location Trace: ===
+xla/stream_executor/cuda/cuda_status.cc:50
+
+I0000 00:00:1795693602.157209 1470698 dump.cc:725] HloModule dump enabled with path prefix: , suffix: 0000.root.after_pipeline-start.before_annotate-host-compute
+CAPPED cap=32G enforced=no exit_code=0 mem_peak_bytes=85090304 wall_s=28.5

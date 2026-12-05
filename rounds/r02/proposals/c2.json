@@ -1,0 +1,159 @@
+{
+ "change_id": "r02-c2-fused-attention-backward",
+ "change_type": "emitter",
+ "summary": "The attention backward the frontend writes (the forward recomputed from q, k, v, then dP, the softmax gradient and the three gradient dots, with grouped-query and softcap variants) is recognized by FusedAttentionRewriter (r01's pass, a second pattern) and outlined into three kCustom fusions whose computations are the original HLO: row statistics (the softmax's row max and row sum and rowsum(dP*P)), dQ, and dK/dV per query head. Each is emitted as one Triton kernel that recomputes the score and probability tiles from the statistics (FlashAttention's backward without atomics), so no [S, S] matrix reaches memory and causal programs skip masked tiles. Deterministic. Formed where it is faster on the training measurements: padded head size <= 64, or 128 with at most 2/3 of the score tiles computed by the kernels (a -inf mask that removes at least a third of them: causal attention); measured on the training shapes (diagnosis section 1.2): <= 64 1.14-3.89x, 128 with every tile computed 0.66-0.81x, 128 causal (0.53 of the tiles) 1.31-1.38x; time linear in the fraction computed puts break-even near 0.77-0.78 and 1.1x near 0.69-0.70 (rule in semantic_contract.target_legality). The same candidate fixes three latent soundness holes of r01's forward matcher and rule (design note section 9).",
+ "target_component": "xla/backends/gpu/codegen/triton/fused_attention.{h,cc} (backward matcher, tiling rule, three kernel templates), xla/backends/gpu/transforms/fused_attention_rewriter.{h,cc} (second pattern, three fusions), xla/backends/gpu/codegen/triton/fusion.cc (emitter branches), xla/service/gpu/ir_emission_utils.h (three kinds and one predicate for all fused-attention kinds), xla/service/gpu/hlo_fusion_analysis.cc, xla/backends/gpu/transforms/horizontal_fusion.cc, xla/backends/gpu/transforms/gpu_cost_model_stats_collection.cc, xla/service/gpu/gpu_float_support.cc (the predicate in place of r01's single-kind comparisons)",
+ "workload_contract": "rounds/r02/manifest.json",
+ "hardware_contract": "se::DeviceDescription: gpu_compute_capability().cuda_compute_capability()->IsAtLeastAmpere() (compute capability 8.0 on the A100: mma.sync through Triton's MMAv2 lowering of tt.dot, cp.async by Triton's pipeliner; no WGMMA or FP8 instruction is used), shared_memory_per_block_optin (each kernel's tiles estimated and checked before the fusions are formed), core_count (every kernel has at least as many programs as SMs); never a GPU name",
+ "gap_ids": [
+  "r02-g1"
+ ],
+ "motivating_train_workloads": [
+  "v2b_bwd_f16/2x32x32x2048x32x1x0/normal",
+  "v2b_bwd_f16/2x32x32x2048x32x0x0/normal",
+  "v2b_bwd_f16/2x32x32x2048x64x1x0/normal",
+  "v2b_bwd_f16/2x32x8x2048x64x1x0/normal",
+  "v2b_bwd_f16/2x32x32x2048x96x1x0/normal",
+  "v2b_bwd_bf16/2x32x32x2048x64x0x0/normal",
+  "v2b_bwd_bf16/2x32x8x2048x64x0x50/normal"
+ ],
+ "expert_mechanism": "FlashAttention-2 backward (K0144, K0147, K0149-K0152, K0154, K0157, K0163, K0164, K0169; csrc/flash_attn/src/flash_bwd_kernel.h:457-689 the loop over query blocks per key block with S, dP, dV, dK, dQ GEMMs and P = exp2(S*scale_log2 - LSE) at :536; flash_bwd_launch_template.h:73-125 preprocess, main kernel, dQ convert) and FlashAttention-3's sm80 backward (K0143, K0145, K0146, K0153, K0161, K0165, K0168, K0171, K0172; hopper/mainloop_bwd_sm80.hpp:684-833): per-row statistics instead of an [S, S] probability matrix, every tile on chip, causal programs bounded by the diagonal (flash_bwd_kernel.h:317-318). Taken: recomputation from statistics, on-chip tiles, causal tile skipping, dK/dV accumulated across query tiles, D per row. Not taken: dQ by atomics (X3c measured slower in Triton, 0.50-0.76x), the forward's O for D (the program's rowsum(dP*P) is kept).",
+ "predicted_reach": {
+  "families": [
+   "v2b_bwd_f16",
+   "v2b_bwd_bf16"
+  ],
+  "changed_workloads": "9 training workloads (7 normal + 2 scaled): v2b_bwd_f16 2x32x32x2048 x {32, 32 causal, 64 causal (normal, scaled), 96 causal}, 2x32x8x2048x64 causal; v2b_bwd_bf16 2x32x32x2048x64 (normal, scaled), 2x32x8x2048x64 softcap; and the evaluation shapes of the two families in the rule's class",
+  "must_not_change": "the 6 attention-backward training workloads with padded head size 128 and no mask (f16 2x32x32x2048x96, 2x32x8x2048 x {96, 128}; bf16 2x32x32x2048x128, 2x32x8x2048x128 softcap normal and scaled); head size 192 or 256; r01's prefill workloads (c1's fusion, identical programs); decode and paged attention (q_len < 64); every convolution family; the models"
+ },
+ "change_layer": "P3 fusion + P5 code generation",
+ "alternative_layers_considered": [
+  "P2 HLO optimization: an HLO rewrite cannot express a loop over key or query tiles that recomputes the softmax and accumulates GEMMs without a new op",
+  "P4 backend and configuration: no option or tile setting removes the [S, S] passes or the masked tiles (diagnosis section 1 explanation 2; tuning_opportunities.md)",
+  "P5 code generation alone: the generic Triton emitter tiles each output independently (SymbolicTileAnalysis) and has no representation of the backward's two loop orders",
+  "One fusion for the whole backward: XLA compiles one fusion to one kernel, and the backward needs a pass over key tiles per query block and a pass over query tiles per key block without atomics"
+ ],
+ "alternatives": {
+  "existing_constructs": "Debug options (none fuses the backward; r01's xla_gpu_experimental_disable_triton_fused_attention only turns the forward fusion off), GEMM backend and Triton configuration options, __triton block-level fusions, __triton_nested_gemm_fusion, __cudnn$fusion, cuDNN's flash-attention backward custom call, r01's __triton_fused_attention, a __gpu$xla.gpu.triton custom call",
+  "why_insufficient": "proposals/c2_design.md section 1: the options act on the GEMMs only; the fusion kinds hold one dot or tile outputs independently; cuDNN's custom call is formed only by a frontend, has no head size above 128 or softcap on sm_80 and is opaque; r01's kind requires probabilities with no other user; a custom call would hide the computation from every analysis. Three fusion kinds whose computations are the original HLO are the smallest construct that expresses the backward; no new opcode."
+ },
+ "changes_autotuning": {
+  "value": false,
+  "explanation": "By the rubric's definition (backends, configuration tables, search space, cost model) c2 changes none of them: it removes the backward's GEMM and softmax fusions from the module, replacing them with three fusions whose tilings are a deterministic function of the HLO and the device and which no autotuner tunes; every remaining instruction reaches the autotuner unchanged. With decision reuse (MEASUREMENT.md section 9) the candidate's compile reuses v2's decisions for instructions XLA fingerprints as identical, which is the clean A/B, as for r01's c1 after its revision."
+ },
+ "serialized_artifacts": "No GpuExecutableProto, ThunkProto or custom-call target change and no new DebugOptions field (r01's option gates both patterns); each kernel is an ordinary CustomKernelThunk like every Triton fusion's.",
+ "semantic_contract": {
+  "input_output_invariants": "proposals/c2_design.md section 2: the three fusions' computations are the original HLO (statistics: the three reduces; dQ and dK/dV: the original ops with those reduces as parameters); kept op by op: q's chain, the score chain with the program's element types, the rounding of both [S, S] dots to the input type, the f32 mask and softmax, P rounded before the dV dot, dP rounded then f32, dS rounded, the softcap factor from the tanh output, the dQ/dK products rounded then scaled by the program's constant, the grouped-query reduction unchanged outside the fusions. Changed (oracle-checked): l and D from one online pass (rescaled sums), P as exp(s - m - log l), the reduction orders of the dots.",
+  "side_effects_and_aliases": "None: no in-place update, no atomics; three new f32 buffers for the statistics; every output element written by one program; deterministic for fixed shapes.",
+  "target_legality": "CUDA compute capability >= 8.0 from se::DeviceDescription, Triton enabled, r01's option unset; q_len and kv_len >= 64; one batch-head's rows and the statistics addressable with 32-bit offsets; a -inf mask only with shift >= 0 (no row without a kept key); programs >= SMs for each kernel; shared memory of each kernel's tiles <= shared_memory_per_block_optin; and the work rule: padded head size <= 64, or 128 with at most 2/3 of the score tiles computed by the kernels (a -inf mask that removes at least a third of them: causal attention); measured on the training shapes (diagnosis section 1.2): <= 64 1.14-3.89x, 128 with every tile computed 0.66-0.81x, 128 causal (0.53 of the tiles) 1.31-1.38x; time linear in the fraction computed puts break-even near 0.77-0.78 and 1.1x near 0.69-0.70. Tilings by padded head size: <= 64 T1 (statistics 128 queries x 64 keys, 4 warps, 3 stages; dQ 128 queries in 32-key steps and dK/dV 128 keys in 32-query steps, 4 warps, 5 stages); 128 T4 (statistics 128 x 64, 8 warps, 2 stages; dQ 128 x 32, 8 warps, 3 stages; dK/dV 64 keys x 32 queries, 4 warps, 4 stages). Otherwise the module is unchanged (previous path).",
+  "lowering_mapping": "proposals/c2_design.md section 4: the predicate IsTritonFusedAttentionFusionKind at the five sites that handle r01's kind (fusion analysis -> kTriton, emitter branch and accepted kinds, horizontal fusion excluded, no indexing cost model, float normalization skipped); one output tile per root of the multi-output fusions; all other consumers treat an unknown kCustom kind as opaque (rounds/r01/proposals/c1_consumer_audit.md)."
+ },
+ "principles": {
+  "P1": {
+   "score": 3,
+   "rationale": "No user-facing interface: the frontend's plain backward is recognized; the constructs are three kind strings with the existing block-level config (output tiles, warps, stages) and r01's option. Side-by-side: XLA's 7-12 kernels vs three fusions (diagnosis section 1; the X3d modules).",
+   "evidence": [
+    "proposals/c2_design.md",
+    "diagnosis.md"
+   ]
+  },
+  "P2": {
+   "score": 3,
+   "rationale": "Every consequential choice is in the optimized HLO: the three fusions' computations, kinds and block-level configs; the generated Triton IR is dumpable (the X3 experiments' .ttir files are the templates' output); per-kernel ncu times attribute the time to each kernel (X3/X3b splits in the ledger and diagnosis section 1.1).",
+   "evidence": [
+    "diagnosis.md",
+    "inspect/experiments/inputs/x3_fused_bwd/gen_x3d.py"
+   ]
+  },
+  "P3": {
+   "score": 3,
+   "rationale": "No new opcode; three fusion kinds whose bodies are the unchanged HLO, one meaning per kind, kept out of IsGenericTritonFusion like r01's kind; the forward keeps r01's kind. Alternatives with why each fails in the design note section 1.",
+   "evidence": [
+    "proposals/c2_design.md"
+   ]
+  },
+  "P4": {
+   "score": 3,
+   "rationale": "Illegal forms are rejected before the fusions are formed: the matcher returns an explicit reason for every unsupported form (types, layouts, dot dimensions or algorithm, masks that are not row/column predicates, users outside the pattern, sources that do not match across the dots, a P with an extra user); the rule and tiling gate reject devices, head sizes and short queries; the emitter re-derives each spec from the fused computation and fails explicitly. Positive and negative tests planned (G3 plan).",
+   "evidence": [
+    "proposals/c2_design.md"
+   ]
+  },
+  "P5": {
+   "score": 3,
+   "rationale": "The data dependencies stay visible: the fusions' operands are q, k, v, dO and the statistics, their bodies the backward ops, and the statistics are explicit HLO values between the fusions; buffer assignment sees no [S, S] intermediate; the grouped-query reduction stays an ordinary HLO reduction; analyses that cannot model the bodies are kept away exactly as for r01's kind.",
+   "evidence": [
+    "proposals/c2_design.md"
+   ]
+  },
+  "P6": {
+   "score": 3,
+   "rationale": "Executable test plan (G2, G3, G5, G6 plans): matcher, rewriter and IR-parse unit tests with positive and negative cases; existing tests of the touched files; the S6 GPU check on every attention-backward training workload, normal and scaled, and on r01's prefill workloads; compute-sanitizer racecheck and memcheck.",
+   "evidence": [
+    "proposals/c2_design.md"
+   ]
+  },
+  "P7": {
+   "score": 3,
+   "rationale": "Every consumer of fusion kinds was audited for r01's kind (rounds/r01/proposals/c1_consumer_audit.md, 35 sites); the five that handle it change to one predicate covering the four fused-attention kinds; the multi-output launch configuration (one tile per root) is the one new consumer property and is planned as a test.",
+   "evidence": [
+    "proposals/c2_design.md"
+   ]
+  },
+  "P8": {
+   "score": 3,
+   "rationale": "Target semantics explicit: CUDA >= 8.0 gate, shared memory and SM count from DeviceDescription; non-CUDA, pre-Ampere, head sizes above 128, short queries and the rule's excluded class keep the previous path; the kernels use mma.sync and cp.async through Triton only, compiled by XLA's own Triton for sm_80 in every X3 experiment.",
+   "evidence": [
+    "proposals/c2_design.md",
+    "diagnosis.md"
+   ]
+  }
+ },
+ "hard_gates": {
+  "G0": {
+   "status": "PASS",
+   "evidence": "manifest.json",
+   "note": "manifest.json; tools/harness/workloads_v2.py (v2b_bwd_*: float64 attn_bwd64 oracle, tolerance 2 x FlashAttention's same-dtype reference error + 1e-5, per output); pairing records rounds/r02/pairing/records/v2b_bwd_*"
+  },
+  "G1": {
+   "status": "PASS",
+   "evidence": "proposals/c2_design.md",
+   "note": "design note section 1 (options, fusion kinds, cuDNN custom call and fusion compiler, r01's kind, custom calls each insufficient); diagnosis.md section 1 (first divergent phase P3)"
+  },
+  "G2": {
+   "status": "PLANNED",
+   "evidence": "diagnosis.md",
+   "plan": "HloVerifier in every pass test; S6 GPU check with tools/run_workload.py --steps check on every v2b_bwd_f16 and v2b_bwd_bf16 training workload (vr and candidate sides, normal and scaled kinds) and on r01's prefill training workloads; gate M2 on training, evaluation, cumulative and model workloads. Failure: any oracle failure that v2 does not show, or a changed program of a workload the rule excludes."
+  },
+  "G3": {
+   "status": "PLANNED",
+   "evidence": "proposals/c2_design.md",
+   "plan": "Unit tests: matcher rejections (P with an outside user, tensor mask, mismatched sources between the dots, non-CUDA and pre-Ampere devices, q_len < 64, head size above 128, padded head size 128 without a mask (the rule's excluded class) and with a causal mask (included), a -inf mask with a negative shift, a softmax over part of a row; for r01's forward matcher the same two shape checks (latent findings, design note section 9)), the emitters' re-derivation of each spec from the fused computations, bf16 bodies unchanged by float normalization, three fusions with one output tile per root; existing tests hlo_fusion_analysis_test, gpu_float_support_test, horizontal_fusion_test, gpu_cost_model_stats_collection_test, fused_attention_test, fused_attention_rewriter_test. Failure: any test failure."
+  },
+  "G4": {
+   "status": "PASS",
+   "evidence": "proposals/c2_design.md",
+   "note": "Gate in the tiling choice (CUDA >= 8.0 from DeviceDescription, previous path otherwise) and in gpu_compiler.cc (IsTritonEnabled, option); the templates lower through XLA v2's Triton pipeline to sm_80 code and run on the A100 (X3, X3b, X3d: all checks pass, inspect/experiments/x3_fused_bwd/ and successors)"
+  },
+  "G5": {
+   "status": "PLANNED",
+   "evidence": "proposals/c2_design.md",
+   "plan": "S6 build and tests with tools/build_and_test.py --phase dev (logs under candidates/c2/s6_dev); gate M1 rebuild from the frozen commit; gate runs on the required workloads with decision reuse; raw logs kept. Failure: missing logs, a failed build or test, or a result that cannot be traced to a pinned SHA."
+  },
+  "G6": {
+   "status": "PLANNED",
+   "evidence": "diagnosis.md",
+   "plan": "Before the freeze: PTX of the three kernels for 3 training workloads (padded head size 128 causal v2b_bwd_f16/2x32x32x2048x96x1x0, grouped-query causal v2b_bwd_f16/2x32x8x2048x64x1x0, softcap v2b_bwd_bf16/2x32x8x2048x64x0x50): barriers between Triton's shared-memory stores of the transposed operands and their ldmatrix reads, work per thread (expected: each output element of dQ, dK_h, dV_h written by one program, one store per element); compute-sanitizer --tool racecheck and --tool memcheck on 2 training workloads (v2b_bwd_f16/2x32x8x2048x64x1x0 and v2b_bwd_bf16/2x32x32x2048x64x0x0) with the candidate's program on the GPU node; the oracle on normal and scaled kinds of every changed workload. Failure: a race or memory error, a missing barrier, or an oracle failure."
+  },
+  "G7": {
+   "status": "PASS",
+   "evidence": "proposals/c2_design.md",
+   "note": "The rule names no shape: padded head-size class, the fraction of score tiles a -inf mask leaves to compute, q_len, kv_len and program counts, compute capability; tilings and the rule's boundary set on training workloads only; c1's opened evaluation set is not read before this candidate is frozen (ledger note 2026-11-28T18:21Z); this candidate gets its own evaluation set; v2 has no hidden held-out set in this repository"
+  },
+  "G8": {
+   "status": "PASS",
+   "evidence": "proposals/c2_design.md",
+   "note": "No change to the oracle, the harness, the inputs or any existing test: compiler sources, BUILD files and new tests only"
+  }
+ }
+}

@@ -1,0 +1,337 @@
+{
+ "written_utc": "2026-11-25T22:45:25Z",
+ "candidate": "r01/c1 (snapshot r01-c1-gate); vr = v1's compiler, the control",
+ "why": "proposals/c1/consumers_audit.md lists TritonFusionNumericsVerifier and GpuCostModelStatsCollection as not read at design time; the test plan did not exercise them. Read at the pinned commit and run after the freeze; informative, not gate criteria",
+ "numerics_verifier_on_the_a100 (job 3614899, xla_gpu_verify_triton_fusion_numerics=true)": {
+  "vr": {
+   "fam20/1x8x139x139x128/normal": {
+    "CompareBuffers_results": [
+     "OK",
+     "OK"
+    ],
+    "compile_log": "artifacts/compile/c5ebadcf771b658d32b579d9ad17cb4b/compile.log",
+    "compile_rc": 0,
+    "fusions_processed_by_the_verifier": [
+     "fusion.11",
+     "fusion.14"
+    ],
+    "generic_triton_fusions_in_the_optimized_hlo": [
+     {
+      "name": "fusion.11",
+      "outputs": 1
+     },
+     {
+      "name": "fusion.14",
+      "outputs": 1
+     }
+    ],
+    "oracle_passed": true,
+    "verification_failures": 0
+   },
+   "fam20/2x8x571x571x128/normal": {
+    "CompareBuffers_results": [
+     "OK",
+     "OK"
+    ],
+    "compile_log": "artifacts/compile/b76cc760af6951122a9282b35bb96c58/compile.log",
+    "compile_rc": 0,
+    "fusions_processed_by_the_verifier": [
+     "fusion.12",
+     "fusion.14"
+    ],
+    "generic_triton_fusions_in_the_optimized_hlo": [
+     {
+      "name": "fusion.12",
+      "outputs": 1
+     },
+     {
+      "name": "fusion.14",
+      "outputs": 1
+     }
+    ],
+    "oracle_passed": true,
+    "verification_failures": 0
+   }
+  },
+  "cand": {
+   "fam20/1x8x139x139x128/normal": {
+    "CompareBuffers_results": [
+     "OK"
+    ],
+    "compile_log": "artifacts/compile/b526ae97c05f0698d399ddb66d65fa38/compile.log",
+    "compile_rc": 0,
+    "fusions_processed_by_the_verifier": [
+     "fusion.11"
+    ],
+    "generic_triton_fusions_in_the_optimized_hlo": [
+     {
+      "name": "fusion.11",
+      "outputs": 2
+     }
+    ],
+    "oracle_passed": true,
+    "verification_failures": 0
+   },
+   "fam20/2x8x571x571x128/normal": {
+    "CompareBuffers_results": [
+     "OK"
+    ],
+    "compile_log": "artifacts/compile/44a5188c7a3b66789b0c66471e4b0b0b/compile.log",
+    "compile_rc": 0,
+    "fusions_processed_by_the_verifier": [
+     "fusion.14"
+    ],
+    "generic_triton_fusions_in_the_optimized_hlo": [
+     {
+      "name": "fusion.14",
+      "outputs": 2
+     }
+    ],
+    "oracle_passed": true,
+    "verification_failures": 0
+   }
+  }
+ },
+ "cost_model_statistics_on_the_a100 (job 3614899, xla_gpu_collect_cost_model_stats=true)": {
+  "vr": {
+   "fam20/1x8x139x139x128/normal": {
+    "compile_log": "artifacts/compile/02c13629956ecb8f00bac68c960e8357/compile.log",
+    "compile_rc": 1,
+    "error": "Failed to get configs for: 5 out of 5 instructions. See logs for all failures. Example failure: \\nNo candidates could be compiled.",
+    "oracle_passed": false
+   },
+   "fam20/2x8x571x571x128/normal": {
+    "compile_log": "artifacts/compile/bacab3a6f605615efb60d1f01cb95661/compile.log",
+    "compile_rc": 1,
+    "error": "Failed to get configs for: 5 out of 5 instructions. See logs for all failures. Example failure: \\nNo candidates could be compiled.",
+    "oracle_passed": false
+   }
+  },
+  "cand": {
+   "fam20/1x8x139x139x128/normal": {
+    "compile_log": "artifacts/compile/e5d3529648afc71c2475184c0b091db2/compile.log",
+    "compile_rc": 1,
+    "error": "Failed to get configs for: 5 out of 5 instructions. See logs for all failures. Example failure: \\nNo candidates could be compiled.",
+    "oracle_passed": false
+   },
+   "fam20/2x8x571x571x128/normal": {
+    "compile_log": "artifacts/compile/70a68ef2571ccb81875562948ceb316e/compile.log",
+    "compile_rc": 1,
+    "error": "Failed to get configs for: 5 out of 5 instructions. See logs for all failures. Example failure: \\nNo candidates could be compiled.",
+    "oracle_passed": false
+   }
+  }
+ },
+ "cost_model_statistics_without_a_device (job 3614921, hlo-opt)": {
+  "c1stats_hlobackend_fam20_1x8x139x139x128": {
+   "exit_code": 1,
+   "final_error": "NOT_FOUND: Cannot find key: sm_80",
+   "softmax_fusions_seen_by_the_statistics_pass": [
+    {
+     "fusion": "fusion.11",
+     "operands": "%gemm_fusion_dot.7, %gemm_fusion_dot.5",
+     "indexing_estimate_added": true,
+     "end_to_end_cycles": 1178.8
+    }
+   ],
+   "innermost_frames_of_the_failure": [
+    "xla/service/gpu/model/collective_interpolator.cc:412",
+    "xla/service/gpu/model/collective_interpolator.cc:675",
+    "xla/service/gpu/model/sol_latency_estimator.cc:457",
+    "xla/backends/gpu/transforms/sol_gpu_cost_model_stats_collection.cc:121"
+   ],
+   "output_bytes": 0
+  },
+  "c1stats_hlobackend_fam20_2x8x571x571x128": {
+   "exit_code": 1,
+   "final_error": "NOT_FOUND: Cannot find key: sm_80",
+   "softmax_fusions_seen_by_the_statistics_pass": [
+    {
+     "fusion": "fusion.14",
+     "operands": "%gemm_fusion_dot.5, %gemm_fusion_dot.7",
+     "indexing_estimate_added": true,
+     "end_to_end_cycles": 39300.9
+    }
+   ],
+   "innermost_frames_of_the_failure": [
+    "xla/service/gpu/model/collective_interpolator.cc:412",
+    "xla/service/gpu/model/collective_interpolator.cc:675",
+    "xla/service/gpu/model/sol_latency_estimator.cc:457",
+    "xla/backends/gpu/transforms/sol_gpu_cost_model_stats_collection.cc:121"
+   ],
+   "output_bytes": 0
+  },
+  "c1stats_ptx_fam20_1x8x139x139x128": {
+   "exit_code": 1,
+   "final_error": "NOT_FOUND: Cannot find key: sm_80",
+   "softmax_fusions_seen_by_the_statistics_pass": [
+    {
+     "fusion": "fusion.11",
+     "operands": "%gemm_fusion_dot.7, %gemm_fusion_dot.5",
+     "indexing_estimate_added": true,
+     "end_to_end_cycles": 1178.8
+    }
+   ],
+   "innermost_frames_of_the_failure": [
+    "xla/service/gpu/model/collective_interpolator.cc:412",
+    "xla/service/gpu/model/collective_interpolator.cc:675",
+    "xla/service/gpu/model/sol_latency_estimator.cc:457",
+    "xla/backends/gpu/transforms/sol_gpu_cost_model_stats_collection.cc:121"
+   ],
+   "output_bytes": 0
+  },
+  "c1stats_ptx_fam20_2x8x571x571x128": {
+   "exit_code": 1,
+   "final_error": "NOT_FOUND: Cannot find key: sm_80",
+   "softmax_fusions_seen_by_the_statistics_pass": [
+    {
+     "fusion": "fusion.14",
+     "operands": "%gemm_fusion_dot.5, %gemm_fusion_dot.7",
+     "indexing_estimate_added": true,
+     "end_to_end_cycles": 39300.9
+    }
+   ],
+   "innermost_frames_of_the_failure": [
+    "xla/service/gpu/model/collective_interpolator.cc:412",
+    "xla/service/gpu/model/collective_interpolator.cc:675",
+    "xla/service/gpu/model/sol_latency_estimator.cc:457",
+    "xla/backends/gpu/transforms/sol_gpu_cost_model_stats_collection.cc:121"
+   ],
+   "output_bytes": 0
+  },
+  "v1stats_hlobackend_fam20_1x8x139x139x128": {
+   "exit_code": 1,
+   "final_error": "NOT_FOUND: Cannot find key: sm_80",
+   "softmax_fusions_seen_by_the_statistics_pass": [
+    {
+     "fusion": "fusion.11",
+     "operands": "%gemm_fusion_dot.7, %gemm_fusion_dot.5",
+     "indexing_estimate_added": true,
+     "end_to_end_cycles": 1004.6
+    },
+    {
+     "fusion": "fusion.14",
+     "operands": "%gemm_fusion_dot.5",
+     "indexing_estimate_added": true,
+     "end_to_end_cycles": 590.8
+    }
+   ],
+   "innermost_frames_of_the_failure": [
+    "xla/service/gpu/model/collective_interpolator.cc:412",
+    "xla/service/gpu/model/collective_interpolator.cc:675",
+    "xla/service/gpu/model/sol_latency_estimator.cc:457",
+    "xla/backends/gpu/transforms/sol_gpu_cost_model_stats_collection.cc:121"
+   ],
+   "output_bytes": 0
+  },
+  "v1stats_hlobackend_fam20_2x8x571x571x128": {
+   "exit_code": 1,
+   "final_error": "NOT_FOUND: Cannot find key: sm_80",
+   "softmax_fusions_seen_by_the_statistics_pass": [
+    {
+     "fusion": "fusion.12",
+     "operands": "%gemm_fusion_dot.7, %gemm_fusion_dot.5",
+     "indexing_estimate_added": true,
+     "end_to_end_cycles": 29844.4
+    },
+    {
+     "fusion": "fusion.14",
+     "operands": "%gemm_fusion_dot.5",
+     "indexing_estimate_added": true,
+     "end_to_end_cycles": 19701.6
+    }
+   ],
+   "innermost_frames_of_the_failure": [
+    "xla/service/gpu/model/collective_interpolator.cc:412",
+    "xla/service/gpu/model/collective_interpolator.cc:675",
+    "xla/service/gpu/model/sol_latency_estimator.cc:457",
+    "xla/backends/gpu/transforms/sol_gpu_cost_model_stats_collection.cc:121"
+   ],
+   "output_bytes": 0
+  },
+  "v1stats_ptx_fam20_1x8x139x139x128": {
+   "exit_code": 1,
+   "final_error": "NOT_FOUND: Cannot find key: sm_80",
+   "softmax_fusions_seen_by_the_statistics_pass": [
+    {
+     "fusion": "fusion.11",
+     "operands": "%gemm_fusion_dot.7, %gemm_fusion_dot.5",
+     "indexing_estimate_added": true,
+     "end_to_end_cycles": 1004.6
+    },
+    {
+     "fusion": "fusion.14",
+     "operands": "%gemm_fusion_dot.5",
+     "indexing_estimate_added": true,
+     "end_to_end_cycles": 590.8
+    }
+   ],
+   "innermost_frames_of_the_failure": [
+    "xla/service/gpu/model/collective_interpolator.cc:412",
+    "xla/service/gpu/model/collective_interpolator.cc:675",
+    "xla/service/gpu/model/sol_latency_estimator.cc:457",
+    "xla/backends/gpu/transforms/sol_gpu_cost_model_stats_collection.cc:121"
+   ],
+   "output_bytes": 0
+  },
+  "v1stats_ptx_fam20_2x8x571x571x128": {
+   "exit_code": 1,
+   "final_error": "NOT_FOUND: Cannot find key: sm_80",
+   "softmax_fusions_seen_by_the_statistics_pass": [
+    {
+     "fusion": "fusion.12",
+     "operands": "%gemm_fusion_dot.7, %gemm_fusion_dot.5",
+     "indexing_estimate_added": true,
+     "end_to_end_cycles": 29844.4
+    },
+    {
+     "fusion": "fusion.14",
+     "operands": "%gemm_fusion_dot.5",
+     "indexing_estimate_added": true,
+     "end_to_end_cycles": 19701.6
+    }
+   ],
+   "innermost_frames_of_the_failure": [
+    "xla/service/gpu/model/collective_interpolator.cc:412",
+    "xla/service/gpu/model/collective_interpolator.cc:675",
+    "xla/service/gpu/model/sol_latency_estimator.cc:457",
+    "xla/backends/gpu/transforms/sol_gpu_cost_model_stats_collection.cc:121"
+   ],
+   "output_bytes": 0
+  }
+ },
+ "multi_output_options (job 3614923)": {
+  "vr": {
+   "fam20/1x8x139x139x128/normal": {
+    "compile_rc": 0,
+    "oracle_passed": true,
+    "program_sha256": "7c62e97a66b6b450f8e708ee39307da7358d1058cdcd02815b039e0c07b78a3d"
+   },
+   "fam20/2x8x571x571x128/normal": {
+    "compile_rc": 0,
+    "oracle_passed": true,
+    "program_sha256": "0258080bb022c428c16490105cee44312d5199e1e0f69e1b2f36657e35bded72"
+   }
+  },
+  "cand": {
+   "fam20/1x8x139x139x128/normal": {
+    "compile_rc": 0,
+    "oracle_passed": true,
+    "program_sha256": "a44c3ad048290d7ccc74a34c181d44acfccf0d80ffacd0f4da5ef929c21bc591"
+   },
+   "fam20/2x8x571x571x128/normal": {
+    "compile_rc": 0,
+    "oracle_passed": true,
+    "program_sha256": "066ea8dc440c9c1777876614b64bc844be8f549100022e14d8aa336b9fa0de7c"
+   }
+  }
+ },
+ "checks": {
+  "cost-model statistics option: the compile fails with v1's compiler and with the candidate's alike": true,
+  "numerics verifier on the candidate: at both shapes it processed exactly one fusion, the two-output __triton fusion, and its comparison is OK": true,
+  "numerics verifier on v1: at both shapes it processed the two softmax fusions and both comparisons are OK": true,
+  "statistics pass without a device, candidate: it visits the two-output fusion once and adds an indexing-model estimate for it, at both shapes and both stages": true,
+  "statistics pass without a device, v1: it visits the two softmax fusions and adds an estimate for each": true,
+  "without a device every run then ends with the same error with both compilers, in the collectives statistics pass that the same option adds: NOT_FOUND: Cannot find key: sm_80": true
+ }
+}

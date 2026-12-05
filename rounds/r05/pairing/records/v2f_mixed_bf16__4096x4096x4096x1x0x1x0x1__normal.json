@@ -1,0 +1,608 @@
+{
+ "wid": "v2f_mixed_bf16/4096x4096x4096x1x0x1x0x1/normal",
+ "family": "v2f_mixed_bf16",
+ "shape": [
+  4096,
+  4096,
+  4096,
+  1,
+  0,
+  1,
+  0,
+  1
+ ],
+ "kind": "normal",
+ "utc_start": "2026-12-02T10:43:47Z",
+ "xla_snapshot": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/snapshots/v4",
+ "gpu_timing_backend": "ncu",
+ "ncu_clock_control": "base",
+ "bytes_min": 83886080,
+ "xla": {
+  "compiler_sha256": "9b6e57c909f15c8810c37add2621cd5d14dad4d3c19f7bbe1346b8a865552c7c",
+  "program_sha256": "437f57e67e6b3cf163cca98f2c96e45a3b183804bb7e87daed8d7d07671a913f",
+  "compile_key": "4894c77d28f02e8f6625c21f07e2fbcbcef7de20015fa0f9ca539d4f1432c50e",
+  "G3_compile": true,
+  "compile_error": null,
+  "compile_wall_s": 7.2,
+  "G4_oracle": true,
+  "check": {
+   "passed": true,
+   "per_output": [
+    {
+     "max_abs_err": 0.015620384307112545,
+     "bound": 0.03125076861422509,
+     "ratio": 0.499840003935208,
+     "finite": true,
+     "passed": true
+    }
+   ],
+   "max_ratio_to_bound": 0.499840003935208
+  },
+  "chose": {
+   "library_calls": [
+    "__cublas$lt$matmul"
+   ],
+   "fusion_kinds": [
+    "kLoop"
+   ],
+   "n_fusions": 1,
+   "backend_configs": []
+  }
+ },
+ "not_built": [],
+ "sides": {
+  "V_torch": {
+   "kind": "vendor",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "per_output": [
+     {
+      "max_abs_err": 0.015620384307112545,
+      "bound": 0.03125076861422509,
+      "ratio": 0.499840003935208,
+      "finite": true,
+      "passed": true
+     }
+    ],
+    "max_ratio_to_bound": 0.499840003935208
+   }
+  },
+  "E_K0048": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "unit-test kernel type, harness-instantiated (inputs/expert_wrappers/v2/cutlass_b5_v2f_mixed_bf16.cu)",
+   "corpus": "CUTLASS test/unit/gemm/device/gemm_universal_bf16t_s8n_bf16t_mixed_input_tensor_op_f32_sm80.cu:95-125 (inputs/expert_wrappers/v2/cutlass_b5_units.json: K0048)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/expert_builds/cutlass_v2/libcutlass_b5_v2f_mixed_bf16.so",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "per_output": [
+     {
+      "max_abs_err": 0.015620384307112545,
+      "bound": 0.03125076861422509,
+      "ratio": 0.499840003935208,
+      "finite": true,
+      "passed": true
+     }
+    ],
+    "max_ratio_to_bound": 0.499840003935208
+   }
+  },
+  "E_K0049": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "unit-test kernel type, harness-instantiated (inputs/expert_wrappers/v2/cutlass_b5_v2f_mixed_bf16.cu)",
+   "corpus": "CUTLASS test/unit/gemm/device/gemm_universal_s8t_bf16n_bf16t_mixed_input_tensor_op_f32_sm80.cu:274-304 (inputs/expert_wrappers/v2/cutlass_b5_units.json: K0049)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/expert_builds/cutlass_v2/libcutlass_b5_v2f_mixed_bf16.so",
+   "oracle_passed": false,
+   "check": {
+    "passed": false,
+    "error": "side failed rc=1: RuntimeError: v2gemm_K0049 returned 1 (1: the kernel refuses this problem)"
+   }
+  },
+  "E_K0052": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "unit-test kernel type, harness-instantiated (inputs/expert_wrappers/v2/cutlass_b5_v2f_mixed_bf16.cu)",
+   "corpus": "CUTLASS test/unit/gemm/device/gemm_universal_u8t_bf16n_bf16t_mixed_input_tensor_op_f32_sm80.cu:59-89 (inputs/expert_wrappers/v2/cutlass_b5_units.json: K0052)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/expert_builds/cutlass_v2/libcutlass_b5_v2f_mixed_bf16.so",
+   "oracle_passed": false,
+   "check": {
+    "passed": false,
+    "error": "side failed rc=1: RuntimeError: v2gemm_K0052 returned 1 (1: the kernel refuses this problem)"
+   }
+  },
+  "E_K0058": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "unit-test kernel type, harness-instantiated (inputs/expert_wrappers/v2/cutlass_b5_v2f_mixed_bf16.cu)",
+   "corpus": "CUTLASS test/unit/gemm/device/gemm_universal_s8t_bf16n_bf16t_mixed_input_tensor_op_f32_sm80.cu:201-231 (inputs/expert_wrappers/v2/cutlass_b5_units.json: K0058)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/expert_builds/cutlass_v2/libcutlass_b5_v2f_mixed_bf16.so",
+   "oracle_passed": false,
+   "check": {
+    "passed": false,
+    "error": "side failed rc=1: RuntimeError: v2gemm_K0058 returned 1 (1: the kernel refuses this problem)"
+   }
+  },
+  "E_K0060": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "unit-test kernel type, harness-instantiated (inputs/expert_wrappers/v2/cutlass_b5_v2f_mixed_bf16.cu)",
+   "corpus": "CUTLASS test/unit/gemm/device/gemm_universal_bf16t_u8n_bf16t_mixed_input_tensor_op_f32_sm80.cu:59-89 (inputs/expert_wrappers/v2/cutlass_b5_units.json: K0060)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/expert_builds/cutlass_v2/libcutlass_b5_v2f_mixed_bf16.so",
+   "oracle_passed": false,
+   "check": {
+    "passed": false,
+    "error": "side failed rc=1: RuntimeError: v2gemm_K0060 returned 1 (1: the kernel refuses this problem)"
+   }
+  },
+  "E_K0062": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "unit-test kernel type, harness-instantiated (inputs/expert_wrappers/v2/cutlass_b5_v2f_mixed_bf16.cu)",
+   "corpus": "CUTLASS test/unit/gemm/device/gemm_universal_s8t_bf16n_bf16t_mixed_input_tensor_op_f32_sm80.cu:237-267 (inputs/expert_wrappers/v2/cutlass_b5_units.json: K0062)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/expert_builds/cutlass_v2/libcutlass_b5_v2f_mixed_bf16.so",
+   "oracle_passed": false,
+   "check": {
+    "passed": false,
+    "error": "side failed rc=1: RuntimeError: v2gemm_K0062 returned 1 (1: the kernel refuses this problem)"
+   }
+  },
+  "E_K0063": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "unit-test kernel type, harness-instantiated (inputs/expert_wrappers/v2/cutlass_b5_v2f_mixed_bf16.cu)",
+   "corpus": "CUTLASS test/unit/gemm/device/gemm_universal_s8t_bf16n_bf16t_mixed_input_tensor_op_f32_sm80.cu:93-123 (inputs/expert_wrappers/v2/cutlass_b5_units.json: K0063)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/expert_builds/cutlass_v2/libcutlass_b5_v2f_mixed_bf16.so",
+   "oracle_passed": false,
+   "check": {
+    "passed": false,
+    "error": "side failed rc=1: RuntimeError: v2gemm_K0063 returned 1 (1: the kernel refuses this problem)"
+   }
+  },
+  "E_K0066": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "unit-test kernel type, harness-instantiated (inputs/expert_wrappers/v2/cutlass_b5_v2f_mixed_bf16.cu)",
+   "corpus": "CUTLASS test/unit/gemm/device/gemm_universal_bf16t_s8n_bf16t_mixed_input_tensor_op_f32_sm80.cu:168-198 (inputs/expert_wrappers/v2/cutlass_b5_units.json: K0066)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/expert_builds/cutlass_v2/libcutlass_b5_v2f_mixed_bf16.so",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "per_output": [
+     {
+      "max_abs_err": 0.015620384307112545,
+      "bound": 0.03125076861422509,
+      "ratio": 0.499840003935208,
+      "finite": true,
+      "passed": true
+     }
+    ],
+    "max_ratio_to_bound": 0.499840003935208
+   }
+  },
+  "E_K0067": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "unit-test kernel type, harness-instantiated (inputs/expert_wrappers/v2/cutlass_b5_v2f_mixed_bf16.cu)",
+   "corpus": "CUTLASS test/unit/gemm/device/gemm_universal_bf16t_s8n_bf16t_mixed_input_tensor_op_f32_sm80.cu:204-234 (inputs/expert_wrappers/v2/cutlass_b5_units.json: K0067)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/expert_builds/cutlass_v2/libcutlass_b5_v2f_mixed_bf16.so",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "per_output": [
+     {
+      "max_abs_err": 0.015620384307112545,
+      "bound": 0.03125076861422509,
+      "ratio": 0.499840003935208,
+      "finite": true,
+      "passed": true
+     }
+    ],
+    "max_ratio_to_bound": 0.499840003935208
+   }
+  },
+  "E_K0068": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "unit-test kernel type, harness-instantiated (inputs/expert_wrappers/v2/cutlass_b5_v2f_mixed_bf16.cu)",
+   "corpus": "CUTLASS test/unit/gemm/device/gemm_universal_s8t_bf16n_bf16t_mixed_input_tensor_op_f32_sm80.cu:129-159 (inputs/expert_wrappers/v2/cutlass_b5_units.json: K0068)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/expert_builds/cutlass_v2/libcutlass_b5_v2f_mixed_bf16.so",
+   "oracle_passed": false,
+   "check": {
+    "passed": false,
+    "error": "side failed rc=1: RuntimeError: v2gemm_K0068 returned 1 (1: the kernel refuses this problem)"
+   }
+  },
+  "E_K0070": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "unit-test kernel type, harness-instantiated (inputs/expert_wrappers/v2/cutlass_b5_v2f_mixed_bf16.cu)",
+   "corpus": "CUTLASS test/unit/gemm/device/gemm_universal_s8t_bf16n_bf16t_mixed_input_tensor_op_f32_sm80.cu:310-340 (inputs/expert_wrappers/v2/cutlass_b5_units.json: K0070)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/expert_builds/cutlass_v2/libcutlass_b5_v2f_mixed_bf16.so",
+   "oracle_passed": false,
+   "check": {
+    "passed": false,
+    "error": "side failed rc=1: RuntimeError: v2gemm_K0070 returned 1 (1: the kernel refuses this problem)"
+   }
+  },
+  "E_K0071": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "unit-test kernel type, harness-instantiated (inputs/expert_wrappers/v2/cutlass_b5_v2f_mixed_bf16.cu)",
+   "corpus": "CUTLASS test/unit/gemm/device/gemm_universal_s8t_bf16n_bf16t_mixed_input_tensor_op_f32_sm80.cu:165-195 (inputs/expert_wrappers/v2/cutlass_b5_units.json: K0071)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/expert_builds/cutlass_v2/libcutlass_b5_v2f_mixed_bf16.so",
+   "oracle_passed": false,
+   "check": {
+    "passed": false,
+    "error": "side failed rc=1: RuntimeError: v2gemm_K0071 returned 1 (1: the kernel refuses this problem)"
+   }
+  },
+  "E_K0075": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "unit-test kernel type, harness-instantiated (inputs/expert_wrappers/v2/cutlass_b5_v2f_mixed_bf16.cu)",
+   "corpus": "CUTLASS test/unit/gemm/device/gemm_universal_s8t_bf16n_bf16t_mixed_input_tensor_op_f32_sm80.cu:346-376 (inputs/expert_wrappers/v2/cutlass_b5_units.json: K0075)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/expert_builds/cutlass_v2/libcutlass_b5_v2f_mixed_bf16.so",
+   "oracle_passed": false,
+   "check": {
+    "passed": false,
+    "error": "side failed rc=1: RuntimeError: v2gemm_K0075 returned 1 (1: the kernel refuses this problem)"
+   }
+  }
+ },
+ "timing": {
+  "cold": {
+   "halves": {
+    "xla": {
+     "a": [
+      981.5999999999999,
+      981.408,
+      980.288,
+      981.504,
+      981.6320000000001,
+      981.4720000000001,
+      981.216,
+      981.024,
+      982.4000000000001,
+      980.9920000000001
+     ],
+     "b": [
+      981.792,
+      980.48,
+      981.088,
+      980.448,
+      981.568,
+      981.088,
+      981.568,
+      981.408,
+      980.768,
+      980.704
+     ]
+    },
+    "E_K0048": {
+     "a": [
+      1525.3120000000001,
+      1586.304,
+      1583.584,
+      1585.0240000000001,
+      1583.936,
+      1586.912,
+      1585.184,
+      1584.864,
+      1585.3120000000001,
+      1584.384
+     ],
+     "b": [
+      1525.76,
+      1585.952,
+      1583.872,
+      1585.184,
+      1587.52,
+      1583.2,
+      1585.888,
+      1587.4560000000001,
+      1587.4560000000001,
+      1589.568
+     ]
+    },
+    "E_K0066": {
+     "a": [
+      1683.4560000000001,
+      1750.176,
+      1749.6960000000001,
+      1748.448,
+      1749.6000000000001,
+      1750.336,
+      1749.056,
+      1747.136,
+      1746.624,
+      1748.352
+     ],
+     "b": [
+      1683.0720000000001,
+      1748.032,
+      1748.096,
+      1746.688,
+      1749.0240000000001,
+      1747.872,
+      1749.056,
+      1749.76,
+      1748.352,
+      1749.472
+     ]
+    },
+    "E_K0067": {
+     "a": [
+      2242.496,
+      2246.464,
+      2247.584,
+      2247.0080000000003,
+      2247.136,
+      2248.352,
+      2246.5280000000002,
+      2248.288,
+      2248.064,
+      2247.264
+     ],
+     "b": [
+      2240.928,
+      2247.904,
+      2248.384,
+      2246.976,
+      2247.36,
+      2250.272,
+      2248.416,
+      2247.584,
+      2248.768,
+      2249.728
+     ]
+    },
+    "V_torch": {
+     "a": [
+      1063.488,
+      1060.768,
+      1060.352,
+      1061.408,
+      1060.32,
+      1059.904,
+      1059.6480000000001,
+      1060.736,
+      1060.128,
+      1061.024
+     ],
+     "b": [
+      1063.296,
+      1060.256,
+      1060.16,
+      1060.64,
+      1060.512,
+      1060.384,
+      1060.992,
+      1060.544,
+      1060.192,
+      1060.8
+     ]
+    }
+   },
+   "failed": [],
+   "order_a": [
+    "xla",
+    "E_K0048",
+    "E_K0066",
+    "E_K0067",
+    "V_torch"
+   ]
+  },
+  "warm": {
+   "halves": {
+    "xla": {
+     "a": [
+      981.952,
+      980.544,
+      980.32,
+      981.1840000000001,
+      980.9920000000001,
+      980.768,
+      981.1200000000001,
+      981.5360000000001,
+      981.248,
+      980.544
+     ],
+     "b": [
+      981.44,
+      980.48,
+      980.672,
+      980.8960000000001,
+      981.5360000000001,
+      980.7360000000001,
+      980.576,
+      980.6400000000001,
+      980.8000000000001,
+      980.9920000000001
+     ]
+    },
+    "E_K0048": {
+     "a": [
+      1525.5040000000001,
+      1584.256,
+      1590.464,
+      1584.32,
+      1586.656,
+      1583.296,
+      1584.224,
+      1586.336,
+      1587.2,
+      1584.096
+     ],
+     "b": [
+      1525.472,
+      1584.512,
+      1584.544,
+      1589.2160000000001,
+      1583.424,
+      1586.08,
+      1583.136,
+      1582.912,
+      1585.056,
+      1585.1200000000001
+     ]
+    },
+    "E_K0066": {
+     "a": [
+      1684.224,
+      1751.616,
+      1747.872,
+      1747.872,
+      1748.672,
+      1748.096,
+      1745.8880000000001,
+      1748.192,
+      1746.24,
+      1747.9360000000001
+     ],
+     "b": [
+      1683.968,
+      1748.544,
+      1746.72,
+      1747.968,
+      1750.144,
+      1747.776,
+      1747.4560000000001,
+      1747.6480000000001,
+      1746.752,
+      1747.8400000000001
+     ]
+    },
+    "E_K0067": {
+     "a": [
+      2241.888,
+      2248.192,
+      2247.712,
+      2246.0480000000002,
+      2247.872,
+      2248.032,
+      2248.032,
+      2246.208,
+      2248.704,
+      2248.352
+     ],
+     "b": [
+      2241.248,
+      2246.464,
+      2247.616,
+      2246.88,
+      2248.64,
+      2247.84,
+      2246.592,
+      2246.112,
+      2247.52,
+      2247.264
+     ]
+    },
+    "V_torch": {
+     "a": [
+      1066.016,
+      1061.856,
+      1061.44,
+      1061.632,
+      1061.088,
+      1060.864,
+      1060.48,
+      1061.152,
+      1061.312,
+      1060.736
+     ],
+     "b": [
+      1065.152,
+      1061.3120000000001,
+      1061.216,
+      1061.728,
+      1060.832,
+      1061.0240000000001,
+      1060.928,
+      1061.216,
+      1061.152,
+      1060.608
+     ]
+    }
+   },
+   "failed": [],
+   "order_a": [
+    "xla",
+    "E_K0048",
+    "E_K0066",
+    "E_K0067",
+    "V_torch"
+   ]
+  }
+ },
+ "kernels_per_call": {
+  "xla": 2,
+  "E_K0048": 1,
+  "E_K0066": 1,
+  "E_K0067": 1,
+  "V_torch": 2
+ },
+ "ratios_cold": {
+  "t_us": {
+   "xla": 981.312,
+   "E_K0048": 1585.184,
+   "E_K0066": 1748.4,
+   "E_K0067": 2247.584,
+   "V_torch": 1060.528
+  },
+  "t_fast_ref": "V_torch",
+  "t_fast_us": 1060.528,
+  "r_fast_cold": 0.9253051310290723,
+  "r_fast_cold_halves": [
+   0.9254118640999336,
+   0.9250939154836081
+  ],
+  "t_expert_best_ref": "E_K0048",
+  "t_expert_best_us": 1585.184,
+  "r_expert_cold": 0.6190524254597574,
+  "expert_weak": true,
+  "xla_beats_expert": true,
+  "gap": false,
+  "label": "parity"
+ },
+ "ratios_warm": {
+  "t_us": {
+   "xla": 980.8480000000001,
+   "E_K0048": 1584.416,
+   "E_K0066": 1747.8560000000002,
+   "E_K0067": 2247.568,
+   "V_torch": 1061.184
+  },
+  "t_fast_ref": "V_torch",
+  "t_fast_us": 1061.184,
+  "r_fast_cold": 0.9242958808274532,
+  "r_fast_cold_halves": [
+   0.9244500731225596,
+   0.9242204933357457
+  ],
+  "t_expert_best_ref": "E_K0048",
+  "t_expert_best_us": 1584.416,
+  "r_expert_cold": 0.6190596409023893,
+  "expert_weak": true,
+  "xla_beats_expert": true,
+  "gap": false,
+  "label": "parity"
+ },
+ "utc_end": "2026-12-02T10:50:56Z"
+}

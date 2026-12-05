@@ -1,0 +1,46 @@
+{
+ "wid": "v2a_prefill_f16/16x12x12x1024x64x0x0/normal",
+ "sides": {
+  "v1": {
+   "program_sha256": "5fbed56518f3b92780a70b0f45c5eb4f57bfad172554d38497be2e29fddd5ae3",
+   "xla_sha256": "6930558b91a46b32d315700179ac52520936da8670c59f607ef88f650e90e35e",
+   "executables": {
+    "hlo::fused_computation.gemm_fusion_dot.2_computation": "8c7c368f270e7ad97610260c77d1a8c09ebdd38d10d1e02ac1a49733e57d2771",
+    "hlo::fused_computation.gemm_fusion_dot.3_computation": "fb7ce1b1034353dab471f8019426e2ac7f178500e0868120991c7563c728c05a",
+    "hlo::region_1.2": "14f9ad8b6d9801f5e2ff275d60606eae53f1d96de33ae5e87527d655f4c3fe04",
+    "hlo::region_0.1": "e979bfe8477649255a1b28f4d86246c3a15a10e004bf2054893d491ada3b5e81",
+    "hlo::fused_computation.1": "a39b62f021a0fd2d74a0305195b54bd62b2a8cf0a3d670a6d31c41619c84fe82",
+    "hlo::ENTRY": "3aa117c359de06271f4c633c99bd13826f6e2e6658d887ef894ccae15842e709",
+    "ptx::fusion_7": "45414d81ba9486558f309564788a631381d944bd058afa9f36f187389d97a3b5",
+    "ptx::gemm_fusion_dot_2": "b3193eba33c5c3591bbc97c2b29b591ab7ad9a767b76fac7a4a49bcc7b83c253",
+    "ptx::gemm_fusion_dot_3": "3bf1440e78feec19af32496199ecf2991283965f5f9a102393aebcdf9b2058ee"
+   }
+  },
+  "exp": {
+   "program_sha256": "75b54717ade0a56e388d22437e6b8363b975ae88b71f82401406c1d612d736e0",
+   "xla_sha256": "f867af97247d944a469d74667065558f086cb64878949c35bb530581a60c00d1",
+   "executables": {
+    "hlo::region_0.1": "e979bfe8477649255a1b28f4d86246c3a15a10e004bf2054893d491ada3b5e81",
+    "hlo::region_1.2": "14f9ad8b6d9801f5e2ff275d60606eae53f1d96de33ae5e87527d655f4c3fe04",
+    "hlo::fused_attention_computation": "3071e7adfc74d95daa445fbdd1d1b2e54078ca056b08e440a40dccfb73c2156f",
+    "hlo::ENTRY": "16fd81977c49a72842ef7425b92e59533243f4ff64a72fa190128b3e49444ad0",
+    "ptx::fused_attention": "9afd9300149eda29ffade62084108a143c122f9b2bb04398a1193c576c92683f"
+   }
+  }
+ },
+ "exp_program_identical_vs_v1": false,
+ "exp_both_failed_compile_vs_v1": false,
+ "exp_executables_identical_vs_v1": false,
+ "exp_changed_vs_v1": true,
+ "exp_changed_dispatches_vs_v1": [
+  "hlo::ENTRY",
+  "hlo::fused_attention_computation",
+  "hlo::fused_computation.1",
+  "hlo::fused_computation.gemm_fusion_dot.2_computation",
+  "hlo::fused_computation.gemm_fusion_dot.3_computation",
+  "ptx::fused_attention",
+  "ptx::fusion_7",
+  "ptx::gemm_fusion_dot_2",
+  "ptx::gemm_fusion_dot_3"
+ ]
+}

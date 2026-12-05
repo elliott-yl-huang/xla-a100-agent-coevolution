@@ -1,0 +1,398 @@
+diff --git a/xla/backends/gpu/transforms/cudnn_fused_conv_rewriter.cc b/xla/backends/gpu/transforms/cudnn_fused_conv_rewriter.cc
+index e35721d..ed98da7 100644
+--- a/xla/backends/gpu/transforms/cudnn_fused_conv_rewriter.cc
++++ b/xla/backends/gpu/transforms/cudnn_fused_conv_rewriter.cc
+@@ -1506,6 +1506,53 @@ absl::StatusOr<bool> FuseConvertToS8(HloComputation* comp,
+                                   m::Op().WithPredicate(IsConvCustomCall)))
+                        .WithElementType(S8))) {
+       conv_output_ty = S8;
++    } else if (MatchAndLogIfFailed(
++                   // A requantization that rounds half to even before the
++                   // clamp and the convert: cuDNN's int8 output conversion is a
++                   // saturating round half to even, so here (unlike the
++                   // patterns above, whose HLO convert truncates) the fused
++                   // convolution computes exactly what the HLO asks for.
++                   instr, "s8->s8 conv with round-nearest-even and clamp",
++                   m::Convert(
++                       m::Clamp(
++                           m::Broadcast(m::ConstantEffectiveScalar(-128)),
++                           m::RoundNearestEven(
++                               m::GetTupleElement(
++                                   &gte,
++                                   conv_pattern.WithOperandIfPresent(
++                                       3, m::Op().WithPredicate(
++                                              IsLosslesslyConvertibleToS8)),
++                                   0)
++                                   .WithOneUse())
++                               .WithOneUse(),
++                           m::Broadcast(m::ConstantEffectiveScalar(127))))
++                       .WithElementType(S8),
++                   VLOG_IS_ON(3),
++                   m::Convert(m::Clamp(m::Op(),
++                                       m::RoundNearestEven(m::GetTupleElement(
++                                           m::Op().WithPredicate(
++                                               IsConvCustomCall))),
++                                       m::Op()))
++                       .WithElementType(S8))) {
++      conv_output_ty = S8;
++    } else if (MatchAndLogIfFailed(
++                   instr, "s8->s8 conv with round-nearest-even, without clamp",
++                   m::Convert(m::RoundNearestEven(
++                                  m::GetTupleElement(
++                                      &gte,
++                                      conv_pattern.WithOperandIfPresent(
++                                          3, m::Op().WithPredicate(
++                                                 IsLosslesslyConvertibleToS8)),
++                                      0)
++                                      .WithElementType(F32)
++                                      .WithOneUse())
++                                  .WithOneUse())
++                       .WithElementType(S8),
++                   VLOG_IS_ON(3),
++                   m::Convert(m::RoundNearestEven(m::GetTupleElement(
++                                  m::Op().WithPredicate(IsConvCustomCall))))
++                       .WithElementType(S8))) {
++      conv_output_ty = S8;
+     } else if (MatchAndLogIfFailed(
+                    instr, "s8->f32 conv",
+                    m::GetTupleElement(&gte,
+diff --git a/xla/backends/gpu/transforms/cudnn_fused_conv_rewriter_test.cc b/xla/backends/gpu/transforms/cudnn_fused_conv_rewriter_test.cc
+index 73c1187..becd7e6 100644
+--- a/xla/backends/gpu/transforms/cudnn_fused_conv_rewriter_test.cc
++++ b/xla/backends/gpu/transforms/cudnn_fused_conv_rewriter_test.cc
+@@ -2611,6 +2611,134 @@ TEST_F(CudnnFusedConvRewriterHloTest, DontFuseToS8IfMultipleUsers) {
+   EXPECT_EQ(conv1, conv2);
+ }
+ 
++// A requantization that rounds half to even before the clamp and the convert
++// (sat8(rne(x))) is what cuDNN's int8 output conversion computes: it is fused
++// into an s8 output, with or without the clamp.
++TEST_F(CudnnFusedConvRewriterHloTest, FuseToS8WithRoundNearestEvenAndClamp) {
++  MAYBE_SKIP_TEST("I8");
++  const std::string module_str = R"(
++    HloModule Test
++
++    ENTRY Test {
++      inputs = f32[1,17,9,9] convert(s8[1,17,9,9] parameter(0))
++      filters = f32[3,3,17,32] convert(s8[3,3,17,32] parameter(1))
++      conv = f32[1,32,9,9] convolution(inputs, filters),
++               window={size=3x3 pad=1_1x1_1},
++               dim_labels=bf01_01io->bf01
++      rounded = f32[1,32,9,9] round-nearest-even(conv)
++      ROOT conv_s8 = s8[1,32,9,9] convert(clamp(
++                  f32[1,32,9,9] broadcast(f32[] constant(-128)),
++                  rounded,
++                  f32[1,32,9,9] broadcast(f32[] constant(127))))
++    })";
++  ASSERT_OK_AND_ASSIGN(auto m, ParseAndReturnVerifiedModule(module_str));
++
++  ConvRewriter rewriter = GetConvRewriter();
++  ASSERT_OK(RunHloPass(&rewriter, m.get()).status());
++  CudnnFusedConvRewriter fuser = GetCudnnFusedConvRewriter();
++  ASSERT_OK(RunHloPass(&fuser, m.get()).status());
++
++  SCOPED_TRACE(m->ToString());
++  EXPECT_THAT(m->entry_computation()->root_instruction(),
++              GmockMatch(m::GetTupleElement(m::CustomCall(), 0)
++                             .WithShape(S8, {1, 32, 9, 9})));
++}
++
++TEST_F(CudnnFusedConvRewriterHloTest, FuseToS8WithRoundNearestEvenNoClamp) {
++  MAYBE_SKIP_TEST("I8");
++  const std::string module_str = R"(
++    HloModule Test
++
++    ENTRY Test {
++      inputs = f32[1,17,9,9] convert(s8[1,17,9,9] parameter(0))
++      filters = f32[3,3,17,32] convert(s8[3,3,17,32] parameter(1))
++      conv = f32[1,32,9,9] convolution(inputs, filters),
++               window={size=3x3 pad=1_1x1_1},
++               dim_labels=bf01_01io->bf01
++      rounded = f32[1,32,9,9] round-nearest-even(conv)
++      ROOT conv_s8 = s8[1,32,9,9] convert(rounded)
++    })";
++  ASSERT_OK_AND_ASSIGN(auto m, ParseAndReturnVerifiedModule(module_str));
++
++  ConvRewriter rewriter = GetConvRewriter();
++  ASSERT_OK(RunHloPass(&rewriter, m.get()).status());
++  CudnnFusedConvRewriter fuser = GetCudnnFusedConvRewriter();
++  ASSERT_OK(RunHloPass(&fuser, m.get()).status());
++
++  SCOPED_TRACE(m->ToString());
++  EXPECT_THAT(m->entry_computation()->root_instruction(),
++              GmockMatch(m::GetTupleElement(m::CustomCall(), 0)
++                             .WithShape(S8, {1, 32, 9, 9})));
++}
++
++// Rounding half away from zero is not cuDNN's conversion: not fused.
++TEST_F(CudnnFusedConvRewriterHloTest, DontFuseToS8WithRoundNearestAfz) {
++  MAYBE_SKIP_TEST("I8");
++  const std::string module_str = R"(
++    HloModule Test
++
++    ENTRY Test {
++      inputs = f32[1,17,9,9] convert(s8[1,17,9,9] parameter(0))
++      filters = f32[3,3,17,32] convert(s8[3,3,17,32] parameter(1))
++      conv = f32[1,32,9,9] convolution(inputs, filters),
++               window={size=3x3 pad=1_1x1_1},
++               dim_labels=bf01_01io->bf01
++      rounded = f32[1,32,9,9] round-nearest-afz(conv)
++      ROOT conv_s8 = s8[1,32,9,9] convert(clamp(
++                  f32[1,32,9,9] broadcast(f32[] constant(-128)),
++                  rounded,
++                  f32[1,32,9,9] broadcast(f32[] constant(127))))
++    })";
++  ASSERT_OK_AND_ASSIGN(auto m, ParseAndReturnVerifiedModule(module_str));
++
++  ConvRewriter rewriter = GetConvRewriter();
++  ASSERT_OK(RunHloPass(&rewriter, m.get()).status());
++  CudnnFusedConvRewriter fuser = GetCudnnFusedConvRewriter();
++  ASSERT_OK(RunHloPass(&fuser, m.get()).status());
++
++  SCOPED_TRACE(m->ToString());
++  EXPECT_THAT(
++      m->entry_computation()->root_instruction(),
++      GmockMatch(m::Convert(m::Clamp(
++          m::Op(),
++          m::RoundNearestAfz(m::GetTupleElement(m::CustomCall(), 0)
++                                 .WithShape(F32, {1, 32, 9, 9})),
++          m::Op()))));
++}
++
++TEST_F(CudnnFusedConvRewriterHloTest, DontFuseToS8IfRoundHasMultipleUsers) {
++  MAYBE_SKIP_TEST("I8");
++  const std::string module_str = R"(
++    HloModule Test
++
++    ENTRY Test {
++      inputs = f32[1,17,9,9] convert(s8[1,17,9,9] parameter(0))
++      filters = f32[3,3,17,32] convert(s8[3,3,17,32] parameter(1))
++      conv = f32[1,32,9,9] convolution(inputs, filters),
++               window={size=3x3 pad=1_1x1_1},
++               dim_labels=bf01_01io->bf01
++      rounded = f32[1,32,9,9] round-nearest-even(conv)
++      conv_s8 = s8[1,32,9,9] convert(clamp(
++                  f32[1,32,9,9] broadcast(f32[] constant(-128)),
++                  rounded,
++                  f32[1,32,9,9] broadcast(f32[] constant(127))))
++      ROOT root = tuple(rounded, conv_s8)
++    })";
++  ASSERT_OK_AND_ASSIGN(auto m, ParseAndReturnVerifiedModule(module_str));
++
++  ConvRewriter rewriter = GetConvRewriter();
++  ASSERT_OK(RunHloPass(&rewriter, m.get()).status());
++  CudnnFusedConvRewriter fuser = GetCudnnFusedConvRewriter();
++  ASSERT_OK(RunHloPass(&fuser, m.get()).status());
++
++  SCOPED_TRACE(m->ToString());
++  EXPECT_THAT(m->entry_computation()->root_instruction(),
++              GmockMatch(m::Tuple(
++                  m::RoundNearestEven(m::GetTupleElement(m::CustomCall(), 0)),
++                  m::Convert(m::Clamp(m::Op(), m::RoundNearestEven(),
++                                      m::Op())))));
++}
++
+ TEST_F(CudnnFusedConvRewriterHloTest, RemoveConvertByFusingS32ToF32) {
+   MAYBE_SKIP_TEST("I8");
+   const absl::string_view module_str = R"(
+@@ -3303,6 +3431,55 @@ TEST_F(CudnnFusedConvRewriterTest, TestFusedConvInt8ToInt8) {
+       /*allow_integer_rounding=*/true);
+ }
+ 
++TEST_F(CudnnFusedConvRewriterTest, TestFusedConvInt8ToInt8RoundNearestEven) {
++  MAYBE_SKIP_TEST("I8");
++  // clamp(round_nearest_even(max(0, alpha * conv(x, w) + bias))); for int8_t.
++  // The HLO rounds half to even before the clamp and the convert, which is what
++  // cuDNN's int8 output conversion does, so the fused convolution matches the
++  // reference exactly: no allow_integer_rounding. With alpha = 2^-4 and integer
++  // accumulators, one value in sixteen is a tie.
++  TestClamp(
++      // pre_hlo
++      R"(
++    HloModule Test
++
++    ENTRY Test {
++      zero = f32[] constant(0)
++      zeros = f32[1,3,3,64] broadcast(zero), dimensions={}
++
++      input = s8[1,3,3,64] parameter(0)
++      filter = s8[3,3,64,64] parameter(1)
++      bias = f32[64] parameter(2)
++
++      inputs32 = s32[1,3,3,64] convert(input)
++      filters32 = s32[3,3,64,64] convert(filter)
++
++      conv = s32[1,3,3,64] convolution(inputs32, filters32), window={size=3x3 pad=1_1x1_1}, dim_labels=b01f_01io->b01f, feature_group_count=1
++
++      convfloat = f32[1,3,3,64] convert(conv)
++      alpha = f32[] constant(0.0625)
++      alphas = f32[1,3,3,64] broadcast(alpha), dimensions={}
++      scaled = f32[1,3,3,64] multiply(convfloat, alphas)
++      broadcasted_bias = f32[1,3,3,64] broadcast(bias), dimensions={3}
++      add1 = f32[1,3,3,64] add(scaled, broadcasted_bias)
++      relu = f32[1,3,3,64] maximum(zeros, add1)
++      rounded = f32[1,3,3,64] round-nearest-even(relu)
++
++      lower = f32[] constant(-128)
++      lowers = f32[1,3,3,64] broadcast(lower), dimensions={}
++      upper = f32[] constant(127)
++      uppers = f32[1,3,3,64] broadcast(upper), dimensions={}
++
++      clamp = f32[1,3,3,64] clamp(lowers, rounded, uppers)
++
++      ROOT convert = s8[1,3,3,64] convert(clamp)
++    })",
++      // post_hlo
++      R"(
++// CHECK: [[cudnn_conv_bias_activation_7_0:%[^ ]+]] = (s8[1,3,3,64]{3,2,1,0}, u8[{{[0-9]+}}]{0}) custom-call([[input_1:%[^ ]+]], [[transpose_2:%[^ ]+]], [[bias_3:%[^ ]+]]), window={size=3x3 pad=1_1x1_1}, dim_labels=b01f_o01i->b01f, custom_call_target="__cudnn$convBiasActivationForward"
++      )");
++}
++
+ TEST_F(CudnnFusedConvRewriterTest, TestFusedConvInt8RoundingDifference) {
+   MAYBE_SKIP_TEST("I8");
+   // Demonstrates the difference between standard round-to-zero (truncation)
+diff --git a/xla/backends/gpu/transforms/gemm_fusion.cc b/xla/backends/gpu/transforms/gemm_fusion.cc
+index 110097b..9e35631 100644
+--- a/xla/backends/gpu/transforms/gemm_fusion.cc
++++ b/xla/backends/gpu/transforms/gemm_fusion.cc
+@@ -1119,6 +1119,13 @@ FusionDecision ShouldFuseUser(const HloInstruction* user,
+       break;
+   }
+ 
++  // A convert of an effective parameter: a side input (a bias, a scale) passed
++  // in another type than the epilogue computes in. The fusion reads the
++  // parameter and converts it in registers, as it converts the dot's result.
++  auto is_converted_effective_parameter = [](const HloInstruction* instr) {
++    return instr->opcode() == HloOpcode::kConvert &&
++           hlo_query::IsEffectiveParameter(*instr->operand(0));
++  };
+   int64_t src_operand_index = user->operand_index(fusion);
+   for (int i = 0; i < user->operand_count(); ++i) {
+     const HloInstruction* operand = user->operand(i);
+@@ -1127,15 +1134,17 @@ FusionDecision ShouldFuseUser(const HloInstruction* user,
+       continue;
+     }
+     // Currently only
+-    //  - effective parameters
+-    //  - broadcasts of effective parameters
++    //  - effective parameters, and converts of them
++    //  - broadcasts of effective parameters, and of converts of them
+     //  - broadcasts of scalars
+     // are accepted as other inputs of non-unary operations in
+     // the output fusion.
+     if ((operand->opcode() == HloOpcode::kBroadcast &&
+          (ShapeUtil::IsScalar(operand->operand(0)->shape()) ||
+-          hlo_query::IsEffectiveParameter(*operand->operand(0)))) ||
+-        hlo_query::IsEffectiveParameter(*operand)) {
++          hlo_query::IsEffectiveParameter(*operand->operand(0)) ||
++          is_converted_effective_parameter(operand->operand(0)))) ||
++        hlo_query::IsEffectiveParameter(*operand) ||
++        is_converted_effective_parameter(operand)) {
+       continue;
+     }
+     return FusionDecision::Forbid(
+diff --git a/xla/backends/gpu/transforms/gemm_fusion_test.cc b/xla/backends/gpu/transforms/gemm_fusion_test.cc
+index 588dc2f..e005e3b 100644
+--- a/xla/backends/gpu/transforms/gemm_fusion_test.cc
++++ b/xla/backends/gpu/transforms/gemm_fusion_test.cc
+@@ -1540,6 +1540,100 @@ e {
+                                         m::Bitcast(m::GetTupleElement()))))));
+ }
+ 
++TEST_F(GemmFusionTest, BroadcastsOfConvertedParametersAreFusedAsEpilogueInputs) {
++  // A bias passed in a narrower type than the epilogue computes in: the
++  // fusion reads the s8 parameter and converts it.
++  ASSERT_OK_AND_ASSIGN(auto module, ParseAndReturnVerifiedModule(R"(
++e {
++  p0 = f16[4,55] parameter(0)
++  p1 = f16[123,55] parameter(1)
++  d = f16[4,123] dot(p0, p1), lhs_contracting_dims={1}, rhs_contracting_dims={1}
++  p2 = s8[123] parameter(2)
++  c = f16[123] convert(p2)
++  b = f16[4,123] broadcast(c), dimensions={1}
++  ROOT a = f16[4,123] add(d, b)
++})"));
++  EXPECT_THAT(GemmFusion(device_info_).Run(module.get()), IsOkAndHolds(true));
++  EXPECT_THAT(
++      module->entry_computation()->root_instruction(),
++      GmockMatch((m::Fusion(m::Parameter(), m::Parameter(), m::Parameter())
++                      .WithFusionKind(HloInstruction::FusionKind::kCustom))));
++}
++
++TEST_F(GemmFusionTest, Int8RequantizationWithConvertedBiasIsFusedInEpilogue) {
++  // y = sat8(rne(relu(alpha * (x w^T) + b))) with an s8 bias: the whole
++  // requantization stays in the GEMM fusion, whose result is s8.
++  ASSERT_OK_AND_ASSIGN(auto module, ParseAndReturnVerifiedModule(R"(
++e {
++  p0 = s8[64,64] parameter(0)
++  p1 = s8[128,64] parameter(1)
++  d = s32[64,128] dot(p0, p1), lhs_contracting_dims={1}, rhs_contracting_dims={1}
++  f = f32[64,128] convert(d)
++  alpha = f32[64,128] broadcast(f32[] constant(0.001953125)), dimensions={}
++  s = f32[64,128] multiply(f, alpha)
++  p2 = s8[128] parameter(2)
++  c = f32[128] convert(p2)
++  b = f32[64,128] broadcast(c), dimensions={1}
++  a = f32[64,128] add(s, b)
++  zeros = f32[64,128] broadcast(f32[] constant(0)), dimensions={}
++  r = f32[64,128] maximum(a, zeros)
++  n = f32[64,128] round-nearest-even(r)
++  lower = f32[64,128] broadcast(f32[] constant(-128)), dimensions={}
++  upper = f32[64,128] broadcast(f32[] constant(127)), dimensions={}
++  k = f32[64,128] clamp(lower, n, upper)
++  ROOT o = s8[64,128] convert(k)
++})"));
++  EXPECT_THAT(GemmFusion(device_info_).Run(module.get()), IsOkAndHolds(true));
++  EXPECT_THAT(
++      module->entry_computation()->root_instruction(),
++      GmockMatch((m::Fusion(m::Parameter(), m::Parameter(), m::Parameter())
++                      .WithFusionKind(HloInstruction::FusionKind::kCustom)
++                      .WithShape(S8, {64, 128}))));
++}
++
++TEST_F(GemmFusionTest, BroadcastsOfOtherUnaryOpsOfParametersAreNotFused) {
++  // Only converts of parameters join parameters as epilogue inputs.
++  ASSERT_OK_AND_ASSIGN(auto module, ParseAndReturnVerifiedModule(R"(
++e {
++  p0 = f16[4,55] parameter(0)
++  p1 = f16[123,55] parameter(1)
++  d = f16[4,123] dot(p0, p1), lhs_contracting_dims={1}, rhs_contracting_dims={1}
++  p2 = f16[123] parameter(2)
++  x = f16[123] exponential(p2)
++  b = f16[4,123] broadcast(x), dimensions={1}
++  ROOT a = f16[4,123] add(d, b)
++})"));
++  EXPECT_THAT(GemmFusion(device_info_).Run(module.get()), IsOkAndHolds(true));
++  EXPECT_THAT(module->entry_computation()->root_instruction(),
++              GmockMatch(m::Add(m::Fusion(),
++                                m::Broadcast(m::Exp(m::Parameter())))));
++}
++
++TEST_F(GemmFusionTest, BroadcastsOfConvertsOfNonParametersAreNotFused) {
++  // The convert's operand must be an effective parameter.
++  ASSERT_OK_AND_ASSIGN(auto module, ParseAndReturnVerifiedModule(R"(
++add {
++  l = f32[] parameter(0)
++  r = f32[] parameter(1)
++  ROOT s = f32[] add(l, r)
++}
++e {
++  p0 = f16[4,55] parameter(0)
++  p1 = f16[123,55] parameter(1)
++  d = f16[4,123] dot(p0, p1), lhs_contracting_dims={1}, rhs_contracting_dims={1}
++  p2 = f32[123,8] parameter(2)
++  z = f32[] constant(0)
++  r = f32[123] reduce(p2, z), dimensions={1}, to_apply=add
++  c = f16[123] convert(r)
++  b = f16[4,123] broadcast(c), dimensions={1}
++  ROOT a = f16[4,123] add(d, b)
++})"));
++  EXPECT_THAT(GemmFusion(device_info_).Run(module.get()), IsOkAndHolds(true));
++  EXPECT_THAT(module->entry_computation()->root_instruction(),
++              GmockMatch(m::Add(m::Fusion(),
++                                m::Broadcast(m::Convert(m::Reduce())))));
++}
++
+ // A test fixture class for testing the threshold for small matrices.
+ class SmallDotGemmFusionTest : public GemmFusionTest {
+  public:

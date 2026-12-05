@@ -1,0 +1,3 @@
+CAPPED start utc=2026-12-02T14:25:14Z cap=32G cmd=/opt/apps/cuda/12.8/bin/ncu --cache-control none --clock-control base --metrics gpu__time_duration.sum --csv --log-file rounds/r05/pairing/runs/v2f_trmm_f32__4096x4096x1x1x0x0x1x1__normal/warm_a_E_K0960.csv --launch-skip 4 --launch-count 10 /work/11944/elliott_yl_huang/ls6/xla_a100_v2/venvs/main/bin/python -I /work/11944/elliott_yl_huang/ls6/xla_a100_v2/repo/tools/harness/ref_side.py bench v2f_trmm_f32 E_K0960 /work/11944/elliott_yl_huang/ls6/xla_a100_v2/repo/artifacts/cases/v2f_trmm_f32__4096x4096x1x1x0x0x1x1__normal --expert-builds /work/11944/elliott_yl_huang/ls6/xla_a100_v2/expert_builds --iters 13
+{"iters": 13}
+CAPPED cap=32G enforced=no exit_code=0 mem_peak_bytes=1955561472 wall_s=6.2

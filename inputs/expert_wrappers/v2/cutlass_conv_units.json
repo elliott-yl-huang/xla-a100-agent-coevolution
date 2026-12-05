@@ -1,0 +1,579 @@
+{
+ "written_by": "inputs/expert_wrappers/v2/gen_conv_wrappers.py",
+ "cutlass_commit": "e13f5cd",
+ "units": {
+  "K0883": {
+   "family": "v2c_dgrad2d_f16",
+   "dims": 2,
+   "source": "test/unit/conv/device/conv2d_dgrad_implicit_gemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f16_sm80.cu:92-125",
+   "test": "SM80_Device_Conv2d_Dgrad_Optimized_ImplicitGemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f16.128x128_64x3_64x64x64",
+   "alias": "Conv2dDgrad",
+   "entry": "v2conv_K0883",
+   "lib": "cutlass_v2/libcutlass_conv_v2c_dgrad2d_f16.so"
+  },
+  "K0884": {
+   "family": "v2c_dgrad2d_f16",
+   "dims": 2,
+   "source": "test/unit/conv/device/conv2d_strided_dgrad_implicit_gemm_swizzling4_sm80.cu:45-80",
+   "test": "SM80_Device_Conv2d_Strided_Dgrad_Optimized_ImplicitGemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f32_swizzle4.128x64_32x3_64x32x32",
+   "alias": "Conv2dDgrad",
+   "entry": "v2conv_K0884",
+   "lib": "cutlass_v2/libcutlass_conv_v2c_dgrad2d_f16.so"
+  },
+  "K0885": {
+   "family": "v2c_dgrad2d_f16",
+   "dims": 2,
+   "source": "test/unit/conv/device/conv2d_dgrad_implicit_gemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f16_sm80.cu:244-279",
+   "test": "SM80_Device_Conv2d_Dgrad_Optimized_ImplicitGemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f16_align2.128x64_64x3_64x32x64",
+   "alias": "Conv2dDgrad",
+   "entry": "v2conv_K0885",
+   "lib": "cutlass_v2/libcutlass_conv_v2c_dgrad2d_f16.so"
+  },
+  "K0886": {
+   "family": "v2c_dgrad2d_f16",
+   "dims": 2,
+   "source": "test/unit/conv/device/conv2d_dgrad_implicit_gemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f16_sm80.cu:189-224",
+   "test": "SM80_Device_Conv2d_Dgrad_Optimized_ImplicitGemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f16_align4.128x128_64x3_64x64x64",
+   "alias": "Conv2dDgrad",
+   "entry": "v2conv_K0886",
+   "lib": "cutlass_v2/libcutlass_conv_v2c_dgrad2d_f16.so"
+  },
+  "K0887": {
+   "family": "v2c_dgrad2d_f16",
+   "dims": 2,
+   "source": "test/unit/conv/device/conv2d_dgrad_implicit_gemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f16_sm80.cu:134-169",
+   "test": "SM80_Device_Conv2d_Dgrad_Analytic_ImplicitGemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f16_align4.128x128_64x3_64x64x64",
+   "alias": "Conv2dDgrad",
+   "entry": "v2conv_K0887",
+   "lib": "cutlass_v2/libcutlass_conv_v2c_dgrad2d_f16.so"
+  },
+  "K0888": {
+   "family": "v2c_dgrad2d_f16",
+   "dims": 2,
+   "source": "test/unit/conv/device/conv2d_dgrad_implicit_gemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f16_sm80.cu:50-83",
+   "test": "SM80_Device_Conv2d_Dgrad_Analytic_ImplicitGemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f16.128x128_64x3_64x64x64",
+   "alias": "Conv2dDgrad",
+   "entry": "v2conv_K0888",
+   "lib": "cutlass_v2/libcutlass_conv_v2c_dgrad2d_f16.so"
+  },
+  "K0910": {
+   "family": "v2c_dgrad2d_f16f32",
+   "dims": 2,
+   "source": "test/unit/conv/device/conv2d_strided_dgrad_implicit_gemm_f16nhwc_f16nhwc_f32nhwc_tensor_op_f32_sm80.cu:144-177",
+   "test": "SM80_Device_Conv2d_Strided_Dgrad_Analytic_ImplicitGemm_f16nhwc_f16nhwc_f32nhwc_tensor_op_f32.128x256_64x3_64x64x64",
+   "alias": "Conv2dDgrad",
+   "entry": "v2conv_K0910",
+   "lib": "cutlass_v2/libcutlass_conv_v2c_dgrad2d_f16f32.so"
+  },
+  "K0913": {
+   "family": "v2c_dgrad2d_f16f32",
+   "dims": 2,
+   "source": "test/unit/conv/device/conv2d_strided_dgrad_implicit_gemm_f16nhwc_f16nhwc_f32nhwc_tensor_op_f32_sm80.cu:103-136",
+   "test": "SM80_Device_Conv2d_Strided_Dgrad_Analytic_ImplicitGemm_f16nhwc_f16nhwc_f32nhwc_tensor_op_f32.128x256_32x3_64x64x32",
+   "alias": "Conv2dDgrad",
+   "entry": "v2conv_K0913",
+   "lib": "cutlass_v2/libcutlass_conv_v2c_dgrad2d_f16f32.so"
+  },
+  "K0918": {
+   "family": "v2c_dgrad2d_f16f32",
+   "dims": 2,
+   "source": "test/unit/conv/device/conv2d_dgrad_implicit_gemm_f16nhwc_f16nhwc_f32nhwc_tensor_op_f32_sm80.cu:170-203",
+   "test": "SM80_Device_Conv2d_Dgrad_Optimized_ImplicitGemm_f16nhwc_f16nhwc_f32nhwc_tensor_op_f32_unity_stride.128x128_64x4_64x64x64",
+   "alias": "Conv2dDgrad",
+   "entry": "v2conv_K0918",
+   "lib": "cutlass_v2/libcutlass_conv_v2c_dgrad2d_f16f32.so"
+  },
+  "K0919": {
+   "family": "v2c_dgrad2d_f16f32",
+   "dims": 2,
+   "source": "test/unit/conv/device/conv2d_strided_dgrad_implicit_gemm_f16nhwc_f16nhwc_f32nhwc_tensor_op_f32_sm80.cu:245-278",
+   "test": "SM80_Device_Conv2d_Strided_Dgrad_Optimized_ImplicitGemm_f16nhwc_f16nhwc_f32nhwc_tensor_op_f32.128x128_32x3_64x64x32",
+   "alias": "Conv2dDgrad",
+   "entry": "v2conv_K0919",
+   "lib": "cutlass_v2/libcutlass_conv_v2c_dgrad2d_f16f32.so"
+  },
+  "K0925": {
+   "family": "v2c_dgrad2d_f16f32",
+   "dims": 2,
+   "source": "test/unit/conv/device/conv2d_strided_dgrad_implicit_gemm_f16nhwc_f16nhwc_f32nhwc_tensor_op_f32_sm80.cu:307-342",
+   "test": "SM80_Device_Conv2d_Strided_Dgrad_Optimized_ImplicitGemm_f16nhwc_f16nhwc_f32nhwc_tensor_op_f32_align4.128x128_32x3_64x64x32",
+   "alias": "Conv2dDgrad",
+   "entry": "v2conv_K0925",
+   "lib": "cutlass_v2/libcutlass_conv_v2c_dgrad2d_f16f32.so"
+  },
+  "K0905": {
+   "family": "v2c_dgrad2d_f32",
+   "dims": 2,
+   "source": "test/unit/conv/device/conv2d_dgrad_implicit_gemm_tf32nhwc_tf32nhwc_f32nhwc_tensor_op_f32_sm80.cu:90-123",
+   "test": "SM80_Device_Conv2d_Dgrad_Optimized_ImplicitGemm_tf32nhwc_tf32nhwc_f32nhwc_tensor_op_f32.128x128_32x3_64x64x32",
+   "alias": "Conv2dDgrad",
+   "entry": "v2conv_K0905",
+   "lib": "cutlass_v2/libcutlass_conv_v2c_dgrad2d_f32.so"
+  },
+  "K0911": {
+   "family": "v2c_dgrad2d_f32",
+   "dims": 2,
+   "source": "test/unit/conv/device/conv2d_strided_dgrad_implicit_gemm_tf32nhwc_tf32nhwc_f32nhwc_tensor_op_f32_sm80.cu:48-83",
+   "test": "SM80_Device_Conv2d_Strided_Dgrad_Optimized_ImplicitGemm_tf32nhwc_tf32nhwc_f32nhwc_tensor_op_f32_align4.64x64_32x5_32x32x32",
+   "alias": "Conv2dDgrad",
+   "entry": "v2conv_K0911",
+   "lib": "cutlass_v2/libcutlass_conv_v2c_dgrad2d_f32.so"
+  },
+  "K0477": {
+   "family": "v2c_wgrad2d_f16",
+   "dims": 2,
+   "source": "test/unit/conv/device/conv2d_wgrad_implicit_gemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f16_sm80.cu:89-121",
+   "test": "SM80_Device_Conv2d_Wgrad_Optimized_ImplicitGemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f16.128x128_64x3_64x64x64",
+   "alias": "Conv2dWgrad",
+   "entry": "v2conv_K0477",
+   "lib": "cutlass_v2/libcutlass_conv_v2c_wgrad2d_f16.so"
+  },
+  "K0478": {
+   "family": "v2c_wgrad2d_f16",
+   "dims": 2,
+   "source": "test/unit/conv/device/conv2d_wgrad_implicit_gemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f16_sm80.cu:49-81",
+   "test": "SM80_Device_Conv2d_Wgrad_Analytic_ImplicitGemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f16.128x128_64x3_64x64x64",
+   "alias": "Conv2dWgrad",
+   "entry": "v2conv_K0478",
+   "lib": "cutlass_v2/libcutlass_conv_v2c_wgrad2d_f16.so"
+  },
+  "K0039": {
+   "family": "v2c_wgrad2d_f16f32",
+   "dims": 2,
+   "source": "test/unit/conv/device/conv2d_wgrad_implicit_gemm_f16nhwc_f16nhwc_f32nhwc_tensor_op_f32_sm80.cu:127-158",
+   "test": "SM80_Device_Conv2d_Wgrad_Optimized_ImplicitGemm_f16nhwc_f16nhwc_f32nhwc_tensor_op_f32.64x256_32x4_64x64x32",
+   "alias": "Conv2dWgrad",
+   "entry": "v2conv_K0039",
+   "lib": "cutlass_v2/libcutlass_conv_v2c_wgrad2d_f16f32.so"
+  },
+  "K0042": {
+   "family": "v2c_wgrad2d_f16f32",
+   "dims": 2,
+   "source": "test/unit/conv/device/conv2d_wgrad_implicit_gemm_f16nhwc_f16nhwc_f32nhwc_tensor_op_f32_sm80.cu:221-255",
+   "test": "SM80_Device_Conv2d_Wgrad_Optimized_ImplicitGemm_f16nhwc_f16nhwc_f32nhwc_tensor_op_f32_align4.128x128_32x3_64x64x32",
+   "alias": "Conv2dWgrad",
+   "entry": "v2conv_K0042",
+   "lib": "cutlass_v2/libcutlass_conv_v2c_wgrad2d_f16f32.so"
+  },
+  "K0047": {
+   "family": "v2c_wgrad2d_f16f32",
+   "dims": 2,
+   "source": "test/unit/conv/device/conv2d_wgrad_implicit_gemm_f16nhwc_f16nhwc_f32nhwc_tensor_op_f32_sm80.cu:87-118",
+   "test": "SM80_Device_Conv2d_Wgrad_Optimized_ImplicitGemm_f16nhwc_f16nhwc_f32nhwc_tensor_op_f32.128x128_32x3_64x64x32",
+   "alias": "Conv2dWgrad",
+   "entry": "v2conv_K0047",
+   "lib": "cutlass_v2/libcutlass_conv_v2c_wgrad2d_f16f32.so"
+  },
+  "K0037": {
+   "family": "v2c_wgrad2d_f32",
+   "dims": 2,
+   "source": "test/unit/conv/device/conv2d_wgrad_implicit_gemm_tf32nhwc_tf32nhwc_f32nhwc_tensor_op_f32_sm80.cu:49-80",
+   "test": "SM80_Device_Conv2d_Wgrad_Optimized_ImplicitGemm_tf32nhwc_tf32nhwc_f32nhwc_tensor_op_f32.128x128_32x3_64x64x32",
+   "alias": "Conv2dWgrad",
+   "entry": "v2conv_K0037",
+   "lib": "cutlass_v2/libcutlass_conv_v2c_wgrad2d_f32.so"
+  },
+  "K0040": {
+   "family": "v2c_wgrad2d_f32",
+   "dims": 2,
+   "source": "test/unit/conv/device/conv2d_wgrad_implicit_gemm_tf32nhwc_tf32nhwc_f32nhwc_tensor_op_f32_sm80.cu:89-124",
+   "test": "SM80_Device_Conv2d_Wgrad_Optimized_ImplicitGemm_tf32nhwc_tf32nhwc_f32nhwc_tensor_op_f32_align1.128x128_32x3_64x64x32",
+   "alias": "Conv2dWgrad",
+   "entry": "v2conv_K0040",
+   "lib": "cutlass_v2/libcutlass_conv_v2c_wgrad2d_f32.so"
+  },
+  "K0046": {
+   "family": "v2c_wgrad2d_f32",
+   "dims": 2,
+   "source": "test/unit/conv/device/conv2d_wgrad_implicit_gemm_f32nhwc_f32nhwc_f32nhwc_simt_f32_sm80.cu:93-129",
+   "test": "SM80_Device_Conv2d_Wgrad_Optimized_ImplicitGemm_f32nhwc_f32nhwc_f32nhwc_simt_f32.128x128_8x4_64x32x8",
+   "alias": "Conv2dWgrad",
+   "entry": "v2conv_K0046",
+   "lib": "cutlass_v2/libcutlass_conv_v2c_wgrad2d_f32.so"
+  },
+  "K0758": {
+   "family": "v2c_dgrad3d_f16f32",
+   "dims": 3,
+   "source": "test/unit/conv/device/conv3d_dgrad_implicit_gemm_f16ndhwc_f16ndhwc_f32ndhwc_tensor_op_f32_sm80.cu:86-118",
+   "test": "SM80_Device_Conv3d_Dgrad_Optimized_ImplicitGemm_f16ndhwc_f16ndhwc_f32ndhwc_tensor_op_f32.128x128_32x4_64x64x32",
+   "alias": "Conv3dDgrad",
+   "entry": "v2conv_K0758",
+   "lib": "cutlass_v2/libcutlass_conv_v2c_dgrad3d_f16f32.so"
+  },
+  "K0762": {
+   "family": "v2c_dgrad3d_f32",
+   "dims": 3,
+   "source": "test/unit/conv/device/conv3d_dgrad_implicit_gemm_tf32ndhwc_tf32ndhwc_f32ndhwc_tensor_op_f32_sm80.cu:89-122",
+   "test": "SM80_Device_Conv3d_Dgrad_Optimized_ImplicitGemm_tf32ndhwc_tf32ndhwc_f32ndhwc_tensor_op_f32.128x128_32x3_64x64x32",
+   "alias": "Conv3dDgrad",
+   "entry": "v2conv_K0762",
+   "lib": "cutlass_v2/libcutlass_conv_v2c_dgrad3d_f32.so"
+  },
+  "K0765": {
+   "family": "v2c_dgrad3d_f32",
+   "dims": 3,
+   "source": "test/unit/conv/device/conv3d_dgrad_implicit_gemm_f32ndhwc_f32ndhwc_f32ndhwc_simt_f32_sm80.cu:50-87",
+   "test": "SM80_Device_Conv3d_Dgrad_Analytic_ImplicitGemm_f32ndhwc_f32ndhwc_f32ndhwc_simt_f32.128x128_8x4_32x64x8",
+   "alias": "Conv3dDgrad",
+   "entry": "v2conv_K0765",
+   "lib": "cutlass_v2/libcutlass_conv_v2c_dgrad3d_f32.so"
+  },
+  "K0469": {
+   "family": "v2c_wgrad3d_f16f32",
+   "dims": 3,
+   "source": "test/unit/conv/device/conv3d_wgrad_implicit_gemm_f16ndhwc_f16ndhwc_f32ndhwc_tensor_op_f32_sm80.cu:126-157",
+   "test": "SM80_Device_Conv3d_Wgrad_Optimized_ImplicitGemm_f16ndhwc_f16ndhwc_f32ndhwc_tensor_op_f32.64x256_32x4_64x64x32",
+   "alias": "Conv3dWgrad",
+   "entry": "v2conv_K0469",
+   "lib": "cutlass_v2/libcutlass_conv_v2c_wgrad3d_f16f32.so"
+  },
+  "K0470": {
+   "family": "v2c_wgrad3d_f32",
+   "dims": 3,
+   "source": "test/unit/conv/device/conv3d_wgrad_implicit_gemm_f32ndhwc_f32ndhwc_f32ndhwc_simt_f32_sm80.cu:92-128",
+   "test": "SM80_Device_Conv3d_Wgrad_Optimized_ImplicitGemm_f32ndhwc_f32ndhwc_f32ndhwc_simt_f32.128x128_8x4_64x32x8",
+   "alias": "Conv3dWgrad",
+   "entry": "v2conv_K0470",
+   "lib": "cutlass_v2/libcutlass_conv_v2c_wgrad3d_f32.so"
+  },
+  "K0475": {
+   "family": "v2c_wgrad3d_f32",
+   "dims": 3,
+   "source": "test/unit/conv/device/conv3d_wgrad_implicit_gemm_tf32ndhwc_tf32ndhwc_f32ndhwc_tensor_op_f32_sm80.cu:87-119",
+   "test": "SM80_Device_Conv3d_Wgrad_Optimized_ImplicitGemm_tf32ndhwc_tf32ndhwc_f32ndhwc_tensor_op_f32.128x128_32x3_64x64x32",
+   "alias": "Conv3dWgrad",
+   "entry": "v2conv_K0475",
+   "lib": "cutlass_v2/libcutlass_conv_v2c_wgrad3d_f32.so"
+  },
+  "K0282": {
+   "family": "v2d_fprop2d_f16",
+   "dims": 2,
+   "kind": "fwd",
+   "source": "test/unit/conv/device/conv2d_fprop_implicit_gemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f16_sm80.cu:279-314",
+   "test": "SM80_Device_Conv2d_Fprop_Optimized_ImplicitGemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f16_align4.128x128_64x3_64x64x64",
+   "alias": "Conv2dFprop",
+   "entry": "v2fwd_K0282",
+   "lib": "cutlass_v2/libcutlass_conv_v2d_fprop2d_f16.so"
+  },
+  "K0283": {
+   "family": "v2d_fprop2d_f16",
+   "dims": 2,
+   "kind": "fwd",
+   "source": "test/unit/conv/device/conv2d_fprop_implicit_gemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f16_sm80.cu:205-240",
+   "test": "SM80_Device_Conv2d_Fprop_Optimized_ImplicitGemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f16_align2.128x128_64x3_64x64x64",
+   "alias": "Conv2dFprop",
+   "entry": "v2fwd_K0283",
+   "lib": "cutlass_v2/libcutlass_conv_v2d_fprop2d_f16.so"
+  },
+  "K0284": {
+   "family": "v2d_fprop2d_f16",
+   "dims": 2,
+   "kind": "fwd",
+   "source": "test/unit/conv/device/conv2d_fprop_implicit_gemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f16_sm80.cu:131-166",
+   "test": "SM80_Device_Conv2d_Fprop_Analytic_ImplicitGemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f16_align2.128x128_64x3_64x64x64",
+   "alias": "Conv2dFprop",
+   "entry": "v2fwd_K0284",
+   "lib": "cutlass_v2/libcutlass_conv_v2d_fprop2d_f16.so"
+  },
+  "K0285": {
+   "family": "v2d_fprop2d_f16",
+   "dims": 2,
+   "kind": "fwd",
+   "source": "test/unit/conv/device/conv2d_fprop_implicit_gemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f16_sm80.cu:49-81",
+   "test": "SM80_Device_Conv2d_Fprop_Analytic_ImplicitGemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f16.128x128_64x3_64x64x64",
+   "alias": "Conv2dFprop",
+   "entry": "v2fwd_K0285",
+   "lib": "cutlass_v2/libcutlass_conv_v2d_fprop2d_f16.so"
+  },
+  "K0286": {
+   "family": "v2d_fprop2d_f16",
+   "dims": 2,
+   "kind": "fwd",
+   "source": "test/unit/conv/device/conv2d_fprop_implicit_gemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f16_sm80.cu:90-122",
+   "test": "SM80_Device_Conv2d_Fprop_Optimized_ImplicitGemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f16.128x128_64x3_64x64x64",
+   "alias": "Conv2dFprop",
+   "entry": "v2fwd_K0286",
+   "lib": "cutlass_v2/libcutlass_conv_v2d_fprop2d_f16.so"
+  },
+  "K0753": {
+   "family": "v2d_fprop2d_f16",
+   "dims": 2,
+   "kind": "fwd",
+   "source": "test/unit/conv/device/conv2d_fprop_implicit_gemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f32_sm80.cu:90-122",
+   "test": "SM80_Device_Conv2d_Fprop_Optimized_ImplicitGemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f32.128x128_64x3_64x64x64",
+   "alias": "Conv2dFprop",
+   "entry": "v2fwd_K0753",
+   "lib": "cutlass_v2/libcutlass_conv_v2d_fprop2d_f16.so"
+  },
+  "K0744": {
+   "family": "v2d_fprop2d_f16",
+   "dims": 2,
+   "kind": "fwd",
+   "source": "test/unit/conv/device/conv2d_fprop_few_channels_f16nhwc_f16nhwc_f16nhwc_tensor_op_f32_sm80.cu:255-292",
+   "test": "SM80_Device_Conv2d_Fprop_Few_Channels_ImplicitGemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f32_channels_1.128x128_64x3_64x64x64",
+   "alias": "Conv2dFprop",
+   "entry": "v2fwd_K0744",
+   "lib": "cutlass_v2/libcutlass_conv_v2d_fprop2d_f16.so"
+  },
+  "K0739": {
+   "family": "v2d_fprop2d_f16",
+   "dims": 2,
+   "kind": "fwd",
+   "source": "test/unit/conv/device/conv2d_fprop_few_channels_f16nhwc_f16nhwc_f16nhwc_tensor_op_f32_sm80.cu:161-198",
+   "test": "SM80_Device_Conv2d_Fprop_Few_Channels_ImplicitGemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f32_channels_4.128x128_64x3_64x64x64",
+   "alias": "Conv2dFprop",
+   "entry": "v2fwd_K0739",
+   "lib": "cutlass_v2/libcutlass_conv_v2d_fprop2d_f16.so"
+  },
+  "K0748": {
+   "family": "v2d_fprop2d_f16",
+   "dims": 2,
+   "kind": "fwd",
+   "source": "test/unit/conv/device/conv2d_fprop_few_channels_f16nhwc_f16nhwc_f16nhwc_tensor_op_f32_sm80.cu:114-151",
+   "test": "SM80_Device_Conv2d_Fprop_Few_Channels_ImplicitGemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f32_channels_8.128x128_64x3_64x64x64",
+   "alias": "Conv2dFprop",
+   "entry": "v2fwd_K0748",
+   "lib": "cutlass_v2/libcutlass_conv_v2d_fprop2d_f16.so"
+  },
+  "K0757": {
+   "family": "v2d_fprop2d_f16",
+   "dims": 2,
+   "kind": "fwd",
+   "source": "test/unit/conv/device/conv2d_fprop_fixed_channels_f16nhwc_f16nhwc_f16nhwc_tensor_op_f32_sm80.cu:192-229",
+   "test": "SM80_Device_Conv2d_Fprop_Fixed_Channels_ImplicitGemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f32_channels_2.128x128_64x3_64x64x64",
+   "alias": "Conv2dFprop",
+   "entry": "v2fwd_K0757",
+   "lib": "cutlass_v2/libcutlass_conv_v2d_fprop2d_f16.so"
+  },
+  "K0755": {
+   "family": "v2d_fprop2d_f16",
+   "dims": 2,
+   "kind": "fwd",
+   "source": "test/unit/conv/device/conv2d_fprop_fixed_channels_f16nhwc_f16nhwc_f16nhwc_tensor_op_f32_sm80.cu:145-182",
+   "test": "SM80_Device_Conv2d_Fprop_Fixed_Channels_ImplicitGemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f32_channels_4.128x128_64x3_64x64x64",
+   "alias": "Conv2dFprop",
+   "entry": "v2fwd_K0755",
+   "lib": "cutlass_v2/libcutlass_conv_v2d_fprop2d_f16.so"
+  },
+  "K0746": {
+   "family": "v2d_fprop2d_f16",
+   "dims": 2,
+   "kind": "fwd",
+   "source": "test/unit/conv/device/conv2d_fprop_fixed_channels_f16nhwc_f16nhwc_f16nhwc_tensor_op_f32_sm80.cu:98-135",
+   "test": "SM80_Device_Conv2d_Fprop_Fixed_Channels_ImplicitGemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f32_channels_8.128x128_64x3_64x64x64",
+   "alias": "Conv2dFprop",
+   "entry": "v2fwd_K0746",
+   "lib": "cutlass_v2/libcutlass_conv_v2d_fprop2d_f16.so"
+  },
+  "K0754": {
+   "family": "v2d_fprop2d_f16f32",
+   "dims": 2,
+   "kind": "fwd",
+   "source": "test/unit/conv/device/conv2d_fprop_implicit_gemm_f16nhwc_f16nhwc_f32nhwc_tensor_op_f32_sm80.cu:90-123",
+   "test": "SM80_Device_Conv2d_Fprop_Precomputed_ImplicitGemm_f16nhwc_f16nhwc_f32nhwc_tensor_op_f32.128x128_64x3_64x64x64",
+   "alias": "Conv2dFprop",
+   "entry": "v2fwd_K0754",
+   "lib": "cutlass_v2/libcutlass_conv_v2d_fprop2d_f16f32.so"
+  },
+  "K0741": {
+   "family": "v2d_fprop2d_f32",
+   "dims": 2,
+   "kind": "fwd",
+   "source": "test/unit/conv/device/conv2d_fprop_implicit_gemm_tf32nhwc_tf32nhwc_f32nhwc_tensor_op_f32_sm80.cu:89-124",
+   "test": "SM80_Device_Conv2d_Fprop_Optimized_ImplicitGemm_tf32nhwc_tf32nhwc_f32nhwc_tensor_op_f32_align2.128x128_32x3_64x64x32",
+   "alias": "Conv2dFprop",
+   "entry": "v2fwd_K0741",
+   "lib": "cutlass_v2/libcutlass_conv_v2d_fprop2d_f32.so"
+  },
+  "K0751": {
+   "family": "v2d_fprop2d_f32",
+   "dims": 2,
+   "kind": "fwd",
+   "source": "test/unit/conv/device/conv2d_fprop_implicit_gemm_tf32nhwc_tf32nhwc_f32nhwc_tensor_op_f32_sm80.cu:47-79",
+   "test": "SM80_Device_Conv2d_Fprop_Analytic_ImplicitGemm_tf32nhwc_tf32nhwc_f32nhwc_tensor_op_f32.128x128_32x3_64x64x32",
+   "alias": "Conv2dFprop",
+   "entry": "v2fwd_K0751",
+   "lib": "cutlass_v2/libcutlass_conv_v2d_fprop2d_f32.so"
+  },
+  "K0752": {
+   "family": "v2d_fprop2d_f32",
+   "dims": 2,
+   "kind": "fwd",
+   "source": "test/unit/conv/device/conv2d_fprop_implicit_gemm_f32nhwc_f32nhwc_f32nhwc_simt_f32_sm80.cu:93-129",
+   "test": "SM80_Device_Conv2d_Fprop_Optimized_ImplicitGemm_f32nhwc_f32nhwc_f32nhwc_simt_f32.128x128_8x4_64x32x8",
+   "alias": "Conv2dFprop",
+   "entry": "v2fwd_K0752",
+   "lib": "cutlass_v2/libcutlass_conv_v2d_fprop2d_f32.so"
+  },
+  "K0742": {
+   "family": "v2d_fprop2d_f32",
+   "dims": 2,
+   "kind": "bcast",
+   "source": "test/unit/conv/device/conv2d_fprop_with_broadcast_simt_sm80.cu:50-88",
+   "test": "SM80_Device_Conv2d_Fprop_With_Broadcast_Analytic_ImplicitGemm_f32nhwc_f32nhwc_f32nhwc_simt_f32.128x128_32x2_64x64x32",
+   "alias": "Conv2dFprop",
+   "entry": "v2fwd_K0742",
+   "lib": "cutlass_v2/libcutlass_conv_v2d_fprop2d_f32.so"
+  },
+  "K0743": {
+   "family": "v2d_fprop2d_f32",
+   "dims": 2,
+   "kind": "resid",
+   "source": "test/unit/conv/device/conv2d_fprop_with_broadcast_simt_sm80.cu:107-143",
+   "test": "SM80_Device_Conv2d_Fprop_With_Residual_Block_Plus_Analytic_ImplicitGemm_f32nhwc_f32nhwc_f32nhwc_simt_f32.128x128_8x4_32x64x8",
+   "alias": "Conv2dFprop",
+   "entry": "v2fwd_K0743",
+   "lib": "cutlass_v2/libcutlass_conv_v2d_fprop2d_f32.so"
+  },
+  "K0269": {
+   "family": "v2d_fprop3d_f16f32",
+   "dims": 3,
+   "kind": "fwd",
+   "source": "test/unit/conv/device/conv3d_fprop_implicit_gemm_f16ndhwc_f16ndhwc_f32ndhwc_tensor_op_f32_sm80.cu:86-118",
+   "test": "SM80_Device_Conv3d_Fprop_Optimized_ImplicitGemm_f16ndhwc_f16ndhwc_f32ndhwc_tensor_op_f32.128x128_32x4_64x64x32",
+   "alias": "Conv3dFprop",
+   "entry": "v2fwd_K0269",
+   "lib": "cutlass_v2/libcutlass_conv_v2d_fprop3d_f16f32.so"
+  },
+  "K0271": {
+   "family": "v2d_fprop3d_f32",
+   "dims": 3,
+   "kind": "fwd",
+   "source": "test/unit/conv/device/conv3d_fprop_implicit_gemm_f32ndhwc_f32ndhwc_f32ndhwc_simt_f32_sm80.cu:93-129",
+   "test": "SM80_Device_Conv3d_Fprop_Optimized_ImplicitGemm_f32ndhwc_f32ndhwc_f32ndhwc_simt_f32.128x128_8x4_64x32x8",
+   "alias": "Conv3dFprop",
+   "entry": "v2fwd_K0271",
+   "lib": "cutlass_v2/libcutlass_conv_v2d_fprop3d_f32.so"
+  },
+  "K0275": {
+   "family": "v2d_fprop3d_f32",
+   "dims": 3,
+   "kind": "fwd",
+   "source": "test/unit/conv/device/conv3d_fprop_implicit_gemm_tf32ndhwc_tf32ndhwc_f32ndhwc_tensor_op_f32_sm80.cu:88-120",
+   "test": "SM80_Device_Conv3d_Fprop_Optimized_ImplicitGemm_tf32ndhwc_tf32ndhwc_f32ndhwc_tensor_op_f32.128x128_32x3_64x64x32",
+   "alias": "Conv3dFprop",
+   "entry": "v2fwd_K0275",
+   "lib": "cutlass_v2/libcutlass_conv_v2d_fprop3d_f32.so"
+  },
+  "K0274": {
+   "family": "v2d_fprop3d_f32",
+   "dims": 3,
+   "kind": "resid",
+   "source": "test/unit/conv/device/conv3d_fprop_with_broadcast_simt_sm80.cu:107-143",
+   "test": "SM80_Device_Conv3d_Fprop_With_Residual_Block_Plus_Analytic_ImplicitGemm_f32ndhwc_f32ndhwc_f32ndhwc_simt_f32.128x128_8x4_32x64x8",
+   "alias": "Conv3dFprop",
+   "entry": "v2fwd_K0274",
+   "lib": "cutlass_v2/libcutlass_conv_v2d_fprop3d_f32.so"
+  },
+  "K0915": {
+   "family": "v2d_deconv2d_f32",
+   "dims": 2,
+   "kind": "fwd",
+   "source": "test/unit/conv/device/deconv2d_implicit_gemm_f32nhwc_f32nhwc_f32nhwc_simt_f32_sm80.cu:94-131",
+   "test": "SM80_Device_Deconv2d_Fprop_Optimized_ImplicitGemm_f32nhwc_f32nhwc_f32nhwc_simt_f32.128x128_8x4_64x32x8",
+   "alias": "Deconv2d",
+   "entry": "v2fwd_K0915",
+   "lib": "cutlass_v2/libcutlass_conv_v2d_deconv2d_f32.so"
+  },
+  "K0912": {
+   "family": "v2d_deconv2d_f32",
+   "dims": 2,
+   "kind": "bcast",
+   "source": "test/unit/conv/device/deconv2d_with_broadcast_simt_sm80.cu:50-88",
+   "test": "SM80_Device_Deconv2d_With_Broadcast_Analytic_ImplicitGemm_f32nhwc_f32nhwc_f32nhwc_simt_f32.128x128_32x2_64x64x32",
+   "alias": "Deconv2d",
+   "entry": "v2fwd_K0912",
+   "lib": "cutlass_v2/libcutlass_conv_v2d_deconv2d_f32.so"
+  },
+  "K0909": {
+   "family": "v2d_deconv2d_f32",
+   "dims": 2,
+   "kind": "resid",
+   "source": "test/unit/conv/device/deconv2d_with_broadcast_simt_sm80.cu:107-144",
+   "test": "SM80_Device_Deconv2d_With_Residual_Block_Plus_Analytic_ImplicitGemm_f32nhwc_f32nhwc_f32nhwc_simt_f32.128x128_8x4_32x64x8",
+   "alias": "Deconv2d",
+   "entry": "v2fwd_K0909",
+   "lib": "cutlass_v2/libcutlass_conv_v2d_deconv2d_f32.so"
+  },
+  "K0874": {
+   "family": "v2d_group2d_f16",
+   "dims": 2,
+   "kind": "group",
+   "source": "test/unit/conv/device/group_conv2d_fprop_implicit_gemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f32_sm80.cu:49-85",
+   "test": "SM80_Device_Conv2d_Group_Fprop_Analytic_ImplicitGemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f32.SingleGroupPerCTA_128x128_64x3_64x64x64",
+   "alias": "Conv2dGroupFprop",
+   "entry": "v2conv_K0874",
+   "lib": "cutlass_v2/libcutlass_conv_v2d_group2d_f16.so"
+  },
+  "K0875": {
+   "family": "v2d_group2d_f16",
+   "dims": 2,
+   "kind": "group",
+   "source": "test/unit/conv/device/group_conv2d_fprop_implicit_gemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f32_sm80.cu:296-332",
+   "test": "SM80_Device_Conv2d_Group_Fprop_Analytic_ImplicitGemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f32.MutipleGroupPerCTA_64x64_64x2_32x32x64",
+   "alias": "Conv2dGroupFprop",
+   "entry": "v2conv_K0875",
+   "lib": "cutlass_v2/libcutlass_conv_v2d_group2d_f16.so"
+  },
+  "K0877": {
+   "family": "v2d_group2d_f16",
+   "dims": 2,
+   "kind": "group",
+   "source": "test/unit/conv/device/group_conv2d_fprop_implicit_gemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f32_sm80.cu:246-282",
+   "test": "SM80_Device_Conv2d_Group_Fprop_Analytic_ImplicitGemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f32.SingleGroupPerCTA_128x128_64x2_64x64x64",
+   "alias": "Conv2dGroupFprop",
+   "entry": "v2conv_K0877",
+   "lib": "cutlass_v2/libcutlass_conv_v2d_group2d_f16.so"
+  },
+  "K0878": {
+   "family": "v2d_group2d_f16",
+   "dims": 2,
+   "kind": "group",
+   "source": "test/unit/conv/device/group_conv2d_fprop_implicit_gemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f32_sm80.cu:147-183",
+   "test": "SM80_Device_Conv2d_Group_Fprop_Analytic_ImplicitGemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f32.MultipleGroupPerCTA_128x128_64x3_64x64x64",
+   "alias": "Conv2dGroupFprop",
+   "entry": "v2conv_K0878",
+   "lib": "cutlass_v2/libcutlass_conv_v2d_group2d_f16.so"
+  },
+  "K0879": {
+   "family": "v2d_group2d_f16",
+   "dims": 2,
+   "kind": "group",
+   "source": "test/unit/conv/device/group_conv2d_fprop_implicit_gemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f32_sm80.cu:345-381",
+   "test": "SM80_Device_Conv2d_Group_Fprop_Optimized_ImplicitGemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f32.SingleGroupPerCTA_128x128_64x3_64x64x64",
+   "alias": "Conv2dGroupFprop",
+   "entry": "v2conv_K0879",
+   "lib": "cutlass_v2/libcutlass_conv_v2d_group2d_f16.so"
+  },
+  "K0880": {
+   "family": "v2d_group2d_f16",
+   "dims": 2,
+   "kind": "group",
+   "source": "test/unit/conv/device/group_conv2d_fprop_implicit_gemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f32_sm80.cu:395-431",
+   "test": "SM80_Device_Conv2d_Group_Fprop_Optimized_ImplicitGemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f32.SingleGroupPerCTA_64x64_64x3_32x32x64",
+   "alias": "Conv2dGroupFprop",
+   "entry": "v2conv_K0880",
+   "lib": "cutlass_v2/libcutlass_conv_v2d_group2d_f16.so"
+  },
+  "K0881": {
+   "family": "v2d_group2d_f16",
+   "dims": 2,
+   "kind": "group",
+   "source": "test/unit/conv/device/group_conv2d_fprop_implicit_gemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f32_sm80.cu:445-481",
+   "test": "SM80_Device_Conv2d_Group_Fprop_Optimized_ImplicitGemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f32.SingleGroupPerCTA_64x64_64x2_32x32x64",
+   "alias": "Conv2dGroupFprop",
+   "entry": "v2conv_K0881",
+   "lib": "cutlass_v2/libcutlass_conv_v2d_group2d_f16.so"
+  },
+  "K0882": {
+   "family": "v2d_group2d_f16",
+   "dims": 2,
+   "kind": "group",
+   "source": "test/unit/conv/device/group_conv2d_fprop_implicit_gemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f32_sm80.cu:196-232",
+   "test": "SM80_Device_Conv2d_Group_Fprop_Analytic_ImplicitGemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f32.MutipleGroupPerCTA_64x64_64x3_32x32x64",
+   "alias": "Conv2dGroupFprop",
+   "entry": "v2conv_K0882",
+   "lib": "cutlass_v2/libcutlass_conv_v2d_group2d_f16.so"
+  }
+ }
+}

@@ -1,0 +1,640 @@
+{
+ "wid": "v2c_dgrad2d_f16f32/32x56x56x64x64x3x3x1x1/normal",
+ "family": "v2c_dgrad2d_f16f32",
+ "shape": [
+  32,
+  56,
+  56,
+  64,
+  64,
+  3,
+  3,
+  1,
+  1
+ ],
+ "kind": "normal",
+ "utc_start": "2026-11-28T13:56:47Z",
+ "xla_snapshot": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/snapshots/v2",
+ "gpu_timing_backend": "ncu",
+ "ncu_clock_control": "base",
+ "bytes_min": 38608896,
+ "xla": {
+  "compiler_sha256": "5ce79ea7ffc2b3f6fca1ec67062188e884fadada31305f18803095d0d5589e7d",
+  "program_sha256": "02972d10cbcd426d790362ac0a52c750cf8f107607845cbdfce15070c262ee23",
+  "compile_key": "3371b5c3a5a358b3e630b545cf19f696f14b4385868a9fb7b7a0a0eb8aeda875",
+  "G3_compile": true,
+  "compile_error": null,
+  "compile_wall_s": 8.4,
+  "G4_oracle": true,
+  "check": {
+   "passed": true,
+   "per_output": [
+    {
+     "max_abs_err": 0.0019578154206101317,
+     "bound": 0.003925630841220263,
+     "ratio": 0.498726319360573,
+     "finite": true,
+     "passed": true
+    }
+   ],
+   "max_ratio_to_bound": 0.498726319360573
+  },
+  "chose": {
+   "library_calls": [
+    "__cudnn$convBackwardInput"
+   ],
+   "fusion_kinds": [
+    "kLoop"
+   ],
+   "n_fusions": 1,
+   "backend_configs": [
+    "{\"cudnn_conv_backend_config\":{\"activation_mode\":\"kNone\",\"algorithm\":{\"algo_id\":\"22\",\"is_cudnn_frontend\":false,\"math_type\":\"DEFAULT_MATH\",\"tuning_knobs\":{\"13\":\"0\",\"14\":\"2\",\"2\":\"4\",\"23\":\"0\"}",
+    "{\"device_type\":\"DEVICE_TYPE_INVALID\",\"force_earliest_schedule\":false,\"native_emitter_backend_config\":{\"type\":\"NATIVE_EMITTER_TYPE_INVALID\",\"unroll_factor\":0}"
+   ]
+  }
+ },
+ "not_built": [],
+ "sides": {
+  "V_torch_cudnn": {
+   "kind": "vendor",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "per_output": [
+     {
+      "max_abs_err": 0.0019578154206101317,
+      "bound": 0.003925630841220263,
+      "ratio": 0.498726319360573,
+      "finite": true,
+      "passed": true
+     }
+    ],
+    "max_ratio_to_bound": 0.498726319360573
+   }
+  },
+  "E_K0910": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "unit-test kernel type, harness-instantiated (inputs/expert_wrappers/v2/cutlass_conv_v2c_dgrad2d_f16f32.cu)",
+   "corpus": "CUTLASS test/unit/conv/device (inputs/expert_wrappers/v2/cutlass_conv_units.json: K0910)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/expert_builds/cutlass_v2/libcutlass_conv_v2c_dgrad2d_f16f32.so",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "per_output": [
+     {
+      "max_abs_err": 1.055246866599191e-05,
+      "bound": 0.003925630841220263,
+      "ratio": 0.0026880950076069118,
+      "finite": true,
+      "passed": true
+     }
+    ],
+    "max_ratio_to_bound": 0.0026880950076069118
+   }
+  },
+  "E_K0913": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "unit-test kernel type, harness-instantiated (inputs/expert_wrappers/v2/cutlass_conv_v2c_dgrad2d_f16f32.cu)",
+   "corpus": "CUTLASS test/unit/conv/device (inputs/expert_wrappers/v2/cutlass_conv_units.json: K0913)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/expert_builds/cutlass_v2/libcutlass_conv_v2c_dgrad2d_f16f32.so",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "per_output": [
+     {
+      "max_abs_err": 1.015895395539701e-05,
+      "bound": 0.003925630841220263,
+      "ratio": 0.0025878525939640185,
+      "finite": true,
+      "passed": true
+     }
+    ],
+    "max_ratio_to_bound": 0.0025878525939640185
+   }
+  },
+  "E_K0918": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "unit-test kernel type, harness-instantiated (inputs/expert_wrappers/v2/cutlass_conv_v2c_dgrad2d_f16f32.cu)",
+   "corpus": "CUTLASS test/unit/conv/device (inputs/expert_wrappers/v2/cutlass_conv_units.json: K0918)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/expert_builds/cutlass_v2/libcutlass_conv_v2c_dgrad2d_f16f32.so",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "per_output": [
+     {
+      "max_abs_err": 1.055246866599191e-05,
+      "bound": 0.003925630841220263,
+      "ratio": 0.0026880950076069118,
+      "finite": true,
+      "passed": true
+     }
+    ],
+    "max_ratio_to_bound": 0.0026880950076069118
+   }
+  },
+  "E_K0919": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "unit-test kernel type, harness-instantiated (inputs/expert_wrappers/v2/cutlass_conv_v2c_dgrad2d_f16f32.cu)",
+   "corpus": "CUTLASS test/unit/conv/device (inputs/expert_wrappers/v2/cutlass_conv_units.json: K0919)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/expert_builds/cutlass_v2/libcutlass_conv_v2c_dgrad2d_f16f32.so",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "per_output": [
+     {
+      "max_abs_err": 1.015895395539701e-05,
+      "bound": 0.003925630841220263,
+      "ratio": 0.0025878525939640185,
+      "finite": true,
+      "passed": true
+     }
+    ],
+    "max_ratio_to_bound": 0.0025878525939640185
+   }
+  },
+  "E_K0925": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "unit-test kernel type, harness-instantiated (inputs/expert_wrappers/v2/cutlass_conv_v2c_dgrad2d_f16f32.cu)",
+   "corpus": "CUTLASS test/unit/conv/device (inputs/expert_wrappers/v2/cutlass_conv_units.json: K0925)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/expert_builds/cutlass_v2/libcutlass_conv_v2c_dgrad2d_f16f32.so",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "per_output": [
+     {
+      "max_abs_err": 1.015895395539701e-05,
+      "bound": 0.003925630841220263,
+      "ratio": 0.0025878525939640185,
+      "finite": true,
+      "passed": true
+     }
+    ],
+    "max_ratio_to_bound": 0.0025878525939640185
+   }
+  }
+ },
+ "timing": {
+  "cold": {
+   "halves": {
+    "xla": {
+     "a": [
+      120.096,
+      119.104,
+      120.03200000000001,
+      120.224,
+      120.54400000000001,
+      119.424,
+      119.328,
+      120.256,
+      120.44800000000001,
+      120.128
+     ],
+     "b": [
+      120.64,
+      119.424,
+      118.656,
+      118.976,
+      119.712,
+      119.872,
+      120.928,
+      119.904,
+      119.936,
+      118.624
+     ]
+    },
+    "E_K0910": {
+     "a": [
+      373.88800000000003,
+      372.512,
+      372.672,
+      372.576,
+      372.512,
+      372.35200000000003,
+      372.64,
+      372.86400000000003,
+      372.384,
+      372.576
+     ],
+     "b": [
+      373.12,
+      372.608,
+      372.76800000000003,
+      372.608,
+      373.184,
+      372.704,
+      372.544,
+      373.024,
+      372.896,
+      372.832
+     ]
+    },
+    "E_K0913": {
+     "a": [
+      363.904,
+      363.104,
+      363.264,
+      363.104,
+      363.04,
+      363.04,
+      363.072,
+      363.2,
+      363.04,
+      362.944
+     ],
+     "b": [
+      363.68,
+      363.072,
+      363.2,
+      363.32800000000003,
+      363.296,
+      363.168,
+      363.072,
+      363.2,
+      363.36,
+      363.168
+     ]
+    },
+    "E_K0918": {
+     "a": [
+      170.43200000000002,
+      169.088,
+      169.568,
+      169.024,
+      169.216,
+      169.344,
+      169.024,
+      168.928,
+      169.248,
+      168.8
+     ],
+     "b": [
+      170.496,
+      169.536,
+      169.44,
+      169.184,
+      168.96,
+      169.15200000000002,
+      169.376,
+      169.76,
+      169.12,
+      169.15200000000002
+     ]
+    },
+    "E_K0919": {
+     "a": [
+      168.512,
+      168.256,
+      167.872,
+      167.744,
+      167.872,
+      167.872,
+      167.968,
+      167.328,
+      167.52,
+      168.0
+     ],
+     "b": [
+      169.056,
+      167.872,
+      167.168,
+      167.71200000000002,
+      168.224,
+      167.68,
+      167.552,
+      167.744,
+      167.616,
+      168.096
+     ]
+    },
+    "E_K0925": {
+     "a": [
+      242.17600000000002,
+      238.68800000000002,
+      238.72,
+      238.464,
+      239.392,
+      238.4,
+      238.94400000000002,
+      238.88,
+      238.88,
+      238.048
+     ],
+     "b": [
+      240.288,
+      238.784,
+      238.368,
+      238.464,
+      239.072,
+      238.976,
+      239.264,
+      238.496,
+      238.88,
+      238.592
+     ]
+    },
+    "V_torch_cudnn": {
+     "a": [
+      147.136,
+      144.832,
+      144.12800000000001,
+      144.352,
+      144.512,
+      144.352,
+      143.776,
+      144.57600000000002,
+      145.40800000000002,
+      144.32
+     ],
+     "b": [
+      147.232,
+      145.056,
+      145.824,
+      144.544,
+      145.152,
+      144.48000000000002,
+      145.28,
+      144.448,
+      144.06400000000002,
+      143.96800000000002
+     ]
+    }
+   },
+   "failed": [],
+   "order_a": [
+    "xla",
+    "E_K0910",
+    "E_K0913",
+    "E_K0918",
+    "E_K0919",
+    "E_K0925",
+    "V_torch_cudnn"
+   ]
+  },
+  "warm": {
+   "halves": {
+    "xla": {
+     "a": [
+      123.296,
+      122.976,
+      122.016,
+      121.72800000000001,
+      123.264,
+      123.45600000000002,
+      121.95200000000001,
+      121.6,
+      122.336,
+      122.432
+     ],
+     "b": [
+      123.616,
+      121.664,
+      122.24000000000001,
+      121.696,
+      122.62400000000001,
+      122.4,
+      122.944,
+      121.60000000000001,
+      122.176,
+      121.792
+     ]
+    },
+    "E_K0910": {
+     "a": [
+      374.496,
+      367.808,
+      367.904,
+      367.968,
+      368.25600000000003,
+      367.93600000000004,
+      367.68,
+      368.096,
+      368.064,
+      368.096
+     ],
+     "b": [
+      374.24,
+      367.904,
+      367.776,
+      367.872,
+      367.808,
+      367.552,
+      367.808,
+      368.128,
+      368.16,
+      368.128
+     ]
+    },
+    "E_K0913": {
+     "a": [
+      364.928,
+      360.992,
+      361.12,
+      360.928,
+      361.088,
+      360.96,
+      361.248,
+      361.312,
+      360.928,
+      361.248
+     ],
+     "b": [
+      365.152,
+      361.152,
+      360.8,
+      361.184,
+      360.96,
+      360.96,
+      360.896,
+      360.832,
+      360.928,
+      361.408
+     ]
+    },
+    "E_K0918": {
+     "a": [
+      170.816,
+      168.032,
+      168.38400000000001,
+      168.16,
+      168.064,
+      168.192,
+      167.872,
+      168.224,
+      168.064,
+      168.416
+     ],
+     "b": [
+      170.784,
+      167.904,
+      168.352,
+      168.288,
+      168.256,
+      167.872,
+      168.224,
+      168.352,
+      168.16,
+      168.288
+     ]
+    },
+    "E_K0919": {
+     "a": [
+      173.856,
+      160.608,
+      161.088,
+      161.28,
+      161.504,
+      161.40800000000002,
+      161.312,
+      161.312,
+      161.184,
+      161.088
+     ],
+     "b": [
+      172.448,
+      161.15200000000002,
+      161.12,
+      161.15200000000002,
+      160.8,
+      161.344,
+      161.024,
+      161.536,
+      161.344,
+      161.44
+     ]
+    },
+    "E_K0925": {
+     "a": [
+      244.832,
+      233.984,
+      233.856,
+      234.752,
+      234.912,
+      233.6,
+      233.568,
+      233.44,
+      234.72,
+      234.048
+     ],
+     "b": [
+      244.768,
+      233.696,
+      233.92000000000002,
+      234.144,
+      233.312,
+      234.144,
+      233.6,
+      233.984,
+      233.92000000000002,
+      233.92000000000002
+     ]
+    },
+    "V_torch_cudnn": {
+     "a": [
+      147.712,
+      145.696,
+      145.08800000000002,
+      145.40800000000002,
+      145.056,
+      144.416,
+      144.544,
+      145.50400000000002,
+      146.208,
+      145.024
+     ],
+     "b": [
+      147.072,
+      144.448,
+      145.40800000000002,
+      145.184,
+      145.12,
+      144.8,
+      145.376,
+      145.05599999999998,
+      145.216,
+      145.50400000000002
+     ]
+    }
+   },
+   "failed": [],
+   "order_a": [
+    "xla",
+    "E_K0910",
+    "E_K0913",
+    "E_K0918",
+    "E_K0919",
+    "E_K0925",
+    "V_torch_cudnn"
+   ]
+  }
+ },
+ "kernels_per_call": {
+  "xla": 2,
+  "E_K0910": 1,
+  "E_K0913": 1,
+  "E_K0918": 1,
+  "E_K0919": 1,
+  "E_K0925": 1,
+  "V_torch_cudnn": 2
+ },
+ "ratios_cold": {
+  "t_us": {
+   "xla": 119.92,
+   "E_K0910": 372.656,
+   "E_K0913": 363.168,
+   "E_K0918": 169.2,
+   "E_K0919": 167.872,
+   "E_K0925": 238.832,
+   "V_torch_cudnn": 144.52800000000002
+  },
+  "t_fast_ref": "V_torch_cudnn",
+  "t_fast_us": 144.52800000000002,
+  "r_fast_cold": 0.8297354145909442,
+  "r_fast_cold_halves": [
+   0.8316162623241385,
+   0.827292817679558
+  ],
+  "t_expert_best_ref": "E_K0919",
+  "t_expert_best_us": 167.872,
+  "r_expert_cold": 0.7143537933663743,
+  "expert_weak": false,
+  "xla_beats_expert": true,
+  "gap": false,
+  "label": "parity"
+ },
+ "ratios_warm": {
+  "t_us": {
+   "xla": 122.28800000000001,
+   "E_K0910": 367.952,
+   "E_K0913": 361.04,
+   "E_K0918": 168.224,
+   "E_K0919": 161.296,
+   "E_K0925": 233.952,
+   "V_torch_cudnn": 145.2
+  },
+  "t_fast_ref": "V_torch_cudnn",
+  "t_fast_us": 145.2,
+  "r_fast_cold": 0.8422038567493114,
+  "r_fast_cold_halves": [
+   0.8425864727913637,
+   0.8416528925619835
+  ],
+  "t_expert_best_ref": "E_K0919",
+  "t_expert_best_us": 161.296,
+  "r_expert_cold": 0.7581589128062693,
+  "expert_weak": false,
+  "xla_beats_expert": true,
+  "gap": false,
+  "label": "parity"
+ },
+ "utc_end": "2026-11-28T14:14:28Z"
+}

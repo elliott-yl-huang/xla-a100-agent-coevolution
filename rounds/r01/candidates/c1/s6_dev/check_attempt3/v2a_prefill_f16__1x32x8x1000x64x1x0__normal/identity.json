@@ -1,0 +1,48 @@
+{
+ "wid": "v2a_prefill_f16/1x32x8x1000x64x1x0/normal",
+ "sides": {
+  "v1": {
+   "program_sha256": "20e966f21eb4f6f25bbee00ef02f5272039985096ae70fac4195b8223b85f541",
+   "xla_sha256": "cde89107d0523d7a35d679ffabf01fe73e6b58e807ed0f40cc6bf9b0a8813dd3",
+   "executables": {
+    "hlo::fused_computation.gemm_fusion_dot.2_computation": "2bd70b7f509f28087e6beda4789f244457f4233ab1b63eb53e1fe42d79f8df6e",
+    "hlo::region_1.3": "f1db9bddfde10a6a2abb2e6748d19293008a717384b5ca03c5c715c274cc9644",
+    "hlo::region_0.2": "34ff4879b979f9774ecac3786c918a99dd4b50179a590a4474a26b574eadd4a5",
+    "hlo::fused_computation.2": "0e0c4d751bc40a8292f4535b7dbf1efd199dd9de7ec82177381cb4a5e23e7bd7",
+    "hlo::wrapped_broadcast_computation": "00391008e7d0a5514610c5671824017e1df033f2c5bc20557446bff7693d5c5a",
+    "hlo::ENTRY": "e9ca15e7f536e505003b275595e9e660632fbe7beb931284a2c1e32133b32b39",
+    "ptx::wrapped_broadcast": "dbae223924cc1e81ea02dabbc0e6f2c329bf9c615910cffe7efc032dcbf413a1",
+    "ptx::fusion_8": "e0207b93794e1ca83ef04a77d0b4a472ea35fd00b1565600ff7195b262e453cb",
+    "ptx::gemm_fusion_dot_2": "c35eb6c52c2034028cfb2fcfb20f9184e9bc310b6560d1d90686270163a6352e"
+   }
+  },
+  "cand": {
+   "program_sha256": "0e244d5621c492d8d64cf98e117dee140af9471b6abd6f0b418c8c289fc42966",
+   "xla_sha256": "34515d35a483c4e95634455c13993dae4c8ebab9acfe839de736fd860741a37d",
+   "executables": {
+    "hlo::region_0.2": "143fb781172b04511b6ad5ceb4d7b5d61a2612cb0af9fb7cccdbef877207659b",
+    "hlo::region_1.3": "a12e2be570d6e34c86fc09e96a21c7131e42b292affc0d0e46c4e98b9f90c71a",
+    "hlo::fused_attention_computation": "6e6a13010b8baed998c1faffe6cd4a4fe17a87a7f54de84273e2f607d418f5a3",
+    "hlo::ENTRY": "6ec640c4b5f7809febe7492e067e673769dba6b0598bcdcf5544c3d5cf826a93",
+    "ptx::fused_attention": "9de60195c4953496414ac1fa40da7e7654684ec1e3ae2342973e0712f178c26a"
+   }
+  }
+ },
+ "program_identical_vs_v1": false,
+ "both_failed_compile_vs_v1": false,
+ "executables_identical_vs_v1": false,
+ "changed_vs_v1": true,
+ "changed_dispatches_vs_v1": [
+  "hlo::ENTRY",
+  "hlo::fused_attention_computation",
+  "hlo::fused_computation.2",
+  "hlo::fused_computation.gemm_fusion_dot.2_computation",
+  "hlo::region_0.2",
+  "hlo::region_1.3",
+  "hlo::wrapped_broadcast_computation",
+  "ptx::fused_attention",
+  "ptx::fusion_8",
+  "ptx::gemm_fusion_dot_2",
+  "ptx::wrapped_broadcast"
+ ]
+}

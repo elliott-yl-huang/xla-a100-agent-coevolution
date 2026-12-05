@@ -1,0 +1,124 @@
+
+===== K0303 dec f16 2x32x8x1x16384x96 rounds/r01/inspect/experiments/x2_no_dot_strength_reduction/v2a_dec_f16__2x32x8x1x16384x96x0x0x4__normal
+  -- side v1 (program 4dda4f533942716863157123a77d6c28): 80 kernel launches recorded
+     loop_multiply_fusion         grid (48, 1, 1)       block (128, 1, 1)  median       4.7 us  (n 20)
+     input_reduce_fusion          grid (131072, 1, 1)   block (256, 1, 1)  median     267.3 us  (n 20)
+     fusion_15                    grid (64, 1, 1)       block (256, 1, 1)  median      19.8 us  (n 20)
+     input_reduce_fusion_1        grid (6144, 1, 1)     block (1024, 1, 1) median    1885.4 us  (n 20)
+     sum of medians 2177.2 us
+     PTX loop_multiply_fusion     ntid 128, 1, 1  {"ldg.all": 1, "stg": 1} []
+     PTX input_reduce_fusion      ntid 256, 1, 1  {"ldg.v2": 4, "ldg.all": 5, "stg": 1, "shfl": 5} []
+     PTX input_reduce_fusion_1    ntid 1024, 1, 1 {"ldg.v4": 4, "ldg.all": 21, "stg": 1, "lds": 1, "sts": 1, "shfl": 10, "bar": 1} []
+     PTX fusion_15                ntid 256, 1, 1  {"ldmatrix": 16, "ldg.v4": 16, "ldg.all": 16, "stg": 8, "lds": 2, "sts": 18, "shfl": 16, "bar": 19, "ex2": 128, "fma.f32": 384} []
+  -- side exp (program 0f3c8712465781a77aac894e3f6d490f): 100 kernel launches recorded
+     loop_gather_fusion           grid (49152, 1, 1)    block (128, 1, 1)  median     141.1 us  (n 20)
+     gemm_fusion_dot              grid (16384, 1, 1)    block (128, 1, 1)  median      97.6 us  (n 20)
+     fusion_10                    grid (64, 1, 1)       block (256, 1, 1)  median      17.7 us  (n 20)
+     gemm_fusion_dot_5            grid (512, 1, 1)      block (128, 1, 1)  median     105.1 us  (n 20)
+     loop_reduce_fusion           grid (48, 1, 1)       block (128, 1, 1)  median       4.9 us  (n 20)
+     sum of medians 366.4 us
+     PTX loop_reduce_fusion       ntid 128, 1, 1  {"ldg.all": 4, "stg": 1} []
+     PTX loop_gather_fusion       ntid 128, 1, 1  {"ldg.v2": 2, "ldg.all": 3, "stg": 2} []
+     PTX gemm_fusion_dot          ntid 128, 1, 1  {"mma": 6, "ldmatrix": 6, "cp.async": 10, "ldg.all": 12, "stg": 1, "lds": 1, "sts": 3, "bar": 7} ['m16n8k16.row.col.f32.f16.f16']
+     PTX gemm_fusion_dot_5        ntid 128, 1, 1  {"mma": 4, "ldmatrix": 4, "cp.async": 12, "ldg.all": 8, "stg": 1, "lds": 1, "sts": 1, "bar": 4} ['m16n8k16.row.col.f32.f16.f16']
+     PTX fusion_10                ntid 256, 1, 1  {"ldmatrix": 16, "ldg.v4": 8, "ldg.all": 8, "stg": 8, "lds": 2, "sts": 18, "shfl": 16, "bar": 19, "ex2": 128, "fma.f32": 384} []
+
+===== K0628 dec f16 16x32x32x1x4096x64 rounds/r01/inspect/experiments/x2_no_dot_strength_reduction/v2a_dec_f16__16x32x32x1x4096x64x0x0x32__normal
+  -- side v1 (program 9f29bd53e0e9978da76ebb4832ca0f54): 80 kernel launches recorded
+     loop_multiply_fusion         grid (256, 1, 1)      block (128, 1, 1)  median       5.2 us  (n 20)
+     input_reduce_fusion          grid (131072, 1, 1)   block (256, 1, 1)  median     289.9 us  (n 20)
+     fusion_13                    grid (512, 1, 1)      block (128, 1, 1)  median      19.8 us  (n 20)
+     input_reduce_fusion_1        grid (32768, 1, 1)    block (256, 1, 1)  median    2518.0 us  (n 20)
+     sum of medians 2833.0 us
+     PTX loop_multiply_fusion     ntid 128, 1, 1  {"ldg.all": 1, "stg": 1} []
+     PTX input_reduce_fusion      ntid 256, 1, 1  {"ldg.v4": 2, "ldg.all": 3, "stg": 1, "shfl": 4} []
+     PTX input_reduce_fusion_1    ntid 256, 1, 1  {"ldg.v4": 4, "ldg.all": 21, "stg": 1, "lds": 1, "sts": 1, "shfl": 10, "bar": 1} []
+     PTX fusion_13                ntid 128, 1, 1  {"ldmatrix": 8, "ldg.v4": 8, "ldg.all": 8, "stg": 4, "lds": 2, "sts": 10, "shfl": 14, "bar": 11, "ex2": 64, "fma.f32": 192} []
+  -- side exp (program 6dfcb9fef498de299f90e553e540309f): 80 kernel launches recorded
+     loop_gather_fusion           grid (262144, 1, 1)   block (128, 1, 1)  median     769.3 us  (n 20)
+     gemm_fusion_dot              grid (131072, 1, 1)   block (64, 1, 1)   median     214.0 us  (n 20)
+     fusion_9                     grid (512, 1, 1)      block (128, 1, 1)  median      18.4 us  (n 20)
+     gemm_fusion_dot_1            grid (512, 1, 1)      block (128, 1, 1)  median     205.3 us  (n 20)
+     sum of medians 1207.0 us
+     PTX loop_gather_fusion       ntid 128, 1, 1  {"ldg.v2": 2, "ldg.all": 3, "stg": 2} []
+     PTX gemm_fusion_dot          ntid 64, 1, 1   {"mma": 4, "ldmatrix": 4, "ldg.v4": 2, "ldg.all": 3, "stg": 1, "lds": 2, "sts": 3, "shfl": 2, "bar": 1} ['m16n8k16.row.col.f32.f16.f16']
+     PTX fusion_9                 ntid 128, 1, 1  {"ldmatrix": 8, "ldg.v4": 4, "ldg.all": 4, "stg": 4, "lds": 2, "sts": 10, "shfl": 14, "bar": 11, "ex2": 64, "fma.f32": 192} []
+     PTX gemm_fusion_dot_1        ntid 128, 1, 1  {"mma": 4, "ldmatrix": 4, "cp.async": 12, "ldg.all": 8, "stg": 1, "lds": 1, "sts": 1, "bar": 3} ['m16n8k16.row.col.f32.f16.f16']
+
+===== K0621 dec f16 1x16x16x1x16384x128 rounds/r01/inspect/experiments/x2_no_dot_strength_reduction/v2a_dec_f16__1x16x16x1x16384x128x0x0x2__normal
+  -- side v1 (program 91bc31129c8f413b96d203fc4ae335e1): 100 kernel launches recorded
+     loop_multiply_fusion         grid (16, 1, 1)       block (128, 1, 1)  median       4.7 us  (n 20)
+     input_reduce_fusion_1        grid (2048, 1, 1)     block (256, 1, 1)  median      54.6 us  (n 20)
+     fusion_12                    grid (16, 1, 1)       block (256, 1, 1)  median      18.2 us  (n 20)
+     input_reduce_fusion          grid (2048, 1, 1)     block (256, 1, 1)  median      57.3 us  (n 20)
+     input_reduce_fusion_2        grid (64, 1, 1)       block (128, 1, 1)  median       6.1 us  (n 20)
+     sum of medians 141.0 us
+     PTX loop_multiply_fusion     ntid 128, 1, 1  {"ldg.all": 1, "stg": 1} []
+     PTX input_reduce_fusion_2    ntid 128, 1, 1  {"ldg.v4": 8, "ldg.all": 8, "stg": 1, "lds": 2, "sts": 2, "shfl": 16, "bar": 3} []
+     PTX input_reduce_fusion_1    ntid 256, 1, 1  {"ldg.v4": 9, "ldg.all": 10, "stg": 1, "lds": 1, "sts": 4, "shfl": 32, "bar": 1} []
+     PTX input_reduce_fusion      ntid 256, 1, 1  {"ldmatrix": 1, "ldg.v4": 8, "ldg.all": 17, "stg": 1, "lds": 4, "sts": 6, "shfl": 32, "bar": 9} []
+     PTX fusion_12                ntid 256, 1, 1  {"ldmatrix": 16, "ldg.v4": 16, "ldg.all": 16, "stg": 8, "lds": 2, "sts": 18, "shfl": 16, "bar": 19, "ex2": 128, "fma.f32": 384} []
+  -- side exp (program cddd1170fb69c75e83d7a781676a60a4): 80 kernel launches recorded
+     gemm_fusion_dot              grid (4096, 1, 1)     block (128, 1, 1)  median      53.5 us  (n 20)
+     fusion_7                     grid (64, 1, 1)       block (256, 1, 1)  median      11.2 us  (n 20)
+     gemm_fusion_dot_4            grid (256, 1, 1)      block (128, 1, 1)  median      57.6 us  (n 20)
+     loop_reduce_fusion           grid (16, 1, 1)       block (128, 1, 1)  median       5.0 us  (n 20)
+     sum of medians 127.2 us
+     PTX loop_reduce_fusion       ntid 128, 1, 1  {"ldg.all": 8, "stg": 1} []
+     PTX gemm_fusion_dot          ntid 128, 1, 1  {"mma": 8, "ldmatrix": 8, "ldg.v4": 8, "ldg.all": 25, "stg": 1, "lds": 1, "sts": 10, "bar": 8} ['m16n8k16.row.col.f32.f16.f16']
+     PTX fusion_7                 ntid 256, 1, 1  {"ldg.v4": 10, "ldg.all": 10, "stg": 2, "lds": 2, "sts": 2, "shfl": 16, "bar": 3, "ex2": 80, "fma.f32": 240} []
+     PTX gemm_fusion_dot_4        ntid 128, 1, 1  {"mma": 8, "ldmatrix": 8, "cp.async": 24, "ldg.all": 2, "stg": 1, "lds": 5, "sts": 2, "bar": 4} ['m16n8k16.row.col.f32.f16.f16']
+
+===== K0310 paged f16 2x32x8x1x16384x96 rounds/r01/inspect/experiments/x2_no_dot_strength_reduction/v2a_paged_f16__2x32x8x1x16384x96x0x0x64__normal
+  -- side v1 (program ba576e3df147e9a998f1d9703cf601ee): 100 kernel launches recorded
+     loop_multiply_fusion         grid (48, 1, 1)       block (128, 1, 1)  median       4.8 us  (n 20)
+     input_reduce_fusion          grid (131072, 1, 1)   block (256, 1, 1)  median     282.3 us  (n 20)
+     fusion_15                    grid (64, 1, 1)       block (256, 1, 1)  median      19.9 us  (n 20)
+     input_transpose_fusion       grid (6144, 1, 1)     block (128, 1, 1)  median      72.9 us  (n 20)
+     input_reduce_fusion_1        grid (6144, 1, 1)     block (1024, 1, 1) median     177.8 us  (n 20)
+     sum of medians 557.7 us
+     PTX loop_multiply_fusion     ntid 128, 1, 1  {"ldg.all": 1, "stg": 1} []
+     PTX input_reduce_fusion      ntid 256, 1, 1  {"ldg.v2": 4, "ldg.all": 5, "stg": 1, "shfl": 5} []
+     PTX input_reduce_fusion_1    ntid 1024, 1, 1 {"ldg.v4": 8, "ldg.all": 8, "stg": 1, "lds": 1, "sts": 1, "shfl": 10, "bar": 1} []
+     PTX input_transpose_fusion   ntid 128, 1, 1  {"ldg.all": 17, "stg": 16, "lds": 16, "sts": 16, "bar": 1} []
+     PTX fusion_15                ntid 256, 1, 1  {"ldmatrix": 16, "ldg.v4": 16, "ldg.all": 16, "stg": 8, "lds": 2, "sts": 18, "shfl": 16, "bar": 19, "ex2": 128, "fma.f32": 384} []
+  -- side exp (program 64a3346e9246ac56b84a618c475828e9): 100 kernel launches recorded
+     loop_transpose_fusion        grid (49152, 1, 1)    block (128, 1, 1)  median     151.9 us  (n 20)
+     gemm_fusion_dot              grid (16384, 1, 1)    block (128, 1, 1)  median      98.0 us  (n 20)
+     fusion_12                    grid (64, 1, 1)       block (256, 1, 1)  median      17.7 us  (n 20)
+     gemm_fusion_dot_5            grid (512, 1, 1)      block (128, 1, 1)  median     107.8 us  (n 20)
+     loop_reduce_fusion           grid (48, 1, 1)       block (128, 1, 1)  median       4.9 us  (n 20)
+     sum of medians 380.3 us
+     PTX loop_transpose_fusion    ntid 128, 1, 1  {"ldg.v2": 2, "ldg.all": 3, "stg": 2} []
+     PTX loop_reduce_fusion       ntid 128, 1, 1  {"ldg.all": 4, "stg": 1} []
+     PTX gemm_fusion_dot          ntid 128, 1, 1  {"mma": 6, "ldmatrix": 6, "cp.async": 10, "ldg.all": 12, "stg": 1, "lds": 1, "sts": 3, "bar": 7} ['m16n8k16.row.col.f32.f16.f16']
+     PTX fusion_12                ntid 256, 1, 1  {"ldmatrix": 16, "ldg.v4": 8, "ldg.all": 8, "stg": 8, "lds": 2, "sts": 18, "shfl": 16, "bar": 19, "ex2": 128, "fma.f32": 384} []
+     PTX gemm_fusion_dot_5        ntid 128, 1, 1  {"mma": 4, "ldmatrix": 4, "cp.async": 12, "ldg.all": 8, "stg": 1, "lds": 1, "sts": 1, "bar": 4} ['m16n8k16.row.col.f32.f16.f16']
+
+===== K0328 prefill f16 4x32x32x2048x64 causal rounds/r01/candidates/c1/runs/v2a_prefill_f16__4x32x32x2048x64x1x0__normal
+  -- side v1 (program 372a3081fe8c42b78a69a848f94db95f): 60 kernel launches recorded
+     gemm_fusion_dot_2            grid (65536, 1, 1)    block (128, 1, 1)  median    1375.4 us  (n 20)
+     fusion_8                     grid (32768, 1, 1)    block (256, 1, 1)  median    2180.7 us  (n 20)
+     gemm_fusion_dot_3            grid (2048, 1, 1)     block (128, 1, 1)  median     864.4 us  (n 20)
+     sum of medians 4420.5 us
+     PTX fusion_8                 ntid 256, 1, 1  {"ldg.v4": 8, "ldg.all": 8, "stg": 8, "lds": 4, "sts": 4, "shfl": 128, "bar": 7, "ex2": 64, "fma.f32": 192} []
+     PTX gemm_fusion_dot_2        ntid 128, 1, 1  {"mma": 64, "ldmatrix": 24, "ldg.v4": 12, "ldg.all": 12, "stg": 8, "lds": 8, "sts": 20, "bar": 7} ['m16n8k16.row.col.f32.f16.f16']
+     PTX gemm_fusion_dot_3        ntid 128, 1, 1  {"mma": 128, "ldmatrix": 54, "cp.async": 72, "stg": 8, "lds": 8, "sts": 8, "bar": 6} ['m16n8k16.row.col.f32.f16.f16']
+  -- side cand (program 30f265c258210e025c805f30404ae765): 20 kernel launches recorded
+     fused_attention              grid (2048, 1, 1)     block (128, 1, 1)  median     978.9 us  (n 20)
+     sum of medians 978.9 us
+     PTX fused_attention          ntid 128, 1, 1  {"mma": 128, "ldmatrix": 48, "cp.async": 24, "ldg.v4": 8, "ldg.all": 8, "stg": 8, "sts": 16, "shfl": 16, "bar": 6, "ex2": 68} ['m16n8k16.row.col.f32.f16.f16']
+
+===== K0308 prefill f16 4x32x8x2048x96 rounds/r01/candidates/c1/runs/v2a_prefill_f16__4x32x8x2048x96x0x0__normal
+  -- side v1 (program 638ac548f44b8183a21d68cabaa9ec66): 60 kernel launches recorded
+     gemm_fusion_dot_2            grid (32768, 1, 1)    block (128, 1, 1)  median    2057.1 us  (n 20)
+     fusion_7                     grid (262144, 1, 1)   block (128, 1, 1)  median    2814.3 us  (n 20)
+     gemm_fusion_dot_3            grid (2048, 1, 1)     block (256, 1, 1)  median    1105.3 us  (n 20)
+     sum of medians 5976.8 us
+     PTX fusion_7                 ntid 128, 1, 1  {"ldmatrix": 4, "ldg.v4": 2, "ldg.all": 2, "stg": 2, "lds": 2, "sts": 6, "shfl": 14, "bar": 7, "ex2": 32, "fma.f32": 96} []
+     PTX gemm_fusion_dot_2        ntid 128, 1, 1  {"mma": 32, "ldmatrix": 8, "cp.async": 16, "stg": 16, "lds": 16, "sts": 16, "bar": 6} ['m16n8k16.row.col.f32.f16.f16']
+     PTX gemm_fusion_dot_3        ntid 256, 1, 1  {"mma": 64, "ldmatrix": 30, "cp.async": 32, "stg": 8, "lds": 8, "sts": 8, "bar": 6} ['m16n8k16.row.col.f32.f16.f16']
+  -- side cand (program f80a2f1f2ec335ada8ca6b3566d02870): 20 kernel launches recorded
+     fused_attention              grid (2048, 1, 1)     block (128, 1, 1)  median    3077.9 us  (n 20)
+     sum of medians 3077.9 us
+     PTX fused_attention          ntid 128, 1, 1  {"mma": 256, "ldmatrix": 96, "cp.async": 32, "ldg.v4": 16, "ldg.all": 16, "stg": 16, "sts": 32, "shfl": 16, "bar": 10, "ex2": 68} ['m16n8k16.row.col.f32.f16.f16']

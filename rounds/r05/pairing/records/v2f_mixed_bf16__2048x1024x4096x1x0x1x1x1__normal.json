@@ -1,0 +1,938 @@
+{
+ "wid": "v2f_mixed_bf16/2048x1024x4096x1x0x1x1x1/normal",
+ "family": "v2f_mixed_bf16",
+ "shape": [
+  2048,
+  1024,
+  4096,
+  1,
+  0,
+  1,
+  1,
+  1
+ ],
+ "kind": "normal",
+ "utc_start": "2026-12-02T11:48:26Z",
+ "xla_snapshot": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/snapshots/v4",
+ "gpu_timing_backend": "ncu",
+ "ncu_clock_control": "base",
+ "bytes_min": 20971520,
+ "xla": {
+  "compiler_sha256": "9b6e57c909f15c8810c37add2621cd5d14dad4d3c19f7bbe1346b8a865552c7c",
+  "program_sha256": "11f2f0f48eb312a8706a2501e9e5c167de962619a32e550944f027ee6c781c31",
+  "compile_key": "763496d175a574d6f88d43567fa410607bdb9cf71eaad3dd771ea0fc7c564c43",
+  "G3_compile": true,
+  "compile_error": null,
+  "compile_wall_s": 3.6,
+  "G4_oracle": true,
+  "check": {
+   "passed": true,
+   "per_output": [
+    {
+     "max_abs_err": 0.029900720342993736,
+     "bound": 0.04742115274373442,
+     "ratio": 0.6305355018377196,
+     "finite": true,
+     "passed": true
+    }
+   ],
+   "max_ratio_to_bound": 0.6305355018377196
+  },
+  "chose": {
+   "library_calls": [
+    "__cublas$lt$matmul"
+   ],
+   "fusion_kinds": [
+    "kLoop"
+   ],
+   "n_fusions": 1,
+   "backend_configs": []
+  }
+ },
+ "not_built": [],
+ "sides": {
+  "V_torch": {
+   "kind": "vendor",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "per_output": [
+     {
+      "max_abs_err": 0.02370557637186721,
+      "bound": 0.04742115274373442,
+      "ratio": 0.4998945618208182,
+      "finite": true,
+      "passed": true
+     }
+    ],
+    "max_ratio_to_bound": 0.4998945618208182
+   }
+  },
+  "E_K0048": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "unit-test kernel type, harness-instantiated (inputs/expert_wrappers/v2/cutlass_b5_v2f_mixed_bf16.cu)",
+   "corpus": "CUTLASS test/unit/gemm/device/gemm_universal_bf16t_s8n_bf16t_mixed_input_tensor_op_f32_sm80.cu:95-125 (inputs/expert_wrappers/v2/cutlass_b5_units.json: K0048)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/expert_builds/cutlass_v2/libcutlass_b5_v2f_mixed_bf16.so",
+   "oracle_passed": false,
+   "check": {
+    "passed": false,
+    "error": "side failed rc=1: RuntimeError: v2gemm_K0048 returned 1 (1: the kernel refuses this problem)"
+   }
+  },
+  "E_K0049": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "unit-test kernel type, harness-instantiated (inputs/expert_wrappers/v2/cutlass_b5_v2f_mixed_bf16.cu)",
+   "corpus": "CUTLASS test/unit/gemm/device/gemm_universal_s8t_bf16n_bf16t_mixed_input_tensor_op_f32_sm80.cu:274-304 (inputs/expert_wrappers/v2/cutlass_b5_units.json: K0049)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/expert_builds/cutlass_v2/libcutlass_b5_v2f_mixed_bf16.so",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "per_output": [
+     {
+      "max_abs_err": 0.015594675787724555,
+      "bound": 0.04742115274373442,
+      "ratio": 0.3288548439975454,
+      "finite": true,
+      "passed": true
+     }
+    ],
+    "max_ratio_to_bound": 0.3288548439975454
+   }
+  },
+  "E_K0052": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "unit-test kernel type, harness-instantiated (inputs/expert_wrappers/v2/cutlass_b5_v2f_mixed_bf16.cu)",
+   "corpus": "CUTLASS test/unit/gemm/device/gemm_universal_u8t_bf16n_bf16t_mixed_input_tensor_op_f32_sm80.cu:59-89 (inputs/expert_wrappers/v2/cutlass_b5_units.json: K0052)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/expert_builds/cutlass_v2/libcutlass_b5_v2f_mixed_bf16.so",
+   "oracle_passed": false,
+   "check": {
+    "passed": false,
+    "error": "side failed rc=1: RuntimeError: v2gemm_K0052 returned 1 (1: the kernel refuses this problem)"
+   }
+  },
+  "E_K0058": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "unit-test kernel type, harness-instantiated (inputs/expert_wrappers/v2/cutlass_b5_v2f_mixed_bf16.cu)",
+   "corpus": "CUTLASS test/unit/gemm/device/gemm_universal_s8t_bf16n_bf16t_mixed_input_tensor_op_f32_sm80.cu:201-231 (inputs/expert_wrappers/v2/cutlass_b5_units.json: K0058)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/expert_builds/cutlass_v2/libcutlass_b5_v2f_mixed_bf16.so",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "per_output": [
+     {
+      "max_abs_err": 0.015594675787724555,
+      "bound": 0.04742115274373442,
+      "ratio": 0.3288548439975454,
+      "finite": true,
+      "passed": true
+     }
+    ],
+    "max_ratio_to_bound": 0.3288548439975454
+   }
+  },
+  "E_K0060": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "unit-test kernel type, harness-instantiated (inputs/expert_wrappers/v2/cutlass_b5_v2f_mixed_bf16.cu)",
+   "corpus": "CUTLASS test/unit/gemm/device/gemm_universal_bf16t_u8n_bf16t_mixed_input_tensor_op_f32_sm80.cu:59-89 (inputs/expert_wrappers/v2/cutlass_b5_units.json: K0060)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/expert_builds/cutlass_v2/libcutlass_b5_v2f_mixed_bf16.so",
+   "oracle_passed": false,
+   "check": {
+    "passed": false,
+    "error": "side failed rc=1: RuntimeError: v2gemm_K0060 returned 1 (1: the kernel refuses this problem)"
+   }
+  },
+  "E_K0062": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "unit-test kernel type, harness-instantiated (inputs/expert_wrappers/v2/cutlass_b5_v2f_mixed_bf16.cu)",
+   "corpus": "CUTLASS test/unit/gemm/device/gemm_universal_s8t_bf16n_bf16t_mixed_input_tensor_op_f32_sm80.cu:237-267 (inputs/expert_wrappers/v2/cutlass_b5_units.json: K0062)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/expert_builds/cutlass_v2/libcutlass_b5_v2f_mixed_bf16.so",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "per_output": [
+     {
+      "max_abs_err": 0.015594675787724555,
+      "bound": 0.04742115274373442,
+      "ratio": 0.3288548439975454,
+      "finite": true,
+      "passed": true
+     }
+    ],
+    "max_ratio_to_bound": 0.3288548439975454
+   }
+  },
+  "E_K0063": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "unit-test kernel type, harness-instantiated (inputs/expert_wrappers/v2/cutlass_b5_v2f_mixed_bf16.cu)",
+   "corpus": "CUTLASS test/unit/gemm/device/gemm_universal_s8t_bf16n_bf16t_mixed_input_tensor_op_f32_sm80.cu:93-123 (inputs/expert_wrappers/v2/cutlass_b5_units.json: K0063)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/expert_builds/cutlass_v2/libcutlass_b5_v2f_mixed_bf16.so",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "per_output": [
+     {
+      "max_abs_err": 0.015594675787724555,
+      "bound": 0.04742115274373442,
+      "ratio": 0.3288548439975454,
+      "finite": true,
+      "passed": true
+     }
+    ],
+    "max_ratio_to_bound": 0.3288548439975454
+   }
+  },
+  "E_K0066": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "unit-test kernel type, harness-instantiated (inputs/expert_wrappers/v2/cutlass_b5_v2f_mixed_bf16.cu)",
+   "corpus": "CUTLASS test/unit/gemm/device/gemm_universal_bf16t_s8n_bf16t_mixed_input_tensor_op_f32_sm80.cu:168-198 (inputs/expert_wrappers/v2/cutlass_b5_units.json: K0066)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/expert_builds/cutlass_v2/libcutlass_b5_v2f_mixed_bf16.so",
+   "oracle_passed": false,
+   "check": {
+    "passed": false,
+    "error": "side failed rc=1: RuntimeError: v2gemm_K0066 returned 1 (1: the kernel refuses this problem)"
+   }
+  },
+  "E_K0067": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "unit-test kernel type, harness-instantiated (inputs/expert_wrappers/v2/cutlass_b5_v2f_mixed_bf16.cu)",
+   "corpus": "CUTLASS test/unit/gemm/device/gemm_universal_bf16t_s8n_bf16t_mixed_input_tensor_op_f32_sm80.cu:204-234 (inputs/expert_wrappers/v2/cutlass_b5_units.json: K0067)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/expert_builds/cutlass_v2/libcutlass_b5_v2f_mixed_bf16.so",
+   "oracle_passed": false,
+   "check": {
+    "passed": false,
+    "error": "side failed rc=1: RuntimeError: v2gemm_K0067 returned 1 (1: the kernel refuses this problem)"
+   }
+  },
+  "E_K0068": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "unit-test kernel type, harness-instantiated (inputs/expert_wrappers/v2/cutlass_b5_v2f_mixed_bf16.cu)",
+   "corpus": "CUTLASS test/unit/gemm/device/gemm_universal_s8t_bf16n_bf16t_mixed_input_tensor_op_f32_sm80.cu:129-159 (inputs/expert_wrappers/v2/cutlass_b5_units.json: K0068)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/expert_builds/cutlass_v2/libcutlass_b5_v2f_mixed_bf16.so",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "per_output": [
+     {
+      "max_abs_err": 0.015594675787724555,
+      "bound": 0.04742115274373442,
+      "ratio": 0.3288548439975454,
+      "finite": true,
+      "passed": true
+     }
+    ],
+    "max_ratio_to_bound": 0.3288548439975454
+   }
+  },
+  "E_K0070": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "unit-test kernel type, harness-instantiated (inputs/expert_wrappers/v2/cutlass_b5_v2f_mixed_bf16.cu)",
+   "corpus": "CUTLASS test/unit/gemm/device/gemm_universal_s8t_bf16n_bf16t_mixed_input_tensor_op_f32_sm80.cu:310-340 (inputs/expert_wrappers/v2/cutlass_b5_units.json: K0070)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/expert_builds/cutlass_v2/libcutlass_b5_v2f_mixed_bf16.so",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "per_output": [
+     {
+      "max_abs_err": 0.015594675787724555,
+      "bound": 0.04742115274373442,
+      "ratio": 0.3288548439975454,
+      "finite": true,
+      "passed": true
+     }
+    ],
+    "max_ratio_to_bound": 0.3288548439975454
+   }
+  },
+  "E_K0071": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "unit-test kernel type, harness-instantiated (inputs/expert_wrappers/v2/cutlass_b5_v2f_mixed_bf16.cu)",
+   "corpus": "CUTLASS test/unit/gemm/device/gemm_universal_s8t_bf16n_bf16t_mixed_input_tensor_op_f32_sm80.cu:165-195 (inputs/expert_wrappers/v2/cutlass_b5_units.json: K0071)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/expert_builds/cutlass_v2/libcutlass_b5_v2f_mixed_bf16.so",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "per_output": [
+     {
+      "max_abs_err": 0.015594675787724555,
+      "bound": 0.04742115274373442,
+      "ratio": 0.3288548439975454,
+      "finite": true,
+      "passed": true
+     }
+    ],
+    "max_ratio_to_bound": 0.3288548439975454
+   }
+  },
+  "E_K0075": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "unit-test kernel type, harness-instantiated (inputs/expert_wrappers/v2/cutlass_b5_v2f_mixed_bf16.cu)",
+   "corpus": "CUTLASS test/unit/gemm/device/gemm_universal_s8t_bf16n_bf16t_mixed_input_tensor_op_f32_sm80.cu:346-376 (inputs/expert_wrappers/v2/cutlass_b5_units.json: K0075)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/expert_builds/cutlass_v2/libcutlass_b5_v2f_mixed_bf16.so",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "per_output": [
+     {
+      "max_abs_err": 0.015594675787724555,
+      "bound": 0.04742115274373442,
+      "ratio": 0.3288548439975454,
+      "finite": true,
+      "passed": true
+     }
+    ],
+    "max_ratio_to_bound": 0.3288548439975454
+   }
+  }
+ },
+ "timing": {
+  "cold": {
+   "halves": {
+    "xla": {
+     "a": [
+      170.912,
+      169.47199999999998,
+      171.84,
+      170.43200000000002,
+      169.66400000000002,
+      169.888,
+      169.824,
+      169.76,
+      170.688,
+      169.44
+     ],
+     "b": [
+      172.032,
+      170.144,
+      170.496,
+      169.82399999999998,
+      170.464,
+      169.536,
+      171.10399999999998,
+      169.72799999999998,
+      170.912,
+      169.40800000000002
+     ]
+    },
+    "E_K0049": {
+     "a": [
+      446.464,
+      449.824,
+      450.048,
+      450.208,
+      449.056,
+      447.93600000000004,
+      448.0,
+      448.25600000000003,
+      451.136,
+      452.48
+     ],
+     "b": [
+      447.84000000000003,
+      449.408,
+      450.944,
+      448.672,
+      448.96000000000004,
+      449.184,
+      449.664,
+      451.04,
+      450.272,
+      449.504
+     ]
+    },
+    "E_K0058": {
+     "a": [
+      378.88,
+      459.36,
+      462.336,
+      461.92,
+      461.248,
+      461.728,
+      461.664,
+      460.576,
+      461.504,
+      461.184
+     ],
+     "b": [
+      379.52,
+      460.032,
+      461.44,
+      461.088,
+      462.208,
+      461.536,
+      460.192,
+      461.216,
+      462.752,
+      461.696
+     ]
+    },
+    "E_K0062": {
+     "a": [
+      455.232,
+      455.68,
+      483.648,
+      456.16,
+      483.712,
+      456.16,
+      483.2,
+      456.128,
+      482.81600000000003,
+      482.848
+     ],
+     "b": [
+      455.232,
+      455.136,
+      483.456,
+      482.784,
+      483.584,
+      483.84000000000003,
+      483.42400000000004,
+      483.2,
+      483.136,
+      483.52
+     ]
+    },
+    "E_K0063": {
+     "a": [
+      318.88,
+      355.36,
+      353.408,
+      354.208,
+      355.93600000000004,
+      356.0,
+      354.08,
+      354.72,
+      354.944,
+      354.272
+     ],
+     "b": [
+      319.168,
+      354.56,
+      356.25600000000003,
+      354.24,
+      353.44,
+      355.2,
+      355.168,
+      354.208,
+      352.928,
+      354.72
+     ]
+    },
+    "E_K0068": {
+     "a": [
+      239.96800000000002,
+      260.86400000000003,
+      262.496,
+      262.432,
+      262.08,
+      262.784,
+      262.496,
+      262.24,
+      262.88,
+      263.552
+     ],
+     "b": [
+      239.584,
+      262.4,
+      263.2,
+      262.432,
+      262.272,
+      261.152,
+      262.144,
+      262.144,
+      261.6,
+      261.856
+     ]
+    },
+    "E_K0070": {
+     "a": [
+      572.736,
+      581.856,
+      578.08,
+      578.048,
+      578.08,
+      580.5120000000001,
+      576.896,
+      580.736,
+      583.04,
+      576.992
+     ],
+     "b": [
+      575.808,
+      577.408,
+      575.808,
+      577.696,
+      574.528,
+      579.296,
+      583.2,
+      578.816,
+      575.7760000000001,
+      583.296
+     ]
+    },
+    "E_K0071": {
+     "a": [
+      309.28000000000003,
+      314.24,
+      315.744,
+      314.336,
+      314.144,
+      314.944,
+      315.32800000000003,
+      314.91200000000003,
+      316.86400000000003,
+      314.496
+     ],
+     "b": [
+      309.312,
+      313.952,
+      314.81600000000003,
+      314.976,
+      314.656,
+      315.232,
+      315.744,
+      317.504,
+      315.552,
+      315.104
+     ]
+    },
+    "E_K0075": {
+     "a": [
+      636.448,
+      636.768,
+      636.576,
+      635.136,
+      639.968,
+      636.64,
+      636.96,
+      625.6,
+      635.264,
+      636.992
+     ],
+     "b": [
+      636.992,
+      635.296,
+      637.5360000000001,
+      634.784,
+      638.624,
+      638.496,
+      634.784,
+      636.416,
+      639.968,
+      637.92
+     ]
+    },
+    "V_torch": {
+     "a": [
+      225.56799999999998,
+      222.688,
+      222.72000000000003,
+      222.976,
+      222.56,
+      222.464,
+      223.52,
+      222.59199999999998,
+      222.656,
+      223.23200000000003
+     ],
+     "b": [
+      224.38400000000001,
+      223.13600000000002,
+      222.656,
+      223.424,
+      222.68800000000002,
+      223.20000000000002,
+      222.68800000000002,
+      223.328,
+      222.496,
+      222.912
+     ]
+    }
+   },
+   "failed": [],
+   "order_a": [
+    "xla",
+    "E_K0049",
+    "E_K0058",
+    "E_K0062",
+    "E_K0063",
+    "E_K0068",
+    "E_K0070",
+    "E_K0071",
+    "E_K0075",
+    "V_torch"
+   ]
+  },
+  "warm": {
+   "halves": {
+    "xla": {
+     "a": [
+      171.584,
+      170.048,
+      171.488,
+      170.688,
+      170.624,
+      169.82399999999998,
+      171.04000000000002,
+      169.92,
+      170.46400000000003,
+      171.008
+     ],
+     "b": [
+      171.488,
+      170.688,
+      169.69600000000003,
+      171.04000000000002,
+      170.01600000000002,
+      171.04000000000002,
+      170.048,
+      169.952,
+      169.98399999999998,
+      171.168
+     ]
+    },
+    "E_K0049": {
+     "a": [
+      450.08,
+      448.832,
+      449.312,
+      446.432,
+      447.552,
+      445.408,
+      447.68,
+      450.88,
+      447.32800000000003,
+      446.624
+     ],
+     "b": [
+      447.776,
+      448.0,
+      449.248,
+      447.68,
+      448.832,
+      446.88,
+      447.456,
+      447.008,
+      448.992,
+      450.30400000000003
+     ]
+    },
+    "E_K0058": {
+     "a": [
+      378.976,
+      377.696,
+      461.98400000000004,
+      378.336,
+      460.544,
+      460.0,
+      460.288,
+      460.48,
+      458.464,
+      460.736
+     ],
+     "b": [
+      378.624,
+      377.824,
+      461.12,
+      460.48,
+      459.68,
+      459.264,
+      459.42400000000004,
+      459.392,
+      461.216,
+      459.68
+     ]
+    },
+    "E_K0062": {
+     "a": [
+      455.168,
+      452.832,
+      452.832,
+      452.832,
+      452.86400000000003,
+      452.96000000000004,
+      452.672,
+      452.928,
+      452.44800000000004,
+      452.96000000000004
+     ],
+     "b": [
+      455.04,
+      452.832,
+      481.568,
+      480.25600000000003,
+      481.248,
+      480.64,
+      480.416,
+      481.184,
+      452.76800000000003,
+      480.96000000000004
+     ]
+    },
+    "E_K0063": {
+     "a": [
+      318.91200000000003,
+      352.832,
+      352.76800000000003,
+      352.704,
+      353.248,
+      352.544,
+      353.344,
+      352.928,
+      353.76,
+      352.832
+     ],
+     "b": [
+      318.91200000000003,
+      352.032,
+      354.048,
+      354.528,
+      351.904,
+      353.344,
+      353.12,
+      353.088,
+      353.92,
+      353.824
+     ]
+    },
+    "E_K0068": {
+     "a": [
+      239.136,
+      260.448,
+      260.576,
+      261.6,
+      261.536,
+      261.504,
+      261.88800000000003,
+      261.92,
+      262.496,
+      260.992
+     ],
+     "b": [
+      239.072,
+      260.64,
+      262.72,
+      260.608,
+      260.76800000000003,
+      262.368,
+      262.048,
+      260.928,
+      261.696,
+      260.48
+     ]
+    },
+    "E_K0070": {
+     "a": [
+      573.408,
+      581.888,
+      573.856,
+      573.6320000000001,
+      576.096,
+      576.5120000000001,
+      575.264,
+      580.864,
+      579.296,
+      581.44
+     ],
+     "b": [
+      572.128,
+      575.36,
+      573.888,
+      575.424,
+      574.24,
+      575.392,
+      575.872,
+      581.376,
+      576.896,
+      573.984
+     ]
+    },
+    "E_K0071": {
+     "a": [
+      308.832,
+      314.112,
+      312.96,
+      313.024,
+      314.464,
+      313.344,
+      315.04,
+      316.704,
+      314.30400000000003,
+      313.568
+     ],
+     "b": [
+      308.384,
+      314.208,
+      313.312,
+      314.40000000000003,
+      314.91200000000003,
+      315.32800000000003,
+      314.624,
+      313.696,
+      313.79200000000003,
+      315.936
+     ]
+    },
+    "E_K0075": {
+     "a": [
+      636.5120000000001,
+      632.6080000000001,
+      636.032,
+      637.216,
+      634.272,
+      638.144,
+      638.944,
+      638.272,
+      637.76,
+      638.592
+     ],
+     "b": [
+      636.128,
+      637.152,
+      636.96,
+      636.416,
+      637.44,
+      638.016,
+      636.352,
+      635.008,
+      636.544,
+      635.328
+     ]
+    },
+    "V_torch": {
+     "a": [
+      227.168,
+      224.48,
+      223.71200000000002,
+      224.352,
+      224.192,
+      223.83999999999997,
+      223.552,
+      224.89600000000002,
+      224.38400000000001,
+      224.32
+     ],
+     "b": [
+      227.00799999999998,
+      223.424,
+      223.744,
+      224.44799999999998,
+      223.87199999999999,
+      223.51999999999998,
+      223.64800000000002,
+      224.48,
+      224.16,
+      223.74400000000003
+     ]
+    }
+   },
+   "failed": [],
+   "order_a": [
+    "xla",
+    "E_K0049",
+    "E_K0058",
+    "E_K0062",
+    "E_K0063",
+    "E_K0068",
+    "E_K0070",
+    "E_K0071",
+    "E_K0075",
+    "V_torch"
+   ]
+  }
+ },
+ "kernels_per_call": {
+  "xla": 2,
+  "E_K0049": 1,
+  "E_K0058": 1,
+  "E_K0062": 1,
+  "E_K0063": 1,
+  "E_K0068": 1,
+  "E_K0070": 1,
+  "E_K0071": 1,
+  "E_K0075": 1,
+  "V_torch": 2
+ },
+ "ratios_cold": {
+  "t_us": {
+   "xla": 170.01600000000002,
+   "E_K0049": 449.456,
+   "E_K0058": 461.344,
+   "E_K0062": 482.992,
+   "E_K0063": 354.416,
+   "E_K0068": 262.256,
+   "E_K0070": 578.0640000000001,
+   "E_K0071": 314.928,
+   "E_K0075": 636.704,
+   "V_torch": 222.81600000000003
+  },
+  "t_fast_ref": "V_torch",
+  "t_fast_us": 222.81600000000003,
+  "r_fast_cold": 0.7630331753554502,
+  "r_fast_cold_halves": [
+   0.7626984697176521,
+   0.7636128847119592
+  ],
+  "t_expert_best_ref": "E_K0068",
+  "t_expert_best_us": 262.256,
+  "r_expert_cold": 0.648282594106522,
+  "expert_weak": false,
+  "xla_beats_expert": true,
+  "gap": false,
+  "label": "XLA fastest"
+ },
+ "ratios_warm": {
+  "t_us": {
+   "xla": 170.656,
+   "E_K0049": 447.728,
+   "E_K0058": 459.68,
+   "E_K0062": 452.96000000000004,
+   "E_K0063": 353.00800000000004,
+   "E_K0068": 261.24800000000005,
+   "E_K0070": 575.408,
+   "E_K0071": 314.16,
+   "E_K0075": 636.752,
+   "V_torch": 224.176
+  },
+  "t_fast_ref": "V_torch",
+  "t_fast_us": 224.176,
+  "r_fast_cold": 0.7612590107772466,
+  "r_fast_cold_halves": [
+   0.7607160687540119,
+   0.7612239062053189
+  ],
+  "t_expert_best_ref": "E_K0068",
+  "t_expert_best_us": 261.24800000000005,
+  "r_expert_cold": 0.6532337089661929,
+  "expert_weak": false,
+  "xla_beats_expert": true,
+  "gap": false,
+  "label": "XLA fastest"
+ },
+ "utc_end": "2026-12-02T11:57:19Z"
+}

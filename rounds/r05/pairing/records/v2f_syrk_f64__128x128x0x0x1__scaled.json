@@ -1,0 +1,96 @@
+{
+ "wid": "v2f_syrk_f64/128x128x0x0x1/scaled",
+ "family": "v2f_syrk_f64",
+ "shape": [
+  128,
+  128,
+  0,
+  0,
+  1
+ ],
+ "kind": "scaled",
+ "utc_start": "2026-12-02T13:55:13Z",
+ "xla_snapshot": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/snapshots/v4",
+ "gpu_timing_backend": "ncu",
+ "ncu_clock_control": "base",
+ "bytes_min": 262144,
+ "xla": {
+  "compiler_sha256": "9b6e57c909f15c8810c37add2621cd5d14dad4d3c19f7bbe1346b8a865552c7c",
+  "program_sha256": "d5f67c60f689eba875093d7ca5cf35ae47f14fbd6d65e65357f01a1bf248a46a",
+  "compile_key": "3aab8f78566514957a55b35b53f820a4b8c0b3c12804f452edd431b4e7a72aef",
+  "G3_compile": true,
+  "compile_error": null,
+  "compile_wall_s": 8.9,
+  "G4_oracle": true,
+  "check": {
+   "passed": true,
+   "per_output": [
+    {
+     "max_abs_err": 0.0,
+     "bound": 1e-05,
+     "ratio": 0.0,
+     "finite": true,
+     "passed": true
+    }
+   ],
+   "max_ratio_to_bound": 0.0
+  },
+  "chose": {
+   "library_calls": [],
+   "fusion_kinds": [
+    "kCustom",
+    "kLoop"
+   ],
+   "n_fusions": 2,
+   "backend_configs": [
+    "{\"device_type\":\"DEVICE_TYPE_INVALID\",\"force_earliest_schedule\":false,\"native_emitter_backend_config\":{\"type\":\"NATIVE_EMITTER_TYPE_INVALID\",\"unroll_factor\":0}",
+    "{\"sizes\":[\"128\"]}"
+   ]
+  }
+ },
+ "not_built": [],
+ "sides": {
+  "V_torch": {
+   "kind": "vendor",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "per_output": [
+     {
+      "max_abs_err": 0.0,
+      "bound": 1e-05,
+      "ratio": 0.0,
+      "finite": true,
+      "passed": true
+     }
+    ],
+    "max_ratio_to_bound": 0.0
+   }
+  },
+  "E_cutlass31_syrk": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "harness-instantiated example (inputs/expert_wrappers/v2/cutlass31_syrk.cu)",
+   "corpus": "A13 examples/31_basic_syrk/basic_syrk.cu RankK (f64 DMMA)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/expert_builds/cutlass_v2/libcutlass31_syrk.so",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "per_output": [
+     {
+      "max_abs_err": 0.0,
+      "bound": 1e-05,
+      "ratio": 0.0,
+      "finite": true,
+      "passed": true
+     }
+    ],
+    "max_ratio_to_bound": 0.0
+   }
+  }
+ },
+ "timing": {},
+ "timing_skipped": "correctness-only kind (scaled adverse inputs)",
+ "utc_end": "2026-12-02T13:55:24Z"
+}

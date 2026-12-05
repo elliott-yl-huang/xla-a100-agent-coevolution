@@ -1,0 +1,44 @@
+{
+ "wid": "v2a_prefill_f16/4x32x8x2048x96x0x0/normal",
+ "sides": {
+  "v1": {
+   "program_sha256": "db1b4414daff806cdcf067bfcc40d360e23a92a4c21139f8cad2553b50941357",
+   "xla_sha256": "81128192c4242e609d51eaea950f33733eff9bfbba124300b7ee1f2d1f15cc87",
+   "executables": {
+    "hlo::fused_computation.gemm_fusion_dot.2_computation": "44232c61475f98e2624bc41891b8cc6d0d011f59eb645d42b2884b592fe24920",
+    "hlo::fused_computation.gemm_fusion_dot.3_computation": "e413938039b1750ab11816257be534d1f87003ffbf179973736dd5cf54aeea01",
+    "hlo::region_1.2": "14f9ad8b6d9801f5e2ff275d60606eae53f1d96de33ae5e87527d655f4c3fe04",
+    "hlo::region_0.1": "e979bfe8477649255a1b28f4d86246c3a15a10e004bf2054893d491ada3b5e81",
+    "hlo::fused_computation.1": "361cf56376596881e4b87d484cc1ee89da2a584273e5901fe090266c8ab4aee3",
+    "hlo::ENTRY": "545e1995c2aa97c35c38a87f5abebebb19f4d870b135d9ea30a05a51eef83f35",
+    "ptx::fusion_7": "d063f73726245797c079d1aaa9fe15593869583e32e56a2a2acbbf1c782e7391",
+    "ptx::gemm_fusion_dot_2": "faa9db3f2741b641df54f05a09a86adb35f6102c9e09e161f50390e2ea33ca36",
+    "ptx::gemm_fusion_dot_3": "094c8a710cf4d1f1b6ba654a64e7e5755846b01c4fc8cbf9e1a5d21bcc4e576a"
+   }
+  },
+  "exp": {
+   "program_sha256": "2ca68087360bd2b3f912060e7e6514bf37154c052df209eda5bfb84333d3d6ca",
+   "xla_sha256": "c75a54e3655352190c6ebe6fe657e6069f5031b486bc4655b2c19f5c92177a63",
+   "executables": {
+    "hlo::ENTRY": "647c0229c2b733978b4ce6b830f5163024766ab5bd586d59497aacb8130028b2",
+    "ptx::x1b_fa_d128_bm128_bn64_w8_s2": "f2a17ded785907c05936f461073a3bbddcf317605b2884e5f8bcd672350c0e2f"
+   }
+  }
+ },
+ "exp_program_identical_vs_v1": false,
+ "exp_both_failed_compile_vs_v1": false,
+ "exp_executables_identical_vs_v1": false,
+ "exp_changed_vs_v1": true,
+ "exp_changed_dispatches_vs_v1": [
+  "hlo::ENTRY",
+  "hlo::fused_computation.1",
+  "hlo::fused_computation.gemm_fusion_dot.2_computation",
+  "hlo::fused_computation.gemm_fusion_dot.3_computation",
+  "hlo::region_0.1",
+  "hlo::region_1.2",
+  "ptx::fusion_7",
+  "ptx::gemm_fusion_dot_2",
+  "ptx::gemm_fusion_dot_3",
+  "ptx::x1b_fa_d128_bm128_bn64_w8_s2"
+ ]
+}

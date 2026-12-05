@@ -1,0 +1,1426 @@
+CAPPED start utc=2026-11-25T22:34:19Z cap=32G cmd=/work/11944/elliott_yl_huang/ls6/xla_a100/snapshots/r01-c1-gate/bin/hlo-opt --platform=gpu --stage=hlo-backend --xla_gpu_target_config_filename=/work/11944/elliott_yl_huang/ls6/xla_a100/repo/rounds/r01/inspect/a100_gpu_target_config.pbtxt --xla_gpu_autotune_level=0 --xla_gpu_cuda_data_dir=/work/11944/elliott_yl_huang/ls6/xla_a100/venvs/xla/lib/python3.12/site-packages/nvidia/cuda_nvcc --xla_gpu_collect_cost_model_stats=true --o=/work/11944/elliott_yl_huang/ls6/xla_a100/repo/rounds/r01/candidates/c1/flag_consumers/deviceless_stats/c1stats_hlobackend_fam20_2x8x571x571x128.hlo-backend.txt /work/11944/elliott_yl_huang/ls6/xla_a100/repo/rounds/r01/inspect/fam20/xla_v1/2x8x571x571x128/before_optimizations.txt
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+E0000 00:00:1795646059.779406 2865836 cuda_platform.cc:57] failed call to cuInit: INTERNAL: CUDA error: Failed call to cuInit: UNKNOWN ERROR (303)
+=== Source Location Trace: ===
+xla/stream_executor/cuda/cuda_status.cc:50
+
+I0000 00:00:1795646059.910020 2865836 gpu_cost_model_stats_collection.cc:174] Collecting cost model stats on %gemm_fusion_dot.9 = fusion(%bitcast.18.0, %bitcast.22.0)
+I0000 00:00:1795646059.910133 2865836 gpu_cost_model_stats_collection.cc:107] Adding GeMM fusion cost model estimate: goo.gle/debugproto  
+end_to_end_cycles: 118265.50970032811
+exec_time_us: 83.87625
+compute_time_us: 8.70675
+memory_access_time_us: 21.55
+name: "experimental-gemm-cost-model"
+
+I0000 00:00:1795646059.910200 2865836 gpu_cost_model_stats_collection.cc:149] Adding indexing performance model estimate: goo.gle/debugproto  
+end_to_end_cycles: 118265.50970032811
+exec_time_us: 83.87625
+compute_time_us: 8.88825
+memory_access_time_us: 26.91
+name: "indexing-cost-model"
+
+I0000 00:00:1795646059.917965 2865836 gpu_cost_model_stats_collection.cc:174] Collecting cost model stats on %gemm_fusion_dot.9 = fusion(%bitcast.18.0, %bitcast.22.0)
+I0000 00:00:1795646059.918011 2865836 gpu_cost_model_stats_collection.cc:107] Adding GeMM fusion cost model estimate: goo.gle/debugproto  
+end_to_end_cycles: 62798.578513383865
+exec_time_us: 44.538
+compute_time_us: 8.90925
+memory_access_time_us: 21.55
+name: "experimental-gemm-cost-model"
+
+I0000 00:00:1795646059.918073 2865836 gpu_cost_model_stats_collection.cc:149] Adding indexing performance model estimate: goo.gle/debugproto  
+end_to_end_cycles: 62798.578513383865
+exec_time_us: 44.538
+compute_time_us: 9.09075
+memory_access_time_us: 21.55
+name: "indexing-cost-model"
+
+I0000 00:00:1795646059.918344 2865836 gpu_cost_model_stats_collection.cc:174] Collecting cost model stats on %gemm_fusion_dot.9 = fusion(%bitcast.18.0, %bitcast.22.0)
+I0000 00:00:1795646059.918382 2865836 gpu_cost_model_stats_collection.cc:107] Adding GeMM fusion cost model estimate: goo.gle/debugproto  
+end_to_end_cycles: 103225.3925563693
+exec_time_us: 73.2095
+compute_time_us: 4.8595
+memory_access_time_us: 21.55
+name: "experimental-gemm-cost-model"
+
+I0000 00:00:1795646059.918436 2865836 gpu_cost_model_stats_collection.cc:149] Adding indexing performance model estimate: goo.gle/debugproto  
+end_to_end_cycles: 103225.3925563693
+exec_time_us: 73.2095
+compute_time_us: 5.041
+memory_access_time_us: 21.55
+name: "indexing-cost-model"
+
+I0000 00:00:1795646059.918686 2865836 gpu_cost_model_stats_collection.cc:174] Collecting cost model stats on %gemm_fusion_dot.9 = fusion(%bitcast.18.0, %bitcast.22.0)
+I0000 00:00:1795646059.918723 2865836 gpu_cost_model_stats_collection.cc:107] Adding GeMM fusion cost model estimate: goo.gle/debugproto  
+end_to_end_cycles: 70231.39333742857
+exec_time_us: 49.8095
+compute_time_us: 4.8595
+memory_access_time_us: 21.55
+name: "experimental-gemm-cost-model"
+
+I0000 00:00:1795646059.918771 2865836 gpu_cost_model_stats_collection.cc:149] Adding indexing performance model estimate: goo.gle/debugproto  
+end_to_end_cycles: 70231.39333742857
+exec_time_us: 49.8095
+compute_time_us: 5.041
+memory_access_time_us: 21.55
+name: "indexing-cost-model"
+
+I0000 00:00:1795646059.919025 2865836 gpu_cost_model_stats_collection.cc:174] Collecting cost model stats on %gemm_fusion_dot.9 = fusion(%bitcast.18.0, %bitcast.22.0)
+I0000 00:00:1795646059.919094 2865836 gpu_cost_model_stats_collection.cc:107] Adding GeMM fusion cost model estimate: goo.gle/debugproto  
+end_to_end_cycles: 70231.39333742857
+exec_time_us: 49.8095
+compute_time_us: 4.8595
+memory_access_time_us: 21.55
+name: "experimental-gemm-cost-model"
+
+I0000 00:00:1795646059.919145 2865836 gpu_cost_model_stats_collection.cc:149] Adding indexing performance model estimate: goo.gle/debugproto  
+end_to_end_cycles: 70231.39333742857
+exec_time_us: 49.8095
+compute_time_us: 5.041
+memory_access_time_us: 21.55
+name: "indexing-cost-model"
+
+I0000 00:00:1795646059.919399 2865836 gpu_cost_model_stats_collection.cc:174] Collecting cost model stats on %gemm_fusion_dot.9 = fusion(%bitcast.18.0, %bitcast.22.0)
+I0000 00:00:1795646059.919436 2865836 gpu_cost_model_stats_collection.cc:107] Adding GeMM fusion cost model estimate: goo.gle/debugproto  
+end_to_end_cycles: 38056.604099094868
+exec_time_us: 26.9905
+compute_time_us: 4.8595
+memory_access_time_us: 21.55
+name: "experimental-gemm-cost-model"
+
+I0000 00:00:1795646059.919484 2865836 gpu_cost_model_stats_collection.cc:149] Adding indexing performance model estimate: goo.gle/debugproto  
+end_to_end_cycles: 38056.604099094868
+exec_time_us: 26.9905
+compute_time_us: 5.041
+memory_access_time_us: 21.55
+name: "indexing-cost-model"
+
+I0000 00:00:1795646059.919730 2865836 gpu_cost_model_stats_collection.cc:174] Collecting cost model stats on %gemm_fusion_dot.9 = fusion(%bitcast.18.0, %bitcast.22.0)
+I0000 00:00:1795646059.919767 2865836 gpu_cost_model_stats_collection.cc:107] Adding GeMM fusion cost model estimate: goo.gle/debugproto  
+end_to_end_cycles: 105509.59250229597
+exec_time_us: 74.8295
+compute_time_us: 6.4795
+memory_access_time_us: 21.55
+name: "experimental-gemm-cost-model"
+
+I0000 00:00:1795646059.919815 2865836 gpu_cost_model_stats_collection.cc:149] Adding indexing performance model estimate: goo.gle/debugproto  
+end_to_end_cycles: 105509.59250229597
+exec_time_us: 74.8295
+compute_time_us: 6.661
+memory_access_time_us: 21.55
+name: "indexing-cost-model"
+
+I0000 00:00:1795646059.920064 2865836 gpu_cost_model_stats_collection.cc:174] Collecting cost model stats on %gemm_fusion_dot.9 = fusion(%bitcast.18.0, %bitcast.22.0)
+I0000 00:00:1795646059.920102 2865836 gpu_cost_model_stats_collection.cc:107] Adding GeMM fusion cost model estimate: goo.gle/debugproto  
+end_to_end_cycles: 53579.998731613159
+exec_time_us: 38
+compute_time_us: 6.4795
+memory_access_time_us: 21.55
+name: "experimental-gemm-cost-model"
+
+I0000 00:00:1795646059.920151 2865836 gpu_cost_model_stats_collection.cc:149] Adding indexing performance model estimate: goo.gle/debugproto  
+end_to_end_cycles: 53579.998731613159
+exec_time_us: 38
+compute_time_us: 6.661
+memory_access_time_us: 21.55
+name: "indexing-cost-model"
+
+I0000 00:00:1795646059.920389 2865836 gpu_cost_model_stats_collection.cc:174] Collecting cost model stats on %gemm_fusion_dot.9 = fusion(%bitcast.18.0, %bitcast.22.0)
+I0000 00:00:1795646059.920426 2865836 gpu_cost_model_stats_collection.cc:107] Adding GeMM fusion cost model estimate: goo.gle/debugproto  
+end_to_end_cycles: 56018.593673884869
+exec_time_us: 39.7295
+compute_time_us: 6.4795
+memory_access_time_us: 21.55
+name: "experimental-gemm-cost-model"
+
+I0000 00:00:1795646059.920473 2865836 gpu_cost_model_stats_collection.cc:149] Adding indexing performance model estimate: goo.gle/debugproto  
+end_to_end_cycles: 56018.593673884869
+exec_time_us: 39.7295
+compute_time_us: 6.661
+memory_access_time_us: 21.55
+name: "indexing-cost-model"
+
+I0000 00:00:1795646059.920710 2865836 gpu_cost_model_stats_collection.cc:174] Collecting cost model stats on %gemm_fusion_dot.9 = fusion(%bitcast.18.0, %bitcast.22.0)
+I0000 00:00:1795646059.920746 2865836 gpu_cost_model_stats_collection.cc:107] Adding GeMM fusion cost model estimate: goo.gle/debugproto  
+end_to_end_cycles: 36080.136645883322
+exec_time_us: 25.58875
+compute_time_us: 6.4795
+memory_access_time_us: 21.55
+name: "experimental-gemm-cost-model"
+
+I0000 00:00:1795646059.920794 2865836 gpu_cost_model_stats_collection.cc:149] Adding indexing performance model estimate: goo.gle/debugproto  
+end_to_end_cycles: 36080.136645883322
+exec_time_us: 25.58875
+compute_time_us: 6.661
+memory_access_time_us: 21.55
+name: "indexing-cost-model"
+
+I0000 00:00:1795646059.921045 2865836 gpu_cost_model_stats_collection.cc:174] Collecting cost model stats on %gemm_fusion_dot.9 = fusion(%bitcast.18.0, %bitcast.22.0)
+I0000 00:00:1795646059.921089 2865836 gpu_cost_model_stats_collection.cc:107] Adding GeMM fusion cost model estimate: goo.gle/debugproto  
+end_to_end_cycles: 48686.593847453594
+exec_time_us: 34.5295
+compute_time_us: 6.4795
+memory_access_time_us: 21.55
+name: "experimental-gemm-cost-model"
+
+I0000 00:00:1795646059.921137 2865836 gpu_cost_model_stats_collection.cc:149] Adding indexing performance model estimate: goo.gle/debugproto  
+end_to_end_cycles: 48686.593847453594
+exec_time_us: 34.5295
+compute_time_us: 6.661
+memory_access_time_us: 21.55
+name: "indexing-cost-model"
+
+I0000 00:00:1795646059.921386 2865836 gpu_cost_model_stats_collection.cc:174] Collecting cost model stats on %gemm_fusion_dot.9 = fusion(%bitcast.18.0, %bitcast.22.0)
+I0000 00:00:1795646059.921423 2865836 gpu_cost_model_stats_collection.cc:107] Adding GeMM fusion cost model estimate: goo.gle/debugproto  
+end_to_end_cycles: 105509.59250229597
+exec_time_us: 74.8295
+compute_time_us: 6.4795
+memory_access_time_us: 21.55
+name: "experimental-gemm-cost-model"
+
+I0000 00:00:1795646059.921474 2865836 gpu_cost_model_stats_collection.cc:149] Adding indexing performance model estimate: goo.gle/debugproto  
+end_to_end_cycles: 105509.59250229597
+exec_time_us: 74.8295
+compute_time_us: 6.68125
+memory_access_time_us: 21.55
+name: "indexing-cost-model"
+
+I0000 00:00:1795646059.921722 2865836 gpu_cost_model_stats_collection.cc:174] Collecting cost model stats on %gemm_fusion_dot.9 = fusion(%bitcast.18.0, %bitcast.22.0)
+I0000 00:00:1795646059.921759 2865836 gpu_cost_model_stats_collection.cc:107] Adding GeMM fusion cost model estimate: goo.gle/debugproto  
+end_to_end_cycles: 53579.998731613159
+exec_time_us: 38
+compute_time_us: 6.4795
+memory_access_time_us: 21.55
+name: "experimental-gemm-cost-model"
+
+I0000 00:00:1795646059.921806 2865836 gpu_cost_model_stats_collection.cc:149] Adding indexing performance model estimate: goo.gle/debugproto  
+end_to_end_cycles: 53579.998731613159
+exec_time_us: 38
+compute_time_us: 6.68125
+memory_access_time_us: 21.55
+name: "indexing-cost-model"
+
+I0000 00:00:1795646059.922065 2865836 gpu_cost_model_stats_collection.cc:174] Collecting cost model stats on %gemm_fusion_dot.9 = fusion(%bitcast.18.0, %bitcast.22.0)
+I0000 00:00:1795646059.922102 2865836 gpu_cost_model_stats_collection.cc:107] Adding GeMM fusion cost model estimate: goo.gle/debugproto  
+end_to_end_cycles: 41367.989020705223
+exec_time_us: 29.339
+compute_time_us: 6.4795
+memory_access_time_us: 21.55
+name: "experimental-gemm-cost-model"
+
+I0000 00:00:1795646059.922150 2865836 gpu_cost_model_stats_collection.cc:149] Adding indexing performance model estimate: goo.gle/debugproto  
+end_to_end_cycles: 41367.989020705223
+exec_time_us: 29.339
+compute_time_us: 6.68125
+memory_access_time_us: 21.55
+name: "indexing-cost-model"
+
+I0000 00:00:1795646059.922388 2865836 gpu_cost_model_stats_collection.cc:174] Collecting cost model stats on %gemm_fusion_dot.9 = fusion(%bitcast.18.0, %bitcast.22.0)
+I0000 00:00:1795646059.922425 2865836 gpu_cost_model_stats_collection.cc:107] Adding GeMM fusion cost model estimate: goo.gle/debugproto  
+end_to_end_cycles: 41101.146527022123
+exec_time_us: 29.14975
+compute_time_us: 6.4795
+memory_access_time_us: 21.55
+name: "experimental-gemm-cost-model"
+
+I0000 00:00:1795646059.922472 2865836 gpu_cost_model_stats_collection.cc:149] Adding indexing performance model estimate: goo.gle/debugproto  
+end_to_end_cycles: 41101.146527022123
+exec_time_us: 29.14975
+compute_time_us: 6.75175
+memory_access_time_us: 21.55
+name: "indexing-cost-model"
+
+I0000 00:00:1795646059.922711 2865836 gpu_cost_model_stats_collection.cc:174] Collecting cost model stats on %gemm_fusion_dot.9 = fusion(%bitcast.18.0, %bitcast.22.0)
+I0000 00:00:1795646059.922759 2865836 gpu_cost_model_stats_collection.cc:107] Adding GeMM fusion cost model estimate: goo.gle/debugproto  
+end_to_end_cycles: 37402.011614590883
+exec_time_us: 26.52625
+compute_time_us: 6.4795
+memory_access_time_us: 21.55
+name: "experimental-gemm-cost-model"
+
+I0000 00:00:1795646059.922807 2865836 gpu_cost_model_stats_collection.cc:149] Adding indexing performance model estimate: goo.gle/debugproto  
+end_to_end_cycles: 37402.011614590883
+exec_time_us: 26.52625
+compute_time_us: 6.75175
+memory_access_time_us: 21.55
+name: "indexing-cost-model"
+
+I0000 00:00:1795646059.923056 2865836 gpu_cost_model_stats_collection.cc:174] Collecting cost model stats on %gemm_fusion_dot.9 = fusion(%bitcast.18.0, %bitcast.22.0)
+I0000 00:00:1795646059.923094 2865836 gpu_cost_model_stats_collection.cc:107] Adding GeMM fusion cost model estimate: goo.gle/debugproto  
+end_to_end_cycles: 41101.146527022123
+exec_time_us: 29.14975
+compute_time_us: 6.4795
+memory_access_time_us: 21.55
+name: "experimental-gemm-cost-model"
+
+I0000 00:00:1795646059.923141 2865836 gpu_cost_model_stats_collection.cc:149] Adding indexing performance model estimate: goo.gle/debugproto  
+end_to_end_cycles: 41101.146527022123
+exec_time_us: 29.14975
+compute_time_us: 6.75175
+memory_access_time_us: 21.55
+name: "indexing-cost-model"
+
+I0000 00:00:1795646059.923380 2865836 gpu_cost_model_stats_collection.cc:174] Collecting cost model stats on %gemm_fusion_dot.9 = fusion(%bitcast.18.0, %bitcast.22.0)
+I0000 00:00:1795646059.923417 2865836 gpu_cost_model_stats_collection.cc:107] Adding GeMM fusion cost model estimate: goo.gle/debugproto  
+end_to_end_cycles: 37402.011614590883
+exec_time_us: 26.52625
+compute_time_us: 6.4795
+memory_access_time_us: 21.55
+name: "experimental-gemm-cost-model"
+
+I0000 00:00:1795646059.923464 2865836 gpu_cost_model_stats_collection.cc:149] Adding indexing performance model estimate: goo.gle/debugproto  
+end_to_end_cycles: 37402.011614590883
+exec_time_us: 26.52625
+compute_time_us: 6.75175
+memory_access_time_us: 21.55
+name: "indexing-cost-model"
+
+I0000 00:00:1795646059.923701 2865836 gpu_cost_model_stats_collection.cc:174] Collecting cost model stats on %gemm_fusion_dot.9 = fusion(%bitcast.18.0, %bitcast.22.0)
+I0000 00:00:1795646059.923741 2865836 gpu_cost_model_stats_collection.cc:107] Adding GeMM fusion cost model estimate: goo.gle/debugproto  
+end_to_end_cycles: 36080.136645883322
+exec_time_us: 25.58875
+compute_time_us: 6.4795
+memory_access_time_us: 21.55
+name: "experimental-gemm-cost-model"
+
+I0000 00:00:1795646059.923788 2865836 gpu_cost_model_stats_collection.cc:149] Adding indexing performance model estimate: goo.gle/debugproto  
+end_to_end_cycles: 36080.136645883322
+exec_time_us: 25.58875
+compute_time_us: 6.75175
+memory_access_time_us: 21.55
+name: "indexing-cost-model"
+
+I0000 00:00:1795646059.924024 2865836 gpu_cost_model_stats_collection.cc:174] Collecting cost model stats on %gemm_fusion_dot.9 = fusion(%bitcast.18.0, %bitcast.22.0)
+I0000 00:00:1795646059.924069 2865836 gpu_cost_model_stats_collection.cc:107] Adding GeMM fusion cost model estimate: goo.gle/debugproto  
+end_to_end_cycles: 38927.984078466892
+exec_time_us: 27.6085
+compute_time_us: 6.4795
+memory_access_time_us: 21.55
+name: "experimental-gemm-cost-model"
+
+I0000 00:00:1795646059.924117 2865836 gpu_cost_model_stats_collection.cc:149] Adding indexing performance model estimate: goo.gle/debugproto  
+end_to_end_cycles: 38927.984078466892
+exec_time_us: 27.6085
+compute_time_us: 6.75175
+memory_access_time_us: 21.55
+name: "indexing-cost-model"
+
+I0000 00:00:1795646059.924531 2865836 gpu_cost_model_stats_collection.cc:174] Collecting cost model stats on %gemm_fusion_dot.7 = fusion(%bitcast.20.0, %bitcast.21.0)
+I0000 00:00:1795646059.924568 2865836 gpu_cost_model_stats_collection.cc:107] Adding GeMM fusion cost model estimate: goo.gle/debugproto  
+end_to_end_cycles: 117020.12722980976
+exec_time_us: 82.993
+compute_time_us: 8.715
+memory_access_time_us: 21.54975
+name: "experimental-gemm-cost-model"
+
+I0000 00:00:1795646059.924613 2865836 gpu_cost_model_stats_collection.cc:149] Adding indexing performance model estimate: goo.gle/debugproto  
+end_to_end_cycles: 117020.12722980976
+exec_time_us: 82.993
+compute_time_us: 8.715
+memory_access_time_us: 33.50575
+name: "indexing-cost-model"
+
+I0000 00:00:1795646059.924846 2865836 gpu_cost_model_stats_collection.cc:174] Collecting cost model stats on %gemm_fusion_dot.7 = fusion(%bitcast.20.0, %bitcast.21.0)
+I0000 00:00:1795646059.924882 2865836 gpu_cost_model_stats_collection.cc:107] Adding GeMM fusion cost model estimate: goo.gle/debugproto  
+end_to_end_cycles: 65856.86844098568
+exec_time_us: 46.707
+compute_time_us: 4.3575
+memory_access_time_us: 21.54975
+name: "experimental-gemm-cost-model"
+
+I0000 00:00:1795646059.924927 2865836 gpu_cost_model_stats_collection.cc:149] Adding indexing performance model estimate: goo.gle/debugproto  
+end_to_end_cycles: 65857.57344096899
+exec_time_us: 46.7075
+compute_time_us: 4.3575
+memory_access_time_us: 21.55
+name: "indexing-cost-model"
+
+I0000 00:00:1795646059.925154 2865836 gpu_cost_model_stats_collection.cc:174] Collecting cost model stats on %gemm_fusion_dot.7 = fusion(%bitcast.20.0, %bitcast.21.0)
+I0000 00:00:1795646059.925191 2865836 gpu_cost_model_stats_collection.cc:107] Adding GeMM fusion cost model estimate: goo.gle/debugproto  
+end_to_end_cycles: 51192.868788123131
+exec_time_us: 36.307
+compute_time_us: 4.3575
+memory_access_time_us: 21.54975
+name: "experimental-gemm-cost-model"
+
+I0000 00:00:1795646059.925235 2865836 gpu_cost_model_stats_collection.cc:149] Adding indexing performance model estimate: goo.gle/debugproto  
+end_to_end_cycles: 51193.573788106441
+exec_time_us: 36.3075
+compute_time_us: 4.3575
+memory_access_time_us: 21.55
+name: "indexing-cost-model"
+
+I0000 00:00:1795646059.925454 2865836 gpu_cost_model_stats_collection.cc:174] Collecting cost model stats on %gemm_fusion_dot.7 = fusion(%bitcast.20.0, %bitcast.21.0)
+I0000 00:00:1795646059.925490 2865836 gpu_cost_model_stats_collection.cc:107] Adding GeMM fusion cost model estimate: goo.gle/debugproto  
+end_to_end_cycles: 51192.868788123131
+exec_time_us: 36.307
+compute_time_us: 4.3575
+memory_access_time_us: 21.54975
+name: "experimental-gemm-cost-model"
+
+I0000 00:00:1795646059.925533 2865836 gpu_cost_model_stats_collection.cc:149] Adding indexing performance model estimate: goo.gle/debugproto  
+end_to_end_cycles: 51193.573788106441
+exec_time_us: 36.3075
+compute_time_us: 4.3575
+memory_access_time_us: 21.55
+name: "indexing-cost-model"
+
+I0000 00:00:1795646059.925748 2865836 gpu_cost_model_stats_collection.cc:174] Collecting cost model stats on %gemm_fusion_dot.7 = fusion(%bitcast.20.0, %bitcast.21.0)
+I0000 00:00:1795646059.925784 2865836 gpu_cost_model_stats_collection.cc:107] Adding GeMM fusion cost model estimate: goo.gle/debugproto  
+end_to_end_cycles: 42101.189003348351
+exec_time_us: 29.859
+compute_time_us: 4.3575
+memory_access_time_us: 21.54975
+name: "experimental-gemm-cost-model"
+
+I0000 00:00:1795646059.925828 2865836 gpu_cost_model_stats_collection.cc:149] Adding indexing performance model estimate: goo.gle/debugproto  
+end_to_end_cycles: 42101.189003348351
+exec_time_us: 29.859
+compute_time_us: 4.3575
+memory_access_time_us: 21.55
+name: "indexing-cost-model"
+
+I0000 00:00:1795646059.926042 2865836 gpu_cost_model_stats_collection.cc:174] Collecting cost model stats on %gemm_fusion_dot.7 = fusion(%bitcast.20.0, %bitcast.21.0)
+I0000 00:00:1795646059.926086 2865836 gpu_cost_model_stats_collection.cc:107] Adding GeMM fusion cost model estimate: goo.gle/debugproto  
+end_to_end_cycles: 66880.528416752815
+exec_time_us: 47.433
+compute_time_us: 5.08375
+memory_access_time_us: 21.54975
+name: "experimental-gemm-cost-model"
+
+I0000 00:00:1795646059.926130 2865836 gpu_cost_model_stats_collection.cc:149] Adding indexing performance model estimate: goo.gle/debugproto  
+end_to_end_cycles: 66881.233416736126
+exec_time_us: 47.4335
+compute_time_us: 5.08375
+memory_access_time_us: 21.55
+name: "indexing-cost-model"
+
+I0000 00:00:1795646059.926345 2865836 gpu_cost_model_stats_collection.cc:174] Collecting cost model stats on %gemm_fusion_dot.7 = fusion(%bitcast.20.0, %bitcast.21.0)
+I0000 00:00:1795646059.926391 2865836 gpu_cost_model_stats_collection.cc:107] Adding GeMM fusion cost model estimate: goo.gle/debugproto  
+end_to_end_cycles: 46974.148887991905
+exec_time_us: 33.315
+compute_time_us: 5.08375
+memory_access_time_us: 21.54975
+name: "experimental-gemm-cost-model"
+
+I0000 00:00:1795646059.926436 2865836 gpu_cost_model_stats_collection.cc:149] Adding indexing performance model estimate: goo.gle/debugproto  
+end_to_end_cycles: 46974.148887991905
+exec_time_us: 33.315
+compute_time_us: 5.08375
+memory_access_time_us: 21.55
+name: "indexing-cost-model"
+
+I0000 00:00:1795646059.926652 2865836 gpu_cost_model_stats_collection.cc:174] Collecting cost model stats on %gemm_fusion_dot.7 = fusion(%bitcast.20.0, %bitcast.21.0)
+I0000 00:00:1795646059.926688 2865836 gpu_cost_model_stats_collection.cc:107] Adding GeMM fusion cost model estimate: goo.gle/debugproto  
+end_to_end_cycles: 44884.528937458992
+exec_time_us: 31.833
+compute_time_us: 5.08375
+memory_access_time_us: 21.54975
+name: "experimental-gemm-cost-model"
+
+I0000 00:00:1795646059.926731 2865836 gpu_cost_model_stats_collection.cc:149] Adding indexing performance model estimate: goo.gle/debugproto  
+end_to_end_cycles: 44885.2339374423
+exec_time_us: 31.8335
+compute_time_us: 5.08375
+memory_access_time_us: 21.55
+name: "indexing-cost-model"
+
+I0000 00:00:1795646059.926943 2865836 gpu_cost_model_stats_collection.cc:174] Collecting cost model stats on %gemm_fusion_dot.7 = fusion(%bitcast.20.0, %bitcast.21.0)
+I0000 00:00:1795646059.926979 2865836 gpu_cost_model_stats_collection.cc:107] Adding GeMM fusion cost model estimate: goo.gle/debugproto  
+end_to_end_cycles: 43050.823980867863
+exec_time_us: 30.5325
+compute_time_us: 5.08375
+memory_access_time_us: 21.54975
+name: "experimental-gemm-cost-model"
+
+I0000 00:00:1795646059.927022 2865836 gpu_cost_model_stats_collection.cc:149] Adding indexing performance model estimate: goo.gle/debugproto  
+end_to_end_cycles: 43051.528980851173
+exec_time_us: 30.533
+compute_time_us: 5.08375
+memory_access_time_us: 21.55
+name: "indexing-cost-model"
+
+I0000 00:00:1795646059.927248 2865836 gpu_cost_model_stats_collection.cc:174] Collecting cost model stats on %gemm_fusion_dot.7 = fusion(%bitcast.20.0, %bitcast.21.0)
+I0000 00:00:1795646059.927284 2865836 gpu_cost_model_stats_collection.cc:107] Adding GeMM fusion cost model estimate: goo.gle/debugproto  
+end_to_end_cycles: 66880.528416752815
+exec_time_us: 47.433
+compute_time_us: 5.08375
+memory_access_time_us: 21.54975
+name: "experimental-gemm-cost-model"
+
+I0000 00:00:1795646059.927327 2865836 gpu_cost_model_stats_collection.cc:149] Adding indexing performance model estimate: goo.gle/debugproto  
+end_to_end_cycles: 66881.233416736126
+exec_time_us: 47.4335
+compute_time_us: 5.08375
+memory_access_time_us: 21.55
+name: "indexing-cost-model"
+
+I0000 00:00:1795646059.927550 2865836 gpu_cost_model_stats_collection.cc:174] Collecting cost model stats on %gemm_fusion_dot.7 = fusion(%bitcast.20.0, %bitcast.21.0)
+I0000 00:00:1795646059.927586 2865836 gpu_cost_model_stats_collection.cc:107] Adding GeMM fusion cost model estimate: goo.gle/debugproto  
+end_to_end_cycles: 46974.148887991905
+exec_time_us: 33.315
+compute_time_us: 5.08375
+memory_access_time_us: 21.54975
+name: "experimental-gemm-cost-model"
+
+I0000 00:00:1795646059.927630 2865836 gpu_cost_model_stats_collection.cc:149] Adding indexing performance model estimate: goo.gle/debugproto  
+end_to_end_cycles: 46974.148887991905
+exec_time_us: 33.315
+compute_time_us: 5.08375
+memory_access_time_us: 21.55
+name: "indexing-cost-model"
+
+I0000 00:00:1795646059.927843 2865836 gpu_cost_model_stats_collection.cc:174] Collecting cost model stats on %gemm_fusion_dot.7 = fusion(%bitcast.20.0, %bitcast.21.0)
+I0000 00:00:1795646059.927878 2865836 gpu_cost_model_stats_collection.cc:107] Adding GeMM fusion cost model estimate: goo.gle/debugproto  
+end_to_end_cycles: 46642.798895835876
+exec_time_us: 33.08
+compute_time_us: 5.81
+memory_access_time_us: 21.54975
+name: "experimental-gemm-cost-model"
+
+I0000 00:00:1795646059.927922 2865836 gpu_cost_model_stats_collection.cc:149] Adding indexing performance model estimate: goo.gle/debugproto  
+end_to_end_cycles: 46642.798895835876
+exec_time_us: 33.08
+compute_time_us: 5.81
+memory_access_time_us: 21.55
+name: "indexing-cost-model"
+
+I0000 00:00:1795646059.928171 2865836 gpu_cost_model_stats_collection.cc:174] Collecting cost model stats on %gemm_fusion_dot.7 = fusion(%bitcast.20.0, %bitcast.21.0)
+I0000 00:00:1795646059.928214 2865836 gpu_cost_model_stats_collection.cc:107] Adding GeMM fusion cost model estimate: goo.gle/debugproto  
+end_to_end_cycles: 47526.163874924183
+exec_time_us: 33.7065
+compute_time_us: 5.81
+memory_access_time_us: 21.54975
+name: "experimental-gemm-cost-model"
+
+I0000 00:00:1795646059.928265 2865836 gpu_cost_model_stats_collection.cc:149] Adding indexing performance model estimate: goo.gle/debugproto  
+end_to_end_cycles: 47526.163874924183
+exec_time_us: 33.7065
+compute_time_us: 5.81
+memory_access_time_us: 21.55
+name: "indexing-cost-model"
+
+I0000 00:00:1795646059.928482 2865836 gpu_cost_model_stats_collection.cc:174] Collecting cost model stats on %gemm_fusion_dot.7 = fusion(%bitcast.20.0, %bitcast.21.0)
+I0000 00:00:1795646059.928517 2865836 gpu_cost_model_stats_collection.cc:107] Adding GeMM fusion cost model estimate: goo.gle/debugproto  
+end_to_end_cycles: 47526.163874924183
+exec_time_us: 33.7065
+compute_time_us: 5.81
+memory_access_time_us: 21.54975
+name: "experimental-gemm-cost-model"
+
+I0000 00:00:1795646059.928560 2865836 gpu_cost_model_stats_collection.cc:149] Adding indexing performance model estimate: goo.gle/debugproto  
+end_to_end_cycles: 47526.163874924183
+exec_time_us: 33.7065
+compute_time_us: 5.81
+memory_access_time_us: 21.55
+name: "indexing-cost-model"
+
+I0000 00:00:1795646059.928775 2865836 gpu_cost_model_stats_collection.cc:174] Collecting cost model stats on %gemm_fusion_dot.7 = fusion(%bitcast.20.0, %bitcast.21.0)
+I0000 00:00:1795646059.928810 2865836 gpu_cost_model_stats_collection.cc:107] Adding GeMM fusion cost model estimate: goo.gle/debugproto  
+end_to_end_cycles: 56726.413657128811
+exec_time_us: 40.2315
+compute_time_us: 8.715
+memory_access_time_us: 21.54975
+name: "experimental-gemm-cost-model"
+
+I0000 00:00:1795646059.928849 2865836 gpu_cost_model_stats_collection.cc:149] Adding indexing performance model estimate: goo.gle/debugproto  
+end_to_end_cycles: inf
+exec_time_us: inf
+compute_time_us: inf
+memory_access_time_us: inf
+name: "indexing-cost-model"
+
+I0000 00:00:1795646059.929070 2865836 gpu_cost_model_stats_collection.cc:174] Collecting cost model stats on %gemm_fusion_dot.7 = fusion(%bitcast.20.0, %bitcast.21.0)
+I0000 00:00:1795646059.929109 2865836 gpu_cost_model_stats_collection.cc:107] Adding GeMM fusion cost model estimate: goo.gle/debugproto  
+end_to_end_cycles: 56816.301155000925
+exec_time_us: 40.29525
+compute_time_us: 8.715
+memory_access_time_us: 21.54975
+name: "experimental-gemm-cost-model"
+
+I0000 00:00:1795646059.929156 2865836 gpu_cost_model_stats_collection.cc:149] Adding indexing performance model estimate: goo.gle/debugproto  
+end_to_end_cycles: inf
+exec_time_us: inf
+compute_time_us: inf
+memory_access_time_us: inf
+name: "indexing-cost-model"
+
+I0000 00:00:1795646059.929687 2865836 gpu_cost_model_stats_collection.cc:174] Collecting cost model stats on %gemm_fusion_dot.8 = fusion(%bitcast.22.0, %bitcast.19.0)
+I0000 00:00:1795646059.929725 2865836 gpu_cost_model_stats_collection.cc:107] Adding GeMM fusion cost model estimate: goo.gle/debugproto  
+end_to_end_cycles: 118265.50970032811
+exec_time_us: 83.87625
+compute_time_us: 8.70675
+memory_access_time_us: 21.55
+name: "experimental-gemm-cost-model"
+
+I0000 00:00:1795646059.929773 2865836 gpu_cost_model_stats_collection.cc:149] Adding indexing performance model estimate: goo.gle/debugproto  
+end_to_end_cycles: 118265.50970032811
+exec_time_us: 83.87625
+compute_time_us: 8.88825
+memory_access_time_us: 26.91
+name: "indexing-cost-model"
+
+I0000 00:00:1795646059.930007 2865836 gpu_cost_model_stats_collection.cc:174] Collecting cost model stats on %gemm_fusion_dot.8 = fusion(%bitcast.22.0, %bitcast.19.0)
+I0000 00:00:1795646059.930044 2865836 gpu_cost_model_stats_collection.cc:107] Adding GeMM fusion cost model estimate: goo.gle/debugproto  
+end_to_end_cycles: 62798.578513383865
+exec_time_us: 44.538
+compute_time_us: 8.90925
+memory_access_time_us: 21.55
+name: "experimental-gemm-cost-model"
+
+I0000 00:00:1795646059.930111 2865836 gpu_cost_model_stats_collection.cc:149] Adding indexing performance model estimate: goo.gle/debugproto  
+end_to_end_cycles: 62798.578513383865
+exec_time_us: 44.538
+compute_time_us: 9.09075
+memory_access_time_us: 21.55
+name: "indexing-cost-model"
+
+I0000 00:00:1795646059.930346 2865836 gpu_cost_model_stats_collection.cc:174] Collecting cost model stats on %gemm_fusion_dot.8 = fusion(%bitcast.22.0, %bitcast.19.0)
+I0000 00:00:1795646059.930382 2865836 gpu_cost_model_stats_collection.cc:107] Adding GeMM fusion cost model estimate: goo.gle/debugproto  
+end_to_end_cycles: 103225.3925563693
+exec_time_us: 73.2095
+compute_time_us: 4.8595
+memory_access_time_us: 21.55
+name: "experimental-gemm-cost-model"
+
+I0000 00:00:1795646059.930428 2865836 gpu_cost_model_stats_collection.cc:149] Adding indexing performance model estimate: goo.gle/debugproto  
+end_to_end_cycles: 103225.3925563693
+exec_time_us: 73.2095
+compute_time_us: 5.041
+memory_access_time_us: 21.55
+name: "indexing-cost-model"
+
+I0000 00:00:1795646059.930661 2865836 gpu_cost_model_stats_collection.cc:174] Collecting cost model stats on %gemm_fusion_dot.8 = fusion(%bitcast.22.0, %bitcast.19.0)
+I0000 00:00:1795646059.930697 2865836 gpu_cost_model_stats_collection.cc:107] Adding GeMM fusion cost model estimate: goo.gle/debugproto  
+end_to_end_cycles: 70231.39333742857
+exec_time_us: 49.8095
+compute_time_us: 4.8595
+memory_access_time_us: 21.55
+name: "experimental-gemm-cost-model"
+
+I0000 00:00:1795646059.930744 2865836 gpu_cost_model_stats_collection.cc:149] Adding indexing performance model estimate: goo.gle/debugproto  
+end_to_end_cycles: 70231.39333742857
+exec_time_us: 49.8095
+compute_time_us: 5.041
+memory_access_time_us: 21.55
+name: "indexing-cost-model"
+
+I0000 00:00:1795646059.930974 2865836 gpu_cost_model_stats_collection.cc:174] Collecting cost model stats on %gemm_fusion_dot.8 = fusion(%bitcast.22.0, %bitcast.19.0)
+I0000 00:00:1795646059.931011 2865836 gpu_cost_model_stats_collection.cc:107] Adding GeMM fusion cost model estimate: goo.gle/debugproto  
+end_to_end_cycles: 70231.39333742857
+exec_time_us: 49.8095
+compute_time_us: 4.8595
+memory_access_time_us: 21.55
+name: "experimental-gemm-cost-model"
+
+I0000 00:00:1795646059.931064 2865836 gpu_cost_model_stats_collection.cc:149] Adding indexing performance model estimate: goo.gle/debugproto  
+end_to_end_cycles: 70231.39333742857
+exec_time_us: 49.8095
+compute_time_us: 5.041
+memory_access_time_us: 21.55
+name: "indexing-cost-model"
+
+I0000 00:00:1795646059.931300 2865836 gpu_cost_model_stats_collection.cc:174] Collecting cost model stats on %gemm_fusion_dot.8 = fusion(%bitcast.22.0, %bitcast.19.0)
+I0000 00:00:1795646059.931337 2865836 gpu_cost_model_stats_collection.cc:107] Adding GeMM fusion cost model estimate: goo.gle/debugproto  
+end_to_end_cycles: 38056.604099094868
+exec_time_us: 26.9905
+compute_time_us: 4.8595
+memory_access_time_us: 21.55
+name: "experimental-gemm-cost-model"
+
+I0000 00:00:1795646059.931384 2865836 gpu_cost_model_stats_collection.cc:149] Adding indexing performance model estimate: goo.gle/debugproto  
+end_to_end_cycles: 38056.604099094868
+exec_time_us: 26.9905
+compute_time_us: 5.041
+memory_access_time_us: 21.55
+name: "indexing-cost-model"
+
+I0000 00:00:1795646059.931614 2865836 gpu_cost_model_stats_collection.cc:174] Collecting cost model stats on %gemm_fusion_dot.8 = fusion(%bitcast.22.0, %bitcast.19.0)
+I0000 00:00:1795646059.931650 2865836 gpu_cost_model_stats_collection.cc:107] Adding GeMM fusion cost model estimate: goo.gle/debugproto  
+end_to_end_cycles: 105509.59250229597
+exec_time_us: 74.8295
+compute_time_us: 6.4795
+memory_access_time_us: 21.55
+name: "experimental-gemm-cost-model"
+
+I0000 00:00:1795646059.931696 2865836 gpu_cost_model_stats_collection.cc:149] Adding indexing performance model estimate: goo.gle/debugproto  
+end_to_end_cycles: 105509.59250229597
+exec_time_us: 74.8295
+compute_time_us: 6.661
+memory_access_time_us: 21.55
+name: "indexing-cost-model"
+
+I0000 00:00:1795646059.931935 2865836 gpu_cost_model_stats_collection.cc:174] Collecting cost model stats on %gemm_fusion_dot.8 = fusion(%bitcast.22.0, %bitcast.19.0)
+I0000 00:00:1795646059.931972 2865836 gpu_cost_model_stats_collection.cc:107] Adding GeMM fusion cost model estimate: goo.gle/debugproto  
+end_to_end_cycles: 53579.998731613159
+exec_time_us: 38
+compute_time_us: 6.4795
+memory_access_time_us: 21.55
+name: "experimental-gemm-cost-model"
+
+I0000 00:00:1795646059.932019 2865836 gpu_cost_model_stats_collection.cc:149] Adding indexing performance model estimate: goo.gle/debugproto  
+end_to_end_cycles: 53579.998731613159
+exec_time_us: 38
+compute_time_us: 6.661
+memory_access_time_us: 21.55
+name: "indexing-cost-model"
+
+I0000 00:00:1795646059.932258 2865836 gpu_cost_model_stats_collection.cc:174] Collecting cost model stats on %gemm_fusion_dot.8 = fusion(%bitcast.22.0, %bitcast.19.0)
+I0000 00:00:1795646059.932295 2865836 gpu_cost_model_stats_collection.cc:107] Adding GeMM fusion cost model estimate: goo.gle/debugproto  
+end_to_end_cycles: 56018.593673884869
+exec_time_us: 39.7295
+compute_time_us: 6.4795
+memory_access_time_us: 21.55
+name: "experimental-gemm-cost-model"
+
+I0000 00:00:1795646059.932341 2865836 gpu_cost_model_stats_collection.cc:149] Adding indexing performance model estimate: goo.gle/debugproto  
+end_to_end_cycles: 56018.593673884869
+exec_time_us: 39.7295
+compute_time_us: 6.661
+memory_access_time_us: 21.55
+name: "indexing-cost-model"
+
+I0000 00:00:1795646059.932571 2865836 gpu_cost_model_stats_collection.cc:174] Collecting cost model stats on %gemm_fusion_dot.8 = fusion(%bitcast.22.0, %bitcast.19.0)
+I0000 00:00:1795646059.932608 2865836 gpu_cost_model_stats_collection.cc:107] Adding GeMM fusion cost model estimate: goo.gle/debugproto  
+end_to_end_cycles: 36080.136645883322
+exec_time_us: 25.58875
+compute_time_us: 6.4795
+memory_access_time_us: 21.55
+name: "experimental-gemm-cost-model"
+
+I0000 00:00:1795646059.932654 2865836 gpu_cost_model_stats_collection.cc:149] Adding indexing performance model estimate: goo.gle/debugproto  
+end_to_end_cycles: 36080.136645883322
+exec_time_us: 25.58875
+compute_time_us: 6.661
+memory_access_time_us: 21.55
+name: "indexing-cost-model"
+
+I0000 00:00:1795646059.932884 2865836 gpu_cost_model_stats_collection.cc:174] Collecting cost model stats on %gemm_fusion_dot.8 = fusion(%bitcast.22.0, %bitcast.19.0)
+I0000 00:00:1795646059.932921 2865836 gpu_cost_model_stats_collection.cc:107] Adding GeMM fusion cost model estimate: goo.gle/debugproto  
+end_to_end_cycles: 48686.593847453594
+exec_time_us: 34.5295
+compute_time_us: 6.4795
+memory_access_time_us: 21.55
+name: "experimental-gemm-cost-model"
+
+I0000 00:00:1795646059.932967 2865836 gpu_cost_model_stats_collection.cc:149] Adding indexing performance model estimate: goo.gle/debugproto  
+end_to_end_cycles: 48686.593847453594
+exec_time_us: 34.5295
+compute_time_us: 6.661
+memory_access_time_us: 21.55
+name: "indexing-cost-model"
+
+I0000 00:00:1795646059.933235 2865836 gpu_cost_model_stats_collection.cc:174] Collecting cost model stats on %gemm_fusion_dot.8 = fusion(%bitcast.22.0, %bitcast.19.0)
+I0000 00:00:1795646059.933279 2865836 gpu_cost_model_stats_collection.cc:107] Adding GeMM fusion cost model estimate: goo.gle/debugproto  
+end_to_end_cycles: 105509.59250229597
+exec_time_us: 74.8295
+compute_time_us: 6.4795
+memory_access_time_us: 21.55
+name: "experimental-gemm-cost-model"
+
+I0000 00:00:1795646059.933333 2865836 gpu_cost_model_stats_collection.cc:149] Adding indexing performance model estimate: goo.gle/debugproto  
+end_to_end_cycles: 105509.59250229597
+exec_time_us: 74.8295
+compute_time_us: 6.68125
+memory_access_time_us: 21.55
+name: "indexing-cost-model"
+
+I0000 00:00:1795646059.933574 2865836 gpu_cost_model_stats_collection.cc:174] Collecting cost model stats on %gemm_fusion_dot.8 = fusion(%bitcast.22.0, %bitcast.19.0)
+I0000 00:00:1795646059.933611 2865836 gpu_cost_model_stats_collection.cc:107] Adding GeMM fusion cost model estimate: goo.gle/debugproto  
+end_to_end_cycles: 53579.998731613159
+exec_time_us: 38
+compute_time_us: 6.4795
+memory_access_time_us: 21.55
+name: "experimental-gemm-cost-model"
+
+I0000 00:00:1795646059.933668 2865836 gpu_cost_model_stats_collection.cc:149] Adding indexing performance model estimate: goo.gle/debugproto  
+end_to_end_cycles: 53579.998731613159
+exec_time_us: 38
+compute_time_us: 6.68125
+memory_access_time_us: 21.55
+name: "indexing-cost-model"
+
+I0000 00:00:1795646059.933909 2865836 gpu_cost_model_stats_collection.cc:174] Collecting cost model stats on %gemm_fusion_dot.8 = fusion(%bitcast.22.0, %bitcast.19.0)
+I0000 00:00:1795646059.933945 2865836 gpu_cost_model_stats_collection.cc:107] Adding GeMM fusion cost model estimate: goo.gle/debugproto  
+end_to_end_cycles: 41367.989020705223
+exec_time_us: 29.339
+compute_time_us: 6.4795
+memory_access_time_us: 21.55
+name: "experimental-gemm-cost-model"
+
+I0000 00:00:1795646059.933991 2865836 gpu_cost_model_stats_collection.cc:149] Adding indexing performance model estimate: goo.gle/debugproto  
+end_to_end_cycles: 41367.989020705223
+exec_time_us: 29.339
+compute_time_us: 6.68125
+memory_access_time_us: 21.55
+name: "indexing-cost-model"
+
+I0000 00:00:1795646059.934254 2865836 gpu_cost_model_stats_collection.cc:174] Collecting cost model stats on %gemm_fusion_dot.8 = fusion(%bitcast.22.0, %bitcast.19.0)
+I0000 00:00:1795646059.934298 2865836 gpu_cost_model_stats_collection.cc:107] Adding GeMM fusion cost model estimate: goo.gle/debugproto  
+end_to_end_cycles: 41101.146527022123
+exec_time_us: 29.14975
+compute_time_us: 6.4795
+memory_access_time_us: 21.55
+name: "experimental-gemm-cost-model"
+
+I0000 00:00:1795646059.934345 2865836 gpu_cost_model_stats_collection.cc:149] Adding indexing performance model estimate: goo.gle/debugproto  
+end_to_end_cycles: 41101.146527022123
+exec_time_us: 29.14975
+compute_time_us: 6.75175
+memory_access_time_us: 21.55
+name: "indexing-cost-model"
+
+I0000 00:00:1795646059.934574 2865836 gpu_cost_model_stats_collection.cc:174] Collecting cost model stats on %gemm_fusion_dot.8 = fusion(%bitcast.22.0, %bitcast.19.0)
+I0000 00:00:1795646059.934611 2865836 gpu_cost_model_stats_collection.cc:107] Adding GeMM fusion cost model estimate: goo.gle/debugproto  
+end_to_end_cycles: 37402.011614590883
+exec_time_us: 26.52625
+compute_time_us: 6.4795
+memory_access_time_us: 21.55
+name: "experimental-gemm-cost-model"
+
+I0000 00:00:1795646059.934657 2865836 gpu_cost_model_stats_collection.cc:149] Adding indexing performance model estimate: goo.gle/debugproto  
+end_to_end_cycles: 37402.011614590883
+exec_time_us: 26.52625
+compute_time_us: 6.75175
+memory_access_time_us: 21.55
+name: "indexing-cost-model"
+
+I0000 00:00:1795646059.934884 2865836 gpu_cost_model_stats_collection.cc:174] Collecting cost model stats on %gemm_fusion_dot.8 = fusion(%bitcast.22.0, %bitcast.19.0)
+I0000 00:00:1795646059.934921 2865836 gpu_cost_model_stats_collection.cc:107] Adding GeMM fusion cost model estimate: goo.gle/debugproto  
+end_to_end_cycles: 41101.146527022123
+exec_time_us: 29.14975
+compute_time_us: 6.4795
+memory_access_time_us: 21.55
+name: "experimental-gemm-cost-model"
+
+I0000 00:00:1795646059.934967 2865836 gpu_cost_model_stats_collection.cc:149] Adding indexing performance model estimate: goo.gle/debugproto  
+end_to_end_cycles: 41101.146527022123
+exec_time_us: 29.14975
+compute_time_us: 6.75175
+memory_access_time_us: 21.55
+name: "indexing-cost-model"
+
+I0000 00:00:1795646059.935203 2865836 gpu_cost_model_stats_collection.cc:174] Collecting cost model stats on %gemm_fusion_dot.8 = fusion(%bitcast.22.0, %bitcast.19.0)
+I0000 00:00:1795646059.935240 2865836 gpu_cost_model_stats_collection.cc:107] Adding GeMM fusion cost model estimate: goo.gle/debugproto  
+end_to_end_cycles: 37402.011614590883
+exec_time_us: 26.52625
+compute_time_us: 6.4795
+memory_access_time_us: 21.55
+name: "experimental-gemm-cost-model"
+
+I0000 00:00:1795646059.935286 2865836 gpu_cost_model_stats_collection.cc:149] Adding indexing performance model estimate: goo.gle/debugproto  
+end_to_end_cycles: 37402.011614590883
+exec_time_us: 26.52625
+compute_time_us: 6.75175
+memory_access_time_us: 21.55
+name: "indexing-cost-model"
+
+I0000 00:00:1795646059.935528 2865836 gpu_cost_model_stats_collection.cc:174] Collecting cost model stats on %gemm_fusion_dot.8 = fusion(%bitcast.22.0, %bitcast.19.0)
+I0000 00:00:1795646059.935565 2865836 gpu_cost_model_stats_collection.cc:107] Adding GeMM fusion cost model estimate: goo.gle/debugproto  
+end_to_end_cycles: 36080.136645883322
+exec_time_us: 25.58875
+compute_time_us: 6.4795
+memory_access_time_us: 21.55
+name: "experimental-gemm-cost-model"
+
+I0000 00:00:1795646059.935611 2865836 gpu_cost_model_stats_collection.cc:149] Adding indexing performance model estimate: goo.gle/debugproto  
+end_to_end_cycles: 36080.136645883322
+exec_time_us: 25.58875
+compute_time_us: 6.75175
+memory_access_time_us: 21.55
+name: "indexing-cost-model"
+
+I0000 00:00:1795646059.935840 2865836 gpu_cost_model_stats_collection.cc:174] Collecting cost model stats on %gemm_fusion_dot.8 = fusion(%bitcast.22.0, %bitcast.19.0)
+I0000 00:00:1795646059.935877 2865836 gpu_cost_model_stats_collection.cc:107] Adding GeMM fusion cost model estimate: goo.gle/debugproto  
+end_to_end_cycles: 38927.984078466892
+exec_time_us: 27.6085
+compute_time_us: 6.4795
+memory_access_time_us: 21.55
+name: "experimental-gemm-cost-model"
+
+I0000 00:00:1795646059.935923 2865836 gpu_cost_model_stats_collection.cc:149] Adding indexing performance model estimate: goo.gle/debugproto  
+end_to_end_cycles: 38927.984078466892
+exec_time_us: 27.6085
+compute_time_us: 6.75175
+memory_access_time_us: 21.55
+name: "indexing-cost-model"
+
+I0000 00:00:1795646059.936382 2865836 gpu_cost_model_stats_collection.cc:174] Collecting cost model stats on %gemm_fusion_dot.6 = fusion(%bitcast.20.0, %bitcast.27.0)
+I0000 00:00:1795646059.936419 2865836 gpu_cost_model_stats_collection.cc:107] Adding GeMM fusion cost model estimate: goo.gle/debugproto  
+end_to_end_cycles: 118265.50970032811
+exec_time_us: 83.87625
+compute_time_us: 8.70675
+memory_access_time_us: 21.55
+name: "experimental-gemm-cost-model"
+
+I0000 00:00:1795646059.936464 2865836 gpu_cost_model_stats_collection.cc:149] Adding indexing performance model estimate: goo.gle/debugproto  
+end_to_end_cycles: 118265.50970032811
+exec_time_us: 83.87625
+compute_time_us: 8.70675
+memory_access_time_us: 26.91
+name: "indexing-cost-model"
+
+I0000 00:00:1795646059.936696 2865836 gpu_cost_model_stats_collection.cc:174] Collecting cost model stats on %gemm_fusion_dot.6 = fusion(%bitcast.20.0, %bitcast.27.0)
+I0000 00:00:1795646059.936733 2865836 gpu_cost_model_stats_collection.cc:107] Adding GeMM fusion cost model estimate: goo.gle/debugproto  
+end_to_end_cycles: 62798.578513383865
+exec_time_us: 44.538
+compute_time_us: 8.90925
+memory_access_time_us: 21.55
+name: "experimental-gemm-cost-model"
+
+I0000 00:00:1795646059.936777 2865836 gpu_cost_model_stats_collection.cc:149] Adding indexing performance model estimate: goo.gle/debugproto  
+end_to_end_cycles: 62798.578513383865
+exec_time_us: 44.538
+compute_time_us: 8.90925
+memory_access_time_us: 21.55
+name: "indexing-cost-model"
+
+I0000 00:00:1795646059.936999 2865836 gpu_cost_model_stats_collection.cc:174] Collecting cost model stats on %gemm_fusion_dot.6 = fusion(%bitcast.20.0, %bitcast.27.0)
+I0000 00:00:1795646059.937034 2865836 gpu_cost_model_stats_collection.cc:107] Adding GeMM fusion cost model estimate: goo.gle/debugproto  
+end_to_end_cycles: 103225.3925563693
+exec_time_us: 73.2095
+compute_time_us: 4.8595
+memory_access_time_us: 21.55
+name: "experimental-gemm-cost-model"
+
+I0000 00:00:1795646059.937087 2865836 gpu_cost_model_stats_collection.cc:149] Adding indexing performance model estimate: goo.gle/debugproto  
+end_to_end_cycles: 103225.3925563693
+exec_time_us: 73.2095
+compute_time_us: 4.8595
+memory_access_time_us: 21.55
+name: "indexing-cost-model"
+
+I0000 00:00:1795646059.937344 2865836 gpu_cost_model_stats_collection.cc:174] Collecting cost model stats on %gemm_fusion_dot.6 = fusion(%bitcast.20.0, %bitcast.27.0)
+I0000 00:00:1795646059.937382 2865836 gpu_cost_model_stats_collection.cc:107] Adding GeMM fusion cost model estimate: goo.gle/debugproto  
+end_to_end_cycles: 70231.39333742857
+exec_time_us: 49.8095
+compute_time_us: 4.8595
+memory_access_time_us: 21.55
+name: "experimental-gemm-cost-model"
+
+I0000 00:00:1795646059.937436 2865836 gpu_cost_model_stats_collection.cc:149] Adding indexing performance model estimate: goo.gle/debugproto  
+end_to_end_cycles: 70231.39333742857
+exec_time_us: 49.8095
+compute_time_us: 4.8595
+memory_access_time_us: 21.55
+name: "indexing-cost-model"
+
+I0000 00:00:1795646059.937656 2865836 gpu_cost_model_stats_collection.cc:174] Collecting cost model stats on %gemm_fusion_dot.6 = fusion(%bitcast.20.0, %bitcast.27.0)
+I0000 00:00:1795646059.937692 2865836 gpu_cost_model_stats_collection.cc:107] Adding GeMM fusion cost model estimate: goo.gle/debugproto  
+end_to_end_cycles: 70231.39333742857
+exec_time_us: 49.8095
+compute_time_us: 4.8595
+memory_access_time_us: 21.55
+name: "experimental-gemm-cost-model"
+
+I0000 00:00:1795646059.937736 2865836 gpu_cost_model_stats_collection.cc:149] Adding indexing performance model estimate: goo.gle/debugproto  
+end_to_end_cycles: 70231.39333742857
+exec_time_us: 49.8095
+compute_time_us: 4.8595
+memory_access_time_us: 21.55
+name: "indexing-cost-model"
+
+I0000 00:00:1795646059.937951 2865836 gpu_cost_model_stats_collection.cc:174] Collecting cost model stats on %gemm_fusion_dot.6 = fusion(%bitcast.20.0, %bitcast.27.0)
+I0000 00:00:1795646059.937987 2865836 gpu_cost_model_stats_collection.cc:107] Adding GeMM fusion cost model estimate: goo.gle/debugproto  
+end_to_end_cycles: 38056.604099094868
+exec_time_us: 26.9905
+compute_time_us: 4.8595
+memory_access_time_us: 21.55
+name: "experimental-gemm-cost-model"
+
+I0000 00:00:1795646059.938030 2865836 gpu_cost_model_stats_collection.cc:149] Adding indexing performance model estimate: goo.gle/debugproto  
+end_to_end_cycles: 38056.604099094868
+exec_time_us: 26.9905
+compute_time_us: 4.8595
+memory_access_time_us: 21.55
+name: "indexing-cost-model"
+
+I0000 00:00:1795646059.938253 2865836 gpu_cost_model_stats_collection.cc:174] Collecting cost model stats on %gemm_fusion_dot.6 = fusion(%bitcast.20.0, %bitcast.27.0)
+I0000 00:00:1795646059.938289 2865836 gpu_cost_model_stats_collection.cc:107] Adding GeMM fusion cost model estimate: goo.gle/debugproto  
+end_to_end_cycles: 105509.59250229597
+exec_time_us: 74.8295
+compute_time_us: 6.4795
+memory_access_time_us: 21.55
+name: "experimental-gemm-cost-model"
+
+I0000 00:00:1795646059.938332 2865836 gpu_cost_model_stats_collection.cc:149] Adding indexing performance model estimate: goo.gle/debugproto  
+end_to_end_cycles: 105509.59250229597
+exec_time_us: 74.8295
+compute_time_us: 6.4795
+memory_access_time_us: 21.55
+name: "indexing-cost-model"
+
+I0000 00:00:1795646059.938545 2865836 gpu_cost_model_stats_collection.cc:174] Collecting cost model stats on %gemm_fusion_dot.6 = fusion(%bitcast.20.0, %bitcast.27.0)
+I0000 00:00:1795646059.938581 2865836 gpu_cost_model_stats_collection.cc:107] Adding GeMM fusion cost model estimate: goo.gle/debugproto  
+end_to_end_cycles: 53579.998731613159
+exec_time_us: 38
+compute_time_us: 6.4795
+memory_access_time_us: 21.55
+name: "experimental-gemm-cost-model"
+
+I0000 00:00:1795646059.938625 2865836 gpu_cost_model_stats_collection.cc:149] Adding indexing performance model estimate: goo.gle/debugproto  
+end_to_end_cycles: 53579.998731613159
+exec_time_us: 38
+compute_time_us: 6.4795
+memory_access_time_us: 21.55
+name: "indexing-cost-model"
+
+I0000 00:00:1795646059.938837 2865836 gpu_cost_model_stats_collection.cc:174] Collecting cost model stats on %gemm_fusion_dot.6 = fusion(%bitcast.20.0, %bitcast.27.0)
+I0000 00:00:1795646059.938872 2865836 gpu_cost_model_stats_collection.cc:107] Adding GeMM fusion cost model estimate: goo.gle/debugproto  
+end_to_end_cycles: 56018.593673884869
+exec_time_us: 39.7295
+compute_time_us: 6.4795
+memory_access_time_us: 21.55
+name: "experimental-gemm-cost-model"
+
+I0000 00:00:1795646059.938915 2865836 gpu_cost_model_stats_collection.cc:149] Adding indexing performance model estimate: goo.gle/debugproto  
+end_to_end_cycles: 56018.593673884869
+exec_time_us: 39.7295
+compute_time_us: 6.4795
+memory_access_time_us: 21.55
+name: "indexing-cost-model"
+
+I0000 00:00:1795646059.939146 2865836 gpu_cost_model_stats_collection.cc:174] Collecting cost model stats on %gemm_fusion_dot.6 = fusion(%bitcast.20.0, %bitcast.27.0)
+I0000 00:00:1795646059.939182 2865836 gpu_cost_model_stats_collection.cc:107] Adding GeMM fusion cost model estimate: goo.gle/debugproto  
+end_to_end_cycles: 36080.136645883322
+exec_time_us: 25.58875
+compute_time_us: 6.4795
+memory_access_time_us: 21.55
+name: "experimental-gemm-cost-model"
+
+I0000 00:00:1795646059.939226 2865836 gpu_cost_model_stats_collection.cc:149] Adding indexing performance model estimate: goo.gle/debugproto  
+end_to_end_cycles: 36080.136645883322
+exec_time_us: 25.58875
+compute_time_us: 6.4795
+memory_access_time_us: 21.55
+name: "indexing-cost-model"
+
+I0000 00:00:1795646059.939438 2865836 gpu_cost_model_stats_collection.cc:174] Collecting cost model stats on %gemm_fusion_dot.6 = fusion(%bitcast.20.0, %bitcast.27.0)
+I0000 00:00:1795646059.939474 2865836 gpu_cost_model_stats_collection.cc:107] Adding GeMM fusion cost model estimate: goo.gle/debugproto  
+end_to_end_cycles: 48686.593847453594
+exec_time_us: 34.5295
+compute_time_us: 6.4795
+memory_access_time_us: 21.55
+name: "experimental-gemm-cost-model"
+
+I0000 00:00:1795646059.939517 2865836 gpu_cost_model_stats_collection.cc:149] Adding indexing performance model estimate: goo.gle/debugproto  
+end_to_end_cycles: 48686.593847453594
+exec_time_us: 34.5295
+compute_time_us: 6.4795
+memory_access_time_us: 21.55
+name: "indexing-cost-model"
+
+I0000 00:00:1795646059.939735 2865836 gpu_cost_model_stats_collection.cc:174] Collecting cost model stats on %gemm_fusion_dot.6 = fusion(%bitcast.20.0, %bitcast.27.0)
+I0000 00:00:1795646059.939770 2865836 gpu_cost_model_stats_collection.cc:107] Adding GeMM fusion cost model estimate: goo.gle/debugproto  
+end_to_end_cycles: 105509.59250229597
+exec_time_us: 74.8295
+compute_time_us: 6.4795
+memory_access_time_us: 21.55
+name: "experimental-gemm-cost-model"
+
+I0000 00:00:1795646059.939814 2865836 gpu_cost_model_stats_collection.cc:149] Adding indexing performance model estimate: goo.gle/debugproto  
+end_to_end_cycles: 105509.59250229597
+exec_time_us: 74.8295
+compute_time_us: 6.4795
+memory_access_time_us: 21.55
+name: "indexing-cost-model"
+
+I0000 00:00:1795646059.940036 2865836 gpu_cost_model_stats_collection.cc:174] Collecting cost model stats on %gemm_fusion_dot.6 = fusion(%bitcast.20.0, %bitcast.27.0)
+I0000 00:00:1795646059.940084 2865836 gpu_cost_model_stats_collection.cc:107] Adding GeMM fusion cost model estimate: goo.gle/debugproto  
+end_to_end_cycles: 53579.998731613159
+exec_time_us: 38
+compute_time_us: 6.4795
+memory_access_time_us: 21.55
+name: "experimental-gemm-cost-model"
+
+I0000 00:00:1795646059.940134 2865836 gpu_cost_model_stats_collection.cc:149] Adding indexing performance model estimate: goo.gle/debugproto  
+end_to_end_cycles: 53579.998731613159
+exec_time_us: 38
+compute_time_us: 6.4795
+memory_access_time_us: 21.55
+name: "indexing-cost-model"
+
+I0000 00:00:1795646059.940388 2865836 gpu_cost_model_stats_collection.cc:174] Collecting cost model stats on %gemm_fusion_dot.6 = fusion(%bitcast.20.0, %bitcast.27.0)
+I0000 00:00:1795646059.940424 2865836 gpu_cost_model_stats_collection.cc:107] Adding GeMM fusion cost model estimate: goo.gle/debugproto  
+end_to_end_cycles: 41367.989020705223
+exec_time_us: 29.339
+compute_time_us: 6.4795
+memory_access_time_us: 21.55
+name: "experimental-gemm-cost-model"
+
+I0000 00:00:1795646059.940467 2865836 gpu_cost_model_stats_collection.cc:149] Adding indexing performance model estimate: goo.gle/debugproto  
+end_to_end_cycles: 41367.989020705223
+exec_time_us: 29.339
+compute_time_us: 6.4795
+memory_access_time_us: 21.55
+name: "indexing-cost-model"
+
+I0000 00:00:1795646059.940678 2865836 gpu_cost_model_stats_collection.cc:174] Collecting cost model stats on %gemm_fusion_dot.6 = fusion(%bitcast.20.0, %bitcast.27.0)
+I0000 00:00:1795646059.940714 2865836 gpu_cost_model_stats_collection.cc:107] Adding GeMM fusion cost model estimate: goo.gle/debugproto  
+end_to_end_cycles: 41101.146527022123
+exec_time_us: 29.14975
+compute_time_us: 6.4795
+memory_access_time_us: 21.55
+name: "experimental-gemm-cost-model"
+
+I0000 00:00:1795646059.940768 2865836 gpu_cost_model_stats_collection.cc:149] Adding indexing performance model estimate: goo.gle/debugproto  
+end_to_end_cycles: 41101.146527022123
+exec_time_us: 29.14975
+compute_time_us: 6.4795
+memory_access_time_us: 21.55
+name: "indexing-cost-model"
+
+I0000 00:00:1795646059.940982 2865836 gpu_cost_model_stats_collection.cc:174] Collecting cost model stats on %gemm_fusion_dot.6 = fusion(%bitcast.20.0, %bitcast.27.0)
+I0000 00:00:1795646059.941017 2865836 gpu_cost_model_stats_collection.cc:107] Adding GeMM fusion cost model estimate: goo.gle/debugproto  
+end_to_end_cycles: 37402.011614590883
+exec_time_us: 26.52625
+compute_time_us: 6.4795
+memory_access_time_us: 21.55
+name: "experimental-gemm-cost-model"
+
+I0000 00:00:1795646059.941070 2865836 gpu_cost_model_stats_collection.cc:149] Adding indexing performance model estimate: goo.gle/debugproto  
+end_to_end_cycles: 37402.011614590883
+exec_time_us: 26.52625
+compute_time_us: 6.4795
+memory_access_time_us: 21.55
+name: "indexing-cost-model"
+
+I0000 00:00:1795646059.941319 2865836 gpu_cost_model_stats_collection.cc:174] Collecting cost model stats on %gemm_fusion_dot.6 = fusion(%bitcast.20.0, %bitcast.27.0)
+I0000 00:00:1795646059.941355 2865836 gpu_cost_model_stats_collection.cc:107] Adding GeMM fusion cost model estimate: goo.gle/debugproto  
+end_to_end_cycles: 41101.146527022123
+exec_time_us: 29.14975
+compute_time_us: 6.4795
+memory_access_time_us: 21.55
+name: "experimental-gemm-cost-model"
+
+I0000 00:00:1795646059.941398 2865836 gpu_cost_model_stats_collection.cc:149] Adding indexing performance model estimate: goo.gle/debugproto  
+end_to_end_cycles: 41101.146527022123
+exec_time_us: 29.14975
+compute_time_us: 6.4795
+memory_access_time_us: 21.55
+name: "indexing-cost-model"
+
+I0000 00:00:1795646059.941609 2865836 gpu_cost_model_stats_collection.cc:174] Collecting cost model stats on %gemm_fusion_dot.6 = fusion(%bitcast.20.0, %bitcast.27.0)
+I0000 00:00:1795646059.941645 2865836 gpu_cost_model_stats_collection.cc:107] Adding GeMM fusion cost model estimate: goo.gle/debugproto  
+end_to_end_cycles: 37402.011614590883
+exec_time_us: 26.52625
+compute_time_us: 6.4795
+memory_access_time_us: 21.55
+name: "experimental-gemm-cost-model"
+
+I0000 00:00:1795646059.941689 2865836 gpu_cost_model_stats_collection.cc:149] Adding indexing performance model estimate: goo.gle/debugproto  
+end_to_end_cycles: 37402.011614590883
+exec_time_us: 26.52625
+compute_time_us: 6.4795
+memory_access_time_us: 21.55
+name: "indexing-cost-model"
+
+I0000 00:00:1795646059.941898 2865836 gpu_cost_model_stats_collection.cc:174] Collecting cost model stats on %gemm_fusion_dot.6 = fusion(%bitcast.20.0, %bitcast.27.0)
+I0000 00:00:1795646059.941934 2865836 gpu_cost_model_stats_collection.cc:107] Adding GeMM fusion cost model estimate: goo.gle/debugproto  
+end_to_end_cycles: 36080.136645883322
+exec_time_us: 25.58875
+compute_time_us: 6.4795
+memory_access_time_us: 21.55
+name: "experimental-gemm-cost-model"
+
+I0000 00:00:1795646059.941977 2865836 gpu_cost_model_stats_collection.cc:149] Adding indexing performance model estimate: goo.gle/debugproto  
+end_to_end_cycles: 36080.136645883322
+exec_time_us: 25.58875
+compute_time_us: 6.4795
+memory_access_time_us: 21.55
+name: "indexing-cost-model"
+
+I0000 00:00:1795646059.942197 2865836 gpu_cost_model_stats_collection.cc:174] Collecting cost model stats on %gemm_fusion_dot.6 = fusion(%bitcast.20.0, %bitcast.27.0)
+I0000 00:00:1795646059.942232 2865836 gpu_cost_model_stats_collection.cc:107] Adding GeMM fusion cost model estimate: goo.gle/debugproto  
+end_to_end_cycles: 38927.984078466892
+exec_time_us: 27.6085
+compute_time_us: 6.4795
+memory_access_time_us: 21.55
+name: "experimental-gemm-cost-model"
+
+I0000 00:00:1795646059.942275 2865836 gpu_cost_model_stats_collection.cc:149] Adding indexing performance model estimate: goo.gle/debugproto  
+end_to_end_cycles: 38927.984078466892
+exec_time_us: 27.6085
+compute_time_us: 6.4795
+memory_access_time_us: 21.55
+name: "indexing-cost-model"
+
+I0000 00:00:1795646059.942696 2865836 gpu_cost_model_stats_collection.cc:174] Collecting cost model stats on %gemm_fusion_dot.5 = fusion(%bitcast.18.0, %bitcast.19.0)
+I0000 00:00:1795646059.942734 2865836 gpu_cost_model_stats_collection.cc:107] Adding GeMM fusion cost model estimate: goo.gle/debugproto  
+end_to_end_cycles: 117020.12722980976
+exec_time_us: 82.993
+compute_time_us: 8.715
+memory_access_time_us: 21.54975
+name: "experimental-gemm-cost-model"
+
+I0000 00:00:1795646059.942782 2865836 gpu_cost_model_stats_collection.cc:149] Adding indexing performance model estimate: goo.gle/debugproto  
+end_to_end_cycles: 117020.12722980976
+exec_time_us: 82.993
+compute_time_us: 9.532
+memory_access_time_us: 33.50575
+name: "indexing-cost-model"
+
+I0000 00:00:1795646059.943028 2865836 gpu_cost_model_stats_collection.cc:174] Collecting cost model stats on %gemm_fusion_dot.5 = fusion(%bitcast.18.0, %bitcast.19.0)
+I0000 00:00:1795646059.943072 2865836 gpu_cost_model_stats_collection.cc:107] Adding GeMM fusion cost model estimate: goo.gle/debugproto  
+end_to_end_cycles: 65856.86844098568
+exec_time_us: 46.707
+compute_time_us: 4.3575
+memory_access_time_us: 21.54975
+name: "experimental-gemm-cost-model"
+
+I0000 00:00:1795646059.943121 2865836 gpu_cost_model_stats_collection.cc:149] Adding indexing performance model estimate: goo.gle/debugproto  
+end_to_end_cycles: 65857.57344096899
+exec_time_us: 46.7075
+compute_time_us: 5.1745
+memory_access_time_us: 21.55
+name: "indexing-cost-model"
+
+I0000 00:00:1795646059.943363 2865836 gpu_cost_model_stats_collection.cc:174] Collecting cost model stats on %gemm_fusion_dot.5 = fusion(%bitcast.18.0, %bitcast.19.0)
+I0000 00:00:1795646059.943400 2865836 gpu_cost_model_stats_collection.cc:107] Adding GeMM fusion cost model estimate: goo.gle/debugproto  
+end_to_end_cycles: 51192.868788123131
+exec_time_us: 36.307
+compute_time_us: 4.3575
+memory_access_time_us: 21.54975
+name: "experimental-gemm-cost-model"
+
+I0000 00:00:1795646059.943447 2865836 gpu_cost_model_stats_collection.cc:149] Adding indexing performance model estimate: goo.gle/debugproto  
+end_to_end_cycles: 51193.573788106441
+exec_time_us: 36.3075
+compute_time_us: 5.1745
+memory_access_time_us: 21.55
+name: "indexing-cost-model"
+
+I0000 00:00:1795646059.943686 2865836 gpu_cost_model_stats_collection.cc:174] Collecting cost model stats on %gemm_fusion_dot.5 = fusion(%bitcast.18.0, %bitcast.19.0)
+I0000 00:00:1795646059.943722 2865836 gpu_cost_model_stats_collection.cc:107] Adding GeMM fusion cost model estimate: goo.gle/debugproto  
+end_to_end_cycles: 51192.868788123131
+exec_time_us: 36.307
+compute_time_us: 4.3575
+memory_access_time_us: 21.54975
+name: "experimental-gemm-cost-model"
+
+I0000 00:00:1795646059.943770 2865836 gpu_cost_model_stats_collection.cc:149] Adding indexing performance model estimate: goo.gle/debugproto  
+end_to_end_cycles: 51193.573788106441
+exec_time_us: 36.3075
+compute_time_us: 5.1745
+memory_access_time_us: 21.55
+name: "indexing-cost-model"
+
+I0000 00:00:1795646059.944006 2865836 gpu_cost_model_stats_collection.cc:174] Collecting cost model stats on %gemm_fusion_dot.5 = fusion(%bitcast.18.0, %bitcast.19.0)
+I0000 00:00:1795646059.944043 2865836 gpu_cost_model_stats_collection.cc:107] Adding GeMM fusion cost model estimate: goo.gle/debugproto  
+end_to_end_cycles: 42101.189003348351
+exec_time_us: 29.859
+compute_time_us: 4.3575
+memory_access_time_us: 21.54975
+name: "experimental-gemm-cost-model"
+
+I0000 00:00:1795646059.944108 2865836 gpu_cost_model_stats_collection.cc:149] Adding indexing performance model estimate: goo.gle/debugproto  
+end_to_end_cycles: 42101.189003348351
+exec_time_us: 29.859
+compute_time_us: 5.1745
+memory_access_time_us: 21.55
+name: "indexing-cost-model"
+
+I0000 00:00:1795646059.944388 2865836 gpu_cost_model_stats_collection.cc:174] Collecting cost model stats on %gemm_fusion_dot.5 = fusion(%bitcast.18.0, %bitcast.19.0)
+I0000 00:00:1795646059.944425 2865836 gpu_cost_model_stats_collection.cc:107] Adding GeMM fusion cost model estimate: goo.gle/debugproto  
+end_to_end_cycles: 66880.528416752815
+exec_time_us: 47.433
+compute_time_us: 5.08375
+memory_access_time_us: 21.54975
+name: "experimental-gemm-cost-model"
+
+I0000 00:00:1795646059.944483 2865836 gpu_cost_model_stats_collection.cc:149] Adding indexing performance model estimate: goo.gle/debugproto  
+end_to_end_cycles: 66881.233416736126
+exec_time_us: 47.4335
+compute_time_us: 5.9915
+memory_access_time_us: 21.55
+name: "indexing-cost-model"
+
+I0000 00:00:1795646059.944727 2865836 gpu_cost_model_stats_collection.cc:174] Collecting cost model stats on %gemm_fusion_dot.5 = fusion(%bitcast.18.0, %bitcast.19.0)
+I0000 00:00:1795646059.944764 2865836 gpu_cost_model_stats_collection.cc:107] Adding GeMM fusion cost model estimate: goo.gle/debugproto  
+end_to_end_cycles: 46974.148887991905
+exec_time_us: 33.315
+compute_time_us: 5.08375
+memory_access_time_us: 21.54975
+name: "experimental-gemm-cost-model"
+
+I0000 00:00:1795646059.944812 2865836 gpu_cost_model_stats_collection.cc:149] Adding indexing performance model estimate: goo.gle/debugproto  
+end_to_end_cycles: 46974.148887991905
+exec_time_us: 33.315
+compute_time_us: 5.9915
+memory_access_time_us: 21.55
+name: "indexing-cost-model"
+
+I0000 00:00:1795646059.945061 2865836 gpu_cost_model_stats_collection.cc:174] Collecting cost model stats on %gemm_fusion_dot.5 = fusion(%bitcast.18.0, %bitcast.19.0)
+I0000 00:00:1795646059.945098 2865836 gpu_cost_model_stats_collection.cc:107] Adding GeMM fusion cost model estimate: goo.gle/debugproto  
+end_to_end_cycles: 44884.528937458992
+exec_time_us: 31.833
+compute_time_us: 5.08375
+memory_access_time_us: 21.54975
+name: "experimental-gemm-cost-model"
+
+I0000 00:00:1795646059.945152 2865836 gpu_cost_model_stats_collection.cc:149] Adding indexing performance model estimate: goo.gle/debugproto  
+end_to_end_cycles: 44885.2339374423
+exec_time_us: 31.8335
+compute_time_us: 5.9915
+memory_access_time_us: 21.55
+name: "indexing-cost-model"
+
+I0000 00:00:1795646059.945420 2865836 gpu_cost_model_stats_collection.cc:174] Collecting cost model stats on %gemm_fusion_dot.5 = fusion(%bitcast.18.0, %bitcast.19.0)
+I0000 00:00:1795646059.945457 2865836 gpu_cost_model_stats_collection.cc:107] Adding GeMM fusion cost model estimate: goo.gle/debugproto  
+end_to_end_cycles: 43050.823980867863
+exec_time_us: 30.5325
+compute_time_us: 5.08375
+memory_access_time_us: 21.54975
+name: "experimental-gemm-cost-model"
+
+I0000 00:00:1795646059.945504 2865836 gpu_cost_model_stats_collection.cc:149] Adding indexing performance model estimate: goo.gle/debugproto  
+end_to_end_cycles: 43051.528980851173
+exec_time_us: 30.533
+compute_time_us: 5.9915
+memory_access_time_us: 21.55
+name: "indexing-cost-model"
+
+I0000 00:00:1795646059.945750 2865836 gpu_cost_model_stats_collection.cc:174] Collecting cost model stats on %gemm_fusion_dot.5 = fusion(%bitcast.18.0, %bitcast.19.0)
+I0000 00:00:1795646059.945787 2865836 gpu_cost_model_stats_collection.cc:107] Adding GeMM fusion cost model estimate: goo.gle/debugproto  
+end_to_end_cycles: 66880.528416752815
+exec_time_us: 47.433
+compute_time_us: 5.08375
+memory_access_time_us: 21.54975
+name: "experimental-gemm-cost-model"
+
+I0000 00:00:1795646059.945834 2865836 gpu_cost_model_stats_collection.cc:149] Adding indexing performance model estimate: goo.gle/debugproto  
+end_to_end_cycles: 66881.233416736126
+exec_time_us: 47.4335
+compute_time_us: 5.9915
+memory_access_time_us: 21.55
+name: "indexing-cost-model"
+
+I0000 00:00:1795646059.946090 2865836 gpu_cost_model_stats_collection.cc:174] Collecting cost model stats on %gemm_fusion_dot.5 = fusion(%bitcast.18.0, %bitcast.19.0)
+I0000 00:00:1795646059.946130 2865836 gpu_cost_model_stats_collection.cc:107] Adding GeMM fusion cost model estimate: goo.gle/debugproto  
+end_to_end_cycles: 46974.148887991905
+exec_time_us: 33.315
+compute_time_us: 5.08375
+memory_access_time_us: 21.54975
+name: "experimental-gemm-cost-model"
+
+I0000 00:00:1795646059.946186 2865836 gpu_cost_model_stats_collection.cc:149] Adding indexing performance model estimate: goo.gle/debugproto  
+end_to_end_cycles: 46974.148887991905
+exec_time_us: 33.315
+compute_time_us: 5.9915
+memory_access_time_us: 21.55
+name: "indexing-cost-model"
+
+I0000 00:00:1795646059.946464 2865836 gpu_cost_model_stats_collection.cc:174] Collecting cost model stats on %gemm_fusion_dot.5 = fusion(%bitcast.18.0, %bitcast.19.0)
+I0000 00:00:1795646059.946501 2865836 gpu_cost_model_stats_collection.cc:107] Adding GeMM fusion cost model estimate: goo.gle/debugproto  
+end_to_end_cycles: 46642.798895835876
+exec_time_us: 33.08
+compute_time_us: 5.81
+memory_access_time_us: 21.54975
+name: "experimental-gemm-cost-model"
+
+I0000 00:00:1795646059.946548 2865836 gpu_cost_model_stats_collection.cc:149] Adding indexing performance model estimate: goo.gle/debugproto  
+end_to_end_cycles: 46642.798895835876
+exec_time_us: 33.08
+compute_time_us: 6.81875
+memory_access_time_us: 21.55
+name: "indexing-cost-model"
+
+I0000 00:00:1795646059.946785 2865836 gpu_cost_model_stats_collection.cc:174] Collecting cost model stats on %gemm_fusion_dot.5 = fusion(%bitcast.18.0, %bitcast.19.0)
+I0000 00:00:1795646059.946822 2865836 gpu_cost_model_stats_collection.cc:107] Adding GeMM fusion cost model estimate: goo.gle/debugproto  
+end_to_end_cycles: 47526.163874924183
+exec_time_us: 33.7065
+compute_time_us: 5.81
+memory_access_time_us: 21.54975
+name: "experimental-gemm-cost-model"
+
+I0000 00:00:1795646059.946868 2865836 gpu_cost_model_stats_collection.cc:149] Adding indexing performance model estimate: goo.gle/debugproto  
+end_to_end_cycles: 47526.163874924183
+exec_time_us: 33.7065
+compute_time_us: 6.81875
+memory_access_time_us: 21.55
+name: "indexing-cost-model"
+
+I0000 00:00:1795646059.947114 2865836 gpu_cost_model_stats_collection.cc:174] Collecting cost model stats on %gemm_fusion_dot.5 = fusion(%bitcast.18.0, %bitcast.19.0)
+I0000 00:00:1795646059.947151 2865836 gpu_cost_model_stats_collection.cc:107] Adding GeMM fusion cost model estimate: goo.gle/debugproto  
+end_to_end_cycles: 47526.163874924183
+exec_time_us: 33.7065
+compute_time_us: 5.81
+memory_access_time_us: 21.54975
+name: "experimental-gemm-cost-model"
+
+I0000 00:00:1795646059.947199 2865836 gpu_cost_model_stats_collection.cc:149] Adding indexing performance model estimate: goo.gle/debugproto  
+end_to_end_cycles: 47526.163874924183
+exec_time_us: 33.7065
+compute_time_us: 6.81875
+memory_access_time_us: 21.55
+name: "indexing-cost-model"
+
+I0000 00:00:1795646059.947433 2865836 gpu_cost_model_stats_collection.cc:174] Collecting cost model stats on %gemm_fusion_dot.5 = fusion(%bitcast.18.0, %bitcast.19.0)
+I0000 00:00:1795646059.947470 2865836 gpu_cost_model_stats_collection.cc:107] Adding GeMM fusion cost model estimate: goo.gle/debugproto  
+end_to_end_cycles: 56726.413657128811
+exec_time_us: 40.2315
+compute_time_us: 8.715
+memory_access_time_us: 21.54975
+name: "experimental-gemm-cost-model"
+
+I0000 00:00:1795646059.947512 2865836 gpu_cost_model_stats_collection.cc:149] Adding indexing performance model estimate: goo.gle/debugproto  
+end_to_end_cycles: inf
+exec_time_us: inf
+compute_time_us: inf
+memory_access_time_us: inf
+name: "indexing-cost-model"
+
+I0000 00:00:1795646059.947742 2865836 gpu_cost_model_stats_collection.cc:174] Collecting cost model stats on %gemm_fusion_dot.5 = fusion(%bitcast.18.0, %bitcast.19.0)
+I0000 00:00:1795646059.947778 2865836 gpu_cost_model_stats_collection.cc:107] Adding GeMM fusion cost model estimate: goo.gle/debugproto  
+end_to_end_cycles: 56816.301155000925
+exec_time_us: 40.29525
+compute_time_us: 8.715
+memory_access_time_us: 21.54975
+name: "experimental-gemm-cost-model"
+
+I0000 00:00:1795646059.947820 2865836 gpu_cost_model_stats_collection.cc:149] Adding indexing performance model estimate: goo.gle/debugproto  
+end_to_end_cycles: inf
+exec_time_us: inf
+compute_time_us: inf
+memory_access_time_us: inf
+name: "indexing-cost-model"
+
+I0000 00:00:1795646059.963509 2865836 gpu_cost_model_stats_collection.cc:174] Collecting cost model stats on %gemm_fusion_dot.5 = fusion(%bitcast.18.0, %bitcast.19.0)
+I0000 00:00:1795646059.963550 2865836 gpu_cost_model_stats_collection.cc:183] Skipping GeMM fusion cost model estimate: FAILED_PRECONDITION: Not a Triton GeMM fusion.
+I0000 00:00:1795646059.963574 2865836 gpu_cost_model_stats_collection.cc:193] Skipping indexing cost model estimate: INVALID_ARGUMENT: Could not get launch config for Triton fusion.
+I0000 00:00:1795646059.963600 2865836 gpu_cost_model_stats_collection.cc:174] Collecting cost model stats on %gemm_fusion_dot.7 = fusion(%bitcast.20.0, %bitcast.21.0)
+I0000 00:00:1795646059.963620 2865836 gpu_cost_model_stats_collection.cc:183] Skipping GeMM fusion cost model estimate: FAILED_PRECONDITION: Not a Triton GeMM fusion.
+I0000 00:00:1795646059.963636 2865836 gpu_cost_model_stats_collection.cc:193] Skipping indexing cost model estimate: INVALID_ARGUMENT: Could not get launch config for Triton fusion.
+I0000 00:00:1795646059.963649 2865836 gpu_cost_model_stats_collection.cc:174] Collecting cost model stats on %gemm_fusion_dot.8 = fusion(%bitcast.22.0, %bitcast.19.0)
+I0000 00:00:1795646059.963666 2865836 gpu_cost_model_stats_collection.cc:183] Skipping GeMM fusion cost model estimate: FAILED_PRECONDITION: Not a Triton GeMM fusion.
+I0000 00:00:1795646059.963682 2865836 gpu_cost_model_stats_collection.cc:193] Skipping indexing cost model estimate: INVALID_ARGUMENT: Could not get launch config for Triton fusion.
+I0000 00:00:1795646059.963694 2865836 gpu_cost_model_stats_collection.cc:174] Collecting cost model stats on %gemm_fusion_dot.9 = fusion(%bitcast.18.0, %bitcast.22.0)
+I0000 00:00:1795646059.963710 2865836 gpu_cost_model_stats_collection.cc:183] Skipping GeMM fusion cost model estimate: FAILED_PRECONDITION: Not a Triton GeMM fusion.
+I0000 00:00:1795646059.963726 2865836 gpu_cost_model_stats_collection.cc:193] Skipping indexing cost model estimate: INVALID_ARGUMENT: Could not get launch config for Triton fusion.
+I0000 00:00:1795646059.963738 2865836 gpu_cost_model_stats_collection.cc:174] Collecting cost model stats on %gemm_fusion_dot.6 = fusion(%bitcast.20.0, %bitcast.27.0)
+I0000 00:00:1795646059.963754 2865836 gpu_cost_model_stats_collection.cc:183] Skipping GeMM fusion cost model estimate: FAILED_PRECONDITION: Not a Triton GeMM fusion.
+I0000 00:00:1795646059.963769 2865836 gpu_cost_model_stats_collection.cc:193] Skipping indexing cost model estimate: INVALID_ARGUMENT: Could not get launch config for Triton fusion.
+I0000 00:00:1795646059.963781 2865836 gpu_cost_model_stats_collection.cc:174] Collecting cost model stats on %fusion.14 = fusion(%gemm_fusion_dot.5, %gemm_fusion_dot.7)
+I0000 00:00:1795646059.963805 2865836 gpu_cost_model_stats_collection.cc:183] Skipping GeMM fusion cost model estimate: FAILED_PRECONDITION: Not a Triton GeMM fusion.
+I0000 00:00:1795646059.963924 2865836 gpu_cost_model_stats_collection.cc:149] Adding indexing performance model estimate: goo.gle/debugproto  
+end_to_end_cycles: 39300.929069638252
+exec_time_us: 27.873
+compute_time_us: 18.87875
+memory_access_time_us: 26.929
+name: "indexing-cost-model"
+
+NOT_FOUND: Cannot find key: sm_80
+=== Source Location Trace: ===
+xla/service/gpu/model/collective_interpolator.cc:412
+xla/service/gpu/model/collective_interpolator.cc:675
+xla/service/gpu/model/sol_latency_estimator.cc:457
+xla/backends/gpu/transforms/sol_gpu_cost_model_stats_collection.cc:121
+./xla/hlo/pass/hlo_pass_pipeline.h:132
+xla/hlo/pass/hlo_pass_pipeline.cc:251
+xla/service/gpu/gpu_compiler.cc:2688
+xla/service/gpu/gpu_compiler.cc:2888
+xla/tools/hlo_opt/compiled_opt_lib.cc:141
+xla/tools/hlo_opt/compiled_opt_lib.cc:93
+xla/tools/hlo_opt/gpu_opt.cc:125
+xla/hlo/tools/hlo_opt/opt_main.cc:202
+xla/hlo/tools/hlo_opt/opt_main.cc:214
+CAPPED cap=32G enforced=no exit_code=1 mem_peak_bytes=83968000 wall_s=0.3

@@ -1,0 +1,5 @@
+CAPPED start utc=2026-11-26T18:38:52Z cap=32G cmd=/work/11944/elliott_yl_huang/ls6/xla_a100_v2/snapshots/r01-c1-attempt2/bin/hlo-opt --platform=gpu --stage=hlo --xla_gpu_target_config_filename=/work/11944/elliott_yl_huang/ls6/xla_a100_v2/repo/rounds/r01/inspect/a100_gpu_target_config.pbtxt --xla_gpu_autotune_level=0 --xla_gpu_cuda_data_dir=/work/11944/elliott_yl_huang/ls6/xla_a100_v2/venvs/xla/lib/python3.12/site-packages/nvidia/cuda_nvcc --o=/work/11944/elliott_yl_huang/ls6/xla_a100_v2/repo/rounds/r01/candidates/c1/s6_dev/deviceless_attempt2/a2_nogqa_bf16_d32.hlo.txt /work/11944/elliott_yl_huang/ls6/xla_a100_v2/repo/artifacts/compile/e030cf747d00cd0a166625c080a0c3e7/program/dump/module_0000.jit_jax_func.before_optimizations.txt
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1795718332.784180 2615793 fused_attention_rewriter.cc:110] dot.2: not a fused attention: probabilities are not converted from f32
+I0000 00:00:1795718332.784694 2615793 fused_attention_rewriter.cc:110] dot.3: not a fused attention: dot contracting dimensions
+CAPPED cap=32G enforced=no exit_code=0 mem_peak_bytes=169607168 wall_s=0.8

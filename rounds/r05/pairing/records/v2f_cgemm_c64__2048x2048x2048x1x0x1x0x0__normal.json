@@ -1,0 +1,188 @@
+{
+ "wid": "v2f_cgemm_c64/2048x2048x2048x1x0x1x0x0/normal",
+ "family": "v2f_cgemm_c64",
+ "shape": [
+  2048,
+  2048,
+  2048,
+  1,
+  0,
+  1,
+  0,
+  0
+ ],
+ "kind": "normal",
+ "utc_start": "2026-12-02T14:04:35Z",
+ "xla_snapshot": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/snapshots/v4",
+ "gpu_timing_backend": "ncu",
+ "ncu_clock_control": "base",
+ "bytes_min": 100663296,
+ "xla": {
+  "compiler_sha256": "9b6e57c909f15c8810c37add2621cd5d14dad4d3c19f7bbe1346b8a865552c7c",
+  "program_sha256": "dbbc0b289b7781f35b01ccaa3c4186b788d7540bc03605ee612b8206a9b0bd5e",
+  "compile_key": "40de09c96c2ba7731667eadc15ba804a463fc26ffd5ea6a8439753a35e9653d6",
+  "G3_compile": true,
+  "compile_error": null,
+  "compile_wall_s": 3.1,
+  "G4_oracle": true,
+  "check": {
+   "passed": true,
+   "per_output": [
+    {
+     "passed": true,
+     "finite": true,
+     "rel_frobenius": 8.120691880902278e-07,
+     "tol": 0.0001,
+     "max_abs_err": 8.342296092755941e-06
+    }
+   ],
+   "max_ratio_to_bound": 0.008120691880902278
+  },
+  "chose": {
+   "library_calls": [
+    "__cublas$lt$matmul"
+   ],
+   "fusion_kinds": [],
+   "n_fusions": 0,
+   "backend_configs": []
+  }
+ },
+ "not_built": [],
+ "sides": {
+  "V_torch": {
+   "kind": "vendor",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "per_output": [
+     {
+      "passed": true,
+      "finite": true,
+      "rel_frobenius": 1.1454776401782544e-06,
+      "tol": 0.0001,
+      "max_abs_err": 2.0722421250063405e-05
+     }
+    ],
+    "max_ratio_to_bound": 0.011454776401782543
+   }
+  },
+  "E_K0519": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "unit-test kernel type, harness-instantiated (inputs/expert_wrappers/v2/cutlass_b5_v2f_cgemm_c64.cu)",
+   "corpus": "CUTLASS test/unit/gemm/device/gemm_cf32t_cf32n_cf32t_tensor_op_tf32_f32_sm80.cu:194-219 (inputs/expert_wrappers/v2/cutlass_b5_units.json: K0519)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/expert_builds/cutlass_v2/libcutlass_b5_v2f_cgemm_c64.so",
+   "oracle_passed": false,
+   "check": {
+    "passed": false,
+    "per_output": [
+     {
+      "passed": false,
+      "finite": true,
+      "rel_frobenius": 0.0002941775084560815,
+      "tol": 0.0001,
+      "max_abs_err": 0.0015932368508364547
+     }
+    ],
+    "max_ratio_to_bound": 2.941775084560815
+   }
+  },
+  "E_cutlass29_3xtf32": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "harness-instantiated example (inputs/expert_wrappers/v2/cutlass29_3xtf32_cplx.cu)",
+   "corpus": "A64 examples/29_ampere_3xtf32_fast_accurate_tensorop_complex_gemm Gemm_3xTF32 (GemmComplex)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/expert_builds/cutlass_v2/libcutlass29_3xtf32_cplx.so",
+   "oracle_passed": false,
+   "check": {
+    "passed": false,
+    "error": "side failed rc=1: RuntimeError: v2ex29_run returned 1 (1: the kernel refuses this problem)"
+   }
+  }
+ },
+ "timing": {
+  "cold": {
+   "halves": {
+    "xla": {
+     "a": [
+      5083.712,
+      5082.912,
+      5083.072,
+      5082.656,
+      5083.104,
+      5083.2,
+      5083.392,
+      5082.912,
+      5082.784000000001,
+      5083.264
+     ],
+     "b": [
+      5084.064,
+      5082.656,
+      5083.136,
+      5082.752,
+      5083.52,
+      5083.36,
+      5082.976,
+      5083.328,
+      5083.2,
+      5083.072
+     ]
+    },
+    "V_torch": {
+     "a": [
+      6634.08,
+      6632.256,
+      6632.32,
+      6633.0560000000005,
+      6631.776,
+      6633.344,
+      6633.184,
+      6632.6720000000005,
+      6632.0,
+      6632.224
+     ],
+     "b": [
+      6633.952,
+      6632.384,
+      6632.256,
+      6632.4800000000005,
+      6633.184,
+      6632.224,
+      6632.416,
+      6632.544,
+      6632.608,
+      6632.32
+     ]
+    }
+   },
+   "failed": [],
+   "order_a": [
+    "xla",
+    "V_torch"
+   ]
+  }
+ },
+ "kernels_per_call": {
+  "xla": 1,
+  "V_torch": 1
+ },
+ "ratios_cold": {
+  "t_us": {
+   "xla": 5083.120000000001,
+   "V_torch": 6632.448
+  },
+  "t_fast_ref": "V_torch",
+  "t_fast_us": 6632.448,
+  "r_fast_cold": 0.7664017870927899,
+  "r_fast_cold_halves": [
+   0.7663914158410348,
+   0.766409024239617
+  ],
+  "gap": false,
+  "label": "XLA fastest"
+ },
+ "utc_end": "2026-12-02T14:06:24Z"
+}

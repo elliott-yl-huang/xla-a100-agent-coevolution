@@ -1,0 +1,43 @@
+{
+ "wid": "v2c_dgrad3d_f16f32/4x16x28x28x64x64x3x3x3x1x1/normal",
+ "sides": {
+  "v1": {
+   "program_sha256": "79b3b9a7bf212658515b1c96eb5897d04205c8b99bebcd12886980043704b157",
+   "xla_sha256": "79a81d403e127fb325119914468d966633fef9747f3f529d0fd101352964c038",
+   "executables": {
+    "hlo::fused_transpose": "2f3a5600e7f26b4f6ec105e1dfc3be37ddfb80ebc1e5925453eef53bae57cd7b",
+    "hlo::wrapped_transpose_computation": "f0158bf4f4bebd778a50c90c66ec949bfd0b5088fa59437167eb249dda6d26e2",
+    "hlo::wrapped_transpose_computation.1": "06dcc7c7d747e3ee6a0b8303cdcc36ad6705daca7edc596e27f5caf1b11b74cd",
+    "hlo::ENTRY": "12f462fe10d1c113a5fc16e5dcf82ddd0a8ad2f2b5e7e84e70db3f8337495010",
+    "ptx::wrapped_transpose_1": "78b63723570db628121967c7a369e7d494ed0f21f17f7f54a75a34bf436c8c20",
+    "ptx::input_transpose_fusion": "edbea4141ac4164054c40976810fb6a92086f8e8c3b0d057faf4169e0985abd1",
+    "ptx::wrapped_transpose": "389021cd4e7e76e7dce975311b9c2d6aba6c93e6b134cd22741e8dae02ed3410"
+   }
+  },
+  "exp": {
+   "program_sha256": "0e78a1ec48b6be00950890a5accf967fb1fe04c74de7e4022b2f83027b447c25",
+   "xla_sha256": "4a995d9b5e41bb5723752319d82e16308f8c8b1d55df31eaada27f5916e0a28e",
+   "executables": {
+    "hlo::fused_transpose": "2f3a5600e7f26b4f6ec105e1dfc3be37ddfb80ebc1e5925453eef53bae57cd7b",
+    "hlo::wrapped_transpose_computation": "43786d4571805fcbeb8f282e78faad3ffabc83b6551de3f9743229f25f5a2045",
+    "hlo::wrapped_transpose_computation.1": "90e3a0c8db05dacdd8e51bb3425edd9276a8113dc3b2b7af5d4801299ae2244f",
+    "hlo::conv_dgrad_fusion_comp.clone": "96f2e3e729f67248f235d561d32459e6d8642d51358587f9cc93d97054e8e40a",
+    "hlo::ENTRY": "ea7411093656fa18a8d9f8fe309560d6b7abc672df3a53597e815aba71175878",
+    "ptx::input_transpose_fusion": "edbea4141ac4164054c40976810fb6a92086f8e8c3b0d057faf4169e0985abd1",
+    "ptx::wrapped_transpose": "389021cd4e7e76e7dce975311b9c2d6aba6c93e6b134cd22741e8dae02ed3410",
+    "ptx::wrapped_transpose_1": "46c80d2b74da602a9f07fe24752e0d1ac8fb71154e9fe34bc39081f16f9adf79"
+   }
+  }
+ },
+ "exp_program_identical_vs_v1": false,
+ "exp_both_failed_compile_vs_v1": false,
+ "exp_executables_identical_vs_v1": false,
+ "exp_changed_vs_v1": true,
+ "exp_changed_dispatches_vs_v1": [
+  "hlo::ENTRY",
+  "hlo::conv_dgrad_fusion_comp.clone",
+  "hlo::wrapped_transpose_computation",
+  "hlo::wrapped_transpose_computation.1",
+  "ptx::wrapped_transpose_1"
+ ]
+}

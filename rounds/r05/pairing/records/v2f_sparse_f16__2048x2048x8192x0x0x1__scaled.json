@@ -1,0 +1,112 @@
+{
+ "wid": "v2f_sparse_f16/2048x2048x8192x0x0x1/scaled",
+ "family": "v2f_sparse_f16",
+ "shape": [
+  2048,
+  2048,
+  8192,
+  0,
+  0,
+  1
+ ],
+ "kind": "scaled",
+ "utc_start": "2026-12-02T13:09:38Z",
+ "xla_snapshot": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/snapshots/v4",
+ "gpu_timing_backend": "ncu",
+ "ncu_clock_control": "base",
+ "bytes_min": 75497472,
+ "xla": {
+  "compiler_sha256": "9b6e57c909f15c8810c37add2621cd5d14dad4d3c19f7bbe1346b8a865552c7c",
+  "program_sha256": "a9887fdab90e7354ff8dfd7b27310e9ff9f1f18ec35564d10d8444d70ff153a5",
+  "compile_key": "1d5ef479902cbb2ff1a5faec654914d202b18b1220188affad3e478892ee7499",
+  "G3_compile": true,
+  "compile_error": null,
+  "compile_wall_s": 3.8,
+  "G4_oracle": true,
+  "check": {
+   "passed": true,
+   "per_output": [
+    {
+     "max_abs_err": 0.18451298167929053,
+     "bound": 0.48822266531012953,
+     "ratio": 0.37792793081837756,
+     "finite": true,
+     "passed": true
+    }
+   ],
+   "max_ratio_to_bound": 0.37792793081837756
+  },
+  "chose": {
+   "library_calls": [],
+   "fusion_kinds": [
+    "kCustom"
+   ],
+   "n_fusions": 1,
+   "backend_configs": [
+    "{\"sizes\":[\"32\"]}"
+   ]
+  }
+ },
+ "not_built": [],
+ "sides": {
+  "V_torch": {
+   "kind": "vendor",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "per_output": [
+     {
+      "max_abs_err": 0.24410633265506476,
+      "bound": 0.48822266531012953,
+      "ratio": 0.4999897587712426,
+      "finite": true,
+      "passed": true
+     }
+    ],
+    "max_ratio_to_bound": 0.4999897587712426
+   }
+  },
+  "V_torch_sparse24": {
+   "kind": "vendor",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "per_output": [
+     {
+      "max_abs_err": 0.18451298167929053,
+      "bound": 0.48822266531012953,
+      "ratio": 0.37792793081837756,
+      "finite": true,
+      "passed": true
+     }
+    ],
+    "max_ratio_to_bound": 0.37792793081837756
+   }
+  },
+  "E_K0410": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "unit-test kernel type, harness-instantiated (inputs/expert_wrappers/v2/cutlass_b5_v2f_sparse_f16.cu)",
+   "corpus": "CUTLASS test/unit/gemm/device/gemm_f16n_f16n_f16t_tensor_op_f32_sparse_sm80.cu:180-193 (inputs/expert_wrappers/v2/cutlass_b5_units.json: K0410)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/expert_builds/cutlass_v2/libcutlass_b5_v2f_sparse_f16.so",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "per_output": [
+     {
+      "max_abs_err": 0.18451298167929053,
+      "bound": 0.48822266531012953,
+      "ratio": 0.37792793081837756,
+      "finite": true,
+      "passed": true
+     }
+    ],
+    "max_ratio_to_bound": 0.37792793081837756
+   }
+  }
+ },
+ "timing": {},
+ "timing_skipped": "correctness-only kind (scaled adverse inputs)",
+ "utc_end": "2026-12-02T13:10:13Z"
+}

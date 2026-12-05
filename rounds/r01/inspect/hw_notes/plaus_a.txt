@@ -1,0 +1,21 @@
+workload                                             tier     D cau    v1 us    c1 us      S SxS GB floor% ceiling  c1eff   best
+v2a_prefill_bf16/4x32x32x2048x32x1x0/normal          train   32   1   4147.1    769.2  5.391   4.29    67%   20.41    26%   7.73
+v2a_prefill_f16/4x32x32x2048x64x1x0/normal           train   64   1   4420.8    978.9  4.516   4.29    62%   10.88    42%   5.62
+v2a_prefill_f16/4x32x8x2048x64x1x0/normal            train   64   1   4413.7    981.5  4.497   4.29    63%   10.86    41%   6.14
+v2a_prefill_f16/4x32x8x2048x96x1x50/normal           train   96   1   5746.5   1867.9  3.076   4.29    48%    9.43    33%   5.18
+v2a_prefill_bf16/2x32x8x2048x128x1x0/normal          train  128   1   2966.2   1001.1  2.963   2.15    47%    7.30    41%   4.78
+v2a_prefill_f16/16x12x12x1024x64x0x0/normal          train   64   0   1852.6    627.1  2.954   1.61    56%    6.08    49%   3.32
+v2a_paged_bf16/4x32x8x512x4096x64x1x0x64/normal      train   64   1   2844.7    970.3  2.932   2.15    49%    7.47    39%   3.81
+v2a_prefill_f16/4x32x8x2048x96x0x0/normal            train   96   0   5978.6   3077.9  1.942   4.29    46%    4.91    40%   3.48
+v2a_prefill_f16/1x16x16x3266x96x1x50/normal          eval    96   1   2508.6   1012.7  2.477   1.37    35%   12.95    19%      -
+v2a_prefill_f16/1x32x32x662x64x0x50/normal           eval    64   0    258.9    106.6  2.429   0.11    28%   12.20    20%      -
+v2a_prefill_f16/7x8x4x950x128x1x50/normal            eval   128   1    828.7    442.7  1.872   0.40    31%   10.83    17%      -
+v2a_prefill_bf16/4x8x1x507x128x1x0/normal            eval   128   1    181.3    112.5  1.612   0.07    23%   14.54    11%      -
+v2a_prefill_f16/7x32x8x1202x96x0x0/normal            eval    96   0   4370.9   2719.6  1.607   2.59    38%    5.95    27%      -
+v2a_paged_f16/4x32x16x512x3520x96x1x0x64/normal      eval    96   1   2940.0   1855.1  1.585   1.85    40%    6.06    26%      -
+v2a_prefill_f16/5x8x8x413x128x1x50/normal            eval   128   1    209.8    134.1  1.565   0.05    17%   20.27     8%      -
+v2a_prefill_bf16/4x32x8x342x128x0x50/normal          eval   128   0    348.0    228.9  1.520   0.12    22%    7.68    20%      -
+v2a_prefill_bf16/4x8x4x1363x128x0x0/normal           eval   128   0    905.9    597.0  1.517   0.48    34%    5.04    30%      -
+v2a_paged_bf16/7x16x4x128x12224x64x1x50x64/normal    eval    64   1   2828.0   2166.3  1.305   1.40    32%   10.72    12%      -
+train: c1 at 26%-49% of the tensor peak (median 40%), n 8
+eval: c1 at 8%-30% of the tensor peak (median 19%), n 10

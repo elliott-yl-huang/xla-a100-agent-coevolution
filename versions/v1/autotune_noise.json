@@ -1,0 +1,547 @@
+{
+ "written_by": "tacc/autotune_noise.py",
+ "utc_start": "2026-11-25T11:09:37Z",
+ "snapshot": "/work/11944/elliott_yl_huang/ls6/xla_a100/snapshots/v1",
+ "compiler_sha256": "fdea05d68916ff779f3f6b92f80585ca8a29f1516ae8a7ee0378199ac6bc2cbb",
+ "flags": [],
+ "wids": [
+  "fam01/43x2552x24/normal",
+  "fam01/1775x4320x952/normal",
+  "fam01/2048x2048x2048/normal",
+  "fam01/3277x184x56/normal",
+  "fam20/1x8x139x139x128/normal",
+  "fam20/2x8x571x571x128/normal",
+  "fam20/3x16x199x199x128/normal",
+  "fam20/4x6x2048x2048x128/normal"
+ ],
+ "workloads": {
+  "fam01/43x2552x24/normal": {
+   "wid": "fam01/43x2552x24/normal",
+   "mlir_sha256": "767282ac35883d463b740d1f5000cf1e1ab1a55482bc041c1614f1041d5e700e",
+   "fresh": [
+    {
+     "ok": true,
+     "error": null,
+     "compile_wall_s": 1.309,
+     "program_sha256": "63bc5a59c8cb90fab22dce6286ac0ed1899cc15b7f6fd25c0ced815ad45eccd8",
+     "units": 3,
+     "library_calls": [],
+     "autotune_seeded_files": 0,
+     "autotune_cache_files": 1,
+     "autotune_tuned_here": 1,
+     "autotune_kept_entries": 0
+    },
+    {
+     "ok": true,
+     "error": null,
+     "compile_wall_s": 1.227,
+     "program_sha256": "63bc5a59c8cb90fab22dce6286ac0ed1899cc15b7f6fd25c0ced815ad45eccd8",
+     "units": 3,
+     "library_calls": [],
+     "autotune_seeded_files": 0,
+     "autotune_cache_files": 1,
+     "autotune_tuned_here": 1,
+     "autotune_kept_entries": 0
+    },
+    {
+     "ok": true,
+     "error": null,
+     "compile_wall_s": 1.275,
+     "program_sha256": "63bc5a59c8cb90fab22dce6286ac0ed1899cc15b7f6fd25c0ced815ad45eccd8",
+     "units": 3,
+     "library_calls": [],
+     "autotune_seeded_files": 0,
+     "autotune_cache_files": 1,
+     "autotune_tuned_here": 1,
+     "autotune_kept_entries": 0
+    }
+   ],
+   "compiles_ok": true,
+   "fresh_identical": true,
+   "units_differing": {
+    "c1_vs_c2": [],
+    "c1_vs_c3": []
+   },
+   "seeded_from_c1": {
+    "ok": true,
+    "error": null,
+    "compile_wall_s": 0.473,
+    "program_sha256": "63bc5a59c8cb90fab22dce6286ac0ed1899cc15b7f6fd25c0ced815ad45eccd8",
+    "units": 3,
+    "library_calls": [],
+    "autotune_seeded_files": 1,
+    "autotune_cache_files": 1,
+    "autotune_tuned_here": 0,
+    "autotune_kept_entries": 1
+   },
+   "seeded_reproduces_seed": true
+  },
+  "fam01/1775x4320x952/normal": {
+   "wid": "fam01/1775x4320x952/normal",
+   "mlir_sha256": "0c002e19ba7464e454dfc620adf5178d7fc8fa1fca794a9c3f9a09fcc307a0f2",
+   "fresh": [
+    {
+     "ok": true,
+     "error": null,
+     "compile_wall_s": 3.473,
+     "program_sha256": "c71631244bccd40f7e6dc8495c143b5e15cc064e5f4336b69738759cc2d45ba4",
+     "units": 4,
+     "library_calls": [
+      "__cublas$lt$matmul"
+     ],
+     "autotune_seeded_files": 0,
+     "autotune_cache_files": 1,
+     "autotune_tuned_here": 1,
+     "autotune_kept_entries": 0
+    },
+    {
+     "ok": true,
+     "error": null,
+     "compile_wall_s": 2.526,
+     "program_sha256": "c71631244bccd40f7e6dc8495c143b5e15cc064e5f4336b69738759cc2d45ba4",
+     "units": 4,
+     "library_calls": [
+      "__cublas$lt$matmul"
+     ],
+     "autotune_seeded_files": 0,
+     "autotune_cache_files": 1,
+     "autotune_tuned_here": 1,
+     "autotune_kept_entries": 0
+    },
+    {
+     "ok": true,
+     "error": null,
+     "compile_wall_s": 2.514,
+     "program_sha256": "c71631244bccd40f7e6dc8495c143b5e15cc064e5f4336b69738759cc2d45ba4",
+     "units": 4,
+     "library_calls": [
+      "__cublas$lt$matmul"
+     ],
+     "autotune_seeded_files": 0,
+     "autotune_cache_files": 1,
+     "autotune_tuned_here": 1,
+     "autotune_kept_entries": 0
+    }
+   ],
+   "compiles_ok": true,
+   "fresh_identical": true,
+   "units_differing": {
+    "c1_vs_c2": [],
+    "c1_vs_c3": []
+   },
+   "seeded_from_c1": {
+    "ok": true,
+    "error": null,
+    "compile_wall_s": 0.411,
+    "program_sha256": "c71631244bccd40f7e6dc8495c143b5e15cc064e5f4336b69738759cc2d45ba4",
+    "units": 4,
+    "library_calls": [
+     "__cublas$lt$matmul"
+    ],
+    "autotune_seeded_files": 1,
+    "autotune_cache_files": 1,
+    "autotune_tuned_here": 0,
+    "autotune_kept_entries": 1
+   },
+   "seeded_reproduces_seed": true
+  },
+  "fam01/2048x2048x2048/normal": {
+   "wid": "fam01/2048x2048x2048/normal",
+   "mlir_sha256": "ddd49ce8463b8d96da1f1dfd27f26290768bed65ea6fbe376ec467a0003b4ffd",
+   "fresh": [
+    {
+     "ok": true,
+     "error": null,
+     "compile_wall_s": 2.3,
+     "program_sha256": "bcbe58fe781daf514fd19ca64e433850cb605613d248a1a5a17620549c151bec",
+     "units": 1,
+     "library_calls": [
+      "__cublas$lt$matmul"
+     ],
+     "autotune_seeded_files": 0,
+     "autotune_cache_files": 1,
+     "autotune_tuned_here": 1,
+     "autotune_kept_entries": 0
+    },
+    {
+     "ok": true,
+     "error": null,
+     "compile_wall_s": 2.125,
+     "program_sha256": "cdde73203ddbd11b3a483aee06e90eb84dc6d821998f98e3e181ed9669caf369",
+     "units": 1,
+     "library_calls": [
+      "__cublas$lt$matmul"
+     ],
+     "autotune_seeded_files": 0,
+     "autotune_cache_files": 1,
+     "autotune_tuned_here": 1,
+     "autotune_kept_entries": 0
+    },
+    {
+     "ok": true,
+     "error": null,
+     "compile_wall_s": 2.201,
+     "program_sha256": "cdde73203ddbd11b3a483aee06e90eb84dc6d821998f98e3e181ed9669caf369",
+     "units": 1,
+     "library_calls": [
+      "__cublas$lt$matmul"
+     ],
+     "autotune_seeded_files": 0,
+     "autotune_cache_files": 1,
+     "autotune_tuned_here": 1,
+     "autotune_kept_entries": 0
+    }
+   ],
+   "compiles_ok": true,
+   "fresh_identical": false,
+   "units_differing": {
+    "c1_vs_c2": [
+     "hlo::ENTRY"
+    ],
+    "c1_vs_c3": [
+     "hlo::ENTRY"
+    ]
+   },
+   "seeded_from_c1": {
+    "ok": true,
+    "error": null,
+    "compile_wall_s": 0.331,
+    "program_sha256": "bcbe58fe781daf514fd19ca64e433850cb605613d248a1a5a17620549c151bec",
+    "units": 1,
+    "library_calls": [
+     "__cublas$lt$matmul"
+    ],
+    "autotune_seeded_files": 1,
+    "autotune_cache_files": 1,
+    "autotune_tuned_here": 0,
+    "autotune_kept_entries": 1
+   },
+   "seeded_reproduces_seed": true
+  },
+  "fam01/3277x184x56/normal": {
+   "wid": "fam01/3277x184x56/normal",
+   "mlir_sha256": "1b90d964f558d4acd2e1d0bb6c127f0a8ba42a1124b25355438400cad4a81a99",
+   "fresh": [
+    {
+     "ok": true,
+     "error": null,
+     "compile_wall_s": 2.15,
+     "program_sha256": "6ecc36c78b0744c0bc4f35043f189bc9428cbf6e8c558237367e4f045690be02",
+     "units": 3,
+     "library_calls": [],
+     "autotune_seeded_files": 0,
+     "autotune_cache_files": 1,
+     "autotune_tuned_here": 1,
+     "autotune_kept_entries": 0
+    },
+    {
+     "ok": true,
+     "error": null,
+     "compile_wall_s": 1.939,
+     "program_sha256": "6ecc36c78b0744c0bc4f35043f189bc9428cbf6e8c558237367e4f045690be02",
+     "units": 3,
+     "library_calls": [],
+     "autotune_seeded_files": 0,
+     "autotune_cache_files": 1,
+     "autotune_tuned_here": 1,
+     "autotune_kept_entries": 0
+    },
+    {
+     "ok": true,
+     "error": null,
+     "compile_wall_s": 1.973,
+     "program_sha256": "6ecc36c78b0744c0bc4f35043f189bc9428cbf6e8c558237367e4f045690be02",
+     "units": 3,
+     "library_calls": [],
+     "autotune_seeded_files": 0,
+     "autotune_cache_files": 1,
+     "autotune_tuned_here": 1,
+     "autotune_kept_entries": 0
+    }
+   ],
+   "compiles_ok": true,
+   "fresh_identical": true,
+   "units_differing": {
+    "c1_vs_c2": [],
+    "c1_vs_c3": []
+   },
+   "seeded_from_c1": {
+    "ok": true,
+    "error": null,
+    "compile_wall_s": 0.547,
+    "program_sha256": "6ecc36c78b0744c0bc4f35043f189bc9428cbf6e8c558237367e4f045690be02",
+    "units": 3,
+    "library_calls": [],
+    "autotune_seeded_files": 1,
+    "autotune_cache_files": 1,
+    "autotune_tuned_here": 0,
+    "autotune_kept_entries": 1
+   },
+   "seeded_reproduces_seed": true
+  },
+  "fam20/1x8x139x139x128/normal": {
+   "wid": "fam20/1x8x139x139x128/normal",
+   "mlir_sha256": "b9cb6f62c383825364ad1760cf2e8804e2b982198972ff5676e253563fa8e1cd",
+   "fresh": [
+    {
+     "ok": true,
+     "error": null,
+     "compile_wall_s": 4.81,
+     "program_sha256": "7c62e97a66b6b450f8e708ee39307da7358d1058cdcd02815b039e0c07b78a3d",
+     "units": 18,
+     "library_calls": [],
+     "autotune_seeded_files": 0,
+     "autotune_cache_files": 5,
+     "autotune_tuned_here": 5,
+     "autotune_kept_entries": 0
+    },
+    {
+     "ok": true,
+     "error": null,
+     "compile_wall_s": 4.637,
+     "program_sha256": "7c62e97a66b6b450f8e708ee39307da7358d1058cdcd02815b039e0c07b78a3d",
+     "units": 18,
+     "library_calls": [],
+     "autotune_seeded_files": 0,
+     "autotune_cache_files": 5,
+     "autotune_tuned_here": 5,
+     "autotune_kept_entries": 0
+    },
+    {
+     "ok": true,
+     "error": null,
+     "compile_wall_s": 4.62,
+     "program_sha256": "7c62e97a66b6b450f8e708ee39307da7358d1058cdcd02815b039e0c07b78a3d",
+     "units": 18,
+     "library_calls": [],
+     "autotune_seeded_files": 0,
+     "autotune_cache_files": 5,
+     "autotune_tuned_here": 5,
+     "autotune_kept_entries": 0
+    }
+   ],
+   "compiles_ok": true,
+   "fresh_identical": true,
+   "units_differing": {
+    "c1_vs_c2": [],
+    "c1_vs_c3": []
+   },
+   "seeded_from_c1": {
+    "ok": true,
+    "error": null,
+    "compile_wall_s": 0.767,
+    "program_sha256": "7c62e97a66b6b450f8e708ee39307da7358d1058cdcd02815b039e0c07b78a3d",
+    "units": 18,
+    "library_calls": [],
+    "autotune_seeded_files": 5,
+    "autotune_cache_files": 5,
+    "autotune_tuned_here": 0,
+    "autotune_kept_entries": 5
+   },
+   "seeded_reproduces_seed": true
+  },
+  "fam20/2x8x571x571x128/normal": {
+   "wid": "fam20/2x8x571x571x128/normal",
+   "mlir_sha256": "1d569c25ed256d561f485f6ee465f2a28741e3aff85d07fed1c9630f3ab0a1e6",
+   "fresh": [
+    {
+     "ok": true,
+     "error": null,
+     "compile_wall_s": 5.53,
+     "program_sha256": "0258080bb022c428c16490105cee44312d5199e1e0f69e1b2f36657e35bded72",
+     "units": 18,
+     "library_calls": [],
+     "autotune_seeded_files": 0,
+     "autotune_cache_files": 5,
+     "autotune_tuned_here": 5,
+     "autotune_kept_entries": 0
+    },
+    {
+     "ok": true,
+     "error": null,
+     "compile_wall_s": 5.556,
+     "program_sha256": "0258080bb022c428c16490105cee44312d5199e1e0f69e1b2f36657e35bded72",
+     "units": 18,
+     "library_calls": [],
+     "autotune_seeded_files": 0,
+     "autotune_cache_files": 5,
+     "autotune_tuned_here": 5,
+     "autotune_kept_entries": 0
+    },
+    {
+     "ok": true,
+     "error": null,
+     "compile_wall_s": 5.44,
+     "program_sha256": "0258080bb022c428c16490105cee44312d5199e1e0f69e1b2f36657e35bded72",
+     "units": 18,
+     "library_calls": [],
+     "autotune_seeded_files": 0,
+     "autotune_cache_files": 5,
+     "autotune_tuned_here": 5,
+     "autotune_kept_entries": 0
+    }
+   ],
+   "compiles_ok": true,
+   "fresh_identical": true,
+   "units_differing": {
+    "c1_vs_c2": [],
+    "c1_vs_c3": []
+   },
+   "seeded_from_c1": {
+    "ok": true,
+    "error": null,
+    "compile_wall_s": 1.311,
+    "program_sha256": "0258080bb022c428c16490105cee44312d5199e1e0f69e1b2f36657e35bded72",
+    "units": 18,
+    "library_calls": [],
+    "autotune_seeded_files": 5,
+    "autotune_cache_files": 5,
+    "autotune_tuned_here": 0,
+    "autotune_kept_entries": 5
+   },
+   "seeded_reproduces_seed": true
+  },
+  "fam20/3x16x199x199x128/normal": {
+   "wid": "fam20/3x16x199x199x128/normal",
+   "mlir_sha256": "cb6d4d61b19dab5532e031507929f3c5557388cf017a36f1af8888621c6c241f",
+   "fresh": [
+    {
+     "ok": true,
+     "error": null,
+     "compile_wall_s": 4.998,
+     "program_sha256": "1183884e2c198643acf82e5963117ef2c18ca99b22d8430455eb3747b3899f57",
+     "units": 18,
+     "library_calls": [],
+     "autotune_seeded_files": 0,
+     "autotune_cache_files": 5,
+     "autotune_tuned_here": 5,
+     "autotune_kept_entries": 0
+    },
+    {
+     "ok": true,
+     "error": null,
+     "compile_wall_s": 5.071,
+     "program_sha256": "054376a7ec67b700eb42a6b2d4b8c43e1155411aea8bad3b5c13b8791c96cff1",
+     "units": 18,
+     "library_calls": [],
+     "autotune_seeded_files": 0,
+     "autotune_cache_files": 5,
+     "autotune_tuned_here": 5,
+     "autotune_kept_entries": 0
+    },
+    {
+     "ok": true,
+     "error": null,
+     "compile_wall_s": 4.992,
+     "program_sha256": "d179e8abf385e06886d47997de866ec88e9fc9f6800a4d733854121e6d46f9af",
+     "units": 18,
+     "library_calls": [],
+     "autotune_seeded_files": 0,
+     "autotune_cache_files": 5,
+     "autotune_tuned_here": 5,
+     "autotune_kept_entries": 0
+    }
+   ],
+   "compiles_ok": true,
+   "fresh_identical": false,
+   "units_differing": {
+    "c1_vs_c2": [
+     "hlo::ENTRY",
+     "ptx::gemm_fusion_dot_5",
+     "ptx::gemm_fusion_dot_7"
+    ],
+    "c1_vs_c3": [
+     "hlo::ENTRY",
+     "ptx::gemm_fusion_dot_8"
+    ]
+   },
+   "seeded_from_c1": {
+    "ok": true,
+    "error": null,
+    "compile_wall_s": 1.169,
+    "program_sha256": "1183884e2c198643acf82e5963117ef2c18ca99b22d8430455eb3747b3899f57",
+    "units": 18,
+    "library_calls": [],
+    "autotune_seeded_files": 5,
+    "autotune_cache_files": 5,
+    "autotune_tuned_here": 0,
+    "autotune_kept_entries": 5
+   },
+   "seeded_reproduces_seed": true
+  },
+  "fam20/4x6x2048x2048x128/normal": {
+   "wid": "fam20/4x6x2048x2048x128/normal",
+   "mlir_sha256": "725fdba4a234807c7719169eff6688a4004bf0e7391d9f48200873485512629b",
+   "fresh": [
+    {
+     "ok": true,
+     "error": null,
+     "compile_wall_s": 5.1,
+     "program_sha256": "4465a84a185ac5e4eb6e822ff25c59def10f90e25a8b26a346a30d9cef673a61",
+     "units": 18,
+     "library_calls": [],
+     "autotune_seeded_files": 0,
+     "autotune_cache_files": 5,
+     "autotune_tuned_here": 5,
+     "autotune_kept_entries": 0
+    },
+    {
+     "ok": true,
+     "error": null,
+     "compile_wall_s": 5.047,
+     "program_sha256": "4465a84a185ac5e4eb6e822ff25c59def10f90e25a8b26a346a30d9cef673a61",
+     "units": 18,
+     "library_calls": [],
+     "autotune_seeded_files": 0,
+     "autotune_cache_files": 5,
+     "autotune_tuned_here": 5,
+     "autotune_kept_entries": 0
+    },
+    {
+     "ok": true,
+     "error": null,
+     "compile_wall_s": 5.075,
+     "program_sha256": "4465a84a185ac5e4eb6e822ff25c59def10f90e25a8b26a346a30d9cef673a61",
+     "units": 18,
+     "library_calls": [],
+     "autotune_seeded_files": 0,
+     "autotune_cache_files": 5,
+     "autotune_tuned_here": 5,
+     "autotune_kept_entries": 0
+    }
+   ],
+   "compiles_ok": true,
+   "fresh_identical": true,
+   "units_differing": {
+    "c1_vs_c2": [],
+    "c1_vs_c3": []
+   },
+   "seeded_from_c1": {
+    "ok": true,
+    "error": null,
+    "compile_wall_s": 1.159,
+    "program_sha256": "4465a84a185ac5e4eb6e822ff25c59def10f90e25a8b26a346a30d9cef673a61",
+    "units": 18,
+    "library_calls": [],
+    "autotune_seeded_files": 5,
+    "autotune_cache_files": 5,
+    "autotune_tuned_here": 0,
+    "autotune_kept_entries": 5
+   },
+   "seeded_reproduces_seed": true
+  }
+ },
+ "complete": true,
+ "utc_end": "2026-11-25T11:14:28Z",
+ "summary": {
+  "workloads": 8,
+  "compiles_ok": 8,
+  "fresh_identical": 6,
+  "fresh_differing": [
+   "fam01/2048x2048x2048/normal",
+   "fam20/3x16x199x199x128/normal"
+  ],
+  "seeded_reproduce": 8,
+  "seeded_not_reproducing": []
+ }
+}

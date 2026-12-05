@@ -1,0 +1,171 @@
+{
+ "wid": "v2b_bwd_f16/2x32x8x2048x96x0x0/normal",
+ "utc_start": "2026-11-28T17:50:07Z",
+ "sides": {
+  "v1": {
+   "build": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/snapshots/v1",
+   "compile_key": "ab5a8b7c248e435d8b536c550f9cc46b511461c6dc4590f53220ef9306da8f10",
+   "compile_rc": 0,
+   "compile_timed_out": false,
+   "compile_wall_s": 10.6,
+   "xla_sha256": "45b30033d55613cb7feda5da92460d4c6693b8d339047ec33a22162a27cac359",
+   "program_sha256": "509c3705eaa666075eefebb813730115f0930712f71a160834e959e5a8ec6eb5",
+   "compile_error": null,
+   "autotune_seed": null,
+   "autotune": {
+    "autotune_seeded_files": 0,
+    "autotune_cache_files": 6,
+    "autotune_tuned_here": 6,
+    "autotune_kept_entries": 0
+   },
+   "check": {
+    "wid": "v2b_bwd_f16/2x32x8x2048x96x0x0/normal",
+    "xla_sha256": "45b30033d55613cb7feda5da92460d4c6693b8d339047ec33a22162a27cac359",
+    "compiler_sha256": "fdea05d68916ff779f3f6b92f80585ca8a29f1516ae8a7ee0378199ac6bc2cbb",
+    "cmd": [
+     "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/venvs/xla/bin/python",
+     "-I",
+     "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/repo/tools/harness/xla_side.py",
+     "run",
+     "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/repo/artifacts/compile/ab5a8b7c248e435d8b536c550f9cc46b/program",
+     "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/repo/artifacts/cases/v2b_bwd_f16__2x32x8x2048x96x0x0__normal",
+     "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/repo/artifacts/checks/v2b_bwd_f16__2x32x8x2048x96x0x0__normal/45b30033d55613cb_out"
+    ],
+    "rc": 0,
+    "timed_out": false,
+    "run_wall_s": 6.4,
+    "mem_peak_bytes": 948469760,
+    "device_peak_mib": 2617,
+    "device_peak_preallocation": "off (XLA_PYTHON_CLIENT_PREALLOCATE=false): the peak is what the program needed",
+    "log": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/repo/artifacts/checks/v2b_bwd_f16__2x32x8x2048x96x0x0__normal/45b30033d55613cb7feda5da92460d4c_fdea05d68916.run.log",
+    "check": {
+     "passed": true,
+     "per_output": [
+      {
+       "max_abs_err": 0.0007392132629166492,
+       "bound": 0.0013831271253873967,
+       "ratio": 0.5344507018540359,
+       "finite": true,
+       "passed": true
+      },
+      {
+       "max_abs_err": 0.000933404473787508,
+       "bound": 0.0014875960166794056,
+       "ratio": 0.6274583040838214,
+       "finite": true,
+       "passed": true
+      },
+      {
+       "max_abs_err": 0.0005084569652574755,
+       "bound": 0.001434492319485049,
+       "ratio": 0.35445081047209814,
+       "finite": true,
+       "passed": true
+      }
+     ],
+     "max_ratio_to_bound": 0.6274583040838214
+    },
+    "passed": true
+   }
+  },
+  "exp": {
+   "build": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/snapshots/v2",
+   "compile_key": "f483fb5b898b826a363610a3c3d1bcc0f880b5e8909d5337b6dd4f8e59754a27",
+   "compile_rc": 0,
+   "compile_timed_out": false,
+   "compile_wall_s": 6.8,
+   "xla_sha256": "3fc0759250744fcbab2e3688e9099730b8bb641e4945f505488fc1c1f7d05b97",
+   "program_sha256": "c780377d42db3723772a28812151234e9e5dc9afb33b44f75f1876d0176c781e",
+   "compile_error": null,
+   "autotune_seed": null,
+   "autotune": {
+    "autotune_seeded_files": 0,
+    "autotune_cache_files": 0,
+    "autotune_tuned_here": 0,
+    "autotune_kept_entries": 0
+   },
+   "extra_flags": [],
+   "input": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/repo/rounds/r02/inspect/experiments/inputs/x3_fused_bwd/x3_fused_bwd/v2b_bwd_f16__2x32x8x2048x96x0x0__normal.x3.mlir",
+   "input_sha256": "b9aa59a821c43796d2aa8e80dd3e3540c5a6faadeb9c9dab1e46878ff53cbb03",
+   "check": {
+    "wid": "v2b_bwd_f16/2x32x8x2048x96x0x0/normal",
+    "xla_sha256": "3fc0759250744fcbab2e3688e9099730b8bb641e4945f505488fc1c1f7d05b97",
+    "compiler_sha256": "5ce79ea7ffc2b3f6fca1ec67062188e884fadada31305f18803095d0d5589e7d",
+    "cmd": [
+     "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/venvs/xla/bin/python",
+     "-I",
+     "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/repo/tools/harness/xla_side.py",
+     "run",
+     "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/repo/artifacts/compile/f483fb5b898b826a363610a3c3d1bcc0/program",
+     "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/repo/artifacts/cases/v2b_bwd_f16__2x32x8x2048x96x0x0__normal",
+     "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/repo/artifacts/checks/v2b_bwd_f16__2x32x8x2048x96x0x0__normal/3fc0759250744fcb_out"
+    ],
+    "rc": 0,
+    "timed_out": false,
+    "run_wall_s": 6.2,
+    "mem_peak_bytes": 656711680,
+    "device_peak_mib": 551,
+    "device_peak_preallocation": "off (XLA_PYTHON_CLIENT_PREALLOCATE=false): the peak is what the program needed",
+    "log": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/repo/artifacts/checks/v2b_bwd_f16__2x32x8x2048x96x0x0__normal/3fc0759250744fcbab2e3688e9099730_5ce79ea7ffc2.run.log",
+    "check": {
+     "passed": true,
+     "per_output": [
+      {
+       "max_abs_err": 0.0007392132629166492,
+       "bound": 0.0013831271253873967,
+       "ratio": 0.5344507018540359,
+       "finite": true,
+       "passed": true
+      },
+      {
+       "max_abs_err": 0.000811334161287508,
+       "bound": 0.0014875960166794056,
+       "ratio": 0.5453995252679948,
+       "finite": true,
+       "passed": true
+      },
+      {
+       "max_abs_err": 0.0005084569652574755,
+       "bound": 0.001434492319485049,
+       "ratio": 0.35445081047209814,
+       "finite": true,
+       "passed": true
+      }
+     ],
+     "max_ratio_to_bound": 0.5453995252679948
+    },
+    "passed": true
+   }
+  }
+ },
+ "case_dir": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/repo/artifacts/cases/v2b_bwd_f16__2x32x8x2048x96x0x0__normal",
+ "mlir": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/repo/artifacts/mlir/x64_prec-highest_sdpa-ref/v2b_bwd_f16/2x32x8x2048x96x0x0/w.mlir",
+ "mlir_sha256": "d2a1977c604b34651e12b1dd2aec981e7d140956569712a0004c064f32a935ae",
+ "target_flags": [],
+ "timing_backend": "ncu",
+ "fresh_autotune": false,
+ "exp_seed": false,
+ "timing": {
+  "done": true,
+  "modes": [
+   "cold",
+   "warm"
+  ],
+  "aliases": [
+   [
+    "v1"
+   ],
+   [
+    "exp"
+   ]
+  ],
+  "records": {
+   "cold": "rounds/r02/inspect/experiments/x3_fused_bwd_t/timing/v2b_bwd_f16__2x32x8x2048x96x0x0__normal__cold.json",
+   "warm": "rounds/r02/inspect/experiments/x3_fused_bwd_t/timing/v2b_bwd_f16__2x32x8x2048x96x0x0__normal__warm.json"
+  },
+  "reduced": [],
+  "lower_bounds": [],
+  "untimed": {}
+ },
+ "utc_end": "2026-11-28T17:54:23Z"
+}

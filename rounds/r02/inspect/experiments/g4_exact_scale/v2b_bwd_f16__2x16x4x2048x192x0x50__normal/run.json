@@ -1,0 +1,152 @@
+{
+ "wid": "v2b_bwd_f16/2x16x4x2048x192x0x50/normal",
+ "utc_start": "2026-11-28T16:43:59Z",
+ "sides": {
+  "v1": {
+   "build": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/snapshots/v1",
+   "compile_key": "caaae7b8ddab94d8a05907124bdb6796b351b90390e9a871bdbd7cab7714eeb8",
+   "compile_rc": 0,
+   "compile_timed_out": false,
+   "compile_wall_s": 30.9,
+   "xla_sha256": "f1d5b9d1d89e42649025412936a2c024a660a21b613936b30a7ab2958b15b0c1",
+   "program_sha256": "1db2d39412e23d60fdf7145b1458ea01ce50c68cf8ee23d40e31608848fec2b0",
+   "compile_error": null,
+   "autotune_seed": null,
+   "autotune": {
+    "autotune_seeded_files": 0,
+    "autotune_cache_files": 6,
+    "autotune_tuned_here": 6,
+    "autotune_kept_entries": 0
+   },
+   "check": {
+    "wid": "v2b_bwd_f16/2x16x4x2048x192x0x50/normal",
+    "xla_sha256": "f1d5b9d1d89e42649025412936a2c024a660a21b613936b30a7ab2958b15b0c1",
+    "compiler_sha256": "fdea05d68916ff779f3f6b92f80585ca8a29f1516ae8a7ee0378199ac6bc2cbb",
+    "cmd": [
+     "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/venvs/xla/bin/python",
+     "-I",
+     "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/repo/tools/harness/xla_side.py",
+     "run",
+     "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/repo/artifacts/compile/caaae7b8ddab94d8a05907124bdb6796/program",
+     "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/repo/artifacts/cases/v2b_bwd_f16__2x16x4x2048x192x0x50__normal",
+     "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/repo/artifacts/checks/v2b_bwd_f16__2x16x4x2048x192x0x50__normal/f1d5b9d1d89e4264_out"
+    ],
+    "rc": 0,
+    "timed_out": false,
+    "run_wall_s": 6.4,
+    "mem_peak_bytes": 687583232,
+    "device_peak_mib": 1575,
+    "device_peak_preallocation": "off (XLA_PYTHON_CLIENT_PREALLOCATE=false): the peak is what the program needed",
+    "log": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/repo/artifacts/checks/v2b_bwd_f16__2x16x4x2048x192x0x50__normal/f1d5b9d1d89e42649025412936a2c024_fdea05d68916.run.log",
+    "check": {
+     "passed": true,
+     "per_output": [
+      {
+       "max_abs_err": 0.0009912249860645206,
+       "bound": 0.0020188729982326026,
+       "ratio": 0.4909793666725328,
+       "finite": true,
+       "passed": true
+      },
+      {
+       "max_abs_err": 0.0012486554591079613,
+       "bound": 0.002187172958294782,
+       "ratio": 0.5708992763340807,
+       "finite": true,
+       "passed": true
+      },
+      {
+       "max_abs_err": 0.0009714286713194895,
+       "bound": 0.0016438334452846715,
+       "ratio": 0.5909532222416012,
+       "finite": true,
+       "passed": true
+      }
+     ],
+     "max_ratio_to_bound": 0.5909532222416012
+    },
+    "passed": true
+   }
+  },
+  "exp": {
+   "build": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/snapshots/v2",
+   "compile_key": "9856f5d37392e8c59f8fd40e7215e94b2b230f4add1e211cdff62b7e367668f9",
+   "compile_rc": 0,
+   "compile_timed_out": false,
+   "compile_wall_s": 12.1,
+   "xla_sha256": "1df54a4ee4f50768727a84f086b36bd688f7da50305f5c2e31c0eaa3a982155f",
+   "program_sha256": "d2e376ec6e80bb9febe083c6404107fb94392b7947d1f0701a52a43384cc0d87",
+   "compile_error": null,
+   "autotune_seed": null,
+   "autotune": {
+    "autotune_seeded_files": 0,
+    "autotune_cache_files": 8,
+    "autotune_tuned_here": 8,
+    "autotune_kept_entries": 0
+   },
+   "extra_flags": [],
+   "input": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/repo/rounds/r02/inspect/experiments/inputs/g4_exact_scale/v2b_bwd_f16__2x16x4x2048x192x0x50__normal.exact_scale.mlir",
+   "input_sha256": "6b37c5647a3819241b9de89e39b818773a24c9ba7f5b7091173a24e46009d5bf",
+   "check": {
+    "wid": "v2b_bwd_f16/2x16x4x2048x192x0x50/normal",
+    "xla_sha256": "1df54a4ee4f50768727a84f086b36bd688f7da50305f5c2e31c0eaa3a982155f",
+    "compiler_sha256": "5ce79ea7ffc2b3f6fca1ec67062188e884fadada31305f18803095d0d5589e7d",
+    "cmd": [
+     "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/venvs/xla/bin/python",
+     "-I",
+     "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/repo/tools/harness/xla_side.py",
+     "run",
+     "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/repo/artifacts/compile/9856f5d37392e8c59f8fd40e7215e94b/program",
+     "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/repo/artifacts/cases/v2b_bwd_f16__2x16x4x2048x192x0x50__normal",
+     "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/repo/artifacts/checks/v2b_bwd_f16__2x16x4x2048x192x0x50__normal/1df54a4ee4f50768_out"
+    ],
+    "rc": 0,
+    "timed_out": false,
+    "run_wall_s": 6.3,
+    "mem_peak_bytes": 687812608,
+    "device_peak_mib": 425,
+    "device_peak_preallocation": "off (XLA_PYTHON_CLIENT_PREALLOCATE=false): the peak is what the program needed",
+    "log": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/repo/artifacts/checks/v2b_bwd_f16__2x16x4x2048x192x0x50__normal/1df54a4ee4f50768727a84f086b36bd6_5ce79ea7ffc2.run.log",
+    "check": {
+     "passed": true,
+     "per_output": [
+      {
+       "max_abs_err": 0.0010441655798365534,
+       "bound": 0.0020188729982326026,
+       "ratio": 0.5172022117045774,
+       "finite": true,
+       "passed": true
+      },
+      {
+       "max_abs_err": 0.0011476708576084182,
+       "bound": 0.002187172958294782,
+       "ratio": 0.5247279842483028,
+       "finite": true,
+       "passed": true
+      },
+      {
+       "max_abs_err": 0.0008725045160751232,
+       "bound": 0.0016438334452846715,
+       "ratio": 0.5307742816511601,
+       "finite": true,
+       "passed": true
+      }
+     ],
+     "max_ratio_to_bound": 0.5307742816511601
+    },
+    "passed": true
+   }
+  }
+ },
+ "case_dir": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/repo/artifacts/cases/v2b_bwd_f16__2x16x4x2048x192x0x50__normal",
+ "mlir": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/repo/artifacts/mlir/x64_prec-highest_sdpa-ref/v2b_bwd_f16/2x16x4x2048x192x0x50/w.mlir",
+ "mlir_sha256": "0cf10491915eb6a41273645d9a5230ae9a0bf83675a31bd935a913a41bf03869",
+ "target_flags": [],
+ "timing_backend": "ncu",
+ "fresh_autotune": false,
+ "exp_seed": false,
+ "timing": {
+  "done": false
+ },
+ "utc_end": "2026-11-28T16:45:26Z"
+}

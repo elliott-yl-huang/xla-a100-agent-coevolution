@@ -1,0 +1,1723 @@
+{
+ "utc": "2026-11-25T10:48:02Z",
+ "snapshot": "/work/11944/elliott_yl_huang/ls6/xla_a100/snapshots/v1",
+ "configured_ncu_clock_control": "base",
+ "nvidia_smi": {
+  "clocks.current.graphics": "210",
+  "clocks.current.sm": "210",
+  "clocks.current.memory": "1215",
+  "clocks.max.graphics": "1410",
+  "pstate": "P0",
+  "power.draw": "40.42",
+  "temperature.gpu": "45",
+  "utilization.gpu": "0"
+ },
+ "complete": true,
+ "workloads": {
+  "fam01/43x2552x24/normal": {
+   "program_sha256": "63bc5a59c8cb90fab22dce6286ac0ed1899cc15b7f6fd25c0ced815ad45eccd8",
+   "check": true,
+   "count": {
+    "wid": "fam01/43x2552x24/normal",
+    "xla_sha256": "eed41b1333260d04f09e11f49be15ab4b964cdd49865bef5ca36af7e0139f21b",
+    "compiler_sha256": "fdea05d68916ff779f3f6b92f80585ca8a29f1516ae8a7ee0378199ac6bc2cbb",
+    "launches_1x": 1,
+    "launches_2x": 2,
+    "ok": true,
+    "k": 1,
+    "setup": 0,
+    "backend": "ncu"
+   },
+   "trace": {
+    "none": {
+     "rc": 0,
+     "calls": 150,
+     "kernel_time_levels_us": [
+      [
+       5.26,
+       22
+      ],
+      [
+       7.58,
+       128
+      ]
+     ],
+     "clock": {
+      "clocks.current.graphics": [
+       [
+        "210",
+        74
+       ],
+       [
+        "765",
+        8
+       ],
+       [
+        "1110",
+        2
+       ],
+       [
+        "1125",
+        18
+       ],
+       [
+        "765",
+        32
+       ],
+       [
+        "1305",
+        1
+       ],
+       [
+        "1410",
+        3
+       ]
+      ],
+      "clocks.current.sm": [
+       [
+        "210",
+        74
+       ],
+       [
+        "765",
+        8
+       ],
+       [
+        "1110",
+        2
+       ],
+       [
+        "1125",
+        18
+       ],
+       [
+        "765",
+        32
+       ],
+       [
+        "1305",
+        1
+       ],
+       [
+        "1410",
+        3
+       ]
+      ],
+      "clocks.current.memory": [
+       [
+        "1215",
+        138
+       ]
+      ],
+      "pstate": [
+       [
+        "P0",
+        138
+       ]
+      ]
+     },
+     "power_w_min_max": [
+      35.49,
+      64.58
+     ],
+     "log": "/work/11944/elliott_yl_huang/ls6/xla_a100/repo/versions/v1/timing_noise/trace/fam01__43x2552x24__normal__none.log",
+     "smi": "/work/11944/elliott_yl_huang/ls6/xla_a100/repo/versions/v1/timing_noise/trace/fam01__43x2552x24__normal__none.smi.csv"
+    },
+    "base": {
+     "rc": 0,
+     "calls": 150,
+     "kernel_time_levels_us": [
+      [
+       7.58,
+       150
+      ]
+     ],
+     "clock": {
+      "clocks.current.graphics": [
+       [
+        "210",
+        75
+       ],
+       [
+        "765",
+        8
+       ],
+       [
+        "1155",
+        2
+       ],
+       [
+        "765",
+        19
+       ],
+       [
+        "1125",
+        2
+       ],
+       [
+        "1410",
+        3
+       ]
+      ],
+      "clocks.current.sm": [
+       [
+        "210",
+        75
+       ],
+       [
+        "765",
+        8
+       ],
+       [
+        "1155",
+        2
+       ],
+       [
+        "765",
+        19
+       ],
+       [
+        "1125",
+        2
+       ],
+       [
+        "1410",
+        3
+       ]
+      ],
+      "clocks.current.memory": [
+       [
+        "1215",
+        109
+       ]
+      ],
+      "pstate": [
+       [
+        "P0",
+        109
+       ]
+      ]
+     },
+     "power_w_min_max": [
+      35.29,
+      63.51
+     ],
+     "log": "/work/11944/elliott_yl_huang/ls6/xla_a100/repo/versions/v1/timing_noise/trace/fam01__43x2552x24__normal__base.log",
+     "smi": "/work/11944/elliott_yl_huang/ls6/xla_a100/repo/versions/v1/timing_noise/trace/fam01__43x2552x24__normal__base.smi.csv"
+    }
+   },
+   "spread": {
+    "none": {
+     "processes": 4,
+     "failed": [],
+     "process_medians_us": [
+      5.25,
+      5.18,
+      5.47,
+      5.26
+     ],
+     "spread_of_medians": 1.0556,
+     "step_within_process": [
+      1.129,
+      1.112,
+      1.153,
+      1.13
+     ],
+     "levels_per_process": [
+      [
+       [
+        5.25,
+        10
+       ]
+      ],
+      [
+       [
+        5.18,
+        10
+       ]
+      ],
+      [
+       [
+        6.27,
+        1
+       ],
+       [
+        5.47,
+        9
+       ]
+      ],
+      [
+       [
+        5.26,
+        10
+       ]
+      ]
+     ],
+     "samples_us": [
+      [
+       5.888,
+       5.248,
+       5.248,
+       5.344,
+       5.28,
+       5.248,
+       5.216,
+       5.216,
+       5.312,
+       5.248
+      ],
+      [
+       5.696,
+       5.184,
+       5.184,
+       5.184,
+       5.184,
+       5.28,
+       5.312,
+       5.12,
+       5.28,
+       5.184
+      ],
+      [
+       6.272,
+       5.472,
+       5.472,
+       5.568,
+       5.472,
+       5.504,
+       5.44,
+       5.472,
+       5.44,
+       5.472
+      ],
+      [
+       5.856,
+       5.184,
+       5.28,
+       5.28,
+       5.28,
+       5.216,
+       5.312,
+       5.216,
+       5.248,
+       5.248
+      ]
+     ]
+    },
+    "base": {
+     "processes": 4,
+     "failed": [],
+     "process_medians_us": [
+      7.54,
+      7.55,
+      7.55,
+      7.58
+     ],
+     "spread_of_medians": 1.0064,
+     "step_within_process": [
+      1.116,
+      1.115,
+      1.12,
+      1.137
+     ],
+     "levels_per_process": [
+      [
+       [
+        7.54,
+        10
+       ]
+      ],
+      [
+       [
+        7.55,
+        10
+       ]
+      ],
+      [
+       [
+        7.55,
+        10
+       ]
+      ],
+      [
+       [
+        7.58,
+        10
+       ]
+      ]
+     ],
+     "samples_us": [
+      [
+       8.32,
+       7.52,
+       7.552,
+       7.616,
+       7.584,
+       7.456,
+       7.52,
+       7.52,
+       7.584,
+       7.52
+      ],
+      [
+       8.384,
+       7.52,
+       7.584,
+       7.616,
+       7.584,
+       7.52,
+       7.552,
+       7.52,
+       7.552,
+       7.552
+      ],
+      [
+       8.352,
+       7.552,
+       7.648,
+       7.648,
+       7.584,
+       7.456,
+       7.552,
+       7.552,
+       7.552,
+       7.488
+      ],
+      [
+       8.48,
+       7.52,
+       7.616,
+       7.68,
+       7.616,
+       7.456,
+       7.552,
+       7.552,
+       7.584,
+       7.584
+      ]
+     ]
+    }
+   }
+  },
+  "fam01/1775x4320x952/normal": {
+   "program_sha256": "c71631244bccd40f7e6dc8495c143b5e15cc064e5f4336b69738759cc2d45ba4",
+   "check": true,
+   "count": {
+    "wid": "fam01/1775x4320x952/normal",
+    "xla_sha256": "16d379af5a159988c77f8ffbcd0e9bbb7385dbb675bc7dedfb7af901598fa276",
+    "compiler_sha256": "fdea05d68916ff779f3f6b92f80585ca8a29f1516ae8a7ee0378199ac6bc2cbb",
+    "launches_1x": 2,
+    "launches_2x": 4,
+    "ok": true,
+    "k": 2,
+    "setup": 0,
+    "backend": "ncu"
+   },
+   "trace": {
+    "none": {
+     "rc": 0,
+     "calls": 150,
+     "kernel_time_levels_us": [
+      [
+       105.52,
+       4
+      ],
+      [
+       153.82,
+       146
+      ]
+     ],
+     "clock": {
+      "clocks.current.graphics": [
+       [
+        "210",
+        75
+       ],
+       [
+        "765",
+        22
+       ],
+       [
+        "1140",
+        18
+       ],
+       [
+        "765",
+        262
+       ],
+       [
+        "1365",
+        2
+       ],
+       [
+        "1410",
+        8
+       ]
+      ],
+      "clocks.current.sm": [
+       [
+        "210",
+        75
+       ],
+       [
+        "765",
+        22
+       ],
+       [
+        "1140",
+        18
+       ],
+       [
+        "765",
+        262
+       ],
+       [
+        "1365",
+        2
+       ],
+       [
+        "1410",
+        8
+       ]
+      ],
+      "clocks.current.memory": [
+       [
+        "1215",
+        387
+       ]
+      ],
+      "pstate": [
+       [
+        "P0",
+        387
+       ]
+      ]
+     },
+     "power_w_min_max": [
+      34.57,
+      90.6
+     ],
+     "log": "/work/11944/elliott_yl_huang/ls6/xla_a100/repo/versions/v1/timing_noise/trace/fam01__1775x4320x952__normal__none.log",
+     "smi": "/work/11944/elliott_yl_huang/ls6/xla_a100/repo/versions/v1/timing_noise/trace/fam01__1775x4320x952__normal__none.smi.csv"
+    },
+    "base": {
+     "rc": 0,
+     "calls": 150,
+     "kernel_time_levels_us": [
+      [
+       153.81,
+       150
+      ]
+     ],
+     "clock": {
+      "clocks.current.graphics": [
+       [
+        "1410",
+        15
+       ],
+       [
+        "285",
+        2
+       ],
+       [
+        "270",
+        2
+       ],
+       [
+        "240",
+        2
+       ],
+       [
+        "225",
+        1
+       ],
+       [
+        "210",
+        52
+       ],
+       [
+        "765",
+        8
+       ],
+       [
+        "885",
+        2
+       ],
+       [
+        "1260",
+        2
+       ],
+       [
+        "765",
+        364
+       ],
+       [
+        "930",
+        1
+       ],
+       [
+        "1410",
+        6
+       ]
+      ],
+      "clocks.current.sm": [
+       [
+        "1410",
+        15
+       ],
+       [
+        "285",
+        2
+       ],
+       [
+        "270",
+        2
+       ],
+       [
+        "240",
+        2
+       ],
+       [
+        "225",
+        1
+       ],
+       [
+        "210",
+        52
+       ],
+       [
+        "765",
+        8
+       ],
+       [
+        "885",
+        2
+       ],
+       [
+        "1260",
+        2
+       ],
+       [
+        "765",
+        364
+       ],
+       [
+        "930",
+        1
+       ],
+       [
+        "1410",
+        6
+       ]
+      ],
+      "clocks.current.memory": [
+       [
+        "1215",
+        457
+       ]
+      ],
+      "pstate": [
+       [
+        "P0",
+        457
+       ]
+      ]
+     },
+     "power_w_min_max": [
+      34.77,
+      64.68
+     ],
+     "log": "/work/11944/elliott_yl_huang/ls6/xla_a100/repo/versions/v1/timing_noise/trace/fam01__1775x4320x952__normal__base.log",
+     "smi": "/work/11944/elliott_yl_huang/ls6/xla_a100/repo/versions/v1/timing_noise/trace/fam01__1775x4320x952__normal__base.smi.csv"
+    }
+   },
+   "spread": {
+    "none": {
+     "processes": 4,
+     "failed": [],
+     "process_medians_us": [
+      153.81,
+      153.57,
+      153.86,
+      109.01
+     ],
+     "spread_of_medians": 1.4114,
+     "step_within_process": [
+      1.476,
+      1.549,
+      1.418,
+      1.439
+     ],
+     "levels_per_process": [
+      [
+       [
+        105.12,
+        1
+       ],
+       [
+        153.82,
+        9
+       ]
+      ],
+      [
+       [
+        99.68,
+        1
+       ],
+       [
+        153.6,
+        9
+       ]
+      ],
+      [
+       [
+        108.93,
+        1
+       ],
+       [
+        154.02,
+        9
+       ]
+      ],
+      [
+       [
+        108.48,
+        6
+       ],
+       [
+        154.24,
+        4
+       ]
+      ]
+     ],
+     "samples_us": [
+      [
+       105.12,
+       154.016,
+       153.824,
+       153.44,
+       153.792,
+       154.144,
+       153.408,
+       153.376,
+       154.656,
+       155.136
+      ],
+      [
+       99.68,
+       154.176,
+       153.92,
+       152.864,
+       153.12,
+       153.536,
+       153.632,
+       154.4,
+       153.152,
+       153.6
+      ],
+      [
+       108.928,
+       153.536,
+       154.08,
+       154.08,
+       154.432,
+       153.568,
+       154.304,
+       154.016,
+       153.344,
+       153.696
+      ],
+      [
+       109.184,
+       108.384,
+       107.84,
+       108.576,
+       108.832,
+       107.616,
+       153.856,
+       154.816,
+       154.624,
+       153.632
+      ]
+     ]
+    },
+    "base": {
+     "processes": 4,
+     "failed": [],
+     "process_medians_us": [
+      154.1,
+      153.9,
+      153.34,
+      153.52
+     ],
+     "spread_of_medians": 1.0049,
+     "step_within_process": [
+      1.015,
+      1.01,
+      1.012,
+      1.015
+     ],
+     "levels_per_process": [
+      [
+       [
+        154.1,
+        10
+       ]
+      ],
+      [
+       [
+        153.9,
+        10
+       ]
+      ],
+      [
+       [
+        153.34,
+        10
+       ]
+      ],
+      [
+       [
+        153.52,
+        10
+       ]
+      ]
+     ],
+     "samples_us": [
+      [
+       155.104,
+       154.048,
+       153.056,
+       154.496,
+       155.392,
+       153.76,
+       153.984,
+       154.176,
+       154.144,
+       153.92
+      ],
+      [
+       154.752,
+       154.624,
+       153.92,
+       153.856,
+       153.728,
+       154.592,
+       153.728,
+       153.248,
+       153.888,
+       154.56
+      ],
+      [
+       154.624,
+       153.344,
+       152.832,
+       154.176,
+       153.408,
+       153.12,
+       154.176,
+       153.248,
+       153.344,
+       153.216
+      ],
+      [
+       155.04,
+       152.864,
+       153.312,
+       152.992,
+       154.912,
+       152.736,
+       152.832,
+       153.728,
+       154.112,
+       154.048
+      ]
+     ]
+    }
+   }
+  },
+  "fam20/4x6x2048x2048x128/normal": {
+   "program_sha256": "dc53a13271a8eb9df0dc5863d474b7f9b9497c2903cc70f795b4907fdce19eaf",
+   "check": true,
+   "count": {
+    "wid": "fam20/4x6x2048x2048x128/normal",
+    "xla_sha256": "b7aa27c9ef6b213a9ae021eef4f2ae57427a2b1aebd1bb2c1aeadbf8087bdc66",
+    "compiler_sha256": "fdea05d68916ff779f3f6b92f80585ca8a29f1516ae8a7ee0378199ac6bc2cbb",
+    "launches_1x": 7,
+    "launches_2x": 14,
+    "ok": true,
+    "k": 7,
+    "setup": 0,
+    "backend": "ncu"
+   },
+   "trace": {
+    "none": {
+     "rc": 0,
+     "calls": 150,
+     "kernel_time_levels_us": [
+      [
+       1939.36,
+       2
+      ],
+      [
+       2614.19,
+       148
+      ]
+     ],
+     "clock": {
+      "clocks.current.graphics": [
+       [
+        "210",
+        74
+       ],
+       [
+        "765",
+        12
+       ],
+       [
+        "1080",
+        2
+       ],
+       [
+        "1095",
+        17
+       ],
+       [
+        "765",
+        185
+       ],
+       [
+        "1410",
+        13
+       ]
+      ],
+      "clocks.current.sm": [
+       [
+        "210",
+        74
+       ],
+       [
+        "765",
+        12
+       ],
+       [
+        "1080",
+        2
+       ],
+       [
+        "1095",
+        17
+       ],
+       [
+        "765",
+        185
+       ],
+       [
+        "1410",
+        13
+       ]
+      ],
+      "clocks.current.memory": [
+       [
+        "1215",
+        303
+       ]
+      ],
+      "pstate": [
+       [
+        "P0",
+        303
+       ]
+      ]
+     },
+     "power_w_min_max": [
+      34.48,
+      66.46
+     ],
+     "log": "/work/11944/elliott_yl_huang/ls6/xla_a100/repo/versions/v1/timing_noise/trace/fam20__4x6x2048x2048x128__normal__none.log",
+     "smi": "/work/11944/elliott_yl_huang/ls6/xla_a100/repo/versions/v1/timing_noise/trace/fam20__4x6x2048x2048x128__normal__none.smi.csv"
+    },
+    "base": {
+     "rc": 0,
+     "calls": 150,
+     "kernel_time_levels_us": [
+      [
+       2616.56,
+       150
+      ]
+     ],
+     "clock": {
+      "clocks.current.graphics": [
+       [
+        "1410",
+        12
+       ],
+       [
+        "285",
+        2
+       ],
+       [
+        "270",
+        2
+       ],
+       [
+        "240",
+        2
+       ],
+       [
+        "225",
+        2
+       ],
+       [
+        "210",
+        55
+       ],
+       [
+        "765",
+        10
+       ],
+       [
+        "885",
+        2
+       ],
+       [
+        "1275",
+        2
+       ],
+       [
+        "765",
+        353
+       ],
+       [
+        "1410",
+        14
+       ]
+      ],
+      "clocks.current.sm": [
+       [
+        "1410",
+        12
+       ],
+       [
+        "285",
+        2
+       ],
+       [
+        "270",
+        2
+       ],
+       [
+        "240",
+        2
+       ],
+       [
+        "225",
+        2
+       ],
+       [
+        "210",
+        55
+       ],
+       [
+        "765",
+        10
+       ],
+       [
+        "885",
+        2
+       ],
+       [
+        "1275",
+        2
+       ],
+       [
+        "765",
+        353
+       ],
+       [
+        "1410",
+        14
+       ]
+      ],
+      "clocks.current.memory": [
+       [
+        "1215",
+        456
+       ]
+      ],
+      "pstate": [
+       [
+        "P0",
+        456
+       ]
+      ]
+     },
+     "power_w_min_max": [
+      34.71,
+      64.98
+     ],
+     "log": "/work/11944/elliott_yl_huang/ls6/xla_a100/repo/versions/v1/timing_noise/trace/fam20__4x6x2048x2048x128__normal__base.log",
+     "smi": "/work/11944/elliott_yl_huang/ls6/xla_a100/repo/versions/v1/timing_noise/trace/fam20__4x6x2048x2048x128__normal__base.smi.csv"
+    }
+   },
+   "spread": {
+    "none": {
+     "processes": 4,
+     "failed": [],
+     "process_medians_us": [
+      1750.43,
+      2618.18,
+      1805.71,
+      2616.34
+     ],
+     "spread_of_medians": 1.4957,
+     "step_within_process": [
+      1.003,
+      1.489,
+      1.003,
+      1.433
+     ],
+     "levels_per_process": [
+      [
+       [
+        1750.43,
+        10
+       ]
+      ],
+      [
+       [
+        1761.86,
+        2
+       ],
+       [
+        2619.25,
+        8
+       ]
+      ],
+      [
+       [
+        1805.71,
+        10
+       ]
+      ],
+      [
+       [
+        1830.24,
+        3
+       ],
+       [
+        2618.14,
+        7
+       ]
+      ]
+     ],
+     "samples_us": [
+      [
+       1754.304,
+       1750.368,
+       1749.472,
+       1749.312,
+       1749.984,
+       1750.368,
+       1755.136,
+       1751.456,
+       1750.496,
+       1751.232
+      ],
+      [
+       1760.928,
+       1762.784,
+       2618.496,
+       2620.384,
+       2614.72,
+       2620.16,
+       2620.0,
+       2617.856,
+       2611.264,
+       2622.496
+      ],
+      [
+       1809.824,
+       1804.192,
+       1804.192,
+       1805.184,
+       1806.24,
+       1807.296,
+       1807.776,
+       1806.848,
+       1804.736,
+       1804.704
+      ],
+      [
+       1839.872,
+       1829.952,
+       1830.24,
+       2620.832,
+       2614.88,
+       2618.144,
+       2622.528,
+       2616.928,
+       2620.608,
+       2615.744
+      ]
+     ]
+    },
+    "base": {
+     "processes": 4,
+     "failed": [],
+     "process_medians_us": [
+      2615.86,
+      2615.86,
+      2615.87,
+      2613.38
+     ],
+     "spread_of_medians": 1.001,
+     "step_within_process": [
+      1.005,
+      1.008,
+      1.008,
+      1.009
+     ],
+     "levels_per_process": [
+      [
+       [
+        2615.86,
+        10
+       ]
+      ],
+      [
+       [
+        2615.86,
+        10
+       ]
+      ],
+      [
+       [
+        2615.87,
+        10
+       ]
+      ],
+      [
+       [
+        2613.38,
+        10
+       ]
+      ]
+     ],
+     "samples_us": [
+      [
+       2621.44,
+       2620.48,
+       2609.728,
+       2621.12,
+       2609.408,
+       2613.6,
+       2616.256,
+       2617.76,
+       2610.24,
+       2615.456
+      ],
+      [
+       2626.368,
+       2617.376,
+       2614.208,
+       2623.456,
+       2620.416,
+       2616.352,
+       2604.672,
+       2608.672,
+       2615.36,
+       2614.176
+      ],
+      [
+       2626.816,
+       2608.32,
+       2616.512,
+       2615.232,
+       2606.88,
+       2618.56,
+       2618.624,
+       2625.28,
+       2608.288,
+       2608.256
+      ],
+      [
+       2630.752,
+       2613.28,
+       2615.52,
+       2610.848,
+       2612.384,
+       2618.752,
+       2614.176,
+       2613.472,
+       2612.544,
+       2606.72
+      ]
+     ]
+    }
+   }
+  }
+ },
+ "aa": {
+  "none": {
+   "records": [
+    {
+     "workload": "fam01/1775x4320x952/normal",
+     "mode": "cold",
+     "sides": [
+      "v1",
+      "vr"
+     ],
+     "pairs": [
+      {
+       "test": "vr",
+       "ref": "v1",
+       "half_ratios": [
+        1.0051,
+        1.1578
+       ],
+       "overall": 1.0095,
+       "ref_median_us": 152.112,
+       "m5_false_flag": false
+      },
+      {
+       "test": "v1",
+       "ref": "vr",
+       "half_ratios": [
+        0.9949,
+        0.8637
+       ],
+       "overall": 0.9906,
+       "ref_median_us": 153.552,
+       "m5_false_flag": false
+      }
+     ],
+     "step": 1.734,
+     "ncu_clock_control": "none",
+     "timing_backend": "ncu"
+    },
+    {
+     "workload": "fam01/1775x4320x952/normal",
+     "mode": "warm",
+     "sides": [
+      "v1",
+      "vr"
+     ],
+     "pairs": [
+      {
+       "test": "vr",
+       "ref": "v1",
+       "half_ratios": [
+        0.9942,
+        1.0042
+       ],
+       "overall": 1.0003,
+       "ref_median_us": 153.584,
+       "m5_false_flag": false
+      },
+      {
+       "test": "v1",
+       "ref": "vr",
+       "half_ratios": [
+        1.0058,
+        0.9959
+       ],
+       "overall": 0.9997,
+       "ref_median_us": 153.632,
+       "m5_false_flag": false
+      }
+     ],
+     "step": 1.466,
+     "ncu_clock_control": "none",
+     "timing_backend": "ncu"
+    },
+    {
+     "workload": "fam01/43x2552x24/normal",
+     "mode": "cold",
+     "sides": [
+      "v1",
+      "vr"
+     ],
+     "pairs": [
+      {
+       "test": "vr",
+       "ref": "v1",
+       "half_ratios": [
+        1.0122,
+        0.9539
+       ],
+       "overall": 1.0185,
+       "ref_median_us": 5.184,
+       "m5_false_flag": false
+      },
+      {
+       "test": "v1",
+       "ref": "vr",
+       "half_ratios": [
+        0.988,
+        1.0483
+       ],
+       "overall": 0.9818,
+       "ref_median_us": 5.28,
+       "m5_false_flag": false
+      }
+     ],
+     "step": 1.154,
+     "ncu_clock_control": "none",
+     "timing_backend": "ncu"
+    },
+    {
+     "workload": "fam01/43x2552x24/normal",
+     "mode": "warm",
+     "sides": [
+      "v1",
+      "vr"
+     ],
+     "pairs": [
+      {
+       "test": "vr",
+       "ref": "v1",
+       "half_ratios": [
+        0.8388,
+        1.1197
+       ],
+       "overall": 0.9733,
+       "ref_median_us": 4.8,
+       "m5_false_flag": false
+      },
+      {
+       "test": "v1",
+       "ref": "vr",
+       "half_ratios": [
+        1.1922,
+        0.8931
+       ],
+       "overall": 1.0274,
+       "ref_median_us": 4.672,
+       "m5_false_flag": false
+      }
+     ],
+     "step": 1.072,
+     "ncu_clock_control": "none",
+     "timing_backend": "ncu"
+    },
+    {
+     "workload": "fam20/4x6x2048x2048x128/normal",
+     "mode": "cold",
+     "sides": [
+      "v1",
+      "vr"
+     ],
+     "pairs": [
+      {
+       "test": "vr",
+       "ref": "v1",
+       "half_ratios": [
+        0.7412,
+        0.9215
+       ],
+       "overall": 0.9546,
+       "ref_median_us": 1959.536,
+       "m5_false_flag": false
+      },
+      {
+       "test": "v1",
+       "ref": "vr",
+       "half_ratios": [
+        1.3492,
+        1.0852
+       ],
+       "overall": 1.0475,
+       "ref_median_us": 1870.64,
+       "m5_false_flag": true
+      }
+     ],
+     "step": 1.399,
+     "ncu_clock_control": "none",
+     "timing_backend": "ncu"
+    },
+    {
+     "workload": "fam20/4x6x2048x2048x128/normal",
+     "mode": "warm",
+     "sides": [
+      "v1",
+      "vr"
+     ],
+     "pairs": [
+      {
+       "test": "vr",
+       "ref": "v1",
+       "half_ratios": [
+        0.958,
+        1.0021
+       ],
+       "overall": 0.9666,
+       "ref_median_us": 1909.888,
+       "m5_false_flag": false
+      },
+      {
+       "test": "v1",
+       "ref": "vr",
+       "half_ratios": [
+        1.0438,
+        0.9979
+       ],
+       "overall": 1.0346,
+       "ref_median_us": 1846.032,
+       "m5_false_flag": false
+      }
+     ],
+     "step": 1.417,
+     "ncu_clock_control": "none",
+     "timing_backend": "ncu"
+    }
+   ],
+   "summary": {
+    "records": 6,
+    "comparisons": 12,
+    "m5_limit": 1.05,
+    "m5_false_flags": 1,
+    "m5_false_flag_records": [
+     "fam20/4x6x2048x2048x128/normal::cold"
+    ],
+    "max_overall_deviation": 0.0475,
+    "max_half_deviation": 0.3492,
+    "m4_gain_threshold": 1.02,
+    "comparisons_beyond_m4_gain": 6,
+    "max_step_within_a_process": 1.734,
+    "ncu_clock_control": [
+     "none"
+    ]
+   }
+  },
+  "base": {
+   "records": [
+    {
+     "workload": "fam01/1775x4320x952/normal",
+     "mode": "cold",
+     "sides": [
+      "v1",
+      "vr"
+     ],
+     "pairs": [
+      {
+       "test": "vr",
+       "ref": "v1",
+       "half_ratios": [
+        1.0022,
+        1.0007
+       ],
+       "overall": 1.0017,
+       "ref_median_us": 153.696,
+       "m5_false_flag": false
+      },
+      {
+       "test": "v1",
+       "ref": "vr",
+       "half_ratios": [
+        0.9978,
+        0.9993
+       ],
+       "overall": 0.9983,
+       "ref_median_us": 153.952,
+       "m5_false_flag": false
+      }
+     ],
+     "step": 1.023,
+     "ncu_clock_control": "base",
+     "timing_backend": "ncu"
+    },
+    {
+     "workload": "fam01/1775x4320x952/normal",
+     "mode": "warm",
+     "sides": [
+      "v1",
+      "vr"
+     ],
+     "pairs": [
+      {
+       "test": "vr",
+       "ref": "v1",
+       "half_ratios": [
+        1.0011,
+        0.9999
+       ],
+       "overall": 1.0013,
+       "ref_median_us": 154.208,
+       "m5_false_flag": false
+      },
+      {
+       "test": "v1",
+       "ref": "vr",
+       "half_ratios": [
+        0.9989,
+        1.0001
+       ],
+       "overall": 0.9987,
+       "ref_median_us": 154.416,
+       "m5_false_flag": false
+      }
+     ],
+     "step": 1.016,
+     "ncu_clock_control": "base",
+     "timing_backend": "ncu"
+    },
+    {
+     "workload": "fam01/43x2552x24/normal",
+     "mode": "cold",
+     "sides": [
+      "v1",
+      "vr"
+     ],
+     "pairs": [
+      {
+       "test": "vr",
+       "ref": "v1",
+       "half_ratios": [
+        0.9979,
+        1.0064
+       ],
+       "overall": 1.0042,
+       "ref_median_us": 7.552,
+       "m5_false_flag": false
+      },
+      {
+       "test": "v1",
+       "ref": "vr",
+       "half_ratios": [
+        1.0021,
+        0.9937
+       ],
+       "overall": 0.9958,
+       "ref_median_us": 7.584,
+       "m5_false_flag": false
+      }
+     ],
+     "step": 1.115,
+     "ncu_clock_control": "base",
+     "timing_backend": "ncu"
+    },
+    {
+     "workload": "fam01/43x2552x24/normal",
+     "mode": "warm",
+     "sides": [
+      "v1",
+      "vr"
+     ],
+     "pairs": [
+      {
+       "test": "vr",
+       "ref": "v1",
+       "half_ratios": [
+        1.0022,
+        0.9978
+       ],
+       "overall": 1.0,
+       "ref_median_us": 7.168,
+       "m5_false_flag": false
+      },
+      {
+       "test": "v1",
+       "ref": "vr",
+       "half_ratios": [
+        0.9978,
+        1.0022
+       ],
+       "overall": 1.0,
+       "ref_median_us": 7.168,
+       "m5_false_flag": false
+      }
+     ],
+     "step": 1.077,
+     "ncu_clock_control": "base",
+     "timing_backend": "ncu"
+    },
+    {
+     "workload": "fam20/4x6x2048x2048x128/normal",
+     "mode": "cold",
+     "sides": [
+      "v1",
+      "vr"
+     ],
+     "pairs": [
+      {
+       "test": "vr",
+       "ref": "v1",
+       "half_ratios": [
+        1.0015,
+        1.0015
+       ],
+       "overall": 1.0018,
+       "ref_median_us": 2612.736,
+       "m5_false_flag": false
+      },
+      {
+       "test": "v1",
+       "ref": "vr",
+       "half_ratios": [
+        0.9985,
+        0.9985
+       ],
+       "overall": 0.9982,
+       "ref_median_us": 2617.536,
+       "m5_false_flag": false
+      }
+     ],
+     "step": 1.008,
+     "ncu_clock_control": "base",
+     "timing_backend": "ncu"
+    },
+    {
+     "workload": "fam20/4x6x2048x2048x128/normal",
+     "mode": "warm",
+     "sides": [
+      "v1",
+      "vr"
+     ],
+     "pairs": [
+      {
+       "test": "vr",
+       "ref": "v1",
+       "half_ratios": [
+        0.9996,
+        1.0016
+       ],
+       "overall": 1.0003,
+       "ref_median_us": 2623.072,
+       "m5_false_flag": false
+      },
+      {
+       "test": "v1",
+       "ref": "vr",
+       "half_ratios": [
+        1.0004,
+        0.9985
+       ],
+       "overall": 0.9997,
+       "ref_median_us": 2623.952,
+       "m5_false_flag": false
+      }
+     ],
+     "step": 1.009,
+     "ncu_clock_control": "base",
+     "timing_backend": "ncu"
+    }
+   ],
+   "summary": {
+    "records": 6,
+    "comparisons": 12,
+    "m5_limit": 1.05,
+    "m5_false_flags": 0,
+    "m5_false_flag_records": [],
+    "max_overall_deviation": 0.0042,
+    "max_half_deviation": 0.0064,
+    "m4_gain_threshold": 1.02,
+    "comparisons_beyond_m4_gain": 0,
+    "max_step_within_a_process": 1.115,
+    "ncu_clock_control": [
+     "base"
+    ]
+   }
+  }
+ }
+}

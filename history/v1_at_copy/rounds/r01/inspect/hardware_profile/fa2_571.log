@@ -1,0 +1,15 @@
+CAPPED start utc=2026-11-26T06:56:48Z cap=32G cmd=/opt/apps/cuda/12.8/bin/ncu --cache-control all --clock-control base --section LaunchStats --section Occupancy --section SpeedOfLight --section MemoryWorkloadAnalysis --section ComputeWorkloadAnalysis --section SchedulerStats --section WarpStateStats -o /work/11944/elliott_yl_huang/ls6/xla_a100/repo/rounds/r01/inspect/hardware_profile/fa2_571 /work/11944/elliott_yl_huang/ls6/xla_a100/venvs/main/bin/python -I /work/11944/elliott_yl_huang/ls6/xla_a100/repo/tools/harness/ref_side.py bench fam20 E1_fa2_fwdbwd /work/11944/elliott_yl_huang/ls6/xla_a100/repo/artifacts/cases/fam20__2x8x571x571x128__normal --expert-builds /work/11944/elliott_yl_huang/ls6/xla_a100/expert_builds --iters 1
+==PROF== Connected to process 472231 (/work/11944/elliott_yl_huang/ls6/xla_a100/python/cpython-3.12.16-linux-x86_64-gnu/bin/python3.12)
+==PROF== Profiling "elementwise_kernel" - 0: 0%....50%....100% - 14 passes
+==PROF== Profiling "elementwise_kernel" - 1: 0%....50%....100% - 14 passes
+==PROF== Profiling "elementwise_kernel" - 2: 0%....50%....100% - 14 passes
+==PROF== Profiling "elementwise_kernel" - 3: 0%....50%....100% - 14 passes
+==PROF== Profiling "flash_fwd_splitkv_kernel" - 4: 0%....50%....100% - 14 passes
+==PROF== Profiling "flash_fwd_splitkv_combine_ker..." - 5: 0%....50%....100% - 14 passes
+==PROF== Profiling "flash_bwd_dot_do_o_kernel" - 6: 0%....50%....100% - 14 passes
+==PROF== Profiling "flash_bwd_dq_dk_dv_loop_seqk_..." - 7: 0%....50%....100% - 14 passes
+==PROF== Profiling "flash_bwd_convert_dq_kernel" - 8: 0%....50%....100% - 14 passes
+{"iters": 1}
+==PROF== Disconnected from process 472231
+==PROF== Report: /work/11944/elliott_yl_huang/ls6/xla_a100/repo/rounds/r01/inspect/hardware_profile/fa2_571.ncu-rep
+CAPPED cap=32G enforced=no exit_code=0 mem_peak_bytes=2033209344 wall_s=30.8

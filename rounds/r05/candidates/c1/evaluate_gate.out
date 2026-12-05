@@ -1,0 +1,9 @@
+M1 build/tests:  PASS
+M2 correctness:  PASS  new failures 0, excluded: known at v_r 3, failing at v_r in this run 1
+M3 reach:        PASS  families ['v2f_b2b2d_s8', 'v2f_b2b_gemm_s8'], eval shapes 11
+M4 aggregate:    PASS  speed PASS: G = 2.012 (95% CI 1.599-2.528, n = 11) vs v_r; capability FAIL: 0 of 2 eval workloads newly pass
+M5 hard limit:   PASS  worst vs v_r 0.872 (v2f_b2b_gemm_s8/2176x64x64x256x11x9/normal), worst vs v1 0.397 (v2f_b2b2d_s8/55x14x14x64x64x128x12x9/normal); reproduced 0, pending 0, bounded ok 0, bounded open 0
+M6 review:       PASS  needs review 0, known regressions worsened 0
+Timing taken:    30 records, backend ncu, ncu --clock-control base
+Timing warnings: 0
+Decision:        ELIGIBLE_FOR_HUMAN_REVIEW  (M7: the user decides)

@@ -1,0 +1,9 @@
+CAPPED start utc=2026-11-25T16:03:54Z cap=32G cmd=/work/11944/elliott_yl_huang/ls6/xla_a100/snapshots/v1/bin/hlo-opt --platform=gpu --stage=hlo --xla_gpu_target_config_filename=/work/11944/elliott_yl_huang/ls6/xla_a100/repo/rounds/r01/inspect/a100_gpu_target_config.pbtxt --xla_gpu_autotune_level=0 --xla_gpu_cuda_data_dir=/work/11944/elliott_yl_huang/ls6/xla_a100/venvs/xla/lib/python3.12/site-packages/nvidia/cuda_nvcc --o=/work/11944/elliott_yl_huang/ls6/xla_a100/repo/rounds/r01/candidates/c1/s6_dev/deviceless/v1_fam01_1775x4320x952.hlo.txt /work/11944/elliott_yl_huang/ls6/xla_a100/repo/rounds/r01/inspect/fam01/xla_v1/1775x4320x952/before_optimizations.txt
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+E0000 00:00:1795622634.308375 3854424 cuda_platform.cc:57] failed call to cuInit: INTERNAL: CUDA error: Failed call to cuInit: UNKNOWN ERROR (303)
+=== Source Location Trace: ===
+xla/stream_executor/cuda/cuda_status.cc:50
+
+I0000 00:00:1795622634.465818 3854424 subprocess_compilation.cc:349] ptxas warning : Registers are spilled to local memory in function 'gemm_fusion_dot_1', 24 bytes spill stores, 12 bytes spill loads
+
+CAPPED cap=32G enforced=no exit_code=0 mem_peak_bytes=96157696 wall_s=0.5

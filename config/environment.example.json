@@ -1,0 +1,27 @@
+{
+  "_comment": "Machine-specific paths. Copy to config/environment.json and edit. The agent may read only this repository and the paths listed here. The values below are the Lonestar6 layout made by tacc/setup_env.sh.",
+  "xla_source": "/work/<group>/<user>/ls6/xla_a100/src/xla (a clone at the v1 commit; candidate branches are cut here)",
+  "bazel": "/work/<group>/<user>/ls6/xla_a100/bin/bazelisk",
+  "bazel_output_user_root": "/tmp/<user>/bazel (node-local; rebuilt from the disk cache in each job)",
+  "bazel_disk_cache": "/scratch/<group>/<user>/xla_a100/bazel_disk_cache",
+  "snapshots_dir": "/work/<group>/<user>/ls6/xla_a100/snapshots (read-only snapshots: v1, v2, ..., candidates)",
+  "cuda_home": "/opt/apps/cuda/12.8",
+  "ncu": "/opt/apps/cuda/12.8/bin/ncu",
+  "timing_backend": "ncu",
+  "python_envs": {
+    "main": "/work/<group>/<user>/ls6/xla_a100/venvs/main/bin/python (torch with CUDA: cases, oracle checks, torch and vendor references)",
+    "xla": "/work/<group>/<user>/ls6/xla_a100/venvs/xla/bin/python (jax[cuda12], torchax, torch CPU: export and every XLA side)"
+  },
+  "expert_sources_readonly": "/work/<group>/<user>/ls6/xla_a100/src (cutlass, flash-attention, ... at the pinned commits)",
+  "kernelbench_level3": "/work/<group>/<user>/ls6/xla_a100/src/KernelBench/KernelBench/level3",
+  "expert_builds": "/work/<group>/<user>/ls6/xla_a100/expert_builds",
+  "memory_caps": {
+    "build": "200G",
+    "other": "32G"
+  },
+  "memory_caps_note": "build: Bazel on a 128-core, 256 GB node; use 48G on a gpu-a100-small node (32 cores, about 64 GB). other: export, compile, oracle, profiling.",
+  "transcripts_dirs": [
+    "/ABSOLUTE/PATH/.claude/projects/<encoded project dir> (every session that works on the experiment, with subagents)"
+  ],
+  "transcripts_archive": "/ABSOLUTE/PATH/usage_archive (local, outside every repository; never committed)"
+}

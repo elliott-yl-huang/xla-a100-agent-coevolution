@@ -1,0 +1,3750 @@
+{
+ "written_by": "tools/corpus/make_v2_batches.py",
+ "selection_sha256": "05b10eba1c42a21536f430e91e1ab9d403e06a4b768e7b451e2b7d29af778bf0",
+ "rule": "(the user's request of 2026-11-26: \"split these 250 kernels into 5 batches\"):\n- a batch is a theme, so that one round looks at one kind of kernel and its gaps can be reused\n  inside the round; the themes follow how the kernels are used in a model:\n    B1 transformer forward: attention prefill and decode, and the fused patterns of a transformer\n       block (GEMM + softmax, GEMM + LayerNorm + GEMM, head permute, dual GEMM / SwiGLU, MoE-style\n       gather-GEMM-scatter);\n    B2 training backward: attention backward, conv data gradient and weight gradient (2-D and 3-D);\n    B3 convolution forward: 2-D, 3-D, transposed, depthwise, grouped, small-channel, int8/int4,\n       fused bias and fused mainloop, fp16 back-to-back convolutions;\n    B4 dense GEMM: every precision (fp16, bf16, tf32, fp32, fp64, int8, int4), tile shapes and\n       schedules (split-K, sliced-K, stream-K, grouped), GEMM epilogue and operand reductions;\n    B5 beyond dense GEMM: mixed-input (quantized-weight) GEMM, 2:4 and block sparse, complex,\n       BLAS-3 (triangular, symmetric, rank-k), back-to-back GEMM fusions, int8 back-to-back fusions,\n       gather-scatter convolution;\n- a corpus family stays in one batch, with these stated exceptions (each moves a unit to the\n  batch whose theme it belongs to, and together they make every batch exactly 50):\n    A52 (CUTLASS example 41): the variable-length forward goes to B1, the backward to B2;\n    A24 (conv2d data gradient): its three transposed-convolution units (Deconv2d), which a model\n        uses as a forward layer, go to B3 with A25 (example 34, transposed conv2d);\n    A41 (example 13, fp16 back-to-back): the two two-convolution units go to B3, the three\n        two-GEMM units to B5 (A42, the int8 back-to-back units, stays whole in B5);\n    A46 (wgrad mainloop fusion) goes to B3 with its mechanism twin A45 (fprop mainloop fusion);\n    A44 (GEMM + operand reduction) goes to B4 with the dense GEMM epilogues;\n    A48 (gather-GEMM-scatter) goes to B1 (the MoE dispatch pattern), A54 (gather-scatter\n        convolution, CuTe) to B5.\n- rounds run in batch order: r01 = B1, ..., r05 = B5. B1 goes first because attention is where\n  round 1 of v1 measured XLA furthest behind the expert, and its expert libraries are partly\n  built already.",
+ "rounds": {
+  "r01": "B1",
+  "r02": "B2",
+  "r03": "B3",
+  "r04": "B4",
+  "r05": "B5"
+ },
+ "moved_units": [
+  {
+   "id": "K0909",
+   "family": "A24",
+   "name": "SM80_Device_Deconv2d_With_Residual_Block_Plus_Analytic_ImplicitGemm_f32nhwc_f32nhwc_f32nhwc_simt_f32.128x128_8x4_32x64x8",
+   "batch": "B3",
+   "why": "A24 transposed-convolution unit (Deconv2d): a forward layer in a model, so the convolution-forward batch"
+  },
+  {
+   "id": "K0912",
+   "family": "A24",
+   "name": "SM80_Device_Deconv2d_With_Broadcast_Analytic_ImplicitGemm_f32nhwc_f32nhwc_f32nhwc_simt_f32.128x128_32x2_64x64x32",
+   "batch": "B3",
+   "why": "A24 transposed-convolution unit (Deconv2d): a forward layer in a model, so the convolution-forward batch"
+  },
+  {
+   "id": "K0915",
+   "family": "A24",
+   "name": "SM80_Device_Deconv2d_Fprop_Optimized_ImplicitGemm_f32nhwc_f32nhwc_f32nhwc_simt_f32.128x128_8x4_64x32x8",
+   "batch": "B3",
+   "why": "A24 transposed-convolution unit (Deconv2d): a forward layer in a model, so the convolution-forward batch"
+  },
+  {
+   "id": "K0607",
+   "family": "A41",
+   "name": "fused_two_convs_f16_sm80_rf",
+   "batch": "B3",
+   "why": "A41 split by operator: back-to-back convolutions go to the convolution batch"
+  },
+  {
+   "id": "K0608",
+   "family": "A41",
+   "name": "fused_two_gemms_f16_sm80_rf",
+   "batch": "B5",
+   "why": "A41 split by operator: back-to-back GEMMs go to the GEMM-fusion batch"
+  },
+  {
+   "id": "K0609",
+   "family": "A41",
+   "name": "fused_two_gemms_grouped_f16_sm80_rf",
+   "batch": "B5",
+   "why": "A41 split by operator: back-to-back GEMMs go to the GEMM-fusion batch"
+  },
+  {
+   "id": "K0610",
+   "family": "A41",
+   "name": "fused_two_convs_f16_sm80_shmem",
+   "batch": "B3",
+   "why": "A41 split by operator: back-to-back convolutions go to the convolution batch"
+  },
+  {
+   "id": "K0611",
+   "family": "A41",
+   "name": "fused_two_gemms_f16_sm80_shmem",
+   "batch": "B5",
+   "why": "A41 split by operator: back-to-back GEMMs go to the GEMM-fusion batch"
+  },
+  {
+   "id": "K0644",
+   "family": "A52",
+   "name": "fused_multihead_attention_variable_seqlen",
+   "batch": "B1",
+   "why": "A52 split by direction: the forward goes to the forward batch"
+  },
+  {
+   "id": "K0645",
+   "family": "A52",
+   "name": "fused_multi_head_attention_backward",
+   "batch": "B2",
+   "why": "A52 split by direction: the backward goes to the backward batch"
+  }
+ ],
+ "batches": [
+  {
+   "batch": "B1",
+   "round": "r01",
+   "theme": "transformer forward: attention prefill and decode, and the fused patterns of a transformer block",
+   "n_units": 50,
+   "by_category": {
+    "attention": 43,
+    "fusion": 7
+   },
+   "by_family": {
+    "A02": 24,
+    "A03": 19,
+    "A47": 1,
+    "A48": 1,
+    "A49": 1,
+    "A50": 1,
+    "A51": 1,
+    "A52": 1,
+    "A53": 1
+   },
+   "by_unit_kind": {
+    "FA3 instantiation": 20,
+    "FA2 instantiation": 23,
+    "example program": 7
+   },
+   "by_source": {
+    "FlashAttention": 43,
+    "CUTLASS": 7
+   },
+   "units": [
+    {
+     "id": "K0301",
+     "family": "A02",
+     "operator": "attention forward (prefill)",
+     "unit": "FA3 instantiation",
+     "name": "flash_fwd_hdim128_bf16_split_softcap_sm80",
+     "file": "hopper/instantiations/flash_fwd_hdim128_bf16_split_softcap_sm80.cu",
+     "mechanisms": [
+      "fused_attention",
+      "split_kv",
+      "pack_gqa",
+      "softcap",
+      "bf16"
+     ],
+     "math_class": null
+    },
+    {
+     "id": "K0302",
+     "family": "A02",
+     "operator": "attention forward (prefill)",
+     "unit": "FA3 instantiation",
+     "name": "flash_fwd_hdim256_bf16_paged_sm80",
+     "file": "hopper/instantiations/flash_fwd_hdim256_bf16_paged_sm80.cu",
+     "mechanisms": [
+      "fused_attention",
+      "paged_kv",
+      "pack_gqa",
+      "bf16"
+     ],
+     "math_class": null
+    },
+    {
+     "id": "K0303",
+     "family": "A02",
+     "operator": "attention forward (prefill)",
+     "unit": "FA3 instantiation",
+     "name": "flash_fwd_hdim96_fp16_split_sm80",
+     "file": "hopper/instantiations/flash_fwd_hdim96_fp16_split_sm80.cu",
+     "mechanisms": [
+      "fused_attention",
+      "split_kv",
+      "pack_gqa"
+     ],
+     "math_class": null
+    },
+    {
+     "id": "K0304",
+     "family": "A02",
+     "operator": "attention forward (prefill)",
+     "unit": "FA3 instantiation",
+     "name": "flash_fwd_hdim192_bf16_split_softcap_sm80",
+     "file": "hopper/instantiations/flash_fwd_hdim192_bf16_split_softcap_sm80.cu",
+     "mechanisms": [
+      "fused_attention",
+      "split_kv",
+      "pack_gqa",
+      "softcap",
+      "bf16"
+     ],
+     "math_class": null
+    },
+    {
+     "id": "K0305",
+     "family": "A02",
+     "operator": "attention forward (prefill)",
+     "unit": "FA3 instantiation",
+     "name": "flash_fwd_hdim192_fp16_paged_split_sm80",
+     "file": "hopper/instantiations/flash_fwd_hdim192_fp16_paged_split_sm80.cu",
+     "mechanisms": [
+      "fused_attention",
+      "split_kv",
+      "paged_kv",
+      "pack_gqa"
+     ],
+     "math_class": null
+    },
+    {
+     "id": "K0307",
+     "family": "A02",
+     "operator": "attention forward (prefill)",
+     "unit": "FA3 instantiation",
+     "name": "flash_fwd_hdim64_bf16_paged_sm80",
+     "file": "hopper/instantiations/flash_fwd_hdim64_bf16_paged_sm80.cu",
+     "mechanisms": [
+      "fused_attention",
+      "paged_kv",
+      "pack_gqa",
+      "bf16"
+     ],
+     "math_class": null
+    },
+    {
+     "id": "K0308",
+     "family": "A02",
+     "operator": "attention forward (prefill)",
+     "unit": "FA3 instantiation",
+     "name": "flash_fwd_hdim96_fp16_sm80",
+     "file": "hopper/instantiations/flash_fwd_hdim96_fp16_sm80.cu",
+     "mechanisms": [
+      "fused_attention",
+      "pack_gqa"
+     ],
+     "math_class": null
+    },
+    {
+     "id": "K0310",
+     "family": "A02",
+     "operator": "attention forward (prefill)",
+     "unit": "FA3 instantiation",
+     "name": "flash_fwd_hdim96_fp16_paged_split_sm80",
+     "file": "hopper/instantiations/flash_fwd_hdim96_fp16_paged_split_sm80.cu",
+     "mechanisms": [
+      "fused_attention",
+      "split_kv",
+      "paged_kv",
+      "pack_gqa"
+     ],
+     "math_class": null
+    },
+    {
+     "id": "K0311",
+     "family": "A02",
+     "operator": "attention forward (prefill)",
+     "unit": "FA3 instantiation",
+     "name": "flash_fwd_hdim64_fp16_sm80",
+     "file": "hopper/instantiations/flash_fwd_hdim64_fp16_sm80.cu",
+     "mechanisms": [
+      "fused_attention",
+      "pack_gqa"
+     ],
+     "math_class": null
+    },
+    {
+     "id": "K0312",
+     "family": "A02",
+     "operator": "attention forward (prefill)",
+     "unit": "FA3 instantiation",
+     "name": "flash_fwd_hdim96_fp16_softcap_sm80",
+     "file": "hopper/instantiations/flash_fwd_hdim96_fp16_softcap_sm80.cu",
+     "mechanisms": [
+      "fused_attention",
+      "pack_gqa",
+      "softcap"
+     ],
+     "math_class": null
+    },
+    {
+     "id": "K0313",
+     "family": "A02",
+     "operator": "attention forward (prefill)",
+     "unit": "FA3 instantiation",
+     "name": "flash_fwd_hdim256_bf16_paged_softcap_sm80",
+     "file": "hopper/instantiations/flash_fwd_hdim256_bf16_paged_softcap_sm80.cu",
+     "mechanisms": [
+      "fused_attention",
+      "paged_kv",
+      "pack_gqa",
+      "softcap",
+      "bf16"
+     ],
+     "math_class": null
+    },
+    {
+     "id": "K0314",
+     "family": "A02",
+     "operator": "attention forward (prefill)",
+     "unit": "FA2 instantiation",
+     "name": "flash_fwd_hdim192_fp16_sm80",
+     "file": "csrc/flash_attn/src/flash_fwd_hdim192_fp16_sm80.cu",
+     "mechanisms": [
+      "fused_attention"
+     ],
+     "math_class": null
+    },
+    {
+     "id": "K0316",
+     "family": "A02",
+     "operator": "attention forward (prefill)",
+     "unit": "FA3 instantiation",
+     "name": "flash_fwd_hdim256_fp16_softcap_sm80",
+     "file": "hopper/instantiations/flash_fwd_hdim256_fp16_softcap_sm80.cu",
+     "mechanisms": [
+      "fused_attention",
+      "pack_gqa",
+      "softcap"
+     ],
+     "math_class": null
+    },
+    {
+     "id": "K0321",
+     "family": "A02",
+     "operator": "attention forward (prefill)",
+     "unit": "FA3 instantiation",
+     "name": "flash_fwd_hdim64_fp16_paged_split_softcapall_sm80",
+     "file": "hopper/instantiations/flash_fwd_hdim64_fp16_paged_split_softcapall_sm80.cu",
+     "mechanisms": [
+      "fused_attention",
+      "split_kv",
+      "paged_kv",
+      "pack_gqa",
+      "softcap"
+     ],
+     "math_class": null
+    },
+    {
+     "id": "K0322",
+     "family": "A02",
+     "operator": "attention forward (prefill)",
+     "unit": "FA3 instantiation",
+     "name": "flash_fwd_hdim256_bf16_sm80",
+     "file": "hopper/instantiations/flash_fwd_hdim256_bf16_sm80.cu",
+     "mechanisms": [
+      "fused_attention",
+      "pack_gqa",
+      "bf16"
+     ],
+     "math_class": null
+    },
+    {
+     "id": "K0323",
+     "family": "A02",
+     "operator": "attention forward (prefill)",
+     "unit": "FA2 instantiation",
+     "name": "flash_fwd_hdim256_fp16_causal_sm80",
+     "file": "csrc/flash_attn/src/flash_fwd_hdim256_fp16_causal_sm80.cu",
+     "mechanisms": [
+      "fused_attention",
+      "causal_tile_skip"
+     ],
+     "math_class": null
+    },
+    {
+     "id": "K0324",
+     "family": "A02",
+     "operator": "attention forward (prefill)",
+     "unit": "FA3 instantiation",
+     "name": "flash_fwd_hdim64_bf16_split_softcap_sm80",
+     "file": "hopper/instantiations/flash_fwd_hdim64_bf16_split_softcap_sm80.cu",
+     "mechanisms": [
+      "fused_attention",
+      "split_kv",
+      "pack_gqa",
+      "softcap",
+      "bf16"
+     ],
+     "math_class": null
+    },
+    {
+     "id": "K0325",
+     "family": "A02",
+     "operator": "attention forward (prefill)",
+     "unit": "FA3 instantiation",
+     "name": "flash_fwd_hdim192_bf16_sm80",
+     "file": "hopper/instantiations/flash_fwd_hdim192_bf16_sm80.cu",
+     "mechanisms": [
+      "fused_attention",
+      "pack_gqa",
+      "bf16"
+     ],
+     "math_class": null
+    },
+    {
+     "id": "K0326",
+     "family": "A02",
+     "operator": "attention forward (prefill)",
+     "unit": "FA3 instantiation",
+     "name": "flash_fwd_hdim96_fp16_paged_split_softcap_sm80",
+     "file": "hopper/instantiations/flash_fwd_hdim96_fp16_paged_split_softcap_sm80.cu",
+     "mechanisms": [
+      "fused_attention",
+      "split_kv",
+      "paged_kv",
+      "pack_gqa",
+      "softcap"
+     ],
+     "math_class": null
+    },
+    {
+     "id": "K0327",
+     "family": "A02",
+     "operator": "attention forward (prefill)",
+     "unit": "FA3 instantiation",
+     "name": "flash_fwd_hdim192_fp16_softcap_sm80",
+     "file": "hopper/instantiations/flash_fwd_hdim192_fp16_softcap_sm80.cu",
+     "mechanisms": [
+      "fused_attention",
+      "pack_gqa",
+      "softcap"
+     ],
+     "math_class": null
+    },
+    {
+     "id": "K0328",
+     "family": "A02",
+     "operator": "attention forward (prefill)",
+     "unit": "FA2 instantiation",
+     "name": "flash_fwd_hdim64_fp16_causal_sm80",
+     "file": "csrc/flash_attn/src/flash_fwd_hdim64_fp16_causal_sm80.cu",
+     "mechanisms": [
+      "fused_attention",
+      "causal_tile_skip"
+     ],
+     "math_class": null
+    },
+    {
+     "id": "K0329",
+     "family": "A02",
+     "operator": "attention forward (prefill)",
+     "unit": "FA3 instantiation",
+     "name": "flash_fwd_hdim192_bf16_paged_sm80",
+     "file": "hopper/instantiations/flash_fwd_hdim192_bf16_paged_sm80.cu",
+     "mechanisms": [
+      "fused_attention",
+      "paged_kv",
+      "pack_gqa",
+      "bf16"
+     ],
+     "math_class": null
+    },
+    {
+     "id": "K0331",
+     "family": "A02",
+     "operator": "attention forward (prefill)",
+     "unit": "FA3 instantiation",
+     "name": "flash_fwd_hdim128_bf16_sm80",
+     "file": "hopper/instantiations/flash_fwd_hdim128_bf16_sm80.cu",
+     "mechanisms": [
+      "fused_attention",
+      "pack_gqa",
+      "bf16"
+     ],
+     "math_class": null
+    },
+    {
+     "id": "K0333",
+     "family": "A02",
+     "operator": "attention forward (prefill)",
+     "unit": "FA2 instantiation",
+     "name": "flash_fwd_hdim32_bf16_causal_sm80",
+     "file": "csrc/flash_attn/src/flash_fwd_hdim32_bf16_causal_sm80.cu",
+     "mechanisms": [
+      "fused_attention",
+      "causal_tile_skip",
+      "bf16"
+     ],
+     "math_class": null
+    },
+    {
+     "id": "K0613",
+     "family": "A03",
+     "operator": "attention forward, split-KV (decode)",
+     "unit": "FA2 instantiation",
+     "name": "flash_fwd_split_align_hdim64_fp16_causal_sm80",
+     "file": "csrc/flash_attn/src/flash_fwd_split_align_hdim64_fp16_causal_sm80.cu",
+     "mechanisms": [
+      "fused_attention",
+      "split_kv",
+      "causal_tile_skip"
+     ],
+     "math_class": null
+    },
+    {
+     "id": "K0614",
+     "family": "A03",
+     "operator": "attention forward, split-KV (decode)",
+     "unit": "FA2 instantiation",
+     "name": "flash_fwd_split_hdim256_fp16_causal_sm80",
+     "file": "csrc/flash_attn/src/flash_fwd_split_hdim256_fp16_causal_sm80.cu",
+     "mechanisms": [
+      "fused_attention",
+      "split_kv",
+      "causal_tile_skip"
+     ],
+     "math_class": null
+    },
+    {
+     "id": "K0615",
+     "family": "A03",
+     "operator": "attention forward, split-KV (decode)",
+     "unit": "FA2 instantiation",
+     "name": "flash_fwd_split_align_hdim96_bf16_causal_sm80",
+     "file": "csrc/flash_attn/src/flash_fwd_split_align_hdim96_bf16_causal_sm80.cu",
+     "mechanisms": [
+      "fused_attention",
+      "split_kv",
+      "causal_tile_skip",
+      "bf16"
+     ],
+     "math_class": null
+    },
+    {
+     "id": "K0616",
+     "family": "A03",
+     "operator": "attention forward, split-KV (decode)",
+     "unit": "FA2 instantiation",
+     "name": "flash_fwd_split_hdim256_fp16_sm80",
+     "file": "csrc/flash_attn/src/flash_fwd_split_hdim256_fp16_sm80.cu",
+     "mechanisms": [
+      "fused_attention",
+      "split_kv"
+     ],
+     "math_class": null
+    },
+    {
+     "id": "K0618",
+     "family": "A03",
+     "operator": "attention forward, split-KV (decode)",
+     "unit": "FA2 instantiation",
+     "name": "flash_fwd_split_hdim96_fp16_causal_sm80",
+     "file": "csrc/flash_attn/src/flash_fwd_split_hdim96_fp16_causal_sm80.cu",
+     "mechanisms": [
+      "fused_attention",
+      "split_kv",
+      "causal_tile_skip"
+     ],
+     "math_class": null
+    },
+    {
+     "id": "K0620",
+     "family": "A03",
+     "operator": "attention forward, split-KV (decode)",
+     "unit": "FA2 instantiation",
+     "name": "flash_fwd_split_hdim192_fp16_causal_sm80",
+     "file": "csrc/flash_attn/src/flash_fwd_split_hdim192_fp16_causal_sm80.cu",
+     "mechanisms": [
+      "fused_attention",
+      "split_kv",
+      "causal_tile_skip"
+     ],
+     "math_class": null
+    },
+    {
+     "id": "K0621",
+     "family": "A03",
+     "operator": "attention forward, split-KV (decode)",
+     "unit": "FA2 instantiation",
+     "name": "flash_fwd_split_hdim128_fp16_sm80",
+     "file": "csrc/flash_attn/src/flash_fwd_split_hdim128_fp16_sm80.cu",
+     "mechanisms": [
+      "fused_attention",
+      "split_kv"
+     ],
+     "math_class": null
+    },
+    {
+     "id": "K0622",
+     "family": "A03",
+     "operator": "attention forward, split-KV (decode)",
+     "unit": "FA2 instantiation",
+     "name": "flash_fwd_split_align_hdim96_bf16_sm80",
+     "file": "csrc/flash_attn/src/flash_fwd_split_align_hdim96_bf16_sm80.cu",
+     "mechanisms": [
+      "fused_attention",
+      "split_kv",
+      "bf16"
+     ],
+     "math_class": null
+    },
+    {
+     "id": "K0626",
+     "family": "A03",
+     "operator": "attention forward, split-KV (decode)",
+     "unit": "FA2 instantiation",
+     "name": "flash_fwd_split_hdim128_fp16_causal_sm80",
+     "file": "csrc/flash_attn/src/flash_fwd_split_hdim128_fp16_causal_sm80.cu",
+     "mechanisms": [
+      "fused_attention",
+      "split_kv",
+      "causal_tile_skip"
+     ],
+     "math_class": null
+    },
+    {
+     "id": "K0627",
+     "family": "A03",
+     "operator": "attention forward, split-KV (decode)",
+     "unit": "FA2 instantiation",
+     "name": "flash_fwd_split_hdim192_fp16_sm80",
+     "file": "csrc/flash_attn/src/flash_fwd_split_hdim192_fp16_sm80.cu",
+     "mechanisms": [
+      "fused_attention",
+      "split_kv"
+     ],
+     "math_class": null
+    },
+    {
+     "id": "K0628",
+     "family": "A03",
+     "operator": "attention forward, split-KV (decode)",
+     "unit": "FA2 instantiation",
+     "name": "flash_fwd_split_align_hdim64_fp16_sm80",
+     "file": "csrc/flash_attn/src/flash_fwd_split_align_hdim64_fp16_sm80.cu",
+     "mechanisms": [
+      "fused_attention",
+      "split_kv"
+     ],
+     "math_class": null
+    },
+    {
+     "id": "K0631",
+     "family": "A03",
+     "operator": "attention forward, split-KV (decode)",
+     "unit": "FA2 instantiation",
+     "name": "flash_fwd_split_align_hdim32_fp16_sm80",
+     "file": "csrc/flash_attn/src/flash_fwd_split_align_hdim32_fp16_sm80.cu",
+     "mechanisms": [
+      "fused_attention",
+      "split_kv"
+     ],
+     "math_class": null
+    },
+    {
+     "id": "K0632",
+     "family": "A03",
+     "operator": "attention forward, split-KV (decode)",
+     "unit": "FA2 instantiation",
+     "name": "flash_fwd_split_hdim96_fp16_sm80",
+     "file": "csrc/flash_attn/src/flash_fwd_split_hdim96_fp16_sm80.cu",
+     "mechanisms": [
+      "fused_attention",
+      "split_kv"
+     ],
+     "math_class": null
+    },
+    {
+     "id": "K0634",
+     "family": "A03",
+     "operator": "attention forward, split-KV (decode)",
+     "unit": "FA2 instantiation",
+     "name": "flash_fwd_split_hdim32_fp16_causal_sm80",
+     "file": "csrc/flash_attn/src/flash_fwd_split_hdim32_fp16_causal_sm80.cu",
+     "mechanisms": [
+      "fused_attention",
+      "split_kv",
+      "causal_tile_skip"
+     ],
+     "math_class": null
+    },
+    {
+     "id": "K0637",
+     "family": "A03",
+     "operator": "attention forward, split-KV (decode)",
+     "unit": "FA2 instantiation",
+     "name": "flash_fwd_split_align_hdim256_fp16_causal_sm80",
+     "file": "csrc/flash_attn/src/flash_fwd_split_align_hdim256_fp16_causal_sm80.cu",
+     "mechanisms": [
+      "fused_attention",
+      "split_kv",
+      "causal_tile_skip"
+     ],
+     "math_class": null
+    },
+    {
+     "id": "K0639",
+     "family": "A03",
+     "operator": "attention forward, split-KV (decode)",
+     "unit": "FA2 instantiation",
+     "name": "flash_fwd_split_align_hdim256_fp16_sm80",
+     "file": "csrc/flash_attn/src/flash_fwd_split_align_hdim256_fp16_sm80.cu",
+     "mechanisms": [
+      "fused_attention",
+      "split_kv"
+     ],
+     "math_class": null
+    },
+    {
+     "id": "K0640",
+     "family": "A03",
+     "operator": "attention forward, split-KV (decode)",
+     "unit": "FA2 instantiation",
+     "name": "flash_fwd_split_align_hdim128_fp16_causal_sm80",
+     "file": "csrc/flash_attn/src/flash_fwd_split_align_hdim128_fp16_causal_sm80.cu",
+     "mechanisms": [
+      "fused_attention",
+      "split_kv",
+      "causal_tile_skip"
+     ],
+     "math_class": null
+    },
+    {
+     "id": "K0641",
+     "family": "A03",
+     "operator": "attention forward, split-KV (decode)",
+     "unit": "FA2 instantiation",
+     "name": "flash_fwd_split_align_hdim192_bf16_sm80",
+     "file": "csrc/flash_attn/src/flash_fwd_split_align_hdim192_bf16_sm80.cu",
+     "mechanisms": [
+      "fused_attention",
+      "split_kv",
+      "bf16"
+     ],
+     "math_class": null
+    },
+    {
+     "id": "K0643",
+     "family": "A03",
+     "operator": "attention forward, split-KV (decode)",
+     "unit": "FA2 instantiation",
+     "name": "flash_fwd_split_align_hdim128_fp16_sm80",
+     "file": "csrc/flash_attn/src/flash_fwd_split_align_hdim128_fp16_sm80.cu",
+     "mechanisms": [
+      "fused_attention",
+      "split_kv"
+     ],
+     "math_class": null
+    },
+    {
+     "id": "K0678",
+     "family": "A47",
+     "operator": "fusion example: 35_gemm_softmax",
+     "unit": "example program",
+     "name": "gemm_softmax",
+     "file": "examples/35_gemm_softmax/gemm_softmax.cu",
+     "mechanisms": [
+      "gemm_softmax",
+      "tensor_core_16bit"
+     ],
+     "math_class": "16-bit tensor core"
+    },
+    {
+     "id": "K0578",
+     "family": "A48",
+     "operator": "fusion example: 36_gather_scatter_fusion",
+     "unit": "example program",
+     "name": "gather_scatter_fusion",
+     "file": "examples/36_gather_scatter_fusion/gather_scatter_fusion.cu",
+     "mechanisms": [
+      "gather_scatter_fusion",
+      "tensor_core_16bit"
+     ],
+     "math_class": "16-bit tensor core"
+    },
+    {
+     "id": "K0476",
+     "family": "A49",
+     "operator": "fusion example: 37_gemm_layernorm_gemm_fusion",
+     "unit": "example program",
+     "name": "gemm_layernorm",
+     "file": "examples/37_gemm_layernorm_gemm_fusion/gemm_layernorm.cu",
+     "mechanisms": [
+      "gemm_layernorm_gemm"
+     ],
+     "math_class": "16-bit tensor core"
+    },
+    {
+     "id": "K0889",
+     "family": "A50",
+     "operator": "fusion example: 39_gemm_permute",
+     "unit": "example program",
+     "name": "gemm_permute",
+     "file": "examples/39_gemm_permute/gemm_permute.cu",
+     "mechanisms": [
+      "gemm_permute",
+      "tensor_core_16bit",
+      "swizzle_raster",
+      "batched"
+     ],
+     "math_class": "16-bit tensor core"
+    },
+    {
+     "id": "K0287",
+     "family": "A51",
+     "operator": "fusion example: 41_fused_multi_head_attention",
+     "unit": "example program",
+     "name": "fused_multihead_attention_fixed_seqlen",
+     "file": "examples/41_fused_multi_head_attention/fused_multihead_attention_fixed_seqlen.cu",
+     "mechanisms": [
+      "fused_attention"
+     ],
+     "math_class": "other"
+    },
+    {
+     "id": "K0644",
+     "family": "A52",
+     "operator": "fusion example: 41_fused_multi_head_attention",
+     "unit": "example program",
+     "name": "fused_multihead_attention_variable_seqlen",
+     "file": "examples/41_fused_multi_head_attention/fused_multihead_attention_variable_seqlen.cu",
+     "mechanisms": [
+      "fused_attention",
+      "grouped_gemm"
+     ],
+     "math_class": "other"
+    },
+    {
+     "id": "K0288",
+     "family": "A53",
+     "operator": "fusion example: 45_dual_gemm",
+     "unit": "example program",
+     "name": "dual_gemm",
+     "file": "examples/45_dual_gemm/dual_gemm.cu",
+     "mechanisms": [
+      "dual_gemm",
+      "tensor_core_16bit",
+      "epilogue_activation",
+      "bf16"
+     ],
+     "math_class": "16-bit tensor core"
+    }
+   ]
+  },
+  {
+   "batch": "B2",
+   "round": "r02",
+   "theme": "training backward: attention backward, convolution data and weight gradients",
+   "n_units": 50,
+   "by_category": {
+    "attention": 20,
+    "conv": 29,
+    "fusion": 1
+   },
+   "by_family": {
+    "A01": 20,
+    "A23": 6,
+    "A24": 7,
+    "A32": 2,
+    "A33": 6,
+    "A34": 1,
+    "A35": 4,
+    "A37": 3,
+    "A52": 1
+   },
+   "by_unit_kind": {
+    "FA3 instantiation": 9,
+    "FA2 instantiation": 11,
+    "unit-test config": 28,
+    "example program": 2
+   },
+   "by_source": {
+    "FlashAttention": 20,
+    "CUTLASS": 30
+   },
+   "units": [
+    {
+     "id": "K0143",
+     "family": "A01",
+     "operator": "attention backward",
+     "unit": "FA3 instantiation",
+     "name": "flash_bwd_hdim96_fp16_sm80",
+     "file": "hopper/instantiations/flash_bwd_hdim96_fp16_sm80.cu",
+     "mechanisms": [
+      "fused_attention",
+      "attention_bwd_recompute"
+     ],
+     "math_class": null
+    },
+    {
+     "id": "K0144",
+     "family": "A01",
+     "operator": "attention backward",
+     "unit": "FA2 instantiation",
+     "name": "flash_bwd_hdim256_fp16_causal_sm80",
+     "file": "csrc/flash_attn/src/flash_bwd_hdim256_fp16_causal_sm80.cu",
+     "mechanisms": [
+      "fused_attention",
+      "attention_bwd_recompute",
+      "causal_tile_skip"
+     ],
+     "math_class": null
+    },
+    {
+     "id": "K0145",
+     "family": "A01",
+     "operator": "attention backward",
+     "unit": "FA3 instantiation",
+     "name": "flash_bwd_hdim256_bf16_sm80",
+     "file": "hopper/instantiations/flash_bwd_hdim256_bf16_sm80.cu",
+     "mechanisms": [
+      "fused_attention",
+      "attention_bwd_recompute",
+      "bf16"
+     ],
+     "math_class": null
+    },
+    {
+     "id": "K0146",
+     "family": "A01",
+     "operator": "attention backward",
+     "unit": "FA3 instantiation",
+     "name": "flash_bwd_hdim64_fp16_sm80",
+     "file": "hopper/instantiations/flash_bwd_hdim64_fp16_sm80.cu",
+     "mechanisms": [
+      "fused_attention",
+      "attention_bwd_recompute"
+     ],
+     "math_class": null
+    },
+    {
+     "id": "K0147",
+     "family": "A01",
+     "operator": "attention backward",
+     "unit": "FA2 instantiation",
+     "name": "flash_bwd_hdim128_bf16_sm80",
+     "file": "csrc/flash_attn/src/flash_bwd_hdim128_bf16_sm80.cu",
+     "mechanisms": [
+      "fused_attention",
+      "attention_bwd_recompute",
+      "bf16"
+     ],
+     "math_class": null
+    },
+    {
+     "id": "K0149",
+     "family": "A01",
+     "operator": "attention backward",
+     "unit": "FA2 instantiation",
+     "name": "flash_bwd_hdim192_fp16_causal_sm80",
+     "file": "csrc/flash_attn/src/flash_bwd_hdim192_fp16_causal_sm80.cu",
+     "mechanisms": [
+      "fused_attention",
+      "attention_bwd_recompute",
+      "causal_tile_skip"
+     ],
+     "math_class": null
+    },
+    {
+     "id": "K0150",
+     "family": "A01",
+     "operator": "attention backward",
+     "unit": "FA2 instantiation",
+     "name": "flash_bwd_hdim32_fp16_causal_sm80",
+     "file": "csrc/flash_attn/src/flash_bwd_hdim32_fp16_causal_sm80.cu",
+     "mechanisms": [
+      "fused_attention",
+      "attention_bwd_recompute",
+      "causal_tile_skip"
+     ],
+     "math_class": null
+    },
+    {
+     "id": "K0151",
+     "family": "A01",
+     "operator": "attention backward",
+     "unit": "FA2 instantiation",
+     "name": "flash_bwd_hdim64_fp16_causal_sm80",
+     "file": "csrc/flash_attn/src/flash_bwd_hdim64_fp16_causal_sm80.cu",
+     "mechanisms": [
+      "fused_attention",
+      "attention_bwd_recompute",
+      "causal_tile_skip"
+     ],
+     "math_class": null
+    },
+    {
+     "id": "K0152",
+     "family": "A01",
+     "operator": "attention backward",
+     "unit": "FA2 instantiation",
+     "name": "flash_bwd_hdim256_fp16_sm80",
+     "file": "csrc/flash_attn/src/flash_bwd_hdim256_fp16_sm80.cu",
+     "mechanisms": [
+      "fused_attention",
+      "attention_bwd_recompute"
+     ],
+     "math_class": null
+    },
+    {
+     "id": "K0153",
+     "family": "A01",
+     "operator": "attention backward",
+     "unit": "FA3 instantiation",
+     "name": "flash_bwd_hdim128_fp16_sm80",
+     "file": "hopper/instantiations/flash_bwd_hdim128_fp16_sm80.cu",
+     "mechanisms": [
+      "fused_attention",
+      "attention_bwd_recompute"
+     ],
+     "math_class": null
+    },
+    {
+     "id": "K0154",
+     "family": "A01",
+     "operator": "attention backward",
+     "unit": "FA2 instantiation",
+     "name": "flash_bwd_hdim96_fp16_causal_sm80",
+     "file": "csrc/flash_attn/src/flash_bwd_hdim96_fp16_causal_sm80.cu",
+     "mechanisms": [
+      "fused_attention",
+      "attention_bwd_recompute",
+      "causal_tile_skip"
+     ],
+     "math_class": null
+    },
+    {
+     "id": "K0157",
+     "family": "A01",
+     "operator": "attention backward",
+     "unit": "FA2 instantiation",
+     "name": "flash_bwd_hdim96_fp16_sm80",
+     "file": "csrc/flash_attn/src/flash_bwd_hdim96_fp16_sm80.cu",
+     "mechanisms": [
+      "fused_attention",
+      "attention_bwd_recompute"
+     ],
+     "math_class": null
+    },
+    {
+     "id": "K0161",
+     "family": "A01",
+     "operator": "attention backward",
+     "unit": "FA3 instantiation",
+     "name": "flash_bwd_hdim192_bf16_sm80",
+     "file": "hopper/instantiations/flash_bwd_hdim192_bf16_sm80.cu",
+     "mechanisms": [
+      "fused_attention",
+      "attention_bwd_recompute",
+      "bf16"
+     ],
+     "math_class": null
+    },
+    {
+     "id": "K0163",
+     "family": "A01",
+     "operator": "attention backward",
+     "unit": "FA2 instantiation",
+     "name": "flash_bwd_hdim64_bf16_sm80",
+     "file": "csrc/flash_attn/src/flash_bwd_hdim64_bf16_sm80.cu",
+     "mechanisms": [
+      "fused_attention",
+      "attention_bwd_recompute",
+      "bf16"
+     ],
+     "math_class": null
+    },
+    {
+     "id": "K0164",
+     "family": "A01",
+     "operator": "attention backward",
+     "unit": "FA2 instantiation",
+     "name": "flash_bwd_hdim32_fp16_sm80",
+     "file": "csrc/flash_attn/src/flash_bwd_hdim32_fp16_sm80.cu",
+     "mechanisms": [
+      "fused_attention",
+      "attention_bwd_recompute"
+     ],
+     "math_class": null
+    },
+    {
+     "id": "K0165",
+     "family": "A01",
+     "operator": "attention backward",
+     "unit": "FA3 instantiation",
+     "name": "flash_bwd_hdim192_fp16_softcap_sm80",
+     "file": "hopper/instantiations/flash_bwd_hdim192_fp16_softcap_sm80.cu",
+     "mechanisms": [
+      "fused_attention",
+      "attention_bwd_recompute",
+      "softcap"
+     ],
+     "math_class": null
+    },
+    {
+     "id": "K0168",
+     "family": "A01",
+     "operator": "attention backward",
+     "unit": "FA3 instantiation",
+     "name": "flash_bwd_hdim256_fp16_softcap_sm80",
+     "file": "hopper/instantiations/flash_bwd_hdim256_fp16_softcap_sm80.cu",
+     "mechanisms": [
+      "fused_attention",
+      "attention_bwd_recompute",
+      "softcap"
+     ],
+     "math_class": null
+    },
+    {
+     "id": "K0169",
+     "family": "A01",
+     "operator": "attention backward",
+     "unit": "FA2 instantiation",
+     "name": "flash_bwd_hdim192_fp16_sm80",
+     "file": "csrc/flash_attn/src/flash_bwd_hdim192_fp16_sm80.cu",
+     "mechanisms": [
+      "fused_attention",
+      "attention_bwd_recompute"
+     ],
+     "math_class": null
+    },
+    {
+     "id": "K0171",
+     "family": "A01",
+     "operator": "attention backward",
+     "unit": "FA3 instantiation",
+     "name": "flash_bwd_hdim64_bf16_softcap_sm80",
+     "file": "hopper/instantiations/flash_bwd_hdim64_bf16_softcap_sm80.cu",
+     "mechanisms": [
+      "fused_attention",
+      "attention_bwd_recompute",
+      "softcap",
+      "bf16"
+     ],
+     "math_class": null
+    },
+    {
+     "id": "K0172",
+     "family": "A01",
+     "operator": "attention backward",
+     "unit": "FA3 instantiation",
+     "name": "flash_bwd_hdim128_bf16_softcap_sm80",
+     "file": "hopper/instantiations/flash_bwd_hdim128_bf16_softcap_sm80.cu",
+     "mechanisms": [
+      "fused_attention",
+      "attention_bwd_recompute",
+      "softcap",
+      "bf16"
+     ],
+     "math_class": null
+    },
+    {
+     "id": "K0883",
+     "family": "A23",
+     "operator": "conv2d data gradient",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Conv2d_Dgrad_Optimized_ImplicitGemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f16.128x128_64x3_64x64x64",
+     "file": "test/unit/conv/device/conv2d_dgrad_implicit_gemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f16_sm80.cu",
+     "mechanisms": [
+      "tensor_core_16bit",
+      "unity_stride",
+      "optimized_iterator",
+      "fp16_accumulate"
+     ],
+     "math_class": "16-bit tensor core"
+    },
+    {
+     "id": "K0884",
+     "family": "A23",
+     "operator": "conv2d data gradient",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Conv2d_Strided_Dgrad_Optimized_ImplicitGemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f32_swizzle4.128x64_32x3_64x32x32",
+     "file": "test/unit/conv/device/conv2d_strided_dgrad_implicit_gemm_swizzling4_sm80.cu",
+     "mechanisms": [
+      "strided_dgrad",
+      "tensor_core_16bit",
+      "optimized_iterator",
+      "swizzle_raster"
+     ],
+     "math_class": "16-bit tensor core"
+    },
+    {
+     "id": "K0885",
+     "family": "A23",
+     "operator": "conv2d data gradient",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Conv2d_Dgrad_Optimized_ImplicitGemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f16_align2.128x64_64x3_64x32x64",
+     "file": "test/unit/conv/device/conv2d_dgrad_implicit_gemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f16_sm80.cu",
+     "mechanisms": [
+      "unaligned_access",
+      "tensor_core_16bit",
+      "unity_stride",
+      "optimized_iterator",
+      "fp16_accumulate"
+     ],
+     "math_class": "16-bit tensor core"
+    },
+    {
+     "id": "K0886",
+     "family": "A23",
+     "operator": "conv2d data gradient",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Conv2d_Dgrad_Optimized_ImplicitGemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f16_align4.128x128_64x3_64x64x64",
+     "file": "test/unit/conv/device/conv2d_dgrad_implicit_gemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f16_sm80.cu",
+     "mechanisms": [
+      "unaligned_access",
+      "tensor_core_16bit",
+      "unity_stride",
+      "optimized_iterator",
+      "fp16_accumulate"
+     ],
+     "math_class": "16-bit tensor core"
+    },
+    {
+     "id": "K0887",
+     "family": "A23",
+     "operator": "conv2d data gradient",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Conv2d_Dgrad_Analytic_ImplicitGemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f16_align4.128x128_64x3_64x64x64",
+     "file": "test/unit/conv/device/conv2d_dgrad_implicit_gemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f16_sm80.cu",
+     "mechanisms": [
+      "unaligned_access",
+      "tensor_core_16bit",
+      "unity_stride",
+      "fp16_accumulate",
+      "analytic_iterator"
+     ],
+     "math_class": "16-bit tensor core"
+    },
+    {
+     "id": "K0888",
+     "family": "A23",
+     "operator": "conv2d data gradient",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Conv2d_Dgrad_Analytic_ImplicitGemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f16.128x128_64x3_64x64x64",
+     "file": "test/unit/conv/device/conv2d_dgrad_implicit_gemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f16_sm80.cu",
+     "mechanisms": [
+      "tensor_core_16bit",
+      "unity_stride",
+      "fp16_accumulate",
+      "analytic_iterator"
+     ],
+     "math_class": "16-bit tensor core"
+    },
+    {
+     "id": "K0905",
+     "family": "A24",
+     "operator": "conv2d data gradient",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Conv2d_Dgrad_Optimized_ImplicitGemm_tf32nhwc_tf32nhwc_f32nhwc_tensor_op_f32.128x128_32x3_64x64x32",
+     "file": "test/unit/conv/device/conv2d_dgrad_implicit_gemm_tf32nhwc_tf32nhwc_f32nhwc_tensor_op_f32_sm80.cu",
+     "mechanisms": [
+      "tf32_mma",
+      "unity_stride",
+      "optimized_iterator"
+     ],
+     "math_class": "TF32 tensor core"
+    },
+    {
+     "id": "K0910",
+     "family": "A24",
+     "operator": "conv2d data gradient",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Conv2d_Strided_Dgrad_Analytic_ImplicitGemm_f16nhwc_f16nhwc_f32nhwc_tensor_op_f32.128x256_64x3_64x64x64",
+     "file": "test/unit/conv/device/conv2d_strided_dgrad_implicit_gemm_f16nhwc_f16nhwc_f32nhwc_tensor_op_f32_sm80.cu",
+     "mechanisms": [
+      "strided_dgrad",
+      "tensor_core_16bit",
+      "large_tile",
+      "analytic_iterator"
+     ],
+     "math_class": "16-bit tensor core"
+    },
+    {
+     "id": "K0911",
+     "family": "A24",
+     "operator": "conv2d data gradient",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Conv2d_Strided_Dgrad_Optimized_ImplicitGemm_tf32nhwc_tf32nhwc_f32nhwc_tensor_op_f32_align4.64x64_32x5_32x32x32",
+     "file": "test/unit/conv/device/conv2d_strided_dgrad_implicit_gemm_tf32nhwc_tf32nhwc_f32nhwc_tensor_op_f32_sm80.cu",
+     "mechanisms": [
+      "strided_dgrad",
+      "deep_pipeline",
+      "tf32_mma",
+      "analytic_iterator"
+     ],
+     "math_class": "TF32 tensor core"
+    },
+    {
+     "id": "K0913",
+     "family": "A24",
+     "operator": "conv2d data gradient",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Conv2d_Strided_Dgrad_Analytic_ImplicitGemm_f16nhwc_f16nhwc_f32nhwc_tensor_op_f32.128x256_32x3_64x64x32",
+     "file": "test/unit/conv/device/conv2d_strided_dgrad_implicit_gemm_f16nhwc_f16nhwc_f32nhwc_tensor_op_f32_sm80.cu",
+     "mechanisms": [
+      "strided_dgrad",
+      "tensor_core_16bit",
+      "large_tile",
+      "analytic_iterator"
+     ],
+     "math_class": "16-bit tensor core"
+    },
+    {
+     "id": "K0918",
+     "family": "A24",
+     "operator": "conv2d data gradient",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Conv2d_Dgrad_Optimized_ImplicitGemm_f16nhwc_f16nhwc_f32nhwc_tensor_op_f32_unity_stride.128x128_64x4_64x64x64",
+     "file": "test/unit/conv/device/conv2d_dgrad_implicit_gemm_f16nhwc_f16nhwc_f32nhwc_tensor_op_f32_sm80.cu",
+     "mechanisms": [
+      "tensor_core_16bit",
+      "unity_stride",
+      "optimized_iterator"
+     ],
+     "math_class": "16-bit tensor core"
+    },
+    {
+     "id": "K0919",
+     "family": "A24",
+     "operator": "conv2d data gradient",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Conv2d_Strided_Dgrad_Optimized_ImplicitGemm_f16nhwc_f16nhwc_f32nhwc_tensor_op_f32.128x128_32x3_64x64x32",
+     "file": "test/unit/conv/device/conv2d_strided_dgrad_implicit_gemm_f16nhwc_f16nhwc_f32nhwc_tensor_op_f32_sm80.cu",
+     "mechanisms": [
+      "strided_dgrad",
+      "tensor_core_16bit",
+      "optimized_iterator"
+     ],
+     "math_class": "16-bit tensor core"
+    },
+    {
+     "id": "K0925",
+     "family": "A24",
+     "operator": "conv2d data gradient",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Conv2d_Strided_Dgrad_Optimized_ImplicitGemm_f16nhwc_f16nhwc_f32nhwc_tensor_op_f32_align4.128x128_32x3_64x64x32",
+     "file": "test/unit/conv/device/conv2d_strided_dgrad_implicit_gemm_f16nhwc_f16nhwc_f32nhwc_tensor_op_f32_sm80.cu",
+     "mechanisms": [
+      "strided_dgrad",
+      "unaligned_access",
+      "tensor_core_16bit",
+      "optimized_iterator"
+     ],
+     "math_class": "16-bit tensor core"
+    },
+    {
+     "id": "K0477",
+     "family": "A32",
+     "operator": "conv2d weight gradient",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Conv2d_Wgrad_Optimized_ImplicitGemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f16.128x128_64x3_64x64x64",
+     "file": "test/unit/conv/device/conv2d_wgrad_implicit_gemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f16_sm80.cu",
+     "mechanisms": [
+      "tensor_core_16bit",
+      "optimized_iterator",
+      "fp16_accumulate"
+     ],
+     "math_class": "16-bit tensor core"
+    },
+    {
+     "id": "K0478",
+     "family": "A32",
+     "operator": "conv2d weight gradient",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Conv2d_Wgrad_Analytic_ImplicitGemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f16.128x128_64x3_64x64x64",
+     "file": "test/unit/conv/device/conv2d_wgrad_implicit_gemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f16_sm80.cu",
+     "mechanisms": [
+      "tensor_core_16bit",
+      "fp16_accumulate",
+      "analytic_iterator"
+     ],
+     "math_class": "16-bit tensor core"
+    },
+    {
+     "id": "K0037",
+     "family": "A33",
+     "operator": "conv2d weight gradient",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Conv2d_Wgrad_Optimized_ImplicitGemm_tf32nhwc_tf32nhwc_f32nhwc_tensor_op_f32.128x128_32x3_64x64x32",
+     "file": "test/unit/conv/device/conv2d_wgrad_implicit_gemm_tf32nhwc_tf32nhwc_f32nhwc_tensor_op_f32_sm80.cu",
+     "mechanisms": [
+      "tf32_mma"
+     ],
+     "math_class": "TF32 tensor core"
+    },
+    {
+     "id": "K0039",
+     "family": "A33",
+     "operator": "conv2d weight gradient",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Conv2d_Wgrad_Optimized_ImplicitGemm_f16nhwc_f16nhwc_f32nhwc_tensor_op_f32.64x256_32x4_64x64x32",
+     "file": "test/unit/conv/device/conv2d_wgrad_implicit_gemm_f16nhwc_f16nhwc_f32nhwc_tensor_op_f32_sm80.cu",
+     "mechanisms": [
+      "tensor_core_16bit",
+      "optimized_iterator"
+     ],
+     "math_class": "16-bit tensor core"
+    },
+    {
+     "id": "K0040",
+     "family": "A33",
+     "operator": "conv2d weight gradient",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Conv2d_Wgrad_Optimized_ImplicitGemm_tf32nhwc_tf32nhwc_f32nhwc_tensor_op_f32_align1.128x128_32x3_64x64x32",
+     "file": "test/unit/conv/device/conv2d_wgrad_implicit_gemm_tf32nhwc_tf32nhwc_f32nhwc_tensor_op_f32_sm80.cu",
+     "mechanisms": [
+      "unaligned_access",
+      "tf32_mma",
+      "unity_stride",
+      "optimized_iterator"
+     ],
+     "math_class": "TF32 tensor core"
+    },
+    {
+     "id": "K0042",
+     "family": "A33",
+     "operator": "conv2d weight gradient",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Conv2d_Wgrad_Optimized_ImplicitGemm_f16nhwc_f16nhwc_f32nhwc_tensor_op_f32_align4.128x128_32x3_64x64x32",
+     "file": "test/unit/conv/device/conv2d_wgrad_implicit_gemm_f16nhwc_f16nhwc_f32nhwc_tensor_op_f32_sm80.cu",
+     "mechanisms": [
+      "unaligned_access",
+      "tensor_core_16bit",
+      "optimized_iterator"
+     ],
+     "math_class": "16-bit tensor core"
+    },
+    {
+     "id": "K0046",
+     "family": "A33",
+     "operator": "conv2d weight gradient",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Conv2d_Wgrad_Optimized_ImplicitGemm_f32nhwc_f32nhwc_f32nhwc_simt_f32.128x128_8x4_64x32x8",
+     "file": "test/unit/conv/device/conv2d_wgrad_implicit_gemm_f32nhwc_f32nhwc_f32nhwc_simt_f32_sm80.cu",
+     "mechanisms": [
+      "optimized_iterator",
+      "simt_fp32"
+     ],
+     "math_class": "CUDA-core f32"
+    },
+    {
+     "id": "K0047",
+     "family": "A33",
+     "operator": "conv2d weight gradient",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Conv2d_Wgrad_Optimized_ImplicitGemm_f16nhwc_f16nhwc_f32nhwc_tensor_op_f32.128x128_32x3_64x64x32",
+     "file": "test/unit/conv/device/conv2d_wgrad_implicit_gemm_f16nhwc_f16nhwc_f32nhwc_tensor_op_f32_sm80.cu",
+     "mechanisms": [
+      "tensor_core_16bit",
+      "optimized_iterator"
+     ],
+     "math_class": "16-bit tensor core"
+    },
+    {
+     "id": "K0996",
+     "family": "A34",
+     "operator": "conv2d weight gradient",
+     "unit": "example program",
+     "name": "30_wgrad_split_k",
+     "file": "examples/30_wgrad_split_k/30_wgrad_split_k.cu",
+     "mechanisms": [
+      "wgrad_split_k",
+      "tensor_core_16bit",
+      "optimized_iterator"
+     ],
+     "math_class": "16-bit tensor core"
+    },
+    {
+     "id": "K0758",
+     "family": "A35",
+     "operator": "conv3d data gradient",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Conv3d_Dgrad_Optimized_ImplicitGemm_f16ndhwc_f16ndhwc_f32ndhwc_tensor_op_f32.128x128_32x4_64x64x32",
+     "file": "test/unit/conv/device/conv3d_dgrad_implicit_gemm_f16ndhwc_f16ndhwc_f32ndhwc_tensor_op_f32_sm80.cu",
+     "mechanisms": [
+      "conv3d",
+      "tensor_core_16bit",
+      "unity_stride",
+      "optimized_iterator"
+     ],
+     "math_class": "16-bit tensor core"
+    },
+    {
+     "id": "K0762",
+     "family": "A35",
+     "operator": "conv3d data gradient",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Conv3d_Dgrad_Optimized_ImplicitGemm_tf32ndhwc_tf32ndhwc_f32ndhwc_tensor_op_f32.128x128_32x3_64x64x32",
+     "file": "test/unit/conv/device/conv3d_dgrad_implicit_gemm_tf32ndhwc_tf32ndhwc_f32ndhwc_tensor_op_f32_sm80.cu",
+     "mechanisms": [
+      "conv3d",
+      "tf32_mma",
+      "unity_stride",
+      "optimized_iterator"
+     ],
+     "math_class": "TF32 tensor core"
+    },
+    {
+     "id": "K0764",
+     "family": "A35",
+     "operator": "conv3d data gradient",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Deconv3d_With_Broadcast_Optimized_ImplicitGemm_f32ndhwc_f32ndhwc_f32ndhwc_simt_f32.128x128_32x2_64x64x32",
+     "file": "test/unit/conv/device/deconv3d_with_broadcast_simt_sm80.cu",
+     "mechanisms": [
+      "epilogue_broadcast",
+      "conv3d",
+      "unity_stride",
+      "epilogue_activation",
+      "optimized_iterator",
+      "simt_fp32",
+      "transposed_conv"
+     ],
+     "math_class": "CUDA-core f32"
+    },
+    {
+     "id": "K0765",
+     "family": "A35",
+     "operator": "conv3d data gradient",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Conv3d_Dgrad_Analytic_ImplicitGemm_f32ndhwc_f32ndhwc_f32ndhwc_simt_f32.128x128_8x4_32x64x8",
+     "file": "test/unit/conv/device/conv3d_dgrad_implicit_gemm_f32ndhwc_f32ndhwc_f32ndhwc_simt_f32_sm80.cu",
+     "mechanisms": [
+      "strided_dgrad",
+      "conv3d",
+      "simt_fp32",
+      "analytic_iterator"
+     ],
+     "math_class": "CUDA-core f32"
+    },
+    {
+     "id": "K0469",
+     "family": "A37",
+     "operator": "conv3d weight gradient",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Conv3d_Wgrad_Optimized_ImplicitGemm_f16ndhwc_f16ndhwc_f32ndhwc_tensor_op_f32.64x256_32x4_64x64x32",
+     "file": "test/unit/conv/device/conv3d_wgrad_implicit_gemm_f16ndhwc_f16ndhwc_f32ndhwc_tensor_op_f32_sm80.cu",
+     "mechanisms": [
+      "conv3d",
+      "tensor_core_16bit",
+      "optimized_iterator"
+     ],
+     "math_class": "16-bit tensor core"
+    },
+    {
+     "id": "K0470",
+     "family": "A37",
+     "operator": "conv3d weight gradient",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Conv3d_Wgrad_Optimized_ImplicitGemm_f32ndhwc_f32ndhwc_f32ndhwc_simt_f32.128x128_8x4_64x32x8",
+     "file": "test/unit/conv/device/conv3d_wgrad_implicit_gemm_f32ndhwc_f32ndhwc_f32ndhwc_simt_f32_sm80.cu",
+     "mechanisms": [
+      "conv3d",
+      "optimized_iterator",
+      "simt_fp32"
+     ],
+     "math_class": "CUDA-core f32"
+    },
+    {
+     "id": "K0475",
+     "family": "A37",
+     "operator": "conv3d weight gradient",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Conv3d_Wgrad_Optimized_ImplicitGemm_tf32ndhwc_tf32ndhwc_f32ndhwc_tensor_op_f32.128x128_32x3_64x64x32",
+     "file": "test/unit/conv/device/conv3d_wgrad_implicit_gemm_tf32ndhwc_tf32ndhwc_f32ndhwc_tensor_op_f32_sm80.cu",
+     "mechanisms": [
+      "conv3d",
+      "tf32_mma",
+      "optimized_iterator"
+     ],
+     "math_class": "TF32 tensor core"
+    },
+    {
+     "id": "K0645",
+     "family": "A52",
+     "operator": "fusion example: 41_fused_multi_head_attention",
+     "unit": "example program",
+     "name": "fused_multi_head_attention_backward",
+     "file": "examples/41_fused_multi_head_attention/fused_multi_head_attention_backward.cu",
+     "mechanisms": [
+      "fused_attention",
+      "bf16"
+     ],
+     "math_class": "other"
+    }
+   ]
+  },
+  {
+   "batch": "B3",
+   "round": "r03",
+   "theme": "convolution forward: 2-D, 3-D, transposed, depthwise, grouped, small-channel, int8/int4, fused",
+   "n_units": 50,
+   "by_category": {
+    "conv": 44,
+    "fusion": 6
+   },
+   "by_family": {
+    "A24": 3,
+    "A25": 1,
+    "A26": 5,
+    "A27": 13,
+    "A28": 1,
+    "A29": 1,
+    "A30": 6,
+    "A36": 4,
+    "A38": 1,
+    "A39": 8,
+    "A40": 1,
+    "A41": 2,
+    "A43": 1,
+    "A45": 2,
+    "A46": 1
+   },
+   "by_unit_kind": {
+    "unit-test config": 39,
+    "example program": 11
+   },
+   "by_source": {
+    "CUTLASS": 50
+   },
+   "units": [
+    {
+     "id": "K0909",
+     "family": "A24",
+     "operator": "conv2d data gradient",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Deconv2d_With_Residual_Block_Plus_Analytic_ImplicitGemm_f32nhwc_f32nhwc_f32nhwc_simt_f32.128x128_8x4_32x64x8",
+     "file": "test/unit/conv/device/deconv2d_with_broadcast_simt_sm80.cu",
+     "mechanisms": [
+      "epilogue_broadcast",
+      "epilogue_activation",
+      "simt_fp32",
+      "transposed_conv"
+     ],
+     "math_class": "CUDA-core f32"
+    },
+    {
+     "id": "K0912",
+     "family": "A24",
+     "operator": "conv2d data gradient",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Deconv2d_With_Broadcast_Analytic_ImplicitGemm_f32nhwc_f32nhwc_f32nhwc_simt_f32.128x128_32x2_64x64x32",
+     "file": "test/unit/conv/device/deconv2d_with_broadcast_simt_sm80.cu",
+     "mechanisms": [
+      "epilogue_broadcast",
+      "unity_stride",
+      "epilogue_activation",
+      "simt_fp32",
+      "transposed_conv",
+      "analytic_iterator"
+     ],
+     "math_class": "CUDA-core f32"
+    },
+    {
+     "id": "K0915",
+     "family": "A24",
+     "operator": "conv2d data gradient",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Deconv2d_Fprop_Optimized_ImplicitGemm_f32nhwc_f32nhwc_f32nhwc_simt_f32.128x128_8x4_64x32x8",
+     "file": "test/unit/conv/device/deconv2d_implicit_gemm_f32nhwc_f32nhwc_f32nhwc_simt_f32_sm80.cu",
+     "mechanisms": [
+      "unity_stride",
+      "optimized_iterator",
+      "simt_fp32",
+      "transposed_conv"
+     ],
+     "math_class": "CUDA-core f32"
+    },
+    {
+     "id": "K0890",
+     "family": "A25",
+     "operator": "conv2d data gradient",
+     "unit": "example program",
+     "name": "34_transposed_conv2d",
+     "file": "examples/34_transposed_conv2d/34_transposed_conv2d.cu",
+     "mechanisms": [
+      "strided_dgrad",
+      "tensor_core_16bit",
+      "optimized_iterator",
+      "transposed_conv"
+     ],
+     "math_class": "16-bit tensor core"
+    },
+    {
+     "id": "K0282",
+     "family": "A26",
+     "operator": "conv2d forward",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Conv2d_Fprop_Optimized_ImplicitGemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f16_align4.128x128_64x3_64x64x64",
+     "file": "test/unit/conv/device/conv2d_fprop_implicit_gemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f16_sm80.cu",
+     "mechanisms": [
+      "unaligned_access",
+      "tensor_core_16bit",
+      "optimized_iterator",
+      "fp16_accumulate"
+     ],
+     "math_class": "16-bit tensor core"
+    },
+    {
+     "id": "K0283",
+     "family": "A26",
+     "operator": "conv2d forward",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Conv2d_Fprop_Optimized_ImplicitGemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f16_align2.128x128_64x3_64x64x64",
+     "file": "test/unit/conv/device/conv2d_fprop_implicit_gemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f16_sm80.cu",
+     "mechanisms": [
+      "unaligned_access",
+      "tensor_core_16bit",
+      "optimized_iterator",
+      "fp16_accumulate"
+     ],
+     "math_class": "16-bit tensor core"
+    },
+    {
+     "id": "K0284",
+     "family": "A26",
+     "operator": "conv2d forward",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Conv2d_Fprop_Analytic_ImplicitGemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f16_align2.128x128_64x3_64x64x64",
+     "file": "test/unit/conv/device/conv2d_fprop_implicit_gemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f16_sm80.cu",
+     "mechanisms": [
+      "unaligned_access",
+      "tensor_core_16bit",
+      "fp16_accumulate",
+      "analytic_iterator"
+     ],
+     "math_class": "16-bit tensor core"
+    },
+    {
+     "id": "K0285",
+     "family": "A26",
+     "operator": "conv2d forward",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Conv2d_Fprop_Analytic_ImplicitGemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f16.128x128_64x3_64x64x64",
+     "file": "test/unit/conv/device/conv2d_fprop_implicit_gemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f16_sm80.cu",
+     "mechanisms": [
+      "tensor_core_16bit",
+      "fp16_accumulate",
+      "analytic_iterator"
+     ],
+     "math_class": "16-bit tensor core"
+    },
+    {
+     "id": "K0286",
+     "family": "A26",
+     "operator": "conv2d forward",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Conv2d_Fprop_Optimized_ImplicitGemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f16.128x128_64x3_64x64x64",
+     "file": "test/unit/conv/device/conv2d_fprop_implicit_gemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f16_sm80.cu",
+     "mechanisms": [
+      "tensor_core_16bit",
+      "optimized_iterator",
+      "fp16_accumulate"
+     ],
+     "math_class": "16-bit tensor core"
+    },
+    {
+     "id": "K0739",
+     "family": "A27",
+     "operator": "conv2d forward",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Conv2d_Fprop_Few_Channels_ImplicitGemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f32_channels_4.128x128_64x3_64x64x64",
+     "file": "test/unit/conv/device/conv2d_fprop_few_channels_f16nhwc_f16nhwc_f16nhwc_tensor_op_f32_sm80.cu",
+     "mechanisms": [
+      "few_channels",
+      "tensor_core_16bit"
+     ],
+     "math_class": "16-bit tensor core"
+    },
+    {
+     "id": "K0741",
+     "family": "A27",
+     "operator": "conv2d forward",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Conv2d_Fprop_Optimized_ImplicitGemm_tf32nhwc_tf32nhwc_f32nhwc_tensor_op_f32_align2.128x128_32x3_64x64x32",
+     "file": "test/unit/conv/device/conv2d_fprop_implicit_gemm_tf32nhwc_tf32nhwc_f32nhwc_tensor_op_f32_sm80.cu",
+     "mechanisms": [
+      "unaligned_access",
+      "tf32_mma",
+      "optimized_iterator"
+     ],
+     "math_class": "TF32 tensor core"
+    },
+    {
+     "id": "K0742",
+     "family": "A27",
+     "operator": "conv2d forward",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Conv2d_Fprop_With_Broadcast_Analytic_ImplicitGemm_f32nhwc_f32nhwc_f32nhwc_simt_f32.128x128_32x2_64x64x32",
+     "file": "test/unit/conv/device/conv2d_fprop_with_broadcast_simt_sm80.cu",
+     "mechanisms": [
+      "epilogue_broadcast",
+      "epilogue_activation",
+      "simt_fp32",
+      "analytic_iterator"
+     ],
+     "math_class": "CUDA-core f32"
+    },
+    {
+     "id": "K0743",
+     "family": "A27",
+     "operator": "conv2d forward",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Conv2d_Fprop_With_Residual_Block_Plus_Analytic_ImplicitGemm_f32nhwc_f32nhwc_f32nhwc_simt_f32.128x128_8x4_32x64x8",
+     "file": "test/unit/conv/device/conv2d_fprop_with_broadcast_simt_sm80.cu",
+     "mechanisms": [
+      "epilogue_broadcast",
+      "epilogue_activation",
+      "simt_fp32"
+     ],
+     "math_class": "CUDA-core f32"
+    },
+    {
+     "id": "K0744",
+     "family": "A27",
+     "operator": "conv2d forward",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Conv2d_Fprop_Few_Channels_ImplicitGemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f32_channels_1.128x128_64x3_64x64x64",
+     "file": "test/unit/conv/device/conv2d_fprop_few_channels_f16nhwc_f16nhwc_f16nhwc_tensor_op_f32_sm80.cu",
+     "mechanisms": [
+      "few_channels",
+      "tensor_core_16bit"
+     ],
+     "math_class": "16-bit tensor core"
+    },
+    {
+     "id": "K0746",
+     "family": "A27",
+     "operator": "conv2d forward",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Conv2d_Fprop_Fixed_Channels_ImplicitGemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f32_channels_8.128x128_64x3_64x64x64",
+     "file": "test/unit/conv/device/conv2d_fprop_fixed_channels_f16nhwc_f16nhwc_f16nhwc_tensor_op_f32_sm80.cu",
+     "mechanisms": [
+      "fixed_channels",
+      "tensor_core_16bit"
+     ],
+     "math_class": "16-bit tensor core"
+    },
+    {
+     "id": "K0748",
+     "family": "A27",
+     "operator": "conv2d forward",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Conv2d_Fprop_Few_Channels_ImplicitGemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f32_channels_8.128x128_64x3_64x64x64",
+     "file": "test/unit/conv/device/conv2d_fprop_few_channels_f16nhwc_f16nhwc_f16nhwc_tensor_op_f32_sm80.cu",
+     "mechanisms": [
+      "few_channels",
+      "tensor_core_16bit"
+     ],
+     "math_class": "16-bit tensor core"
+    },
+    {
+     "id": "K0751",
+     "family": "A27",
+     "operator": "conv2d forward",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Conv2d_Fprop_Analytic_ImplicitGemm_tf32nhwc_tf32nhwc_f32nhwc_tensor_op_f32.128x128_32x3_64x64x32",
+     "file": "test/unit/conv/device/conv2d_fprop_implicit_gemm_tf32nhwc_tf32nhwc_f32nhwc_tensor_op_f32_sm80.cu",
+     "mechanisms": [
+      "tf32_mma",
+      "analytic_iterator"
+     ],
+     "math_class": "TF32 tensor core"
+    },
+    {
+     "id": "K0752",
+     "family": "A27",
+     "operator": "conv2d forward",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Conv2d_Fprop_Optimized_ImplicitGemm_f32nhwc_f32nhwc_f32nhwc_simt_f32.128x128_8x4_64x32x8",
+     "file": "test/unit/conv/device/conv2d_fprop_implicit_gemm_f32nhwc_f32nhwc_f32nhwc_simt_f32_sm80.cu",
+     "mechanisms": [
+      "optimized_iterator",
+      "simt_fp32"
+     ],
+     "math_class": "CUDA-core f32"
+    },
+    {
+     "id": "K0753",
+     "family": "A27",
+     "operator": "conv2d forward",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Conv2d_Fprop_Optimized_ImplicitGemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f32.128x128_64x3_64x64x64",
+     "file": "test/unit/conv/device/conv2d_fprop_implicit_gemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f32_sm80.cu",
+     "mechanisms": [
+      "tensor_core_16bit",
+      "optimized_iterator"
+     ],
+     "math_class": "16-bit tensor core"
+    },
+    {
+     "id": "K0754",
+     "family": "A27",
+     "operator": "conv2d forward",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Conv2d_Fprop_Precomputed_ImplicitGemm_f16nhwc_f16nhwc_f32nhwc_tensor_op_f32.128x128_64x3_64x64x64",
+     "file": "test/unit/conv/device/conv2d_fprop_implicit_gemm_f16nhwc_f16nhwc_f32nhwc_tensor_op_f32_sm80.cu",
+     "mechanisms": [
+      "tensor_core_16bit",
+      "optimized_iterator"
+     ],
+     "math_class": "16-bit tensor core"
+    },
+    {
+     "id": "K0755",
+     "family": "A27",
+     "operator": "conv2d forward",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Conv2d_Fprop_Fixed_Channels_ImplicitGemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f32_channels_4.128x128_64x3_64x64x64",
+     "file": "test/unit/conv/device/conv2d_fprop_fixed_channels_f16nhwc_f16nhwc_f16nhwc_tensor_op_f32_sm80.cu",
+     "mechanisms": [
+      "fixed_channels",
+      "tensor_core_16bit"
+     ],
+     "math_class": "16-bit tensor core"
+    },
+    {
+     "id": "K0757",
+     "family": "A27",
+     "operator": "conv2d forward",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Conv2d_Fprop_Fixed_Channels_ImplicitGemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f32_channels_2.128x128_64x3_64x64x64",
+     "file": "test/unit/conv/device/conv2d_fprop_fixed_channels_f16nhwc_f16nhwc_f16nhwc_tensor_op_f32_sm80.cu",
+     "mechanisms": [
+      "fixed_channels",
+      "tensor_core_16bit"
+     ],
+     "math_class": "16-bit tensor core"
+    },
+    {
+     "id": "K0891",
+     "family": "A28",
+     "operator": "conv2d forward",
+     "unit": "example program",
+     "name": "ampere_3xtf32_fast_accurate_tensorop_fprop",
+     "file": "examples/28_ampere_3xtf32_fast_accurate_tensorop_fprop/ampere_3xtf32_fast_accurate_tensorop_fprop.cu",
+     "mechanisms": [
+      "fast_f32_3xtf32",
+      "optimized_iterator"
+     ],
+     "math_class": "3xTF32"
+    },
+    {
+     "id": "K0289",
+     "family": "A29",
+     "operator": "conv2d forward",
+     "unit": "example program",
+     "name": "ampere_tensorop_conv2dfprop",
+     "file": "examples/16_ampere_tensorop_conv2dfprop/ampere_tensorop_conv2dfprop.cu",
+     "mechanisms": [
+      "tensor_core_16bit",
+      "unity_stride",
+      "optimized_iterator"
+     ],
+     "math_class": "16-bit tensor core"
+    },
+    {
+     "id": "K0208",
+     "family": "A30",
+     "operator": "conv2d forward",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Conv2d_Fprop_Optimized_ImplicitGemm_s4ncxhwx_s4cxrskx_s4ncxhwx_tensor_op_s32.64x128_128x4_32x64x128",
+     "file": "test/unit/conv/device/conv2d_fprop_implicit_gemm_s4ncxhwx_s4cxrskx_s4ncxhwx_tensor_op_s32_sm80.cu",
+     "mechanisms": [
+      "int4_imma",
+      "interleaved_int_layout",
+      "optimized_iterator",
+      "int_requant_epilogue"
+     ],
+     "math_class": "int4 tensor core"
+    },
+    {
+     "id": "K0210",
+     "family": "A30",
+     "operator": "conv2d forward",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Conv2d_Fprop_Optimized_ImplicitGemm_s8ncxhwx_s8cxrskx_s8ncxhwx_tensor_op_s32.128x256_64x3_64x64x64",
+     "file": "test/unit/conv/device/conv2d_fprop_implicit_gemm_s8ncxhwx_s8cxrskx_s8ncxhwx_tensor_op_s32_sm80.cu",
+     "mechanisms": [
+      "int8_imma",
+      "interleaved_int_layout",
+      "large_tile",
+      "optimized_iterator",
+      "int_requant_epilogue"
+     ],
+     "math_class": "int8 tensor core"
+    },
+    {
+     "id": "K0217",
+     "family": "A30",
+     "operator": "conv2d forward",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Conv2d_Fprop_Optimized_ImplicitGemm_s4ncxhwx_s4cxrskx_s4ncxhwx_tensor_op_s32.128x256_128x3_64x64x128",
+     "file": "test/unit/conv/device/conv2d_fprop_implicit_gemm_s4ncxhwx_s4cxrskx_s4ncxhwx_tensor_op_s32_sm80.cu",
+     "mechanisms": [
+      "int4_imma",
+      "interleaved_int_layout",
+      "large_tile",
+      "optimized_iterator",
+      "int_requant_epilogue"
+     ],
+     "math_class": "int4 tensor core"
+    },
+    {
+     "id": "K0221",
+     "family": "A30",
+     "operator": "conv2d forward",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Conv2d_Fprop_Optimized_ImplicitGemm_s8ncxhwx_s8cxrskx_s8ncxhwx_tensor_op_s32.64x64_64x6_32x32x64",
+     "file": "test/unit/conv/device/conv2d_fprop_implicit_gemm_s8ncxhwx_s8cxrskx_s8ncxhwx_tensor_op_s32_sm80.cu",
+     "mechanisms": [
+      "deep_pipeline",
+      "int8_imma",
+      "interleaved_int_layout",
+      "optimized_iterator",
+      "int_requant_epilogue"
+     ],
+     "math_class": "int8 tensor core"
+    },
+    {
+     "id": "K0225",
+     "family": "A30",
+     "operator": "conv2d forward",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Conv2d_Fprop_Optimized_ImplicitGemm_s8ncxhwx_s8cxrskx_s8ncxhwx_tensor_op_s32.128x64_64x4_64x32x64",
+     "file": "test/unit/conv/device/conv2d_fprop_implicit_gemm_s8ncxhwx_s8cxrskx_s8ncxhwx_tensor_op_s32_sm80.cu",
+     "mechanisms": [
+      "int8_imma",
+      "interleaved_int_layout",
+      "optimized_iterator",
+      "int_requant_epilogue"
+     ],
+     "math_class": "int8 tensor core"
+    },
+    {
+     "id": "K0236",
+     "family": "A30",
+     "operator": "conv2d forward",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Conv2d_Fprop_Optimized_ImplicitGemm_s8nhwc_s8nhwc_s32nhwc_tensor_op_s32.128x128_64x3_64x64x64",
+     "file": "test/unit/conv/device/conv2d_fprop_implicit_gemm_s8nhwc_s8nhwc_s32nhwc_tensor_op_s32_sm80.cu",
+     "mechanisms": [
+      "int8_imma",
+      "optimized_iterator",
+      "int_requant_epilogue"
+     ],
+     "math_class": "int8 tensor core"
+    },
+    {
+     "id": "K0269",
+     "family": "A36",
+     "operator": "conv3d forward",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Conv3d_Fprop_Optimized_ImplicitGemm_f16ndhwc_f16ndhwc_f32ndhwc_tensor_op_f32.128x128_32x4_64x64x32",
+     "file": "test/unit/conv/device/conv3d_fprop_implicit_gemm_f16ndhwc_f16ndhwc_f32ndhwc_tensor_op_f32_sm80.cu",
+     "mechanisms": [
+      "conv3d",
+      "tensor_core_16bit",
+      "optimized_iterator"
+     ],
+     "math_class": "16-bit tensor core"
+    },
+    {
+     "id": "K0271",
+     "family": "A36",
+     "operator": "conv3d forward",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Conv3d_Fprop_Optimized_ImplicitGemm_f32ndhwc_f32ndhwc_f32ndhwc_simt_f32.128x128_8x4_64x32x8",
+     "file": "test/unit/conv/device/conv3d_fprop_implicit_gemm_f32ndhwc_f32ndhwc_f32ndhwc_simt_f32_sm80.cu",
+     "mechanisms": [
+      "conv3d",
+      "optimized_iterator",
+      "simt_fp32"
+     ],
+     "math_class": "CUDA-core f32"
+    },
+    {
+     "id": "K0274",
+     "family": "A36",
+     "operator": "conv3d forward",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Conv3d_Fprop_With_Residual_Block_Plus_Analytic_ImplicitGemm_f32ndhwc_f32ndhwc_f32ndhwc_simt_f32.128x128_8x4_32x64x8",
+     "file": "test/unit/conv/device/conv3d_fprop_with_broadcast_simt_sm80.cu",
+     "mechanisms": [
+      "epilogue_broadcast",
+      "conv3d",
+      "epilogue_activation",
+      "simt_fp32"
+     ],
+     "math_class": "CUDA-core f32"
+    },
+    {
+     "id": "K0275",
+     "family": "A36",
+     "operator": "conv3d forward",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Conv3d_Fprop_Optimized_ImplicitGemm_tf32ndhwc_tf32ndhwc_f32ndhwc_tensor_op_f32.128x128_32x3_64x64x32",
+     "file": "test/unit/conv/device/conv3d_fprop_implicit_gemm_tf32ndhwc_tf32ndhwc_f32ndhwc_tensor_op_f32_sm80.cu",
+     "mechanisms": [
+      "conv3d",
+      "tf32_mma",
+      "optimized_iterator"
+     ],
+     "math_class": "TF32 tensor core"
+    },
+    {
+     "id": "K0299",
+     "family": "A38",
+     "operator": "depthwise conv2d forward",
+     "unit": "example program",
+     "name": "depthwise_simt_conv2dfprop",
+     "file": "examples/46_depthwise_simt_conv2dfprop/depthwise_simt_conv2dfprop.cu",
+     "mechanisms": [
+      "depthwise_direct_conv"
+     ],
+     "math_class": "CUDA-core f16"
+    },
+    {
+     "id": "K0874",
+     "family": "A39",
+     "operator": "grouped conv2d forward",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Conv2d_Group_Fprop_Analytic_ImplicitGemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f32.SingleGroupPerCTA_128x128_64x3_64x64x64",
+     "file": "test/unit/conv/device/group_conv2d_fprop_implicit_gemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f32_sm80.cu",
+     "mechanisms": [
+      "grouped_conv_single",
+      "tensor_core_16bit",
+      "analytic_iterator"
+     ],
+     "math_class": "16-bit tensor core"
+    },
+    {
+     "id": "K0875",
+     "family": "A39",
+     "operator": "grouped conv2d forward",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Conv2d_Group_Fprop_Analytic_ImplicitGemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f32.MutipleGroupPerCTA_64x64_64x2_32x32x64",
+     "file": "test/unit/conv/device/group_conv2d_fprop_implicit_gemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f32_sm80.cu",
+     "mechanisms": [
+      "grouped_conv_multi",
+      "tensor_core_16bit",
+      "analytic_iterator"
+     ],
+     "math_class": "16-bit tensor core"
+    },
+    {
+     "id": "K0877",
+     "family": "A39",
+     "operator": "grouped conv2d forward",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Conv2d_Group_Fprop_Analytic_ImplicitGemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f32.SingleGroupPerCTA_128x128_64x2_64x64x64",
+     "file": "test/unit/conv/device/group_conv2d_fprop_implicit_gemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f32_sm80.cu",
+     "mechanisms": [
+      "grouped_conv_single",
+      "tensor_core_16bit",
+      "analytic_iterator"
+     ],
+     "math_class": "16-bit tensor core"
+    },
+    {
+     "id": "K0878",
+     "family": "A39",
+     "operator": "grouped conv2d forward",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Conv2d_Group_Fprop_Analytic_ImplicitGemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f32.MultipleGroupPerCTA_128x128_64x3_64x64x64",
+     "file": "test/unit/conv/device/group_conv2d_fprop_implicit_gemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f32_sm80.cu",
+     "mechanisms": [
+      "grouped_conv_multi",
+      "tensor_core_16bit",
+      "analytic_iterator"
+     ],
+     "math_class": "16-bit tensor core"
+    },
+    {
+     "id": "K0879",
+     "family": "A39",
+     "operator": "grouped conv2d forward",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Conv2d_Group_Fprop_Optimized_ImplicitGemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f32.SingleGroupPerCTA_128x128_64x3_64x64x64",
+     "file": "test/unit/conv/device/group_conv2d_fprop_implicit_gemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f32_sm80.cu",
+     "mechanisms": [
+      "grouped_conv_single",
+      "tensor_core_16bit",
+      "optimized_iterator"
+     ],
+     "math_class": "16-bit tensor core"
+    },
+    {
+     "id": "K0880",
+     "family": "A39",
+     "operator": "grouped conv2d forward",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Conv2d_Group_Fprop_Optimized_ImplicitGemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f32.SingleGroupPerCTA_64x64_64x3_32x32x64",
+     "file": "test/unit/conv/device/group_conv2d_fprop_implicit_gemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f32_sm80.cu",
+     "mechanisms": [
+      "grouped_conv_single",
+      "tensor_core_16bit",
+      "optimized_iterator"
+     ],
+     "math_class": "16-bit tensor core"
+    },
+    {
+     "id": "K0881",
+     "family": "A39",
+     "operator": "grouped conv2d forward",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Conv2d_Group_Fprop_Optimized_ImplicitGemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f32.SingleGroupPerCTA_64x64_64x2_32x32x64",
+     "file": "test/unit/conv/device/group_conv2d_fprop_implicit_gemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f32_sm80.cu",
+     "mechanisms": [
+      "grouped_conv_single",
+      "tensor_core_16bit",
+      "optimized_iterator"
+     ],
+     "math_class": "16-bit tensor core"
+    },
+    {
+     "id": "K0882",
+     "family": "A39",
+     "operator": "grouped conv2d forward",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Conv2d_Group_Fprop_Analytic_ImplicitGemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f32.MutipleGroupPerCTA_64x64_64x3_32x32x64",
+     "file": "test/unit/conv/device/group_conv2d_fprop_implicit_gemm_f16nhwc_f16nhwc_f16nhwc_tensor_op_f32_sm80.cu",
+     "mechanisms": [
+      "grouped_conv_multi",
+      "tensor_core_16bit",
+      "analytic_iterator"
+     ],
+     "math_class": "16-bit tensor core"
+    },
+    {
+     "id": "K0300",
+     "family": "A40",
+     "operator": "grouped conv2d forward",
+     "unit": "example program",
+     "name": "ampere_tensorop_group_conv",
+     "file": "examples/42_ampere_tensorop_group_conv/ampere_tensorop_group_conv.cu",
+     "mechanisms": [
+      "grouped_conv_multi",
+      "grouped_conv_single",
+      "tensor_core_16bit",
+      "optimized_iterator"
+     ],
+     "math_class": "16-bit tensor core"
+    },
+    {
+     "id": "K0607",
+     "family": "A41",
+     "operator": "fusion example: 13_two_tensor_op_fusion",
+     "unit": "example program",
+     "name": "fused_two_convs_f16_sm80_rf",
+     "file": "examples/13_two_tensor_op_fusion/fused_two_convs_f16_sm80_rf.cu",
+     "mechanisms": [
+      "b2b_fusion",
+      "tensor_core_16bit",
+      "epilogue_activation"
+     ],
+     "math_class": "16-bit tensor core"
+    },
+    {
+     "id": "K0610",
+     "family": "A41",
+     "operator": "fusion example: 13_two_tensor_op_fusion",
+     "unit": "example program",
+     "name": "fused_two_convs_f16_sm80_shmem",
+     "file": "examples/13_two_tensor_op_fusion/fused_two_convs_f16_sm80_shmem.cu",
+     "mechanisms": [
+      "b2b_fusion",
+      "tensor_core_16bit",
+      "epilogue_activation"
+     ],
+     "math_class": "16-bit tensor core"
+    },
+    {
+     "id": "K0958",
+     "family": "A43",
+     "operator": "fusion example: 17_fprop_per_channel_bias",
+     "unit": "example program",
+     "name": "fprop_per_channel_bias",
+     "file": "examples/17_fprop_per_channel_bias/fprop_per_channel_bias.cu",
+     "mechanisms": [
+      "per_channel_bias",
+      "tensor_core_16bit",
+      "epilogue_activation"
+     ],
+     "math_class": "16-bit tensor core"
+    },
+    {
+     "id": "K0431",
+     "family": "A45",
+     "operator": "fusion example: 25_ampere_fprop_mainloop_fusion",
+     "unit": "example program",
+     "name": "ampere_fprop_mainloop_fusion",
+     "file": "examples/25_ampere_fprop_mainloop_fusion/ampere_fprop_mainloop_fusion.cu",
+     "mechanisms": [
+      "mainloop_fusion",
+      "tensor_core_16bit"
+     ],
+     "math_class": "16-bit tensor core"
+    },
+    {
+     "id": "K0432",
+     "family": "A45",
+     "operator": "fusion example: 25_ampere_fprop_mainloop_fusion",
+     "unit": "example program",
+     "name": "ampere_3d_fprop_mainloop_fusion",
+     "file": "examples/25_ampere_fprop_mainloop_fusion/ampere_3d_fprop_mainloop_fusion.cu",
+     "mechanisms": [
+      "mainloop_fusion",
+      "tensor_core_16bit"
+     ],
+     "math_class": "16-bit tensor core"
+    },
+    {
+     "id": "K0174",
+     "family": "A46",
+     "operator": "fusion example: 26_ampere_wgrad_mainloop_fusion",
+     "unit": "example program",
+     "name": "ampere_wgrad_mainloop_fusion",
+     "file": "examples/26_ampere_wgrad_mainloop_fusion/ampere_wgrad_mainloop_fusion.cu",
+     "mechanisms": [
+      "mainloop_fusion",
+      "tensor_core_16bit"
+     ],
+     "math_class": "16-bit tensor core"
+    }
+   ]
+  },
+  {
+   "batch": "B4",
+   "round": "r04",
+   "theme": "dense GEMM: every precision, tile shape and schedule, GEMM epilogue and operand reductions",
+   "n_units": 50,
+   "by_category": {
+    "fusion": 1,
+    "gemm": 49
+   },
+   "by_family": {
+    "A44": 1,
+    "A55": 20,
+    "A56": 7,
+    "A57": 5,
+    "A58": 3,
+    "A59": 10,
+    "A60": 4
+   },
+   "by_unit_kind": {
+    "example program": 9,
+    "unit-test config": 41
+   },
+   "by_source": {
+    "CUTLASS": 50
+   },
+   "units": [
+    {
+     "id": "K0173",
+     "family": "A44",
+     "operator": "fusion example: 23_ampere_gemm_operand_reduction_fusion",
+     "unit": "example program",
+     "name": "ampere_gemm_operand_reduction_fusion",
+     "file": "examples/23_ampere_gemm_operand_reduction_fusion/ampere_gemm_operand_reduction_fusion.cu",
+     "mechanisms": [
+      "operand_reduction",
+      "epilogue_reduction",
+      "tensor_core_16bit",
+      "swizzle_raster",
+      "bf16"
+     ],
+     "math_class": "16-bit tensor core"
+    },
+    {
+     "id": "K0108",
+     "family": "A55",
+     "operator": "gemm",
+     "unit": "example program",
+     "name": "sgemm_sm80",
+     "file": "examples/cute/tutorial/sgemm_sm80.cu",
+     "mechanisms": [
+      "deep_pipeline",
+      "cute_sm80"
+     ],
+     "math_class": "other"
+    },
+    {
+     "id": "K0111",
+     "family": "A55",
+     "operator": "gemm",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Gemm_f16t_f16n_f32t_tensor_op_f32.256x128x64_64x64x64",
+     "file": "test/unit/gemm/device/gemm_f16t_f16n_f32t_tensor_op_f32_sm80.cu",
+     "mechanisms": [
+      "tensor_core_16bit",
+      "large_tile"
+     ],
+     "math_class": "16-bit tensor core"
+    },
+    {
+     "id": "K0112",
+     "family": "A55",
+     "operator": "gemm",
+     "unit": "unit-test config",
+     "name": "SM80_Device_GemmWithBroadcast_GELU_f16n_f16n_f16n_tensor_op_f32.128x128_32x4_64x64x32_16x8x16",
+     "file": "test/unit/gemm/device/gemm_with_broadcast_f16n_f16n_f16n_tensorop_f32_sm75.cu",
+     "mechanisms": [
+      "epilogue_broadcast",
+      "tensor_core_16bit",
+      "epilogue_activation",
+      "swizzle_raster"
+     ],
+     "math_class": "16-bit tensor core"
+    },
+    {
+     "id": "K0113",
+     "family": "A55",
+     "operator": "gemm",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Gemm_f16t_f16n_f16t_tensor_op_f32.32x256x32_32x64x32",
+     "file": "test/unit/gemm/device/gemm_f16t_f16n_f16t_tensor_op_f32_sm80.cu",
+     "mechanisms": [
+      "skinny_tile",
+      "tensor_core_16bit"
+     ],
+     "math_class": "16-bit tensor core"
+    },
+    {
+     "id": "K0114",
+     "family": "A55",
+     "operator": "gemm",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Gemm_f16t_f16n_f32t_tensor_op_f32_3x.128x128x32_64x64x32",
+     "file": "test/unit/gemm/device/sm80_gemm_f16_f16_f32_tensor_op_f32.cu",
+     "mechanisms": [
+      "tensor_core_16bit",
+      "cute_sm80"
+     ],
+     "math_class": "16-bit tensor core"
+    },
+    {
+     "id": "K0115",
+     "family": "A55",
+     "operator": "gemm",
+     "unit": "unit-test config",
+     "name": "SM80_Device_GemmGrouped_f16t_f16n_f32t_tensor_op_f32.128x64x32_64x32x32",
+     "file": "test/unit/gemm/device/gemm_grouped_sm80.cu",
+     "mechanisms": [
+      "grouped_gemm",
+      "tensor_core_16bit",
+      "batched"
+     ],
+     "math_class": "16-bit tensor core"
+    },
+    {
+     "id": "K0116",
+     "family": "A55",
+     "operator": "gemm",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Gemm_f16n_f16t_f16t_tensor_op_f16.64x256x32_64x64x32",
+     "file": "test/unit/gemm/device/gemm_f16n_f16t_f16t_tensor_op_f16_sm80.cu",
+     "mechanisms": [
+      "tensor_core_16bit",
+      "fp16_accumulate"
+     ],
+     "math_class": "16-bit tensor core"
+    },
+    {
+     "id": "K0118",
+     "family": "A55",
+     "operator": "gemm",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Gemm_f16t_f16n_f32t_tensor_op_f32.256x64x32_64x64x32",
+     "file": "test/unit/gemm/device/gemm_f16t_f16n_f32t_tensor_op_f32_sm80.cu",
+     "mechanisms": [
+      "tensor_core_16bit"
+     ],
+     "math_class": "16-bit tensor core"
+    },
+    {
+     "id": "K0119",
+     "family": "A55",
+     "operator": "gemm",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Gemm_f16n_f16t_f16t_tensor_op_f16_sliced_k.128x64x64_64x64x32",
+     "file": "test/unit/gemm/device/gemm_f16n_f16t_f16t_tensor_op_f16_slicedk_sm80.cu",
+     "mechanisms": [
+      "sliced_k",
+      "tensor_core_16bit",
+      "fp16_accumulate"
+     ],
+     "math_class": "16-bit tensor core"
+    },
+    {
+     "id": "K0120",
+     "family": "A55",
+     "operator": "gemm",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Gemm_bf16n_bf16n_f32t_tensor_op_f32.64x128x64_32x64x64",
+     "file": "test/unit/gemm/device/gemm_bf16n_bf16n_f32t_tensor_op_f32_sm80.cu",
+     "mechanisms": [
+      "tensor_core_16bit",
+      "bf16"
+     ],
+     "math_class": "16-bit tensor core"
+    },
+    {
+     "id": "K0124",
+     "family": "A55",
+     "operator": "gemm",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Gemm_f16t_f16t_f32n_tensor_op_f32.256x64x64_64x64x64",
+     "file": "test/unit/gemm/device/gemm_f16t_f16t_f32n_tensor_op_f32_sm80.cu",
+     "mechanisms": [
+      "tensor_core_16bit"
+     ],
+     "math_class": "16-bit tensor core"
+    },
+    {
+     "id": "K0125",
+     "family": "A55",
+     "operator": "gemm",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Gemm_f16t_f16n_f16t_tensor_op_f32.32x128x32_32x32x32",
+     "file": "test/unit/gemm/device/gemm_f16t_f16n_f16t_tensor_op_f32_sm80.cu",
+     "mechanisms": [
+      "skinny_tile",
+      "tensor_core_16bit"
+     ],
+     "math_class": "16-bit tensor core"
+    },
+    {
+     "id": "K0128",
+     "family": "A55",
+     "operator": "gemm",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Gemm_f16t_f16n_f32t_tensor_op_f32.64x64x64_32x32x64",
+     "file": "test/unit/gemm/device/gemm_f16t_f16n_f32t_tensor_op_f32_sm80.cu",
+     "mechanisms": [
+      "deep_pipeline",
+      "tensor_core_16bit"
+     ],
+     "math_class": "16-bit tensor core"
+    },
+    {
+     "id": "K0129",
+     "family": "A55",
+     "operator": "gemm",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Gemm_f16t_f16n_f16t_tensor_op_f16.64x256x64_64x64x64",
+     "file": "test/unit/gemm/device/gemm_f16t_f16n_f16t_tensor_op_f16_sm80.cu",
+     "mechanisms": [
+      "tensor_core_16bit",
+      "fp16_accumulate"
+     ],
+     "math_class": "16-bit tensor core"
+    },
+    {
+     "id": "K0130",
+     "family": "A55",
+     "operator": "gemm",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Gemm_bf16t_bf16t_bf16t_tensor_op_f32.64x64x32_32x32x32",
+     "file": "test/unit/gemm/device/gemm_bf16t_bf16t_bf16t_tensor_op_f32_sm80.cu",
+     "mechanisms": [
+      "deep_pipeline",
+      "tensor_core_16bit",
+      "bf16"
+     ],
+     "math_class": "16-bit tensor core"
+    },
+    {
+     "id": "K0132",
+     "family": "A55",
+     "operator": "gemm",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Gemm_f16n_f16t_f16t_tensor_op_f16.64x128x32_32x64x32",
+     "file": "test/unit/gemm/device/gemm_f16n_f16t_f16t_tensor_op_f16_sm80.cu",
+     "mechanisms": [
+      "deep_pipeline",
+      "tensor_core_16bit",
+      "fp16_accumulate"
+     ],
+     "math_class": "16-bit tensor core"
+    },
+    {
+     "id": "K0133",
+     "family": "A55",
+     "operator": "gemm",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Gemm_f16n_f16t_f16t_tensor_op_f32.32x128x64_32x32x64",
+     "file": "test/unit/gemm/device/gemm_f16n_f16t_f16t_tensor_op_f32_sm80.cu",
+     "mechanisms": [
+      "deep_pipeline",
+      "skinny_tile",
+      "tensor_core_16bit"
+     ],
+     "math_class": "16-bit tensor core"
+    },
+    {
+     "id": "K0135",
+     "family": "A55",
+     "operator": "gemm",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Gemm_bf16t_bf16t_bf16t_tensor_op_f32.128x128x64_64x64x64",
+     "file": "test/unit/gemm/device/gemm_bf16t_bf16t_bf16t_tensor_op_f32_sm80.cu",
+     "mechanisms": [
+      "tensor_core_16bit",
+      "bf16"
+     ],
+     "math_class": "16-bit tensor core"
+    },
+    {
+     "id": "K0138",
+     "family": "A55",
+     "operator": "gemm",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Gemm_f16t_f16n_f16t_tensor_op_f32.256x16x64_64x16x64",
+     "file": "test/unit/gemm/device/gemm_f16t_f16n_f16t_tensor_op_f32_sm80.cu",
+     "mechanisms": [
+      "skinny_tile",
+      "tensor_core_16bit"
+     ],
+     "math_class": "16-bit tensor core"
+    },
+    {
+     "id": "K0139",
+     "family": "A55",
+     "operator": "gemm",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Gemm_f16t_f16n_f16t_tensor_op_f16.128x256x32_64x64x32",
+     "file": "test/unit/gemm/device/gemm_f16t_f16n_f16t_tensor_op_f16_sm80.cu",
+     "mechanisms": [
+      "tensor_core_16bit",
+      "large_tile",
+      "fp16_accumulate"
+     ],
+     "math_class": "16-bit tensor core"
+    },
+    {
+     "id": "K0436",
+     "family": "A56",
+     "operator": "gemm",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Gemm_f32n_f32n_f32t_tensor_op_f32.128x128x32_64x64x32",
+     "file": "test/unit/gemm/device/gemm_f32n_f32n_f32t_tensor_op_f32_sm80.cu",
+     "mechanisms": [
+      "tf32_mma"
+     ],
+     "math_class": "TF32 tensor core"
+    },
+    {
+     "id": "K0440",
+     "family": "A56",
+     "operator": "gemm",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Gemm_f32t_f32n_f32t_simt_f32.32x64x8_32x64x1",
+     "file": "test/unit/gemm/device/simt_sgemm_tn_sm80.cu",
+     "mechanisms": [
+      "skinny_tile",
+      "simt_fp32"
+     ],
+     "math_class": "CUDA-core f32"
+    },
+    {
+     "id": "K0442",
+     "family": "A56",
+     "operator": "gemm",
+     "unit": "unit-test config",
+     "name": "SM80_Device_GemmGrouped_f32t_f32t_f32n_simt_f32.128x64x8_64x32x1",
+     "file": "test/unit/gemm/device/gemm_grouped_sm80.cu",
+     "mechanisms": [
+      "grouped_gemm",
+      "simt_fp32",
+      "batched"
+     ],
+     "math_class": "CUDA-core f32"
+    },
+    {
+     "id": "K0447",
+     "family": "A56",
+     "operator": "gemm",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Gemm_f32n_f32n_f32n_simt_f32.128x128x64_64x64x64",
+     "file": "test/unit/gemm/device/sm80_gemm_f32_f32_f32_simt.cu",
+     "mechanisms": [
+      "cute_sm80",
+      "simt_fp32"
+     ],
+     "math_class": "CUDA-core f32"
+    },
+    {
+     "id": "K0448",
+     "family": "A56",
+     "operator": "gemm",
+     "unit": "unit-test config",
+     "name": "SM80_Device_GemmGrouped_f32t_f32t_f32n_simt_f32.128x128x8_64x32x1",
+     "file": "test/unit/gemm/device/gemm_grouped_sm80.cu",
+     "mechanisms": [
+      "grouped_gemm",
+      "simt_fp32",
+      "batched"
+     ],
+     "math_class": "CUDA-core f32"
+    },
+    {
+     "id": "K0449",
+     "family": "A56",
+     "operator": "gemm",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Gemm_f32t_f32n_f32t_simt_f32.128x256x8_64x64x1",
+     "file": "test/unit/gemm/device/simt_sgemm_tn_sm80.cu",
+     "mechanisms": [
+      "large_tile",
+      "simt_fp32"
+     ],
+     "math_class": "CUDA-core f32"
+    },
+    {
+     "id": "K0451",
+     "family": "A56",
+     "operator": "gemm",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Gemm_f32an_f32at_f32at_simt_f32.128x128x8_32x64x1",
+     "file": "test/unit/gemm/device/simt_sgemm_nt_sm80.cu",
+     "mechanisms": [
+      "affine_layout",
+      "simt_fp32"
+     ],
+     "math_class": "CUDA-core f32"
+    },
+    {
+     "id": "K0535",
+     "family": "A57",
+     "operator": "gemm",
+     "unit": "example program",
+     "name": "ampere_tf32_tensorop_gemm",
+     "file": "examples/14_ampere_tf32_tensorop_gemm/ampere_tf32_tensorop_gemm.cu",
+     "mechanisms": [
+      "tf32_mma"
+     ],
+     "math_class": "TF32 tensor core"
+    },
+    {
+     "id": "K0536",
+     "family": "A57",
+     "operator": "gemm",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Gemm_tf32t_tf32n_f32t_tensor_op_f32.64x64x32_32x32x32",
+     "file": "test/unit/gemm/device/gemm_tf32t_tf32n_f32t_tensor_op_f32_sm80.cu",
+     "mechanisms": [
+      "deep_pipeline",
+      "tf32_mma"
+     ],
+     "math_class": "TF32 tensor core"
+    },
+    {
+     "id": "K0541",
+     "family": "A57",
+     "operator": "gemm",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Gemm_tf32t_tf32n_f32n_tensor_op_f32.128x128x32_64x64x64",
+     "file": "test/unit/gemm/device/sm80_gemm_tf32_tf32_f32_tensor_op_f32.cu",
+     "mechanisms": [
+      "tf32_mma",
+      "cute_sm80"
+     ],
+     "math_class": "TF32 tensor core"
+    },
+    {
+     "id": "K0542",
+     "family": "A57",
+     "operator": "gemm",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Gemm_tf32n_tf32n_f32t_tensor_op_f32.128x256x16_64x64x16",
+     "file": "test/unit/gemm/device/gemm_tf32n_tf32n_f32t_tensor_op_f32_sm80.cu",
+     "mechanisms": [
+      "tf32_mma",
+      "large_tile"
+     ],
+     "math_class": "TF32 tensor core"
+    },
+    {
+     "id": "K0544",
+     "family": "A57",
+     "operator": "gemm",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Gemm_tf32n_tf32t_f32t_tensor_op_f32.64x64x16_32x32x16",
+     "file": "test/unit/gemm/device/gemm_tf32n_tf32t_f32t_tensor_op_f32_sm80.cu",
+     "mechanisms": [
+      "deep_pipeline",
+      "tf32_mma"
+     ],
+     "math_class": "TF32 tensor core"
+    },
+    {
+     "id": "K0768",
+     "family": "A58",
+     "operator": "gemm",
+     "unit": "example program",
+     "name": "tensorop_canonical",
+     "file": "examples/19_tensorop_canonical/tensorop_canonical.cu",
+     "mechanisms": [
+      "dmma_f64"
+     ],
+     "math_class": "f64 tensor core"
+    },
+    {
+     "id": "K0773",
+     "family": "A58",
+     "operator": "gemm",
+     "unit": "unit-test config",
+     "name": "SM80_Device_GemmGrouped_f64t_f64t_f64n_tensor_op_f64.64x64x16_32x32x16",
+     "file": "test/unit/gemm/device/gemm_grouped_sm80.cu",
+     "mechanisms": [
+      "grouped_gemm",
+      "batched"
+     ],
+     "math_class": "f64 tensor core"
+    },
+    {
+     "id": "K0779",
+     "family": "A58",
+     "operator": "gemm",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Gemm_f64an_f64at_f64at_tensor_op_f64.128x128x16_32x64x16",
+     "file": "test/unit/gemm/device/gemm_f64n_f64t_f64t_tensor_op_f64_sm80.cu",
+     "mechanisms": [
+      "affine_layout",
+      "dmma_f64"
+     ],
+     "math_class": "f64 tensor core"
+    },
+    {
+     "id": "K0809",
+     "family": "A59",
+     "operator": "gemm",
+     "unit": "example program",
+     "name": "ampere_fp64_tensorop_affine2_gemm",
+     "file": "examples/18_ampere_fp64_tensorop_affine2_gemm/ampere_fp64_tensorop_affine2_gemm.cu",
+     "mechanisms": [
+      "affine_layout",
+      "swizzle_raster",
+      "dmma_f64"
+     ],
+     "math_class": "f64 tensor core"
+    },
+    {
+     "id": "K0810",
+     "family": "A59",
+     "operator": "gemm",
+     "unit": "example program",
+     "name": "27_ampere_3xtf32_fast_accurate_tensorop_gemm",
+     "file": "examples/27_ampere_3xtf32_fast_accurate_tensorop_gemm/27_ampere_3xtf32_fast_accurate_tensorop_gemm.cu",
+     "mechanisms": [
+      "fast_f32_3xtf32"
+     ],
+     "math_class": "3xTF32"
+    },
+    {
+     "id": "K0811",
+     "family": "A59",
+     "operator": "gemm",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Gemm_s4t_s4n_s32n_tensor_op_s32.256x128x256_64x64x256",
+     "file": "test/unit/gemm/device/gemm_s4t_s4n_s32n_tensor_op_s32_sm80.cu",
+     "mechanisms": [
+      "int4_imma",
+      "large_tile",
+      "int_requant_epilogue"
+     ],
+     "math_class": "int4 tensor core"
+    },
+    {
+     "id": "K0812",
+     "family": "A59",
+     "operator": "gemm",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Gemm_s8t_s8n_s8t_tensor_op_s32.32x256x64_32x64x64",
+     "file": "test/unit/gemm/device/gemm_s8t_s8n_s8t_tensor_op_s32_sm80.cu",
+     "mechanisms": [
+      "skinny_tile",
+      "int8_imma",
+      "int_requant_epilogue"
+     ],
+     "math_class": "int8 tensor core"
+    },
+    {
+     "id": "K0816",
+     "family": "A59",
+     "operator": "gemm",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Gemm_s8t_s8n_s8t_tensor_op_s32.64x32x128_32x16x128",
+     "file": "test/unit/gemm/device/gemm_s8t_s8n_s8t_tensor_op_s32_sm80.cu",
+     "mechanisms": [
+      "skinny_tile",
+      "int8_imma",
+      "int_requant_epilogue"
+     ],
+     "math_class": "int8 tensor core"
+    },
+    {
+     "id": "K0817",
+     "family": "A59",
+     "operator": "gemm",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Gemm_s4t_s4n_s4t_tensor_op_s32.32x64x256_16x32x256",
+     "file": "test/unit/gemm/device/gemm_s4t_s4n_s4t_tensor_op_s32_sm80.cu",
+     "mechanisms": [
+      "skinny_tile",
+      "int4_imma",
+      "int_requant_epilogue"
+     ],
+     "math_class": "int4 tensor core"
+    },
+    {
+     "id": "K0821",
+     "family": "A59",
+     "operator": "gemm",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Gemm_s4t_s4n_s4t_tensor_op_s32.16x256x256_16x64x256",
+     "file": "test/unit/gemm/device/gemm_s4t_s4n_s4t_tensor_op_s32_sm80.cu",
+     "mechanisms": [
+      "skinny_tile",
+      "int4_imma",
+      "int_requant_epilogue"
+     ],
+     "math_class": "int4 tensor core"
+    },
+    {
+     "id": "K0822",
+     "family": "A59",
+     "operator": "gemm",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Gemm_s4t_s4n_s32n_tensor_op_s32.64x64x256_32x32x256",
+     "file": "test/unit/gemm/device/gemm_s4t_s4n_s32n_tensor_op_s32_sm80.cu",
+     "mechanisms": [
+      "int4_imma",
+      "int_requant_epilogue"
+     ],
+     "math_class": "int4 tensor core"
+    },
+    {
+     "id": "K0828",
+     "family": "A59",
+     "operator": "gemm",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Gemm_s8t_s8n_s32n_tensor_op_s32.128x64x128_64x32x128",
+     "file": "test/unit/gemm/device/gemm_s8t_s8n_s32n_tensor_op_s32_sm80.cu",
+     "mechanisms": [
+      "int8_imma",
+      "int_requant_epilogue"
+     ],
+     "math_class": "int8 tensor core"
+    },
+    {
+     "id": "K0837",
+     "family": "A59",
+     "operator": "gemm",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Gemm_s8n_s8t_s8n_tensor_op_s32.128x64x64_64x32x64",
+     "file": "test/unit/gemm/device/gemm_s8n_s8t_s8n_tensor_op_s32_sm80.cu",
+     "mechanisms": [
+      "int8_imma",
+      "int_requant_epilogue"
+     ],
+     "math_class": "int8 tensor core"
+    },
+    {
+     "id": "K0465",
+     "family": "A60",
+     "operator": "gemm",
+     "unit": "example program",
+     "name": "gemm_grouped",
+     "file": "examples/24_gemm_grouped/gemm_grouped.cu",
+     "mechanisms": [
+      "grouped_gemm",
+      "tensor_core_16bit",
+      "swizzle_raster",
+      "batched"
+     ],
+     "math_class": "16-bit tensor core"
+    },
+    {
+     "id": "K0466",
+     "family": "A60",
+     "operator": "gemm",
+     "unit": "example program",
+     "name": "ampere_gemm_universal_streamk",
+     "file": "examples/47_ampere_gemm_universal_streamk/ampere_gemm_universal_streamk.cu",
+     "mechanisms": [
+      "stream_k",
+      "tensor_core_16bit"
+     ],
+     "math_class": "16-bit tensor core"
+    },
+    {
+     "id": "K0467",
+     "family": "A60",
+     "operator": "gemm",
+     "unit": "example program",
+     "name": "ampere_gemm_universal_streamk_broadcast",
+     "file": "examples/47_ampere_gemm_universal_streamk/ampere_gemm_universal_streamk_broadcast.cu",
+     "mechanisms": [
+      "stream_k",
+      "epilogue_visitor_tree",
+      "epilogue_broadcast",
+      "epilogue_residual",
+      "tensor_core_16bit",
+      "cute_sm80"
+     ],
+     "math_class": "16-bit tensor core"
+    },
+    {
+     "id": "K0468",
+     "family": "A60",
+     "operator": "gemm",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Gemm_s8t_s8n_f16t_tensor_op_s32.128x128x64_64x64x64",
+     "file": "test/unit/gemm/device/gemm_s8t_s8n_f16t_tensor_op_s32_sm80.cu",
+     "mechanisms": [
+      "int8_imma"
+     ],
+     "math_class": "int8 tensor core"
+    }
+   ]
+  },
+  {
+   "batch": "B5",
+   "round": "r05",
+   "theme": "beyond dense GEMM: mixed-input, sparse, complex, BLAS-3, back-to-back GEMM fusions",
+   "n_units": 50,
+   "by_category": {
+    "blas3": 8,
+    "fusion": 8,
+    "gemm": 21,
+    "gemm_complex": 4,
+    "sparse_gemm": 9
+   },
+   "by_family": {
+    "A11": 1,
+    "A12": 1,
+    "A13": 1,
+    "A16": 1,
+    "A18": 1,
+    "A20": 1,
+    "A21": 1,
+    "A22": 1,
+    "A41": 3,
+    "A42": 4,
+    "A54": 1,
+    "A62": 2,
+    "A63": 19,
+    "A64": 4,
+    "A65": 4,
+    "A66": 1,
+    "A67": 4
+   },
+   "by_unit_kind": {
+    "unit-test config": 35,
+    "example program": 15
+   },
+   "by_source": {
+    "CUTLASS": 50
+   },
+   "units": [
+    {
+     "id": "K0182",
+     "family": "A11",
+     "operator": "rank-k update",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Syrk_f32n_f32t_l_tensor_op_fast_f32.64x128x16_32x64x16",
+     "file": "test/unit/gemm/device/syrk_f32n_f32t_tensor_op_fast_f32_sm80.cu",
+     "mechanisms": [
+      "fast_f32_3xtf32",
+      "deep_pipeline",
+      "triangular_structure"
+     ],
+     "math_class": "3xTF32"
+    },
+    {
+     "id": "K0686",
+     "family": "A12",
+     "operator": "rank-k update",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Syrk_tf32n_f32t_l_tensor_op_f32.64x128x16_32x64x16",
+     "file": "test/unit/gemm/device/syrk_tf32n_f32t_tensor_op_f32_sm80.cu",
+     "mechanisms": [
+      "deep_pipeline",
+      "tf32_mma",
+      "triangular_structure"
+     ],
+     "math_class": "TF32 tensor core"
+    },
+    {
+     "id": "K0892",
+     "family": "A13",
+     "operator": "rank-k update",
+     "unit": "example program",
+     "name": "basic_syrk",
+     "file": "examples/31_basic_syrk/basic_syrk.cu",
+     "mechanisms": [
+      "triangular_structure",
+      "swizzle_raster",
+      "dmma_f64"
+     ],
+     "math_class": "f64 tensor core"
+    },
+    {
+     "id": "K0082",
+     "family": "A16",
+     "operator": "symmetric matmul",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Symm_f32n_f32n_rs_u_tensor_op_f32_align1_align1.128x64x32_32x64x32",
+     "file": "test/unit/gemm/device/symm_tf32n_f32n_tensor_op_f32_rs_sm80.cu",
+     "mechanisms": [
+      "unaligned_access",
+      "tf32_mma",
+      "triangular_structure",
+      "swizzle_raster"
+     ],
+     "math_class": "TF32 tensor core"
+    },
+    {
+     "id": "K0204",
+     "family": "A18",
+     "operator": "symmetric matmul",
+     "unit": "example program",
+     "name": "ampere_3xtf32_tensorop_symm",
+     "file": "examples/33_ampere_3xtf32_tensorop_symm/ampere_3xtf32_tensorop_symm.cu",
+     "mechanisms": [
+      "fast_f32_3xtf32",
+      "triangular_structure"
+     ],
+     "math_class": "3xTF32"
+    },
+    {
+     "id": "K0960",
+     "family": "A20",
+     "operator": "triangular matmul",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Trmm_f32n_f32t_f32t_ls_l_nu_tensor_op_fast_f32_align1_align4.256x128x16_64x64x16",
+     "file": "test/unit/gemm/device/trmm_f32n_f32t_f32t_tensor_op_fast_f32_ls_sm80.cu",
+     "mechanisms": [
+      "fast_f32_3xtf32",
+      "unaligned_access",
+      "triangular_structure",
+      "large_tile"
+     ],
+     "math_class": "3xTF32"
+    },
+    {
+     "id": "K0367",
+     "family": "A21",
+     "operator": "triangular matmul",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Trmm_tf32n_tf32t_f32t_rs_u_nu_tensor_op_f32_align1_align1.128x64x32_32x64x32",
+     "file": "test/unit/gemm/device/trmm_tf32n_tf32t_f32t_tensor_op_f32_rs_sm80.cu",
+     "mechanisms": [
+      "unaligned_access",
+      "tf32_mma",
+      "triangular_structure",
+      "swizzle_raster"
+     ],
+     "math_class": "TF32 tensor core"
+    },
+    {
+     "id": "K0707",
+     "family": "A22",
+     "operator": "triangular matmul",
+     "unit": "example program",
+     "name": "basic_trmm",
+     "file": "examples/32_basic_trmm/basic_trmm.cu",
+     "mechanisms": [
+      "triangular_structure",
+      "dmma_f64"
+     ],
+     "math_class": "f64 tensor core"
+    },
+    {
+     "id": "K0608",
+     "family": "A41",
+     "operator": "fusion example: 13_two_tensor_op_fusion",
+     "unit": "example program",
+     "name": "fused_two_gemms_f16_sm80_rf",
+     "file": "examples/13_two_tensor_op_fusion/fused_two_gemms_f16_sm80_rf.cu",
+     "mechanisms": [
+      "b2b_fusion",
+      "tensor_core_16bit",
+      "epilogue_activation"
+     ],
+     "math_class": "16-bit tensor core"
+    },
+    {
+     "id": "K0609",
+     "family": "A41",
+     "operator": "fusion example: 13_two_tensor_op_fusion",
+     "unit": "example program",
+     "name": "fused_two_gemms_grouped_f16_sm80_rf",
+     "file": "examples/13_two_tensor_op_fusion/fused_two_gemms_grouped_f16_sm80_rf.cu",
+     "mechanisms": [
+      "b2b_fusion",
+      "grouped_gemm",
+      "tensor_core_16bit",
+      "epilogue_activation"
+     ],
+     "math_class": "16-bit tensor core"
+    },
+    {
+     "id": "K0611",
+     "family": "A41",
+     "operator": "fusion example: 13_two_tensor_op_fusion",
+     "unit": "example program",
+     "name": "fused_two_gemms_f16_sm80_shmem",
+     "file": "examples/13_two_tensor_op_fusion/fused_two_gemms_f16_sm80_shmem.cu",
+     "mechanisms": [
+      "b2b_fusion",
+      "tensor_core_16bit",
+      "epilogue_activation"
+     ],
+     "math_class": "16-bit tensor core"
+    },
+    {
+     "id": "K0033",
+     "family": "A42",
+     "operator": "fusion example: 13_two_tensor_op_fusion",
+     "unit": "example program",
+     "name": "fused_two_convs_s8_sm80_rf",
+     "file": "examples/13_two_tensor_op_fusion/fused_two_convs_s8_sm80_rf.cu",
+     "mechanisms": [
+      "b2b_fusion",
+      "int8_imma",
+      "epilogue_activation",
+      "int_requant_epilogue"
+     ],
+     "math_class": "int8 tensor core"
+    },
+    {
+     "id": "K0034",
+     "family": "A42",
+     "operator": "fusion example: 13_two_tensor_op_fusion",
+     "unit": "example program",
+     "name": "fused_two_gemms_s8_sm80_shmem",
+     "file": "examples/13_two_tensor_op_fusion/fused_two_gemms_s8_sm80_shmem.cu",
+     "mechanisms": [
+      "b2b_fusion",
+      "int8_imma",
+      "epilogue_activation",
+      "int_requant_epilogue"
+     ],
+     "math_class": "int8 tensor core"
+    },
+    {
+     "id": "K0035",
+     "family": "A42",
+     "operator": "fusion example: 13_two_tensor_op_fusion",
+     "unit": "example program",
+     "name": "fused_two_gemms_s8_sm80_rf",
+     "file": "examples/13_two_tensor_op_fusion/fused_two_gemms_s8_sm80_rf.cu",
+     "mechanisms": [
+      "b2b_fusion",
+      "int8_imma",
+      "epilogue_activation",
+      "int_requant_epilogue"
+     ],
+     "math_class": "int8 tensor core"
+    },
+    {
+     "id": "K0036",
+     "family": "A42",
+     "operator": "fusion example: 13_two_tensor_op_fusion",
+     "unit": "example program",
+     "name": "fused_two_convs_s8_sm80_shmem",
+     "file": "examples/13_two_tensor_op_fusion/fused_two_convs_s8_sm80_shmem.cu",
+     "mechanisms": [
+      "b2b_fusion",
+      "int8_imma",
+      "epilogue_activation",
+      "int_requant_epilogue"
+     ],
+     "math_class": "int8 tensor core"
+    },
+    {
+     "id": "K0290",
+     "family": "A54",
+     "operator": "fusion example: 59_ampere_gather_scatter_conv",
+     "unit": "example program",
+     "name": "ampere_gather_scatter_conv",
+     "file": "examples/59_ampere_gather_scatter_conv/ampere_gather_scatter_conv.cu",
+     "mechanisms": [
+      "gather_scatter_fusion",
+      "cute_sm80"
+     ],
+     "math_class": "other"
+    },
+    {
+     "id": "K0278",
+     "family": "A62",
+     "operator": "mixed-precision gemm",
+     "unit": "unit-test config",
+     "name": "SM80_Device_GemmUniversal_s8t_s4n_s32t_mixed_input_tensor_op_s32.128x128x64_64x64x64",
+     "file": "test/unit/gemm/device/gemm_universal_s8t_s4n_s32t_mixed_input_tensor_op_s32_sm80.cu",
+     "mechanisms": [
+      "mixed_input_upcast",
+      "tensor_core_16bit"
+     ],
+     "math_class": "mixed s8 x s4"
+    },
+    {
+     "id": "K0280",
+     "family": "A62",
+     "operator": "mixed-precision gemm",
+     "unit": "unit-test config",
+     "name": "SM80_Device_GemmUniversal_s4t_s8n_s8t_mixed_input_tensor_op_s32.128x128x64_64x64x64",
+     "file": "test/unit/gemm/device/gemm_universal_s4t_s8n_s8t_mixed_input_tensor_op_s32_sm80.cu",
+     "mechanisms": [
+      "mixed_input_upcast",
+      "tensor_core_16bit"
+     ],
+     "math_class": "mixed s4 x s8"
+    },
+    {
+     "id": "K0048",
+     "family": "A63",
+     "operator": "mixed-precision gemm",
+     "unit": "unit-test config",
+     "name": "SM80_Device_GemmUniversal_bf16t_s8n_bf16t_mixed_input_tensor_op_f32.128x128x32_64x64x32",
+     "file": "test/unit/gemm/device/gemm_universal_bf16t_s8n_bf16t_mixed_input_tensor_op_f32_sm80.cu",
+     "mechanisms": [
+      "mixed_input_upcast",
+      "tensor_core_16bit",
+      "bf16"
+     ],
+     "math_class": "mixed bf16 x s8"
+    },
+    {
+     "id": "K0049",
+     "family": "A63",
+     "operator": "mixed-precision gemm",
+     "unit": "unit-test config",
+     "name": "SM80_Device_GemmUniversal_s8t_bf16n_bf16t_mixed_input_tensor_op_f32.128x32x32_64x32x32",
+     "file": "test/unit/gemm/device/gemm_universal_s8t_bf16n_bf16t_mixed_input_tensor_op_f32_sm80.cu",
+     "mechanisms": [
+      "mixed_input_upcast",
+      "skinny_tile",
+      "tensor_core_16bit",
+      "bf16"
+     ],
+     "math_class": "mixed s8 x bf16"
+    },
+    {
+     "id": "K0052",
+     "family": "A63",
+     "operator": "mixed-precision gemm",
+     "unit": "unit-test config",
+     "name": "SM80_Device_GemmUniversal_u8t_bf16n_bf16t_mixed_input_tensor_op_f32.128x128x64_64x64x64",
+     "file": "test/unit/gemm/device/gemm_universal_u8t_bf16n_bf16t_mixed_input_tensor_op_f32_sm80.cu",
+     "mechanisms": [
+      "mixed_input_upcast",
+      "tensor_core_16bit",
+      "bf16"
+     ],
+     "math_class": "mixed u8 x bf16"
+    },
+    {
+     "id": "K0053",
+     "family": "A63",
+     "operator": "mixed-precision gemm",
+     "unit": "unit-test config",
+     "name": "SM80_Device_GemmUniversal_s8t_f16n_f16t_mixed_input_tensor_op_f16.128x128x64_64x64x64",
+     "file": "test/unit/gemm/device/gemm_universal_s8t_f16n_f16t_mixed_input_tensor_op_f16_sm80.cu",
+     "mechanisms": [
+      "mixed_input_upcast",
+      "tensor_core_16bit",
+      "fp16_accumulate"
+     ],
+     "math_class": "mixed s8 x f16"
+    },
+    {
+     "id": "K0055",
+     "family": "A63",
+     "operator": "mixed-precision gemm",
+     "unit": "unit-test config",
+     "name": "SM80_Device_GemmUniversal_u8t_f16n_f16t_mixed_input_tensor_op_f16.128x128x64_64x64x64",
+     "file": "test/unit/gemm/device/gemm_universal_u8t_f16n_f16t_mixed_input_tensor_op_f16_sm80.cu",
+     "mechanisms": [
+      "mixed_input_upcast",
+      "tensor_core_16bit",
+      "fp16_accumulate"
+     ],
+     "math_class": "mixed u8 x f16"
+    },
+    {
+     "id": "K0058",
+     "family": "A63",
+     "operator": "mixed-precision gemm",
+     "unit": "unit-test config",
+     "name": "SM80_Device_GemmUniversal_s8t_bf16n_bf16t_mixed_input_tensor_op_f32.128x64x32_64x32x32",
+     "file": "test/unit/gemm/device/gemm_universal_s8t_bf16n_bf16t_mixed_input_tensor_op_f32_sm80.cu",
+     "mechanisms": [
+      "mixed_input_upcast",
+      "tensor_core_16bit",
+      "bf16"
+     ],
+     "math_class": "mixed s8 x bf16"
+    },
+    {
+     "id": "K0060",
+     "family": "A63",
+     "operator": "mixed-precision gemm",
+     "unit": "unit-test config",
+     "name": "SM80_Device_GemmUniversal_bf16t_u8n_bf16t_mixed_input_tensor_op_f32.128x128x64_64x64x64",
+     "file": "test/unit/gemm/device/gemm_universal_bf16t_u8n_bf16t_mixed_input_tensor_op_f32_sm80.cu",
+     "mechanisms": [
+      "mixed_input_upcast",
+      "tensor_core_16bit",
+      "bf16"
+     ],
+     "math_class": "mixed bf16 x u8"
+    },
+    {
+     "id": "K0061",
+     "family": "A63",
+     "operator": "mixed-precision gemm",
+     "unit": "unit-test config",
+     "name": "SM80_Device_GemmUniversal_s8t_bf16n_f32t_mixed_input_tensor_op_f32.128x128x64_64x64x64",
+     "file": "test/unit/gemm/device/gemm_universal_s8t_bf16n_f32t_mixed_input_tensor_op_f32_sm80.cu",
+     "mechanisms": [
+      "mixed_input_upcast",
+      "tensor_core_16bit",
+      "bf16"
+     ],
+     "math_class": "mixed s8 x bf16"
+    },
+    {
+     "id": "K0062",
+     "family": "A63",
+     "operator": "mixed-precision gemm",
+     "unit": "unit-test config",
+     "name": "SM80_Device_GemmUniversal_s8t_bf16n_bf16t_mixed_input_tensor_op_f32.128x64x32_64x64x32",
+     "file": "test/unit/gemm/device/gemm_universal_s8t_bf16n_bf16t_mixed_input_tensor_op_f32_sm80.cu",
+     "mechanisms": [
+      "mixed_input_upcast",
+      "tensor_core_16bit",
+      "bf16"
+     ],
+     "math_class": "mixed s8 x bf16"
+    },
+    {
+     "id": "K0063",
+     "family": "A63",
+     "operator": "mixed-precision gemm",
+     "unit": "unit-test config",
+     "name": "SM80_Device_GemmUniversal_s8t_bf16n_bf16t_mixed_input_tensor_op_f32.128x128x32_64x64x32",
+     "file": "test/unit/gemm/device/gemm_universal_s8t_bf16n_bf16t_mixed_input_tensor_op_f32_sm80.cu",
+     "mechanisms": [
+      "mixed_input_upcast",
+      "tensor_core_16bit",
+      "bf16"
+     ],
+     "math_class": "mixed s8 x bf16"
+    },
+    {
+     "id": "K0066",
+     "family": "A63",
+     "operator": "mixed-precision gemm",
+     "unit": "unit-test config",
+     "name": "SM80_Device_GemmUniversal_bf16t_s8n_bf16t_mixed_input_tensor_op_f32.128x64x32_64x32x32",
+     "file": "test/unit/gemm/device/gemm_universal_bf16t_s8n_bf16t_mixed_input_tensor_op_f32_sm80.cu",
+     "mechanisms": [
+      "mixed_input_upcast",
+      "tensor_core_16bit",
+      "bf16"
+     ],
+     "math_class": "mixed bf16 x s8"
+    },
+    {
+     "id": "K0067",
+     "family": "A63",
+     "operator": "mixed-precision gemm",
+     "unit": "unit-test config",
+     "name": "SM80_Device_GemmUniversal_bf16t_s8n_bf16t_mixed_input_tensor_op_f32.64x64x32_32x32x32",
+     "file": "test/unit/gemm/device/gemm_universal_bf16t_s8n_bf16t_mixed_input_tensor_op_f32_sm80.cu",
+     "mechanisms": [
+      "mixed_input_upcast",
+      "tensor_core_16bit",
+      "bf16"
+     ],
+     "math_class": "mixed bf16 x s8"
+    },
+    {
+     "id": "K0068",
+     "family": "A63",
+     "operator": "mixed-precision gemm",
+     "unit": "unit-test config",
+     "name": "SM80_Device_GemmUniversal_s8t_bf16n_bf16t_mixed_input_tensor_op_f32.64x128x32_32x64x32",
+     "file": "test/unit/gemm/device/gemm_universal_s8t_bf16n_bf16t_mixed_input_tensor_op_f32_sm80.cu",
+     "mechanisms": [
+      "mixed_input_upcast",
+      "tensor_core_16bit",
+      "bf16"
+     ],
+     "math_class": "mixed s8 x bf16"
+    },
+    {
+     "id": "K0070",
+     "family": "A63",
+     "operator": "mixed-precision gemm",
+     "unit": "unit-test config",
+     "name": "SM80_Device_GemmUniversal_s8t_bf16n_bf16t_mixed_input_tensor_op_f32.128x16x32_64x16x32",
+     "file": "test/unit/gemm/device/gemm_universal_s8t_bf16n_bf16t_mixed_input_tensor_op_f32_sm80.cu",
+     "mechanisms": [
+      "mixed_input_upcast",
+      "skinny_tile",
+      "tensor_core_16bit",
+      "bf16"
+     ],
+     "math_class": "mixed s8 x bf16"
+    },
+    {
+     "id": "K0071",
+     "family": "A63",
+     "operator": "mixed-precision gemm",
+     "unit": "unit-test config",
+     "name": "SM80_Device_GemmUniversal_s8t_bf16n_bf16t_mixed_input_tensor_op_f32.64x64x32_32x32x32",
+     "file": "test/unit/gemm/device/gemm_universal_s8t_bf16n_bf16t_mixed_input_tensor_op_f32_sm80.cu",
+     "mechanisms": [
+      "mixed_input_upcast",
+      "tensor_core_16bit",
+      "bf16"
+     ],
+     "math_class": "mixed s8 x bf16"
+    },
+    {
+     "id": "K0075",
+     "family": "A63",
+     "operator": "mixed-precision gemm",
+     "unit": "unit-test config",
+     "name": "SM80_Device_GemmUniversal_s8t_bf16n_bf16t_mixed_input_tensor_op_f32.128x16x64_64x16x64",
+     "file": "test/unit/gemm/device/gemm_universal_s8t_bf16n_bf16t_mixed_input_tensor_op_f32_sm80.cu",
+     "mechanisms": [
+      "mixed_input_upcast",
+      "skinny_tile",
+      "tensor_core_16bit",
+      "bf16"
+     ],
+     "math_class": "mixed s8 x bf16"
+    },
+    {
+     "id": "K0076",
+     "family": "A63",
+     "operator": "mixed-precision gemm",
+     "unit": "unit-test config",
+     "name": "SM80_Device_GemmUniversal_f16t_s8n_f16t_mixed_input_tensor_op_f16.128x128x64_64x64x64",
+     "file": "test/unit/gemm/device/gemm_universal_f16t_s8n_f16t_mixed_input_tensor_op_f16_sm80.cu",
+     "mechanisms": [
+      "mixed_input_upcast",
+      "tensor_core_16bit",
+      "fp16_accumulate"
+     ],
+     "math_class": "mixed f16 x s8"
+    },
+    {
+     "id": "K0078",
+     "family": "A63",
+     "operator": "mixed-precision gemm",
+     "unit": "unit-test config",
+     "name": "SM80_Device_GemmUniversal_bf16t_s8n_f32t_mixed_input_tensor_op_f32.128x128x64_64x64x64",
+     "file": "test/unit/gemm/device/gemm_universal_bf16t_s8n_f32t_mixed_input_tensor_op_f32_sm80.cu",
+     "mechanisms": [
+      "mixed_input_upcast",
+      "tensor_core_16bit",
+      "bf16"
+     ],
+     "math_class": "mixed bf16 x s8"
+    },
+    {
+     "id": "K0079",
+     "family": "A63",
+     "operator": "mixed-precision gemm",
+     "unit": "unit-test config",
+     "name": "SM80_Device_GemmUniversal_f16t_u8n_f16t_mixed_input_tensor_op_f16.128x128x64_64x64x64",
+     "file": "test/unit/gemm/device/gemm_universal_f16t_u8n_f16t_mixed_input_tensor_op_f16_sm80.cu",
+     "mechanisms": [
+      "mixed_input_upcast",
+      "tensor_core_16bit",
+      "fp16_accumulate"
+     ],
+     "math_class": "mixed f16 x u8"
+    },
+    {
+     "id": "K0503",
+     "family": "A64",
+     "operator": "complex gemm",
+     "unit": "example program",
+     "name": "29_3xtf32_complex_gemm",
+     "file": "examples/29_ampere_3xtf32_fast_accurate_tensorop_complex_gemm/29_3xtf32_complex_gemm.cu",
+     "mechanisms": [
+      "fast_f32_3xtf32",
+      "complex"
+     ],
+     "math_class": "complex"
+    },
+    {
+     "id": "K0505",
+     "family": "A64",
+     "operator": "complex gemm",
+     "unit": "unit-test config",
+     "name": "SM80_Device_GemmPlanarComplex_f16h_f16c_f16n_tensor_op_f32_16816.64x64x32_32x32x32",
+     "file": "test/unit/gemm/device/gemm_planar_complex_f16_f16_f32_tensor_op_sm80.cu",
+     "mechanisms": [
+      "planar_complex",
+      "tensor_core_16bit"
+     ],
+     "math_class": "16-bit tensor core"
+    },
+    {
+     "id": "K0516",
+     "family": "A64",
+     "operator": "complex gemm",
+     "unit": "unit-test config",
+     "name": "SM80_Device_GemmUniversal_cf64h_cf64t_cf64n_tensor_op_f64_gaussian.64x32x32_32x16x32",
+     "file": "test/unit/gemm/device/gemm_universal_cf64n_cf64t_cf64t_tensor_op_f64_gaussian_sm80.cu",
+     "mechanisms": [
+      "skinny_tile",
+      "complex_gaussian",
+      "batched",
+      "complex"
+     ],
+     "math_class": "complex"
+    },
+    {
+     "id": "K0519",
+     "family": "A64",
+     "operator": "complex gemm",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Gemm_cf32t_cf32n_cf32t_tensor_op_tf32_f32.64x128x16_32x64x16",
+     "file": "test/unit/gemm/device/gemm_cf32t_cf32n_cf32t_tensor_op_tf32_f32_sm80.cu",
+     "mechanisms": [
+      "tf32_mma",
+      "complex"
+     ],
+     "math_class": "complex"
+    },
+    {
+     "id": "K0398",
+     "family": "A65",
+     "operator": "structured-sparse gemm",
+     "unit": "example program",
+     "name": "ell_block_sparse_gemm",
+     "file": "examples/43_ell_block_sparse_gemm/ell_block_sparse_gemm.cu",
+     "mechanisms": [
+      "blocked_ell",
+      "tensor_core_16bit",
+      "swizzle_raster"
+     ],
+     "math_class": "16-bit tensor core"
+    },
+    {
+     "id": "K0406",
+     "family": "A65",
+     "operator": "structured-sparse gemm",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Sparse_Gemm_f16n_f16t_f32t_tensor_op_f32.128x32x128_32x32x128",
+     "file": "test/unit/gemm/device/gemm_f16n_f16t_f32t_tensor_op_f32_sparse_sm80.cu",
+     "mechanisms": [
+      "deep_pipeline",
+      "skinny_tile",
+      "sparse_2_4",
+      "tensor_core_16bit"
+     ],
+     "math_class": "16-bit tensor core"
+    },
+    {
+     "id": "K0410",
+     "family": "A65",
+     "operator": "structured-sparse gemm",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Sparse_Gemm_f16n_f16n_f16t_tensor_op_f32.64x64x64_32x32x64",
+     "file": "test/unit/gemm/device/gemm_f16n_f16n_f16t_tensor_op_f32_sparse_sm80.cu",
+     "mechanisms": [
+      "deep_pipeline",
+      "sparse_2_4",
+      "tensor_core_16bit"
+     ],
+     "math_class": "16-bit tensor core"
+    },
+    {
+     "id": "K0429",
+     "family": "A65",
+     "operator": "structured-sparse gemm",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Sparse_Gemm_f16t_f16n_f32t_tensor_op_f32.32x128x128_32x32x128",
+     "file": "test/unit/gemm/device/gemm_f16t_f16n_f32t_tensor_op_f32_sparse_sm80.cu",
+     "mechanisms": [
+      "skinny_tile",
+      "sparse_2_4",
+      "tensor_core_16bit"
+     ],
+     "math_class": "16-bit tensor core"
+    },
+    {
+     "id": "K0928",
+     "family": "A66",
+     "operator": "structured-sparse gemm",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Sparse_Gemm_f32t_f32n_f32t_tensor_op_f32.128x16x32_32x16x32",
+     "file": "test/unit/gemm/device/gemm_f32t_f32n_f32t_tensor_op_f32_sparse_sm80.cu",
+     "mechanisms": [
+      "deep_pipeline",
+      "skinny_tile",
+      "sparse_2_4",
+      "tf32_mma"
+     ],
+     "math_class": "TF32 tensor core"
+    },
+    {
+     "id": "K0334",
+     "family": "A67",
+     "operator": "structured-sparse gemm",
+     "unit": "example program",
+     "name": "ampere_sparse_tensorop_gemm",
+     "file": "examples/15_ampere_sparse_tensorop_gemm/ampere_sparse_tensorop_gemm.cu",
+     "mechanisms": [
+      "sparse_2_4",
+      "int4_imma"
+     ],
+     "math_class": "other"
+    },
+    {
+     "id": "K0336",
+     "family": "A67",
+     "operator": "structured-sparse gemm",
+     "unit": "example program",
+     "name": "ampere_sparse_tensorop_gemm_with_visitor",
+     "file": "examples/15_ampere_sparse_tensorop_gemm/ampere_sparse_tensorop_gemm_with_visitor.cu",
+     "mechanisms": [
+      "epilogue_visitor_tree",
+      "int8_imma",
+      "sparse_2_4",
+      "cute_sm80",
+      "int4_imma",
+      "int_requant_epilogue"
+     ],
+     "math_class": "other"
+    },
+    {
+     "id": "K0340",
+     "family": "A67",
+     "operator": "structured-sparse gemm",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Sparse_Gemm_s8t_s8n_s32t_tensor_op_s32.32x128x128_32x32x128",
+     "file": "test/unit/gemm/device/gemm_s8t_s8n_s32t_tensor_op_s32_sparse_sm80.cu",
+     "mechanisms": [
+      "deep_pipeline",
+      "skinny_tile",
+      "int8_imma",
+      "sparse_2_4",
+      "int_requant_epilogue"
+     ],
+     "math_class": "int8 tensor core"
+    },
+    {
+     "id": "K0352",
+     "family": "A67",
+     "operator": "structured-sparse gemm",
+     "unit": "unit-test config",
+     "name": "SM80_Device_Sparse_Gemm_s4t_s4n_s32t_tensor_op_s32.256x32x256_64x32x256",
+     "file": "test/unit/gemm/device/gemm_s4t_s4n_s32t_tensor_op_s32_sparse_sm80.cu",
+     "mechanisms": [
+      "deep_pipeline",
+      "skinny_tile",
+      "sparse_2_4",
+      "int4_imma",
+      "int_requant_epilogue"
+     ],
+     "math_class": "int4 tensor core"
+    }
+   ]
+  }
+ ]
+}

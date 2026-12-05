@@ -1,0 +1,631 @@
+{
+ "wid": "v2b_bwd_f16/2x32x32x2048x64x1x0/normal",
+ "family": "v2b_bwd_f16",
+ "shape": [
+  2,
+  32,
+  32,
+  2048,
+  64,
+  1,
+  0
+ ],
+ "kind": "normal",
+ "utc_start": "2026-11-28T11:19:32Z",
+ "xla_snapshot": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/snapshots/v2",
+ "gpu_timing_backend": "ncu",
+ "ncu_clock_control": "base",
+ "bytes_min": 117440512,
+ "xla": {
+  "compiler_sha256": "5ce79ea7ffc2b3f6fca1ec67062188e884fadada31305f18803095d0d5589e7d",
+  "program_sha256": "a5eca20b47f46a32464fc7cc691ff1aba704fab85f7d2e4f22359c26cd3de2ca",
+  "compile_key": "c057e29be08fec90d7430ac40bad5ecbea416e507f9ca171b4f7e63761b8718f",
+  "G3_compile": true,
+  "compile_error": null,
+  "compile_wall_s": 10.7,
+  "G4_oracle": true,
+  "check": {
+   "passed": true,
+   "per_output": [
+    {
+     "max_abs_err": 0.0019113382165518722,
+     "bound": 0.0038326764331037444,
+     "ratio": 0.498695428615676,
+     "finite": true,
+     "passed": true
+    },
+    {
+     "max_abs_err": 0.0017461548621131584,
+     "bound": 0.004129075048893972,
+     "ratio": 0.42289249806222085,
+     "finite": true,
+     "passed": true
+    },
+    {
+     "max_abs_err": 0.002697136801971922,
+     "bound": 0.005404273603943844,
+     "ratio": 0.4990748062799132,
+     "finite": true,
+     "passed": true
+    }
+   ],
+   "max_ratio_to_bound": 0.4990748062799132
+  },
+  "chose": {
+   "library_calls": [],
+   "fusion_kinds": [
+    "kCustom"
+   ],
+   "n_fusions": 7,
+   "backend_configs": [
+    "{\"sizes\":[\"128\"]}",
+    "{\"sizes\":[\"64\"]}"
+   ]
+  }
+ },
+ "not_built": [],
+ "sides": {
+  "E_fa2_fwdbwd": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "library entry points fwd then bwd (mha_bwd)",
+   "corpus": "A01 attention backward: csrc/flash_attn/src/flash_bwd_hdim*_sm80.cu (FlashAttention-2)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/expert_builds/flash_attn_sm80/flash_attn_2_cuda.so",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "per_output": [
+     {
+      "max_abs_err": 0.0016615437952700596,
+      "bound": 0.0038326764331037444,
+      "ratio": 0.4335204978220723,
+      "finite": true,
+      "passed": true
+     },
+     {
+      "max_abs_err": 0.0015828314958565848,
+      "bound": 0.004129075048893972,
+      "ratio": 0.3833380302158876,
+      "finite": true,
+      "passed": true
+     },
+     {
+      "max_abs_err": 0.0023593845731735286,
+      "bound": 0.005404273603943844,
+      "ratio": 0.4365775580739907,
+      "finite": true,
+      "passed": true
+     }
+    ],
+    "max_ratio_to_bound": 0.4365775580739907
+   }
+  },
+  "E_fa3_fwdbwd": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "library operators flash_attn_3.fwd then flash_attn_3.bwd, as flash_attn_func's forward and backward call them",
+   "corpus": "A01 attention backward: hopper/instantiations/flash_bwd_hdim*_sm80.cu (FlashAttention-3, sm80 path)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/expert_builds/flash_attn3_sm80/flash_attn_3_C.so",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "per_output": [
+     {
+      "max_abs_err": 0.0016615437952700596,
+      "bound": 0.0038326764331037444,
+      "ratio": 0.4335204978220723,
+      "finite": true,
+      "passed": true
+     },
+     {
+      "max_abs_err": 0.0015828314958565848,
+      "bound": 0.004129075048893972,
+      "ratio": 0.3833380302158876,
+      "finite": true,
+      "passed": true
+     },
+     {
+      "max_abs_err": 0.0023593845731735286,
+      "bound": 0.005404273603943844,
+      "ratio": 0.4365775580739907,
+      "finite": true,
+      "passed": true
+     }
+    ],
+    "max_ratio_to_bound": 0.4365775580739907
+   }
+  },
+  "V_sdpa_flash_fwdbwd": {
+   "kind": "vendor",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "per_output": [
+     {
+      "max_abs_err": 0.0016615437952700596,
+      "bound": 0.0038326764331037444,
+      "ratio": 0.4335204978220723,
+      "finite": true,
+      "passed": true
+     },
+     {
+      "max_abs_err": 0.0015828314958565848,
+      "bound": 0.004129075048893972,
+      "ratio": 0.3833380302158876,
+      "finite": true,
+      "passed": true
+     },
+     {
+      "max_abs_err": 0.0023593845731735286,
+      "bound": 0.005404273603943844,
+      "ratio": 0.4365775580739907,
+      "finite": true,
+      "passed": true
+     }
+    ],
+    "max_ratio_to_bound": 0.4365775580739907
+   }
+  },
+  "V_sdpa_efficient_fwdbwd": {
+   "kind": "vendor",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "per_output": [
+     {
+      "max_abs_err": 0.0016803041213542258,
+      "bound": 0.0038326764331037444,
+      "ratio": 0.43841533473607025,
+      "finite": true,
+      "passed": true
+     },
+     {
+      "max_abs_err": 0.0019728093800730484,
+      "bound": 0.004129075048893972,
+      "ratio": 0.4777848202593198,
+      "finite": true,
+      "passed": true
+     },
+     {
+      "max_abs_err": 0.0023593845731735286,
+      "bound": 0.005404273603943844,
+      "ratio": 0.4365775580739907,
+      "finite": true,
+      "passed": true
+     }
+    ],
+    "max_ratio_to_bound": 0.4777848202593198
+   }
+  },
+  "V_sdpa_cudnn_fwdbwd": {
+   "kind": "vendor",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "per_output": [
+     {
+      "max_abs_err": 0.0016615437952700596,
+      "bound": 0.0038326764331037444,
+      "ratio": 0.4335204978220723,
+      "finite": true,
+      "passed": true
+     },
+     {
+      "max_abs_err": 0.0015828314958565848,
+      "bound": 0.004129075048893972,
+      "ratio": 0.3833380302158876,
+      "finite": true,
+      "passed": true
+     },
+     {
+      "max_abs_err": 0.0023593845731735286,
+      "bound": 0.005404273603943844,
+      "ratio": 0.4365775580739907,
+      "finite": true,
+      "passed": true
+     }
+    ],
+    "max_ratio_to_bound": 0.4365775580739907
+   }
+  }
+ },
+ "timing": {
+  "cold": {
+   "halves": {
+    "xla": {
+     "a": [
+      5913.568,
+      5891.808,
+      5901.472,
+      5875.264,
+      5881.376,
+      5881.504,
+      5904.8,
+      5894.400000000001,
+      5905.952,
+      5862.9439999999995
+     ],
+     "b": [
+      5901.472,
+      5893.44,
+      5892.704,
+      5883.871999999999,
+      5899.232,
+      5905.0560000000005,
+      5902.2080000000005,
+      5899.3279999999995,
+      5895.36,
+      5882.656
+     ]
+    },
+    "E_fa2_fwdbwd": {
+     "a": [
+      1627.52,
+      1616.3519999999999,
+      1614.976,
+      1620.1280000000002,
+      1608.64,
+      1611.2320000000002,
+      1628.288,
+      1616.544,
+      1619.232,
+      1619.616
+     ],
+     "b": [
+      1618.9440000000002,
+      1620.96,
+      1618.0159999999998,
+      1623.52,
+      1617.4720000000002,
+      1632.1920000000002,
+      1613.1200000000001,
+      1634.272,
+      1609.728,
+      1631.648
+     ]
+    },
+    "E_fa3_fwdbwd": {
+     "a": [
+      1562.336,
+      1563.552,
+      1561.2160000000001,
+      1564.128,
+      1562.336,
+      1559.648,
+      1565.1840000000002,
+      1566.112,
+      1566.2720000000002,
+      1563.6799999999998
+     ],
+     "b": [
+      1564.672,
+      1561.5040000000001,
+      1563.392,
+      1564.928,
+      1561.952,
+      1562.72,
+      1563.4240000000002,
+      1563.2,
+      1561.152,
+      1562.528
+     ]
+    },
+    "V_sdpa_cudnn_fwdbwd": {
+     "a": [
+      2057.8559999999998,
+      2050.656,
+      2051.36,
+      2043.1360000000002,
+      2037.12,
+      2053.184,
+      2039.7440000000001,
+      2068.928,
+      2059.072,
+      2049.408
+     ],
+     "b": [
+      2047.68,
+      2059.744,
+      2060.128,
+      2047.9040000000002,
+      2041.888,
+      2042.1760000000002,
+      2059.936,
+      2058.304,
+      2049.984,
+      2057.1200000000003
+     ]
+    },
+    "V_sdpa_efficient_fwdbwd": {
+     "a": [
+      3882.432,
+      3820.768,
+      3836.2880000000005,
+      3831.488,
+      3855.392,
+      3846.7200000000003,
+      3853.792,
+      3830.112,
+      3876.288,
+      3827.584
+     ],
+     "b": [
+      3870.8480000000004,
+      3852.96,
+      3860.224,
+      3874.592,
+      3872.32,
+      3855.68,
+      3865.824,
+      3816.864,
+      3817.0879999999997,
+      3844.9280000000003
+     ]
+    },
+    "V_sdpa_flash_fwdbwd": {
+     "a": [
+      1870.752,
+      1859.776,
+      1866.304,
+      1860.48,
+      1860.288,
+      1861.376,
+      1864.0639999999999,
+      1875.904,
+      1857.952,
+      1870.976
+     ],
+     "b": [
+      1861.1840000000002,
+      1862.528,
+      1869.472,
+      1874.112,
+      1866.5919999999999,
+      1850.912,
+      1873.9520000000002,
+      1876.96,
+      1857.376,
+      1852.8
+     ]
+    }
+   },
+   "failed": [],
+   "order_a": [
+    "xla",
+    "E_fa2_fwdbwd",
+    "E_fa3_fwdbwd",
+    "V_sdpa_cudnn_fwdbwd",
+    "V_sdpa_efficient_fwdbwd",
+    "V_sdpa_flash_fwdbwd"
+   ]
+  },
+  "warm": {
+   "halves": {
+    "xla": {
+     "a": [
+      5908.8,
+      5921.6,
+      5913.6,
+      5904.544,
+      5880.224,
+      5908.512,
+      5911.072,
+      5906.464,
+      5910.432,
+      5900.2880000000005
+     ],
+     "b": [
+      5892.064,
+      5898.0160000000005,
+      5911.584,
+      5909.312,
+      5907.552000000001,
+      5913.856,
+      5900.736,
+      5918.784000000001,
+      5920.512,
+      5912.256
+     ]
+    },
+    "E_fa2_fwdbwd": {
+     "a": [
+      1635.392,
+      1640.768,
+      1646.7200000000003,
+      1630.528,
+      1635.36,
+      1631.712,
+      1633.4080000000001,
+      1637.824,
+      1619.8400000000001,
+      1627.968
+     ],
+     "b": [
+      1644.448,
+      1627.392,
+      1636.7040000000002,
+      1654.208,
+      1642.496,
+      1629.664,
+      1635.296,
+      1635.488,
+      1635.328,
+      1632.7040000000002
+     ]
+    },
+    "E_fa3_fwdbwd": {
+     "a": [
+      1576.128,
+      1575.648,
+      1573.728,
+      1571.968,
+      1572.4479999999999,
+      1575.296,
+      1573.92,
+      1570.816,
+      1574.048,
+      1576.448
+     ],
+     "b": [
+      1574.336,
+      1574.72,
+      1574.208,
+      1575.008,
+      1573.7279999999998,
+      1571.7120000000002,
+      1571.8080000000002,
+      1577.5040000000001,
+      1575.776,
+      1571.9679999999998
+     ]
+    },
+    "V_sdpa_cudnn_fwdbwd": {
+     "a": [
+      2058.6240000000003,
+      2074.72,
+      2071.712,
+      2065.6,
+      2063.744,
+      2061.44,
+      2061.408,
+      2061.12,
+      2085.856,
+      2071.424
+     ],
+     "b": [
+      2065.4719999999998,
+      2076.8959999999997,
+      2066.208,
+      2061.728,
+      2055.04,
+      2049.952,
+      2065.12,
+      2059.6800000000003,
+      2071.2000000000003,
+      2082.112
+     ]
+    },
+    "V_sdpa_efficient_fwdbwd": {
+     "a": [
+      3890.816,
+      3842.5280000000002,
+      3888.0,
+      3832.224,
+      3850.848,
+      3858.5919999999996,
+      3833.984,
+      3880.704,
+      3901.9519999999998,
+      3879.1040000000003
+     ],
+     "b": [
+      3819.2000000000003,
+      3836.704,
+      3849.248,
+      3833.2160000000003,
+      3861.056,
+      3828.8959999999997,
+      3866.3360000000002,
+      3847.328,
+      3846.496,
+      3863.84
+     ]
+    },
+    "V_sdpa_flash_fwdbwd": {
+     "a": [
+      1891.7120000000002,
+      1876.096,
+      1894.016,
+      1891.424,
+      1876.16,
+      1893.824,
+      1906.1760000000002,
+      1878.144,
+      1883.712,
+      1884.064
+     ],
+     "b": [
+      1897.664,
+      1874.912,
+      1871.3600000000001,
+      1876.576,
+      1889.856,
+      1881.1519999999998,
+      1884.192,
+      1884.1280000000002,
+      1880.704,
+      1884.9920000000002
+     ]
+    }
+   },
+   "failed": [],
+   "order_a": [
+    "xla",
+    "E_fa2_fwdbwd",
+    "E_fa3_fwdbwd",
+    "V_sdpa_cudnn_fwdbwd",
+    "V_sdpa_efficient_fwdbwd",
+    "V_sdpa_flash_fwdbwd"
+   ]
+  }
+ },
+ "kernels_per_call": {
+  "xla": 7,
+  "E_fa2_fwdbwd": 4,
+  "E_fa3_fwdbwd": 5,
+  "V_sdpa_cudnn_fwdbwd": 4,
+  "V_sdpa_efficient_fwdbwd": 6,
+  "V_sdpa_flash_fwdbwd": 6
+ },
+ "ratios_cold": {
+  "t_us": {
+   "xla": 5894.88,
+   "E_fa2_fwdbwd": 1619.0880000000002,
+   "E_fa3_fwdbwd": 1563.296,
+   "V_sdpa_cudnn_fwdbwd": 2051.008,
+   "V_sdpa_efficient_fwdbwd": 3853.376,
+   "V_sdpa_flash_fwdbwd": 1863.2959999999998
+  },
+  "t_fast_ref": "E_fa3_fwdbwd",
+  "t_fast_us": 1563.296,
+  "r_fast_cold": 3.770802202525945,
+  "r_fast_cold_halves": [
+   3.768894664674703,
+   3.7731586221016533
+  ],
+  "t_expert_best_ref": "E_fa3_fwdbwd",
+  "t_expert_best_us": 1563.296,
+  "r_expert_cold": 3.770802202525945,
+  "expert_weak": false,
+  "xla_beats_expert": false,
+  "gap": true,
+  "label": "gap, readable"
+ },
+ "ratios_warm": {
+  "t_us": {
+   "xla": 5909.0560000000005,
+   "E_fa2_fwdbwd": 1635.344,
+   "E_fa3_fwdbwd": 1574.1280000000002,
+   "V_sdpa_cudnn_fwdbwd": 2065.296,
+   "V_sdpa_efficient_fwdbwd": 3850.048,
+   "V_sdpa_flash_fwdbwd": 1884.096
+  },
+  "t_fast_ref": "E_fa3_fwdbwd",
+  "t_fast_us": 1574.1280000000002,
+  "r_fast_cold": 3.7538599148226828,
+  "r_fast_cold_halves": [
+   3.7539492142232707,
+   3.75440076428978
+  ],
+  "t_expert_best_ref": "E_fa3_fwdbwd",
+  "t_expert_best_us": 1574.1280000000002,
+  "r_expert_cold": 3.7538599148226828,
+  "expert_weak": false,
+  "xla_beats_expert": false,
+  "gap": true,
+  "label": "gap, readable"
+ },
+ "utc_end": "2026-11-28T11:43:21Z"
+}

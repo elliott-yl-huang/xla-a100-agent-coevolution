@@ -1,0 +1,89 @@
+HloModule jit_jax_func, entry_computation_layout={(f16[2,8,571,128]{3,2,1,0}, f16[2,8,571,128]{3,2,1,0}, f16[2,8,571,128]{3,2,1,0}, f16[2,8,571,128]{3,2,1,0})->(f16[2,8,571,128]{3,2,1,0}, f16[2,8,571,128]{3,2,1,0}, f16[2,8,571,128]{3,2,1,0})}
+
+%region_0.1 (Arg_0.2: f32[], Arg_1.2: f32[]) -> f32[] {
+  %Arg_0.2 = f32[] parameter(0)
+  %Arg_1.2 = f32[] parameter(1)
+  ROOT %maximum.1 = f32[] maximum(%Arg_0.2, %Arg_1.2), metadata={source_file="-" source_line=13 source_end_line=13 source_column=26 source_end_column=26}
+}
+
+%region_1.2 (Arg_0.4: f32[], Arg_1.4: f32[]) -> f32[] {
+  %Arg_0.4 = f32[] parameter(0)
+  %Arg_1.4 = f32[] parameter(1)
+  ROOT %add.1 = f32[] add(%Arg_0.4, %Arg_1.4), metadata={source_file="-" source_line=22 source_end_line=22 source_column=27 source_end_column=27}
+}
+
+%region_2.3 (Arg_0.6: f32[], Arg_1.6: f32[]) -> f32[] {
+  %Arg_0.6 = f32[] parameter(0)
+  %Arg_1.6 = f32[] parameter(1)
+  ROOT %add.3 = f32[] add(%Arg_0.6, %Arg_1.6), metadata={source_file="-" source_line=40 source_end_line=40 source_column=27 source_end_column=27}
+}
+
+ENTRY %main.4 (Arg_0.7: f16[2,8,571,128], Arg_1.7: f16[2,8,571,128], Arg_2.1: f16[2,8,571,128], Arg_3.1: f16[2,8,571,128]) -> (f16[2,8,571,128], f16[2,8,571,128], f16[2,8,571,128]) {
+  %Arg_0.7 = f16[2,8,571,128]{3,2,1,0} parameter(0)
+  %reshape.21 = f16[16,571,128]{2,1,0} reshape(%Arg_0.7), metadata={source_file="-" source_line=4 source_end_line=4 source_column=10 source_end_column=10}
+  %Arg_1.7 = f16[2,8,571,128]{3,2,1,0} parameter(1)
+  %transpose.4 = f16[2,8,128,571]{2,3,1,0} transpose(%Arg_1.7), dimensions={0,1,3,2}, metadata={source_file="-" source_line=3 source_end_line=3 source_column=10 source_end_column=10}
+  %reshape.22 = f16[16,128,571]{2,1,0} reshape(%transpose.4), metadata={source_file="-" source_line=5 source_end_line=5 source_column=10 source_end_column=10}
+  %dot.5 = f16[16,571,571]{2,1,0} dot(%reshape.21, %reshape.22), lhs_batch_dims={0}, lhs_contracting_dims={2}, rhs_batch_dims={0}, rhs_contracting_dims={1}, operand_precision={highest,highest}, metadata={source_file="-" source_line=6 source_end_line=6 source_column=10 source_end_column=10}
+  %reshape.23 = f16[2,8,571,571]{3,2,1,0} reshape(%dot.5), metadata={source_file="-" source_line=7 source_end_line=7 source_column=10 source_end_column=10}
+  %constant.7 = f16[] constant(0.088379)
+  %broadcast.11 = f16[2,8,571,571]{3,2,1,0} broadcast(%constant.7), dimensions={}, metadata={source_file="-" source_line=9 source_end_line=9 source_column=10 source_end_column=10}
+  %multiply.5 = f16[2,8,571,571]{3,2,1,0} multiply(%reshape.23, %broadcast.11), metadata={source_file="-" source_line=10 source_end_line=10 source_column=10 source_end_column=10}
+  %convert.4 = f32[2,8,571,571]{3,2,1,0} convert(%multiply.5), metadata={source_file="-" source_line=11 source_end_line=11 source_column=10 source_end_column=10}
+  %constant.9 = f32[] constant(-inf)
+  %reduce.3 = f32[2,8,571]{2,1,0} reduce(%convert.4, %constant.9), dimensions={3}, to_apply=%region_0.1, metadata={source_file="-" source_line=13 source_end_line=13 source_column=26 source_end_column=26}
+  %constant.6 = f32[] constant(-inf)
+  %broadcast.10 = f32[2,8,571]{2,1,0} broadcast(%constant.6), dimensions={}, metadata={source_file="-" source_line=15 source_end_line=15 source_column=10 source_end_column=10}
+  %maximum.3 = f32[2,8,571]{2,1,0} maximum(%reduce.3, %broadcast.10), metadata={source_file="-" source_line=15 source_end_line=15 source_column=10 source_end_column=10}
+  %reshape.24 = f32[2,8,571,1]{3,2,1,0} reshape(%maximum.3), metadata={source_file="-" source_line=17 source_end_line=17 source_column=11 source_end_column=11}
+  %broadcast.12 = f32[2,8,571,1]{3,2,1,0} broadcast(%reshape.24), dimensions={0,1,2,3}, metadata={source_file="-" source_line=18 source_end_line=18 source_column=11 source_end_column=11}
+  %reshape.25 = f32[2,8,571]{2,1,0} reshape(%broadcast.12), metadata={source_file="-" source_line=18 source_end_line=18 source_column=11 source_end_column=11}
+  %broadcast.13 = f32[2,8,571,571]{3,2,1,0} broadcast(%reshape.25), dimensions={0,1,2}, metadata={source_file="-" source_line=18 source_end_line=18 source_column=11 source_end_column=11}
+  %subtract.2 = f32[2,8,571,571]{3,2,1,0} subtract(%convert.4, %broadcast.13), metadata={source_file="-" source_line=19 source_end_line=19 source_column=11 source_end_column=11}
+  %exponential.1 = f32[2,8,571,571]{3,2,1,0} exponential(%subtract.2), metadata={source_file="-" source_line=20 source_end_line=20 source_column=11 source_end_column=11}
+  %constant.8 = f32[] constant(0)
+  %reduce.4 = f32[2,8,571]{2,1,0} reduce(%exponential.1, %constant.8), dimensions={3}, to_apply=%region_1.2, metadata={source_file="-" source_line=22 source_end_line=22 source_column=27 source_end_column=27}
+  %reshape.26 = f32[2,8,571,1]{3,2,1,0} reshape(%reduce.4), metadata={source_file="-" source_line=23 source_end_line=23 source_column=11 source_end_column=11}
+  %broadcast.14 = f32[2,8,571,1]{3,2,1,0} broadcast(%reshape.26), dimensions={0,1,2,3}, metadata={source_file="-" source_line=24 source_end_line=24 source_column=11 source_end_column=11}
+  %reshape.27 = f32[2,8,571]{2,1,0} reshape(%broadcast.14), metadata={source_file="-" source_line=24 source_end_line=24 source_column=11 source_end_column=11}
+  %broadcast.15 = f32[2,8,571,571]{3,2,1,0} broadcast(%reshape.27), dimensions={0,1,2}, metadata={source_file="-" source_line=24 source_end_line=24 source_column=11 source_end_column=11}
+  %divide.1 = f32[2,8,571,571]{3,2,1,0} divide(%exponential.1, %broadcast.15), metadata={source_file="-" source_line=25 source_end_line=25 source_column=11 source_end_column=11}
+  %Arg_3.1 = f16[2,8,571,128]{3,2,1,0} parameter(3)
+  %reshape.31 = f16[16,571,128]{2,1,0} reshape(%Arg_3.1), metadata={source_file="-" source_line=33 source_end_line=33 source_column=11 source_end_column=11}
+  %Arg_2.1 = f16[2,8,571,128]{3,2,1,0} parameter(2)
+  %transpose.6 = f16[2,8,128,571]{2,3,1,0} transpose(%Arg_2.1), dimensions={0,1,3,2}, metadata={source_file="-" source_line=32 source_end_line=32 source_column=11 source_end_column=11}
+  %reshape.32 = f16[16,128,571]{2,1,0} reshape(%transpose.6), metadata={source_file="-" source_line=34 source_end_line=34 source_column=11 source_end_column=11}
+  %dot.7 = f16[16,571,571]{2,1,0} dot(%reshape.31, %reshape.32), lhs_batch_dims={0}, lhs_contracting_dims={2}, rhs_batch_dims={0}, rhs_contracting_dims={1}, operand_precision={highest,highest}, metadata={source_file="-" source_line=35 source_end_line=35 source_column=11 source_end_column=11}
+  %reshape.33 = f16[2,8,571,571]{3,2,1,0} reshape(%dot.7), metadata={source_file="-" source_line=36 source_end_line=36 source_column=11 source_end_column=11}
+  %convert.6 = f32[2,8,571,571]{3,2,1,0} convert(%reshape.33), metadata={source_file="-" source_line=37 source_end_line=37 source_column=11 source_end_column=11}
+  %multiply.6 = f32[2,8,571,571]{3,2,1,0} multiply(%convert.6, %divide.1), metadata={source_file="-" source_line=38 source_end_line=38 source_column=11 source_end_column=11}
+  %reduce.5 = f32[2,8,571]{2,1,0} reduce(%multiply.6, %constant.8), dimensions={3}, to_apply=%region_2.3, metadata={source_file="-" source_line=40 source_end_line=40 source_column=27 source_end_column=27}
+  %reshape.34 = f32[2,8,571,1]{3,2,1,0} reshape(%reduce.5), metadata={source_file="-" source_line=41 source_end_line=41 source_column=11 source_end_column=11}
+  %broadcast.16 = f32[2,8,571,1]{3,2,1,0} broadcast(%reshape.34), dimensions={0,1,2,3}, metadata={source_file="-" source_line=45 source_end_line=45 source_column=11 source_end_column=11}
+  %reshape.35 = f32[2,8,571]{2,1,0} reshape(%broadcast.16), metadata={source_file="-" source_line=45 source_end_line=45 source_column=11 source_end_column=11}
+  %broadcast.17 = f32[2,8,571,571]{3,2,1,0} broadcast(%reshape.35), dimensions={0,1,2}, metadata={source_file="-" source_line=45 source_end_line=45 source_column=11 source_end_column=11}
+  %subtract.3 = f32[2,8,571,571]{3,2,1,0} subtract(%convert.6, %broadcast.17), metadata={source_file="-" source_line=46 source_end_line=46 source_column=11 source_end_column=11}
+  %multiply.7 = f32[2,8,571,571]{3,2,1,0} multiply(%divide.1, %subtract.3), metadata={source_file="-" source_line=47 source_end_line=47 source_column=11 source_end_column=11}
+  %convert.7 = f16[2,8,571,571]{3,2,1,0} convert(%multiply.7), metadata={source_file="-" source_line=48 source_end_line=48 source_column=11 source_end_column=11}
+  %reshape.36 = f16[16,571,571]{2,1,0} reshape(%convert.7), metadata={source_file="-" source_line=49 source_end_line=49 source_column=11 source_end_column=11}
+  %reshape.37 = f16[16,571,128]{2,1,0} reshape(%Arg_1.7), metadata={source_file="-" source_line=50 source_end_line=50 source_column=11 source_end_column=11}
+  %dot.8 = f16[16,571,128]{2,1,0} dot(%reshape.36, %reshape.37), lhs_batch_dims={0}, lhs_contracting_dims={2}, rhs_batch_dims={0}, rhs_contracting_dims={1}, operand_precision={highest,highest}, metadata={source_file="-" source_line=51 source_end_line=51 source_column=11 source_end_column=11}
+  %reshape.38 = f16[2,8,571,128]{3,2,1,0} reshape(%dot.8), metadata={source_file="-" source_line=52 source_end_line=52 source_column=11 source_end_column=11}
+  %constant.5 = f16[] constant(0.088379)
+  %broadcast.9 = f16[2,8,571,128]{3,2,1,0} broadcast(%constant.5), dimensions={}
+  %multiply.8 = f16[2,8,571,128]{3,2,1,0} multiply(%reshape.38, %broadcast.9), metadata={source_file="-" source_line=55 source_end_line=55 source_column=11 source_end_column=11}
+  %transpose.7 = f16[2,8,571,571]{2,3,1,0} transpose(%convert.7), dimensions={0,1,3,2}, metadata={source_file="-" source_line=56 source_end_line=56 source_column=11 source_end_column=11}
+  %reshape.39 = f16[16,571,571]{2,1,0} reshape(%transpose.7), metadata={source_file="-" source_line=57 source_end_line=57 source_column=11 source_end_column=11}
+  %reshape.40 = f16[16,571,128]{2,1,0} reshape(%Arg_0.7), metadata={source_file="-" source_line=58 source_end_line=58 source_column=11 source_end_column=11}
+  %dot.9 = f16[16,571,128]{2,1,0} dot(%reshape.39, %reshape.40), lhs_batch_dims={0}, lhs_contracting_dims={2}, rhs_batch_dims={0}, rhs_contracting_dims={1}, operand_precision={highest,highest}, metadata={source_file="-" source_line=59 source_end_line=59 source_column=11 source_end_column=11}
+  %reshape.41 = f16[2,8,571,128]{3,2,1,0} reshape(%dot.9), metadata={source_file="-" source_line=60 source_end_line=60 source_column=11 source_end_column=11}
+  %multiply.9 = f16[2,8,571,128]{3,2,1,0} multiply(%reshape.41, %broadcast.9), metadata={source_file="-" source_line=63 source_end_line=63 source_column=11 source_end_column=11}
+  %convert.5 = f16[2,8,571,571]{3,2,1,0} convert(%divide.1), metadata={source_file="-" source_line=26 source_end_line=26 source_column=11 source_end_column=11}
+  %transpose.5 = f16[2,8,571,571]{2,3,1,0} transpose(%convert.5), dimensions={0,1,3,2}, metadata={source_file="-" source_line=27 source_end_line=27 source_column=11 source_end_column=11}
+  %reshape.28 = f16[16,571,571]{2,1,0} reshape(%transpose.5), metadata={source_file="-" source_line=28 source_end_line=28 source_column=11 source_end_column=11}
+  %reshape.29 = f16[16,571,128]{2,1,0} reshape(%Arg_3.1), metadata={source_file="-" source_line=29 source_end_line=29 source_column=11 source_end_column=11}
+  %dot.6 = f16[16,571,128]{2,1,0} dot(%reshape.28, %reshape.29), lhs_batch_dims={0}, lhs_contracting_dims={2}, rhs_batch_dims={0}, rhs_contracting_dims={1}, operand_precision={highest,highest}, metadata={source_file="-" source_line=30 source_end_line=30 source_column=11 source_end_column=11}
+  %reshape.30 = f16[2,8,571,128]{3,2,1,0} reshape(%dot.6), metadata={source_file="-" source_line=31 source_end_line=31 source_column=11 source_end_column=11}
+  ROOT %tuple.1 = (f16[2,8,571,128]{3,2,1,0}, f16[2,8,571,128]{3,2,1,0}, f16[2,8,571,128]{3,2,1,0}) tuple(%multiply.8, %multiply.9, %reshape.30)
+}
+

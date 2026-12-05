@@ -1,0 +1,31 @@
+# v2a_varlen_f16 — expert mechanisms (r01, S2 Inspect, expert side)
+
+Shape = [B, H, Smax, D, causal]: q, k, v [B,H,Smax,D] fp16 padded, lens [B] int32 drawn from the seed in [Smax/4, Smax] with lens[0] = Smax; output rows past a length must be 0 (`tools/harness/workloads_v2.py:247-269`). A100 sm_80, 108 SMs.
+Aliases: CU = `third_party/kernel_refs/cutlass` (e13f5cd4); E41 = `CU/examples/41_fused_multi_head_attention/`; FG = `E41/fmha_grouped.h`; DG = `E41/default_fmha_grouped.h`; GKU = `E41/gemm_kernel_utils.h`; K41 = `E41/kernel_forward.h`; BG = `CU/include/cutlass/gemm/device/base_grouped.h`; GPV = `CU/include/cutlass/gemm/kernel/grouped_problem_visitor.h`; WRV = `inputs/expert_wrappers/v2/cutlass41_fmha_varlen.cu`; RV2 = `tools/harness/references_v2.py`; FA2 aliases as in `../v2a_prefill_f16/expert.md`.
+
+## Unit and the kernel that runs
+
+| unit | training shape | side | kernel that runs | CTA tile, warps, stages; grid | splits | flags |
+|---|---|---|---|---|---|---|
+| K0644 | [8,16,1024,64,0] | E_cutlass41_varlen | `GemmGrouped<DefaultFMHAGrouped<half_t, Sm80, aligned=true, 64, 64, kMaxK=64, GroupScheduleMode::kDeviceOnly>::FMHAKernel>` = `FMHAGrouped<MM0, MM1, ..., kSingleValueIteration=true, kDeviceOnly>` (WRV:26-28,92; DG:77-89,281-290), launched by `op.run()` after a `cudaMemsetAsync` of the whole output (WRV:79-81) | 64 queries x 64 keys, 4 warps (32x32 warp tiles; FG:139-151; DG:130-131), Q.K^T MMA 4 stages for half on sm80 (DG:151-153), instruction 16x8x8 (GKU:176-190); grid (threadblock_count,1,1) (BG:206-209), threadblock_count = `FMHA::sufficient(problem_sizes1, 128)` = min(total tiles, 108 x max active CTAs/SM) (WRV:69; BG:288-345) | none | non-causal; 128 problems (one per sequence x head), problem0 = (len, len, 64), problem1 = (len, 64, len) (WRV:57-63) |
+
+Total tiles = sum over the 128 problems of ceil(len/64) (FMHA tiles only along M, E41/fmha_grouped_problem_visitor.h:56-69): between 16*(16 + 7*4) = 704 and 2048 for this shape; the exact value depends on the seeded lengths and the CTA count also on `cudaOccupancyMaxActiveBlocksPerMultiprocessor` at run time (BG:212-240), so neither can be fixed from the source alone.
+
+## Checklist
+**Work decomposition.** Persistent grid: CTA i starts at tile i and strides by gridDim.x (GPV:108-152; FG:488-499,862). The tile -> (problem, query block) mapping is computed on the device: each lane of a warp holds one problem's tile count, a warp-wide inclusive prefix sum (`__shfl_up_sync`) finds the problem containing the tile, 32 problems at a time (GPV:205-296). A tile is 64 query rows of one (sequence, head); query blocks past len are skipped (FG:416-436,494-496). Within the tile: 4 warps own 32x32 sub-tiles of S (FG:150-151).
+**Data staging.** Per-problem pointers and leading dimensions come from device arrays (WRV:48-68; FG:509-516): each (b,h) is a contiguous [Smax, D] block of the padded tensor, read in place (no repacking, WRV:8-9). Q.K^T is a CUTLASS multistage MMA (cp.async 16 B into smem, 4 stages, DG:144-155); P is written to smem (`accumToSmem`, FG:693) and P.V reads A from smem and V from global, with V's prologue issued before the softmax (kPreloadV, FG:130,613-614,738).
+**Instructions.** `mma.sync m16n8k8` fp16 -> fp32 (GKU:186-189; CU `include/cutlass/arch/mma_sm75.h:184`); scores scaled by `scale*log2e` then `exp2f` (FG:901-906,943,977).
+**Reductions.** Online softmax per key block in fp32: row max by `atomicMaxFloat` into smem `mi` (FG:56,927), rescale factor `exp2f(m_prime - mi)` applied to the running sum and to the register-resident O (FG:943; kKeepOutputInRF, FG:406,819), row sums staged through smem (`addition_storage`). Accumulation fp32, output fp16.
+**Layout transforms and fusion.** S never leaves the SM (per-tile smem only); scale folded into the exp2 argument; no mask needed inside a sequence (non-causal) except the partial last key block (`accum_n < max_col`, FG:977); the key loop runs to num_keys = len (FG:433-437,539-541), so no padded keys are read.
+**Remainders.** Partial last query block (len % 64) is handled by num_queries = len - query_start (FG:428-430); partial last key block by the max_col guard; rows past len are never written by the kernel and stay 0 from the memset (WRV:79-81).
+**Launch config vs shape.** Tile fixed by D (D<=64 -> 64x64, kMaxK 64; WRV:92-94); grid by occupancy and total tiles (BG:288-345); problem list rebuilt only in setup (untimed, WRV:44-77; RV2:395-411).
+
+## Other expert sides registered for this family (RV2:293-294), traced for reference
+- **E_fa2_varlen** `varlen_fwd(q,k,v, None, cu, cu, None, None, None, None, max, max, 0.0, scale, False, causal, -1, -1, 0.0, False, None, 0)` (RV2:229-237) -> `mha_varlen_fwd` (F2api:540-789): Hq == Hkv, so `seqlenq_ngroups_swapped` (F2api:623) is off and `set_params_splitkv` is not called (F2api:731-739); params.num_splits stays 0 -> `run_mha_fwd(params, stream, /*force_split*/paged_KV=false)` (F2api:773) -> standard kernel `run_mha_fwd_hdim64` traits<64,128,128,4> (F2lt:212), grid (ceil(1024/128)=8, 8, 16) = 1024 CTAs (F2lt:63-64), Is_even_MN = 0 because cu_seqlens is set (F2lt:66); BlockInfo reads each sequence's offset and length from cu_seqlens (FA2/src/block_info.h:17-36) and CTAs whose 128-row block starts past len exit at once (F2k:90).
+- **E_fa3_varlen** (num_splits=1, RV2:254): Varlen=1 (F3api:917), hdim 64 -> 128x112, 4 warps (varlen_and_split false, F3ts:62-63); no persistent scheduler (`(Varlen && Split)` false, F3lt:75); a `prepare_varlen_num_blocks` kernel runs before the attention kernel (F3lt:163-166). Grid details of the varlen single-tile scheduler not traced here.
+
+## Mechanisms XLA would need to match
+1. Variable-length batched attention without padded compute: per-(sequence, head) problems with their own lengths, query tiles counted from the lengths, and a key loop bounded by each length (FG:416-437,539-541).
+2. A persistent grid with a device-side tile -> problem mapping (warp prefix sums over tile counts) instead of a padded [B,H,Smax] launch (GPV:205-296; BG:288-345).
+3. The fused attention body: fp32 online softmax with exp2 and folded scale, O kept in registers, S/P only in smem (FG:868-977; K41 same body).
+4. Zero output rows beyond each length (the expert pays a full-output memset inside the timed call, WRV:79-81).

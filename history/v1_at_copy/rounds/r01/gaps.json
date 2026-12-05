@@ -1,0 +1,150 @@
+[
+ {
+  "gap_id": "r01-g1",
+  "class": "graph/fusion",
+  "readable": true,
+  "families": [
+   "fam20"
+  ],
+  "workloads": [
+   "fam20/1x8x139x139x128/normal",
+   "fam20/3x16x199x199x128/normal",
+   "fam20/2x8x571x571x128/normal",
+   "fam20/4x6x2048x2048x128/normal",
+   "fam20/4x6x2048x2048x128/scaled"
+  ],
+  "corpus_units": [
+   "K0141",
+   "K0142",
+   "K0143",
+   "K0144",
+   "K0145",
+   "K0146",
+   "K0147",
+   "K0148",
+   "K0149",
+   "K0150",
+   "K0151",
+   "K0152",
+   "K0153",
+   "K0154",
+   "K0155",
+   "K0156",
+   "K0157",
+   "K0158",
+   "K0159",
+   "K0160",
+   "K0161",
+   "K0162",
+   "K0163",
+   "K0164",
+   "K0165",
+   "K0166",
+   "K0167",
+   "K0168",
+   "K0169",
+   "K0170",
+   "K0171",
+   "K0172"
+  ],
+  "phase": "P3 fusion",
+  "pass": "multi_output_fusion (xla/backends/gpu/transforms/multi_output_fusion.cc): sibling fusion skips custom fusions, so the two generic Triton fusions that hold the softmax and read the same logits stay two kernels",
+  "rung": "L3 pass change with an L2 predicate change (same-shape tiling admitted for generic Triton fusions)",
+  "rule": "two generic Triton fusions that are users of one operand, each with one output, outputs of one shape, not connected, are fused into one multi-output Triton fusion when the cost model finds a tiling for it that is not estimated slower than the two",
+  "predicted_changed": [
+   "every fam20 workload: 7 kernels become 6"
+  ],
+  "predicted_unchanged": [
+   "every fam01 workload: program identical"
+  ],
+  "experiment": "p_once_barrier (softmax once behind an optimization barrier: 0.925, 0.975, 1.022, 0.867 x at S = 139, 199, 571, 2048) and mof_flags (no existing option merges the two fusions); rounds/r01/inspect/experiments/",
+  "changes_autotuning": false,
+  "source": "rounds/r01/diagnosis.md section 6, r01-g1",
+  "intervention": "candidate c1 (rounds/r01/proposals/c1.json)"
+ },
+ {
+  "gap_id": "r01-g2",
+  "class": "backend-selection/configuration",
+  "readable": false,
+  "families": [
+   "fam20"
+  ],
+  "workloads": [
+   "fam20/1x8x139x139x128/normal",
+   "fam20/3x16x199x199x128/normal",
+   "fam20/2x8x571x571x128/normal",
+   "fam20/4x6x2048x2048x128/normal"
+  ],
+  "corpus_units": [],
+  "phase": "P4 backend and configuration",
+  "pass": "the cost model's tiling search (xla/service/gpu/model/gpu_indexing_performance_model.cc) gives every candidate tiling of the softmax fusions the same predicted time, and the configuration assigner does not measure generic Triton fusions at the default top-k of 1 (config_assigner_pass.cc)",
+  "rung": "L0: an existing option closes it (xla_gpu_fusion_autotune_top_k_configs=8); tuning opportunity, recorded, no patch",
+  "rule": "none proposed",
+  "predicted_changed": [],
+  "predicted_unchanged": [],
+  "experiment": "topk8: 1.034, 1.052, 1.273, 1.249 x at S = 139, 199, 571, 2048; topk8_logs: predicted against measured time of each of the 8 tilings; rounds/r01/inspect/experiments/",
+  "changes_autotuning": true,
+  "source": "rounds/r01/tuning_opportunities.md T1; rounds/r01/diagnosis.md section 6, r01-g2",
+  "intervention": "none: tuning opportunity; making the option a default is a rule change for the user to decide",
+  "readable_note": "not derived from the expert's source: found by the option experiment"
+ },
+ {
+  "gap_id": "r01-g3",
+  "class": "graph/fusion",
+  "readable": true,
+  "families": [
+   "fam20"
+  ],
+  "workloads": [
+   "fam20/1x8x139x139x128/normal",
+   "fam20/3x16x199x199x128/normal",
+   "fam20/2x8x571x571x128/normal",
+   "fam20/4x6x2048x2048x128/normal",
+   "fam20/4x6x2048x2048x128/scaled"
+  ],
+  "corpus_units": [
+   "K0141",
+   "K0142",
+   "K0143",
+   "K0144",
+   "K0145",
+   "K0146",
+   "K0147",
+   "K0148",
+   "K0149",
+   "K0150",
+   "K0151",
+   "K0152",
+   "K0153",
+   "K0154",
+   "K0155",
+   "K0156",
+   "K0157",
+   "K0158",
+   "K0159",
+   "K0160",
+   "K0161",
+   "K0162",
+   "K0163",
+   "K0164",
+   "K0165",
+   "K0166",
+   "K0167",
+   "K0168",
+   "K0169",
+   "K0170",
+   "K0171",
+   "K0172"
+  ],
+  "phase": "P3 fusion (and P5 code generation)",
+  "pass": "gemm_fusion and priority-fusion: no fusion kind holds dot, row softmax and dot together, so s, dp, ds and ph go through global memory; the expert keeps them in registers and shared memory",
+  "rung": "L4 or L5: an emitter or fusion-kind extension for attention-shaped subgraphs; not proposed this round (one family of evidence)",
+  "rule": "none proposed",
+  "predicted_changed": [],
+  "predicted_unchanged": [],
+  "experiment": "none run; what it would be worth is not established",
+  "changes_autotuning": null,
+  "source": "rounds/r01/diagnosis.md section 6, r01-g3",
+  "intervention": "none this round"
+ }
+]

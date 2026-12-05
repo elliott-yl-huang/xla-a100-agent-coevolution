@@ -1,0 +1,9 @@
+CAPPED start utc=2026-11-26T17:39:49Z cap=200G cmd=apptainer exec --bind /work --bind /scratch --bind /tmp /work/11944/elliott_yl_huang/ls6/xla_a100_v2/containers/ml-build.sif bash /tmp/elliott_yl_huang/cand_test.sh //xla:debug_options_flags_test
+[  FAILED  ] DebugOptions.AllFieldsHavePresence (0 ms)
+[  PASSED  ] 43 tests.
+[  FAILED  ] 1 test, listed below:
+[  FAILED  ] DebugOptions.AllFieldsHavePresence
+//xla:debug_options_flags_test                                           FAILED in 0.1s
+Executed 1 out of 1 test: 1 fails locally.
+BAZEL_TEST rc=3
+CAPPED cap=200G enforced=no exit_code=3 mem_peak_bytes=43089920 wall_s=12.7

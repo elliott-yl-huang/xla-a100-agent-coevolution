@@ -1,0 +1,92 @@
+{
+ "rule": "families_per_round = 4 (config); seed 20261123. Families are grouped by coarse operator category. The category order and the order inside each category are shuffled with random.Random('20261123:batches'); families are then dealt round-robin across categories and cut into rounds of 4, the remainder going to the last rounds. eval_seed is the seed tools/suite.py make-eval uses for that round.",
+ "n_families": 22,
+ "categories": {
+  "gemm": [
+   "fam01",
+   "fam03",
+   "fam04",
+   "fam05",
+   "fam12",
+   "fam14",
+   "fam15",
+   "fam16"
+  ],
+  "conv": [
+   "fam17",
+   "fam19",
+   "fam22"
+  ],
+  "attention_softmax": [
+   "fam09",
+   "fam11",
+   "fam20"
+  ],
+  "norm_elementwise_layout": [
+   "fam02",
+   "fam06",
+   "fam07",
+   "fam08",
+   "fam10",
+   "fam13"
+  ],
+  "scan_selection": [
+   "fam18",
+   "fam21"
+  ]
+ },
+ "rounds": [
+  {
+   "round": "r01",
+   "families": [
+    "fam20",
+    "fam22",
+    "fam15",
+    "fam21"
+   ],
+   "eval_seed": 20262123
+  },
+  {
+   "round": "r02",
+   "families": [
+    "fam08",
+    "fam09",
+    "fam19",
+    "fam16"
+   ],
+   "eval_seed": 20263123
+  },
+  {
+   "round": "r03",
+   "families": [
+    "fam18",
+    "fam13",
+    "fam11",
+    "fam17"
+   ],
+   "eval_seed": 20264123
+  },
+  {
+   "round": "r04",
+   "families": [
+    "fam14",
+    "fam06",
+    "fam01",
+    "fam10",
+    "fam03"
+   ],
+   "eval_seed": 20265123
+  },
+  {
+   "round": "r05",
+   "families": [
+    "fam02",
+    "fam12",
+    "fam07",
+    "fam04",
+    "fam05"
+   ],
+   "eval_seed": 20266123
+  }
+ ]
+}

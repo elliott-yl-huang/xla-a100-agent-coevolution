@@ -1,0 +1,33 @@
+{
+ "run": "v2",
+ "round": "r05",
+ "stage": "S8",
+ "version": "v4",
+ "candidate": "c1",
+ "updated_utc": "2026-12-03T14:01:42Z",
+ "note": "v2 run (user request 2026-11-26): the 250-unit selection (inputs/expert_corpus_a100/top250/) split into 5 batches, run like v1. Starts from XLA v1 (same snapshot as v1's run). v1's records at copy time are in history/v1_at_copy/.",
+ "candidate_state": {},
+ "round_report": "rounds/r04/report.md (r04 closed 2026-12-01: c2 merged as v4; c1 REJECT accepted by the user; strategy B not taken)",
+ "waiting_for": "the user's decision on r05 c1 (REJECT as the plan is written; NEEDS_EVIDENCE by the design's rule): 1 close r05 with v4; 2 build c2, c1's change with a corrected design and test plan, on a new evaluation set (recommended); 3 read G3 by the design's rule (the missing check and a repeated gate run)",
+ "node_jobs": {
+  "3618424": "v2_nodeB, gpu-a100, node c303-003; ended 2026-11-30T11:41:12Z (STOP_3618424 after step 210): c303-003 hangs on two programs whatever compiler built them; excluded from new node jobs",
+  "3618425": "v2_nodeC, same; ended 2026-11-29T20:00:59Z (sacct COMPLETED, node c302-004; stopped with STOP_3618425 after the c302-004 finding)",
+  "3618426": "v2_nodeD, gpu-a100, c306-002; ended 2026-12-01T18:13:43Z at its 48 h limit (TIMEOUT)",
+  "3619729": "v2_nodeS, gpu-a100-small; ended 2026-11-30T06:44:23Z (COMPLETED; STOP_3619729 at 06:44:05Z, 1.6 h before its 48 h limit); replacement 3624115 pending",
+  "3619831": "v2_nodeS2, gpu-a100-small; ended 2026-11-30T07:41:00Z (stop_file); replacement 3624116 pending",
+  "3622199": "v2_nodeS3, gpu-a100-small, v330-010; ended 2026-12-01T09:44:22Z at its 48 h limit (TIMEOUT)",
+  "3624115": "v2_nodeS4, gpu-a100-small, v330-014; ended 2026-12-01T21:50:28Z by the heartbeat rule (the agent's connection was down)",
+  "3624116": "v2_nodeS5, gpu-a100-small, v330-010; started 2026-12-01T11:26:55Z; ended 21:50:27Z by the heartbeat rule",
+  "3626332": "v2_nodeE, gpu-a100, -t 48:00:00 --time-min 24:00:00, -x c302-004,c303-003, IDLE_MAX 172800, HB_MAX 7200, PRECHECK node_check.sh; submitted 2026-11-30T18:13:28Z (replaces 3618426)",
+  "3626333": "v2_nodeF, same; submitted 2026-11-30T18:13:28Z (restores a gpu-a100 holder)",
+  "3629908": "v2_nodeS6, gpu-a100-small, v330-018; 14:40:57Z-22:35:37Z on 2026-12-02, released by the heartbeat rule (the agent's connection was down)",
+  "3631492": "v2_nodeDev1, gpu-a100-dev, c301-004; 10:28:52Z-12:06:48Z (time-guard STOP); r05 pairing",
+  "3631493": "v2_nodeDev2, gpu-a100-dev, c301-001; 12:07:13Z-13:43:00Z (time-guard STOP); r05 pairing",
+  "3632099": "v2_nodeDev3, gpu-a100-dev, 2 h, c301-004; submitted 13:06:00Z as a hedge, 13:43:11Z-15:02:53Z (STOP when the queue emptied)",
+  "3632673": "v2_nodeS7, gpu-a100-small, v330-010; 17:06:44Z-22:35:37Z on 2026-12-02, released by the heartbeat rule; ran 263b (S6 check, rc 0)",
+  "3633688": "v2_nodeS8, gpu-a100-small, 48 h, --time-min 6 h, -x v330-006; submitted 2026-12-02T23:04:54Z (replaces 3629908); started 2026-12-03T04:34:26Z on v330-007, precheck rc 0",
+  "3633689": "v2_nodeS9, same; submitted 2026-12-02T23:04:54Z (replaces 3632673); started 2026-12-03T04:37:02Z on v330-010, precheck rc 0; 264a rc 1 (step-script mistake)",
+  "3633690": "v2_nodeDev4, gpu-a100-dev, 2 h; submitted 2026-12-02T23:04:54Z as a hedge; cancelled while pending at 2026-12-03T05:11:02Z (both held nodes up)"
+ },
+ "note_r04": "r04: c1 REJECT accepted by the user (M7); c2 = c1 + K-tile guard + small-GEMM fix, decided by the agent on the user's delegation; c303-003 excluded"
+}

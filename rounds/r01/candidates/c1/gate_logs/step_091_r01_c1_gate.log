@@ -1,0 +1,194 @@
+candidate snapshot r01-c1-gate ("xla_source_commit":"e8d799673c3047aaa96a632d40eeaef1a9947d9c"); required: 151
+## pass 1: identity (compile only)
+changed against vr: 19; without an identity record: 0
+v2a_paged_bf16/4x32x8x512x4096x64x1x0x64/normal changed
+v2a_prefill_bf16/2x32x8x2048x128x1x0/normal changed
+v2a_prefill_bf16/4x32x32x2048x32x1x0/normal changed
+v2a_prefill_bf16/4x32x32x2048x32x1x0/scaled changed
+v2a_prefill_f16/16x12x12x1024x64x0x0/normal changed
+v2a_prefill_f16/4x32x8x2048x96x0x0/normal changed
+v2a_prefill_f16/4x32x8x2048x64x1x0/normal changed
+v2a_prefill_f16/4x32x8x2048x96x1x50/normal changed
+v2a_prefill_f16/4x32x32x2048x64x1x0/normal changed
+v2a_paged_bf16/7x16x4x128x12224x64x1x50x64/normal changed
+v2a_paged_f16/4x32x16x512x3520x96x1x0x64/normal changed
+v2a_prefill_bf16/4x8x4x1363x128x0x0/normal changed
+v2a_prefill_bf16/4x8x1x507x128x1x0/normal changed
+v2a_prefill_bf16/4x32x8x342x128x0x50/normal changed
+v2a_prefill_f16/7x32x8x1202x96x0x0/normal changed
+v2a_prefill_f16/5x8x8x413x128x1x50/normal changed
+v2a_prefill_f16/1x16x16x3266x96x1x50/normal changed
+v2a_prefill_f16/7x8x4x950x128x1x50/normal changed
+v2a_prefill_f16/1x32x32x662x64x0x50/normal changed
+## pass 2: correctness (M2) on every required workload, before any timing
+--- fam16/32x1024x1024x128/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.48438662376477026 vr:rc=0,check=True,ratio=0.48438662376477026 cand:rc=0,check=True,ratio=0.48438662376477026 timed=False 
+--- fam16/32x1024x1024x128/scaled [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.49995870302172135 vr:rc=0,check=True,ratio=0.49995870302172135 cand:rc=0,check=True,ratio=0.49995870302172135 timed=False correctness-only kind (scaled adverse inputs)
+--- fam16/96x512x512x64/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.49220363566768255 vr:rc=0,check=True,ratio=0.49220363566768255 cand:rc=0,check=True,ratio=0.49220363566768255 timed=False 
+--- v2_bmm_merge_f16/8x12x384x64x384/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.4987164651163041 vr:rc=0,check=True,ratio=0.4987164651163041 cand:rc=0,check=True,ratio=0.4987164651163041 timed=False 
+--- v2_bmm_merge_f16/8x12x384x64x384/scaled [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.5004057806510696 vr:rc=0,check=True,ratio=0.5004057806510696 cand:rc=0,check=True,ratio=0.5004057806510696 timed=False correctness-only kind (scaled adverse inputs)
+--- v2_bmm_merge_f16/16x12x1024x64x1024/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.4987199237552403 vr:rc=0,check=True,ratio=0.4987199237552403 cand:rc=0,check=True,ratio=0.4987199237552403 timed=False 
+--- v2_gather_gemm_f16/8192x4096x4096x2048/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.8864167436990107 vr:rc=0,check=True,ratio=0.8864167436990107 cand:rc=0,check=True,ratio=0.8864167436990107 timed=False 
+--- v2_gather_gemm_f16/8192x4096x4096x2048/scaled [check] changed_vs_vr=False v1:rc=0,check=False,ratio=1.7011238329882066 vr:rc=0,check=False,ratio=1.7011238329882066 cand:rc=0,check=False,ratio=1.7011238329882066 timed=False correctness-only kind (scaled adverse inputs)
+--- v2_gather_gemm_f16/16384x2048x5632x4096/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.1969100496641829 vr:rc=0,check=True,ratio=0.1969100496641829 cand:rc=0,check=True,ratio=0.1969100496641829 timed=False 
+--- v2_ln_gemm_f16/4096x768x3072/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.4990630113651222 vr:rc=0,check=True,ratio=0.4990630113651222 cand:rc=0,check=True,ratio=0.4990630113651222 timed=False 
+--- v2_ln_gemm_f16/4096x768x3072/scaled [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.4990501702405404 vr:rc=0,check=True,ratio=0.4990501702405404 cand:rc=0,check=True,ratio=0.4990501702405404 timed=False correctness-only kind (scaled adverse inputs)
+--- v2_ln_gemm_f16/8192x1024x4096/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.49909008894338724 vr:rc=0,check=True,ratio=0.49909008894338724 cand:rc=0,check=True,ratio=0.49909008894338724 timed=False 
+--- v2_swiglu_bf16/4096x4096x8192/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.5113524920354998 vr:rc=0,check=True,ratio=0.5113524920354998 cand:rc=0,check=True,ratio=0.5113524920354998 timed=False 
+--- v2_swiglu_bf16/4096x4096x8192/scaled [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.7656853308098571 vr:rc=0,check=True,ratio=0.7656853308098571 cand:rc=0,check=True,ratio=0.7656853308098571 timed=False correctness-only kind (scaled adverse inputs)
+--- v2_swiglu_bf16/2048x11008x4096/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.4883990434458769 vr:rc=0,check=True,ratio=0.4883990434458769 cand:rc=0,check=True,ratio=0.4883990434458769 timed=False 
+--- v2a_dec_bf16/1x32x8x1x16384x128x0x50x2/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.15539597807173453 vr:rc=0,check=True,ratio=0.15539597807173453 cand:rc=0,check=True,ratio=0.15539597807173453 timed=False 
+--- v2a_dec_bf16/1x16x4x1x16384x192x0x50x2/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.2693138299164376 vr:rc=0,check=True,ratio=0.2693138299164376 cand:rc=0,check=True,ratio=0.2693138299164376 timed=False 
+--- v2a_dec_bf16/2x32x8x1x16384x64x0x50x4/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.19917157611097852 vr:rc=0,check=True,ratio=0.19917157611097852 cand:rc=0,check=True,ratio=0.19917157611097852 timed=False 
+--- v2a_dec_bf16/8x32x32x4x4096x96x1x0x16/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.4975262552777594 vr:rc=0,check=True,ratio=0.4975262552777594 cand:rc=0,check=True,ratio=0.4975262552777594 timed=False 
+--- v2a_dec_bf16/8x32x32x1x4096x96x0x0x16/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.3239273251245906 vr:rc=0,check=True,ratio=0.3239273251245906 cand:rc=0,check=True,ratio=0.3239273251245906 timed=False 
+--- v2a_dec_bf16/8x32x32x1x2048x192x0x0x16/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.2699699981155597 vr:rc=0,check=True,ratio=0.2699699981155597 cand:rc=0,check=True,ratio=0.2699699981155597 timed=False 
+--- v2a_dec_bf16/8x32x32x1x2048x192x0x0x16/scaled [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.3556869255958179 vr:rc=0,check=True,ratio=0.3556869255958179 cand:rc=0,check=True,ratio=0.3556869255958179 timed=False correctness-only kind (scaled adverse inputs)
+--- v2a_dec_f16/2x32x8x1x16384x96x0x0x4/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.32604123100693727 vr:rc=0,check=True,ratio=0.32604123100693727 cand:rc=0,check=True,ratio=0.32604123100693727 timed=False 
+--- v2a_dec_f16/16x32x32x4x4096x64x1x0x32/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.48815878552666003 vr:rc=0,check=True,ratio=0.48815878552666003 cand:rc=0,check=True,ratio=0.48815878552666003 timed=False 
+--- v2a_dec_f16/1x16x16x4x16384x256x1x0x2/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.4271294263625512 vr:rc=0,check=True,ratio=0.4271294263625512 cand:rc=0,check=True,ratio=0.4271294263625512 timed=False 
+--- v2a_dec_f16/1x16x16x1x16384x256x0x0x2/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.3229156839966328 vr:rc=0,check=True,ratio=0.3229156839966328 cand:rc=0,check=True,ratio=0.3229156839966328 timed=False 
+--- v2a_dec_f16/1x16x16x4x16384x96x1x0x2/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.5517060157812543 vr:rc=0,check=True,ratio=0.5517060157812543 cand:rc=0,check=True,ratio=0.5517060157812543 timed=False 
+--- v2a_dec_f16/1x16x16x4x16384x192x1x0x2/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.5662828656701829 vr:rc=0,check=True,ratio=0.5662828656701829 cand:rc=0,check=True,ratio=0.5662828656701829 timed=False 
+--- v2a_dec_f16/1x16x16x1x16384x128x0x0x2/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.31306792544873113 vr:rc=0,check=True,ratio=0.31306792544873113 cand:rc=0,check=True,ratio=0.31306792544873113 timed=False 
+--- v2a_dec_f16/1x16x16x4x16384x128x1x0x2/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.5124377227108495 vr:rc=0,check=True,ratio=0.5124377227108495 cand:rc=0,check=True,ratio=0.5124377227108495 timed=False 
+--- v2a_dec_f16/1x16x16x1x16384x192x0x0x2/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.46640883966896984 vr:rc=0,check=True,ratio=0.46640883966896984 cand:rc=0,check=True,ratio=0.46640883966896984 timed=False 
+--- v2a_dec_f16/16x32x32x1x4096x64x0x0x32/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.43207566814863946 vr:rc=0,check=True,ratio=0.43207566814863946 cand:rc=0,check=True,ratio=0.43207566814863946 timed=False 
+--- v2a_dec_f16/16x32x32x1x8192x32x0x0x32/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.3647279088688899 vr:rc=0,check=True,ratio=0.3647279088688899 cand:rc=0,check=True,ratio=0.3647279088688899 timed=False 
+--- v2a_dec_f16/1x16x16x1x16384x96x0x0x2/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.31347900425404757 vr:rc=0,check=True,ratio=0.31347900425404757 cand:rc=0,check=True,ratio=0.31347900425404757 timed=False 
+--- v2a_dec_f16/1x16x16x4x32768x32x1x0x2/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.39744566759474614 vr:rc=0,check=True,ratio=0.39744566759474614 cand:rc=0,check=True,ratio=0.39744566759474614 timed=False 
+--- v2a_dec_f16/8x32x32x4x2048x256x1x0x16/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.4876155158632991 vr:rc=0,check=True,ratio=0.4876155158632991 cand:rc=0,check=True,ratio=0.4876155158632991 timed=False 
+--- v2a_dec_f16/8x32x32x1x2048x256x0x0x16/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.2838029964987144 vr:rc=0,check=True,ratio=0.2838029964987144 cand:rc=0,check=True,ratio=0.2838029964987144 timed=False 
+--- v2a_dec_f16/8x32x32x4x4096x128x1x0x16/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.5397167789710261 vr:rc=0,check=True,ratio=0.5397167789710261 cand:rc=0,check=True,ratio=0.5397167789710261 timed=False 
+--- v2a_dec_f16/8x32x32x1x4096x128x0x0x16/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.36890737652867955 vr:rc=0,check=True,ratio=0.36890737652867955 cand:rc=0,check=True,ratio=0.36890737652867955 timed=False 
+--- v2a_dec_f16/8x32x32x1x4096x128x0x0x16/scaled [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.20815952252255354 vr:rc=0,check=True,ratio=0.20815952252255354 cand:rc=0,check=True,ratio=0.20815952252255354 timed=False correctness-only kind (scaled adverse inputs)
+--- v2a_paged_bf16/4x16x8x512x4096x256x1x0x64/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.49840129293990904 vr:rc=0,check=True,ratio=0.49840129293990904 cand:rc=0,check=True,ratio=0.49840129293990904 timed=False 
+--- v2a_paged_bf16/4x32x8x512x4096x64x1x0x64/normal [check] changed_vs_vr=True v1:rc=0,check=True,ratio=0.49905154765539594 vr:rc=0,check=True,ratio=0.49905154765539594 cand:rc=0,check=True,ratio=0.38205845236039104 timed=False 
+--- v2a_paged_bf16/4x16x8x512x4096x256x1x50x64/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.3356268426929554 vr:rc=0,check=True,ratio=0.3356268426929554 cand:rc=0,check=True,ratio=0.3356268426929554 timed=False 
+--- v2a_paged_bf16/4x16x4x512x4096x192x1x0x64/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.6513334562957439 vr:rc=0,check=True,ratio=0.6513334562957439 cand:rc=0,check=True,ratio=0.6513334562957439 timed=False 
+--- v2a_paged_bf16/4x16x4x512x4096x192x1x0x64/scaled [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.5288803588883769 vr:rc=0,check=True,ratio=0.5288803588883769 cand:rc=0,check=True,ratio=0.5288803588883769 timed=False correctness-only kind (scaled adverse inputs)
+--- v2a_paged_f16/2x16x4x1x16384x192x0x0x64/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.542257449392128 vr:rc=0,check=True,ratio=0.542257449392128 cand:rc=0,check=True,ratio=0.542257449392128 timed=False 
+--- v2a_paged_f16/2x16x4x1x16384x192x0x0x64/scaled [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.08481929107694494 vr:rc=0,check=True,ratio=0.08481929107694494 cand:rc=0,check=True,ratio=0.08481929107694494 timed=False correctness-only kind (scaled adverse inputs)
+--- v2a_paged_f16/2x32x8x1x16384x96x0x0x64/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.24601770460093192 vr:rc=0,check=True,ratio=0.24601770460093192 cand:rc=0,check=True,ratio=0.24601770460093192 timed=False 
+--- v2a_paged_f16/2x32x8x1x16384x64x0x50x64/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.45137269100047184 vr:rc=0,check=True,ratio=0.45137269100047184 cand:rc=0,check=True,ratio=0.45137269100047184 timed=False 
+--- v2a_paged_f16/2x32x8x4x16384x96x1x50x64/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.6951674030875817 vr:rc=0,check=True,ratio=0.6951674030875817 cand:rc=0,check=True,ratio=0.6951674030875817 timed=False 
+--- v2a_prefill_bf16/2x16x4x2048x256x0x0/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.499328392292219 vr:rc=0,check=True,ratio=0.499328392292219 cand:rc=0,check=True,ratio=0.499328392292219 timed=False 
+--- v2a_prefill_bf16/2x16x4x2048x192x1x0/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.45729407766864305 vr:rc=0,check=True,ratio=0.45729407766864305 cand:rc=0,check=True,ratio=0.45729407766864305 timed=False 
+--- v2a_prefill_bf16/2x32x8x2048x128x1x0/normal [check] changed_vs_vr=True v1:rc=0,check=True,ratio=0.49985841127913777 vr:rc=0,check=True,ratio=0.49985841127913777 cand:rc=0,check=True,ratio=0.3607485459580193 timed=False 
+--- v2a_prefill_bf16/4x32x32x2048x32x1x0/normal [check] changed_vs_vr=True v1:rc=0,check=True,ratio=0.4998462257427801 vr:rc=0,check=True,ratio=0.4998462257427801 cand:rc=0,check=True,ratio=0.3534006200089161 timed=False 
+--- v2a_prefill_bf16/4x32x32x2048x32x1x0/scaled [check] changed_vs_vr=True v1:rc=0,check=True,ratio=0.49999884915527604 vr:rc=0,check=True,ratio=0.49999884915527604 cand:rc=0,check=True,ratio=0.49999884915527604 timed=False correctness-only kind (scaled adverse inputs)
+--- v2a_prefill_f16/16x12x12x1024x64x0x0/normal [check] changed_vs_vr=True v1:rc=0,check=True,ratio=0.4973560211718928 vr:rc=0,check=True,ratio=0.4973560211718928 cand:rc=0,check=True,ratio=0.4973560211718928 timed=False 
+--- v2a_prefill_f16/4x32x8x2048x96x0x0/normal [check] changed_vs_vr=True v1:rc=0,check=True,ratio=0.6691360575114808 vr:rc=0,check=True,ratio=0.6691360575114808 cand:rc=0,check=True,ratio=0.6691360575114808 timed=False 
+--- v2a_prefill_f16/4x32x8x2048x64x1x0/normal [check] changed_vs_vr=True v1:rc=0,check=True,ratio=0.49871942281987836 vr:rc=0,check=True,ratio=0.49871942281987836 cand:rc=0,check=True,ratio=0.49871942281987836 timed=False 
+--- v2a_prefill_f16/4x32x8x2048x96x1x50/normal [check] changed_vs_vr=True v1:rc=0,check=True,ratio=0.4643410101154773 vr:rc=0,check=True,ratio=0.4643410101154773 cand:rc=0,check=True,ratio=0.43307939493738384 timed=False 
+--- v2a_prefill_f16/2x16x16x2048x192x0x0/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.7057127704200362 vr:rc=0,check=True,ratio=0.7057127704200362 cand:rc=0,check=True,ratio=0.7057127704200362 timed=False 
+--- v2a_prefill_f16/2x16x16x2048x192x0x0/scaled [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.6433918861134398 vr:rc=0,check=True,ratio=0.6433918861134398 cand:rc=0,check=True,ratio=0.6433918861134398 timed=False correctness-only kind (scaled adverse inputs)
+--- v2a_prefill_f16/2x16x8x2048x256x1x50/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.5839955294125831 vr:rc=0,check=True,ratio=0.5839955294125831 cand:rc=0,check=True,ratio=0.5839955294125831 timed=False 
+--- v2a_prefill_f16/2x16x16x2048x256x1x0/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.4987222608015983 vr:rc=0,check=True,ratio=0.4987222608015983 cand:rc=0,check=True,ratio=0.4987222608015983 timed=False 
+--- v2a_prefill_f16/2x16x4x2048x192x1x50/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.39477315113036404 vr:rc=0,check=True,ratio=0.39477315113036404 cand:rc=0,check=True,ratio=0.39477315113036404 timed=False 
+--- v2a_prefill_f16/4x32x32x2048x64x1x0/normal [check] changed_vs_vr=True v1:rc=0,check=True,ratio=0.4986522088703178 vr:rc=0,check=True,ratio=0.4986522088703178 cand:rc=0,check=True,ratio=0.49370606598673933 timed=False 
+--- v2a_varlen_f16/8x16x1024x64x0/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.49643377341476813 vr:rc=0,check=True,ratio=0.49643377341476813 cand:rc=0,check=True,ratio=0.49643377341476813 timed=False 
+--- v2a_varlen_f16/8x16x1024x64x0/scaled [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.4999919410999383 vr:rc=0,check=True,ratio=0.4999919410999383 cand:rc=0,check=True,ratio=0.4999919410999383 timed=False correctness-only kind (scaled adverse inputs)
+--- fam16/16x16x24x64/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.4912491939513796 vr:rc=0,check=True,ratio=0.4912491939513796 cand:rc=0,check=True,ratio=0.4912491939513796 timed=False 
+--- fam16/4x1877x216x1648/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.49207104627015097 vr:rc=0,check=True,ratio=0.49207104627015097 cand:rc=0,check=True,ratio=0.49207104627015097 timed=False 
+--- fam16/18x3925x896x56/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.49108912105486674 vr:rc=0,check=True,ratio=0.49108912105486674 cand:rc=0,check=True,ratio=0.49108912105486674 timed=False 
+--- fam16/1x3x992x32/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.38317433448099547 vr:rc=0,check=True,ratio=0.38317433448099547 cand:rc=0,check=True,ratio=0.38317433448099547 timed=False 
+--- fam16/16x14x72x80/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.489560802474357 vr:rc=0,check=True,ratio=0.489560802474357 cand:rc=0,check=True,ratio=0.489560802474357 timed=False 
+--- fam16/3x1836x696x480/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.4827910558207528 vr:rc=0,check=True,ratio=0.4827910558207528 cand:rc=0,check=True,ratio=0.4827910558207528 timed=False 
+--- v2_bmm_merge_f16/1x12x880x64x880/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.49871884506008846 vr:rc=0,check=True,ratio=0.49871884506008846 cand:rc=0,check=True,ratio=0.49871884506008846 timed=False 
+--- v2_bmm_merge_f16/14x12x200x64x200/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.49872374235830036 vr:rc=0,check=True,ratio=0.49872374235830036 cand:rc=0,check=True,ratio=0.49872374235830036 timed=False 
+--- v2_bmm_merge_f16/11x12x304x128x304/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.49872464401428623 vr:rc=0,check=True,ratio=0.49872464401428623 cand:rc=0,check=True,ratio=0.49872464401428623 timed=False 
+--- v2_bmm_merge_f16/30x12x432x128x432/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.4987219919949994 vr:rc=0,check=True,ratio=0.4987219919949994 cand:rc=0,check=True,ratio=0.4987219919949994 timed=False 
+--- v2_bmm_merge_f16/20x12x144x64x144/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.4987121201894437 vr:rc=0,check=True,ratio=0.4987121201894437 cand:rc=0,check=True,ratio=0.4987121201894437 timed=False 
+--- v2_bmm_merge_f16/19x12x296x128x296/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.4987180421050552 vr:rc=0,check=True,ratio=0.4987180421050552 cand:rc=0,check=True,ratio=0.4987180421050552 timed=False 
+--- v2_gather_gemm_f16/3832x5888x1920x240/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.15900894598753715 vr:rc=0,check=True,ratio=0.15900894598753715 cand:rc=0,check=True,ratio=0.15900894598753715 timed=False 
+--- v2_gather_gemm_f16/4168x3776x6848x520/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.8528524234864143 vr:rc=0,check=True,ratio=0.8528524234864143 cand:rc=0,check=True,ratio=0.8528524234864143 timed=False 
+--- v2_gather_gemm_f16/14408x6528x1216x3600/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.9430016810742731 vr:rc=0,check=True,ratio=0.9430016810742731 cand:rc=0,check=True,ratio=0.9430016810742731 timed=False 
+--- v2_gather_gemm_f16/2960x7232x6144x184/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.2070177870004322 vr:rc=0,check=True,ratio=0.2070177870004322 cand:rc=0,check=True,ratio=0.2070177870004322 timed=False 
+--- v2_gather_gemm_f16/3320x3136x4288x1664/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.35338687805339464 vr:rc=0,check=True,ratio=0.35338687805339464 cand:rc=0,check=True,ratio=0.35338687805339464 timed=False 
+--- v2_gather_gemm_f16/4000x6464x3264x1000/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.387272448435635 vr:rc=0,check=True,ratio=0.387272448435635 cand:rc=0,check=True,ratio=0.387272448435635 timed=False 
+--- v2_ln_gemm_f16/5792x512x2048/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.4990321068092514 vr:rc=0,check=True,ratio=0.4990321068092514 cand:rc=0,check=True,ratio=0.4990321068092514 timed=False 
+--- v2_ln_gemm_f16/2184x2048x8192/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.4162927377684723 vr:rc=0,check=True,ratio=0.4162927377684723 cand:rc=0,check=True,ratio=0.4162927377684723 timed=False 
+--- v2_ln_gemm_f16/8744x1280x5120/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.5627537151338481 vr:rc=0,check=True,ratio=0.5627537151338481 cand:rc=0,check=True,ratio=0.5627537151338481 timed=False 
+--- v2_ln_gemm_f16/1840x1280x5120/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.4990997810198149 vr:rc=0,check=True,ratio=0.4990997810198149 cand:rc=0,check=True,ratio=0.4990997810198149 timed=False 
+--- v2_ln_gemm_f16/2168x1536x6144/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.49906102146109266 vr:rc=0,check=True,ratio=0.49906102146109266 cand:rc=0,check=True,ratio=0.49906102146109266 timed=False 
+--- v2_ln_gemm_f16/7560x2048x8192/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.3921484735553971 vr:rc=0,check=True,ratio=0.3921484735553971 cand:rc=0,check=True,ratio=0.3921484735553971 timed=False 
+--- v2_swiglu_bf16/512x4864x2432/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.2809475423027051 vr:rc=0,check=True,ratio=0.2809475423027051 cand:rc=0,check=True,ratio=0.2809475423027051 timed=False 
+--- v2_swiglu_bf16/1200x2816x1408/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.331987016759924 vr:rc=0,check=True,ratio=0.331987016759924 cand:rc=0,check=True,ratio=0.331987016759924 timed=False 
+--- v2_swiglu_bf16/752x2176x1088/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.363041103051619 vr:rc=0,check=True,ratio=0.363041103051619 cand:rc=0,check=True,ratio=0.363041103051619 timed=False 
+--- v2_swiglu_bf16/1272x15680x5824/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.5009518771826605 vr:rc=0,check=True,ratio=0.5009518771826605 cand:rc=0,check=True,ratio=0.5009518771826605 timed=False 
+--- v2_swiglu_bf16/368x11648x3328/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.6493963686618981 vr:rc=0,check=True,ratio=0.6493963686618981 cand:rc=0,check=True,ratio=0.6493963686618981 timed=False 
+--- v2_swiglu_bf16/1552x3840x1920/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.23187513422217126 vr:rc=0,check=True,ratio=0.23187513422217126 cand:rc=0,check=True,ratio=0.23187513422217126 timed=False 
+--- v2a_dec_bf16/1x8x1x2x1043x64x0x50x2/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.24788231649765746 vr:rc=0,check=True,ratio=0.24788231649765746 cand:rc=0,check=True,ratio=0.24788231649765746 timed=False 
+--- v2a_dec_bf16/1x32x16x1x4216x128x0x50x2/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.3462732434971888 vr:rc=0,check=True,ratio=0.3462732434971888 cand:rc=0,check=True,ratio=0.3462732434971888 timed=False 
+--- v2a_dec_bf16/3x8x2x2x11568x64x1x0x6/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.4916085330599212 vr:rc=0,check=True,ratio=0.4916085330599212 cand:rc=0,check=True,ratio=0.4916085330599212 timed=False 
+--- v2a_dec_bf16/8x32x32x1x9359x128x0x0x16/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.2908950983262174 vr:rc=0,check=True,ratio=0.2908950983262174 cand:rc=0,check=True,ratio=0.2908950983262174 timed=False 
+--- v2a_dec_bf16/13x16x4x1x1991x192x0x50x26/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.33878958670348613 vr:rc=0,check=True,ratio=0.33878958670348613 cand:rc=0,check=True,ratio=0.33878958670348613 timed=False 
+--- v2a_dec_bf16/11x16x4x1x2692x64x0x0x22/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.1911756490177949 vr:rc=0,check=True,ratio=0.1911756490177949 cand:rc=0,check=True,ratio=0.1911756490177949 timed=False 
+--- v2a_dec_f16/1x16x16x1x3384x256x0x0x2/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.41693438560202656 vr:rc=0,check=True,ratio=0.41693438560202656 cand:rc=0,check=True,ratio=0.41693438560202656 timed=False 
+--- v2a_dec_f16/1x16x4x2x11625x96x0x0x2/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.417715611818441 vr:rc=0,check=True,ratio=0.417715611818441 cand:rc=0,check=True,ratio=0.417715611818441 timed=False 
+--- v2a_dec_f16/11x16x4x8x14892x32x0x0x22/normal [check] changed_vs_vr=False v1:rc=0,check=False,ratio=1.030089821299435 vr:rc=0,check=False,ratio=1.030089821299435 cand:rc=0,check=False,ratio=1.030089821299435 timed=False 
+--- v2a_dec_f16/9x8x8x4x1849x128x1x0x18/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.48933403034629974 vr:rc=0,check=True,ratio=0.48933403034629974 cand:rc=0,check=True,ratio=0.48933403034629974 timed=False 
+--- v2a_dec_f16/11x32x8x4x14339x32x1x0x22/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.3442442543098468 vr:rc=0,check=True,ratio=0.3442442543098468 cand:rc=0,check=True,ratio=0.3442442543098468 timed=False 
+--- v2a_dec_f16/1x8x8x1x12355x96x0x0x2/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.22021583509055664 vr:rc=0,check=True,ratio=0.22021583509055664 cand:rc=0,check=True,ratio=0.22021583509055664 timed=False 
+--- v2a_paged_bf16/1x16x2x1x15232x256x0x50x64/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.25823420577075096 vr:rc=0,check=True,ratio=0.25823420577075096 cand:rc=0,check=True,ratio=0.25823420577075096 timed=False 
+--- v2a_paged_bf16/1x16x16x4x2048x64x1x0x64/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.49754502015492247 vr:rc=0,check=True,ratio=0.49754502015492247 cand:rc=0,check=True,ratio=0.49754502015492247 timed=False 
+--- v2a_paged_bf16/7x16x4x128x12224x64x1x50x64/normal [check] changed_vs_vr=True v1:rc=0,check=True,ratio=0.27797625542490423 vr:rc=0,check=True,ratio=0.27797625542490423 cand:rc=0,check=True,ratio=0.4992041672471838 timed=False 
+--- v2a_paged_bf16/2x16x16x4x3008x64x1x0x64/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.49657804646458625 vr:rc=0,check=True,ratio=0.49657804646458625 cand:rc=0,check=True,ratio=0.49657804646458625 timed=False 
+--- v2a_paged_bf16/1x32x32x4x1664x64x1x0x64/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.4977254532300603 vr:rc=0,check=True,ratio=0.4977254532300603 cand:rc=0,check=True,ratio=0.4977254532300603 timed=False 
+--- v2a_paged_bf16/1x8x1x128x1792x192x1x0x64/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.39332173364990325 vr:rc=0,check=True,ratio=0.39332173364990325 cand:rc=0,check=True,ratio=0.39332173364990325 timed=False 
+--- v2a_paged_f16/3x8x4x1x3456x192x0x0x64/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.5883225807841226 vr:rc=0,check=True,ratio=0.5883225807841226 cand:rc=0,check=True,ratio=0.5883225807841226 timed=False 
+--- v2a_paged_f16/1x8x2x4x11200x192x0x50x64/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.45840675871494024 vr:rc=0,check=True,ratio=0.45840675871494024 cand:rc=0,check=True,ratio=0.45840675871494024 timed=False 
+--- v2a_paged_f16/7x8x1x512x1216x192x0x0x64/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.9205280567131454 vr:rc=0,check=True,ratio=0.9205280567131454 cand:rc=0,check=True,ratio=0.9205280567131454 timed=False 
+--- v2a_paged_f16/2x16x4x1x15808x96x0x0x64/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.23071940850739833 vr:rc=0,check=True,ratio=0.23071940850739833 cand:rc=0,check=True,ratio=0.23071940850739833 timed=False 
+--- v2a_paged_f16/4x32x16x512x3520x96x1x0x64/normal [check] changed_vs_vr=True v1:rc=0,check=True,ratio=0.7413692231121822 vr:rc=0,check=True,ratio=0.7413692231121822 cand:rc=0,check=True,ratio=0.7413692231121822 timed=False 
+--- v2a_paged_f16/3x16x16x128x1664x96x1x0x64/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.492783174998728 vr:rc=0,check=True,ratio=0.492783174998728 cand:rc=0,check=True,ratio=0.492783174998728 timed=False 
+--- v2a_prefill_bf16/1x8x4x369x32x0x50/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.4679433175589884 vr:rc=0,check=True,ratio=0.4679433175589884 cand:rc=0,check=True,ratio=0.4679433175589884 timed=False 
+--- v2a_prefill_bf16/4x8x4x1363x128x0x0/normal [check] changed_vs_vr=True v1:rc=0,check=True,ratio=0.4994105579071094 vr:rc=0,check=True,ratio=0.4994105579071094 cand:rc=0,check=True,ratio=0.414259161295882 timed=False 
+--- v2a_prefill_bf16/7x16x2x1838x256x0x0/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.49939390839015685 vr:rc=0,check=True,ratio=0.49939390839015685 cand:rc=0,check=True,ratio=0.49939390839015685 timed=False 
+--- v2a_prefill_bf16/4x8x1x507x128x1x0/normal [check] changed_vs_vr=True v1:rc=0,check=True,ratio=0.649397356063691 vr:rc=0,check=True,ratio=0.649397356063691 cand:rc=0,check=True,ratio=0.649397356063691 timed=False 
+--- v2a_prefill_bf16/1x16x8x1448x192x0x0/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.7478613034246541 vr:rc=0,check=True,ratio=0.7478613034246541 cand:rc=0,check=True,ratio=0.7478613034246541 timed=False 
+--- v2a_prefill_bf16/4x32x8x342x128x0x50/normal [check] changed_vs_vr=True v1:rc=0,check=True,ratio=0.5092455307581154 vr:rc=0,check=True,ratio=0.5092455307581154 cand:rc=0,check=True,ratio=0.49987039108305337 timed=False 
+--- v2a_prefill_f16/7x32x8x1202x96x0x0/normal [check] changed_vs_vr=True v1:rc=0,check=True,ratio=0.5851668881508891 vr:rc=0,check=True,ratio=0.5851668881508891 cand:rc=0,check=True,ratio=0.5851668881508891 timed=False 
+--- v2a_prefill_f16/4x32x32x546x256x1x0/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.49881610114772157 vr:rc=0,check=True,ratio=0.49881610114772157 cand:rc=0,check=True,ratio=0.49881610114772157 timed=False 
+--- v2a_prefill_f16/5x8x8x413x128x1x50/normal [check] changed_vs_vr=True v1:rc=0,check=True,ratio=0.5083720584834276 vr:rc=0,check=True,ratio=0.5083720584834276 cand:rc=0,check=True,ratio=0.5083720584834276 timed=False 
+--- v2a_prefill_f16/1x16x16x3266x96x1x50/normal [check] changed_vs_vr=True v1:rc=0,check=True,ratio=0.5271794551276437 vr:rc=0,check=True,ratio=0.5271794551276437 cand:rc=0,check=True,ratio=0.5271794551276437 timed=False 
+--- v2a_prefill_f16/7x8x4x950x128x1x50/normal [check] changed_vs_vr=True v1:rc=0,check=True,ratio=0.5056146953685321 vr:rc=0,check=True,ratio=0.5056146953685321 cand:rc=0,check=True,ratio=0.5056146953685321 timed=False 
+--- v2a_prefill_f16/1x32x32x662x64x0x50/normal [check] changed_vs_vr=True v1:rc=0,check=True,ratio=0.5069357185215951 vr:rc=0,check=True,ratio=0.5069357185215951 cand:rc=0,check=True,ratio=0.5069357185215951 timed=False 
+--- v2a_varlen_f16/13x8x1710x128x1/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.4868402002814599 vr:rc=0,check=True,ratio=0.4868402002814599 cand:rc=0,check=True,ratio=0.4868402002814599 timed=False 
+--- v2a_varlen_f16/5x8x469x128x0/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.5657446583569932 vr:rc=0,check=True,ratio=0.5657446583569932 cand:rc=0,check=True,ratio=0.5657446583569932 timed=False 
+--- v2a_varlen_f16/10x8x534x128x0/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.49820713131708816 vr:rc=0,check=True,ratio=0.49820713131708816 cand:rc=0,check=True,ratio=0.49820713131708816 timed=False 
+--- v2a_varlen_f16/5x16x515x64x0/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.49733187154286956 vr:rc=0,check=True,ratio=0.49733187154286956 cand:rc=0,check=True,ratio=0.49733187154286956 timed=False 
+--- v2a_varlen_f16/2x8x633x128x0/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.43760493077197277 vr:rc=0,check=True,ratio=0.43760493077197277 cand:rc=0,check=True,ratio=0.43760493077197277 timed=False 
+--- v2a_varlen_f16/15x16x599x128x0/normal [check] changed_vs_vr=False v1:rc=0,check=True,ratio=0.4444721281072781 vr:rc=0,check=True,ratio=0.4444721281072781 cand:rc=0,check=True,ratio=0.4444721281072781 timed=False 
+--- model/L3_3/h0 [check] changed_vs_vr=False v1:rc=0,check=True,ratio=None vr:rc=0,check=True,ratio=None cand:rc=0,check=True,ratio=None timed=False 
+--- model/L3_6/h0 [check] changed_vs_vr=False v1:rc=0,check=True,ratio=None vr:rc=0,check=True,ratio=None cand:rc=0,check=True,ratio=None timed=False 
+--- model/L3_17/h1 [check] changed_vs_vr=False v1:rc=0,check=True,ratio=None vr:rc=0,check=True,ratio=None cand:rc=0,check=True,ratio=None timed=False 
+--- model/L3_10/h0 [check] changed_vs_vr=False v1:rc=0,check=True,ratio=None vr:rc=0,check=True,ratio=None cand:rc=0,check=True,ratio=None timed=False 
+--- model/L3_27/h0 [check] changed_vs_vr=False v1:rc=0,check=True,ratio=None vr:rc=0,check=True,ratio=None cand:rc=0,check=True,ratio=None timed=False 
+--- model/L3_19/h0 [check] changed_vs_vr=False v1:rc=0,check=True,ratio=None vr:rc=0,check=True,ratio=None cand:rc=0,check=True,ratio=None timed=False 
+--- model/L3_25/h1 [check] changed_vs_vr=False v1:rc=0,check=True,ratio=None vr:rc=0,check=True,ratio=None cand:rc=0,check=True,ratio=None timed=False 
+--- model/L3_29/h0 [check] changed_vs_vr=False v1:rc=0,check=True,ratio=None vr:rc=0,check=True,ratio=None cand:rc=0,check=True,ratio=None timed=False 
+--- model/L3_32/h0 [check] changed_vs_vr=False v1:rc=0,check=True,ratio=None vr:rc=0,check=True,ratio=None cand:rc=0,check=True,ratio=None timed=False 
+--- model/L3_34/h0 [check] changed_vs_vr=False v1:rc=0,check=True,ratio=None vr:rc=0,check=True,ratio=None cand:rc=0,check=True,ratio=None timed=False 
+--- model/L3_45/h0 [check] changed_vs_vr=False v1:rc=0,check=True,ratio=None vr:rc=0,check=True,ratio=None cand:rc=0,check=True,ratio=None timed=False 
+--- model/L3_46/h0 [check] changed_vs_vr=False v1:rc=0,check=True,ratio=None vr:rc=0,check=True,ratio=None cand:rc=0,check=True,ratio=None timed=False 
+## pass 3: timing of the changed workloads
+--- v2a_paged_bf16/4x32x8x512x4096x64x1x0x64/normal [check,time] changed_vs_vr=True v1:rc=0,check=True,ratio=0.49905154765539594 vr:rc=0,check=True,ratio=0.49905154765539594 cand:rc=0,check=True,ratio=0.38205845236039104 timed=True 
+--- v2a_prefill_bf16/2x32x8x2048x128x1x0/normal [check,time] changed_vs_vr=True v1:rc=0,check=True,ratio=0.49985841127913777 vr:rc=0,check=True,ratio=0.49985841127913777 cand:rc=0,check=True,ratio=0.3607485459580193 timed=True 
+--- v2a_prefill_bf16/4x32x32x2048x32x1x0/normal [check,time] changed_vs_vr=True v1:rc=0,check=True,ratio=0.4998462257427801 vr:rc=0,check=True,ratio=0.4998462257427801 cand:rc=0,check=True,ratio=0.3534006200089161 timed=True 
+--- v2a_prefill_f16/16x12x12x1024x64x0x0/normal [check,time] changed_vs_vr=True v1:rc=0,check=True,ratio=0.4973560211718928 vr:rc=0,check=True,ratio=0.4973560211718928 cand:rc=0,check=True,ratio=0.4973560211718928 timed=True 
+--- v2a_prefill_f16/4x32x8x2048x96x0x0/normal [check,time] changed_vs_vr=True v1:rc=0,check=True,ratio=0.6691360575114808 vr:rc=0,check=True,ratio=0.6691360575114808 cand:rc=0,check=True,ratio=0.6691360575114808 timed=True 
+--- v2a_prefill_f16/4x32x8x2048x64x1x0/normal [check,time] changed_vs_vr=True v1:rc=0,check=True,ratio=0.49871942281987836 vr:rc=0,check=True,ratio=0.49871942281987836 cand:rc=0,check=True,ratio=0.49871942281987836 timed=True 
+--- v2a_prefill_f16/4x32x8x2048x96x1x50/normal [check,time] changed_vs_vr=True v1:rc=0,check=True,ratio=0.4643410101154773 vr:rc=0,check=True,ratio=0.4643410101154773 cand:rc=0,check=True,ratio=0.43307939493738384 timed=True 
+--- v2a_prefill_f16/4x32x32x2048x64x1x0/normal [check,time] changed_vs_vr=True v1:rc=0,check=True,ratio=0.4986522088703178 vr:rc=0,check=True,ratio=0.4986522088703178 cand:rc=0,check=True,ratio=0.49370606598673933 timed=True 
+--- v2a_paged_bf16/7x16x4x128x12224x64x1x50x64/normal [check,time] changed_vs_vr=True v1:rc=0,check=True,ratio=0.27797625542490423 vr:rc=0,check=True,ratio=0.27797625542490423 cand:rc=0,check=True,ratio=0.4992041672471838 timed=True 
+--- v2a_paged_f16/4x32x16x512x3520x96x1x0x64/normal [check,time] changed_vs_vr=True v1:rc=0,check=True,ratio=0.7413692231121822 vr:rc=0,check=True,ratio=0.7413692231121822 cand:rc=0,check=True,ratio=0.7413692231121822 timed=True 
+--- v2a_prefill_bf16/4x8x4x1363x128x0x0/normal [check,time] changed_vs_vr=True v1:rc=0,check=True,ratio=0.4994105579071094 vr:rc=0,check=True,ratio=0.4994105579071094 cand:rc=0,check=True,ratio=0.414259161295882 timed=True 
+--- v2a_prefill_bf16/4x8x1x507x128x1x0/normal [check,time] changed_vs_vr=True v1:rc=0,check=True,ratio=0.649397356063691 vr:rc=0,check=True,ratio=0.649397356063691 cand:rc=0,check=True,ratio=0.649397356063691 timed=True 
+--- v2a_prefill_bf16/4x32x8x342x128x0x50/normal [check,time] changed_vs_vr=True v1:rc=0,check=True,ratio=0.5092455307581154 vr:rc=0,check=True,ratio=0.5092455307581154 cand:rc=0,check=True,ratio=0.49987039108305337 timed=True 
+--- v2a_prefill_f16/7x32x8x1202x96x0x0/normal [check,time] changed_vs_vr=True v1:rc=0,check=True,ratio=0.5851668881508891 vr:rc=0,check=True,ratio=0.5851668881508891 cand:rc=0,check=True,ratio=0.5851668881508891 timed=True 
+--- v2a_prefill_f16/5x8x8x413x128x1x50/normal [check,time] changed_vs_vr=True v1:rc=0,check=True,ratio=0.5083720584834276 vr:rc=0,check=True,ratio=0.5083720584834276 cand:rc=0,check=True,ratio=0.5083720584834276 timed=True 
+--- v2a_prefill_f16/1x16x16x3266x96x1x50/normal [check,time] changed_vs_vr=True v1:rc=0,check=True,ratio=0.5271794551276437 vr:rc=0,check=True,ratio=0.5271794551276437 cand:rc=0,check=True,ratio=0.5271794551276437 timed=True 
+--- v2a_prefill_f16/7x8x4x950x128x1x50/normal [check,time] changed_vs_vr=True v1:rc=0,check=True,ratio=0.5056146953685321 vr:rc=0,check=True,ratio=0.5056146953685321 cand:rc=0,check=True,ratio=0.5056146953685321 timed=True 
+--- v2a_prefill_f16/1x32x32x662x64x0x50/normal [check,time] changed_vs_vr=True v1:rc=0,check=True,ratio=0.5069357185215951 vr:rc=0,check=True,ratio=0.5069357185215951 cand:rc=0,check=True,ratio=0.5069357185215951 timed=True 
+## done

@@ -1,0 +1,525 @@
+fusion_steps {
+  producer_ineligible {
+    producer_name: "convert.5.0"
+    reason: "not fusing because there are only bitcast users"
+  }
+}
+fusion_steps {
+  producer_ineligible {
+    producer_name: "gemm_fusion_dot.3"
+    reason: "not fusing because there are only bitcast users"
+  }
+}
+fusion_steps {
+  producer_ineligible {
+    producer_name: "gemm_fusion_dot.2"
+    reason: "the producer is not fusible"
+  }
+}
+fusion_steps {
+  update_priority {
+    producer_name: "broadcast.8.0"
+    consumer_names: "select.2.0"
+    us_fused: 4287.35693
+    us_unfused: 4978.77734
+  }
+}
+fusion_steps {
+  update_priority {
+    producer_name: "iota.7.0"
+    consumer_names: "compare.1.0"
+    us_fused: 25.305
+    us_unfused: 69.4565
+  }
+}
+fusion_steps {
+  update_priority {
+    producer_name: "compare.1.0"
+    consumer_names: "not.1.0"
+    us_fused: 46.913
+    us_unfused: 53.307
+  }
+}
+fusion_steps {
+  update_priority {
+    producer_name: "convert.1.0"
+    consumer_names: "select.2.0"
+    us_fused: 3806.57593
+    us_unfused: 6569.2583
+  }
+}
+fusion_steps {
+  update_priority {
+    producer_name: "broadcast.9.0"
+    consumer_names: "select.2.0"
+    us_fused: 3181.06592
+    us_unfused: 5943.74805
+  }
+}
+fusion_steps {
+  update_priority {
+    producer_name: "iota.5.0"
+    consumer_names: "compare.1.0"
+    us_fused: 25.305
+    us_unfused: 69.4565
+  }
+}
+fusion_steps {
+  update_priority {
+    producer_name: "not.1.0"
+    consumer_names: "broadcast.8.0"
+    us_fused: 490.04425
+    us_unfused: 492.338745
+  }
+}
+fusion_steps {
+  update_priority {
+    producer_name: "triton_softmax.2"
+    consumer_names: "convert.5.0"
+    us_fused: 2084.65454
+    us_unfused: 4847.33643
+  }
+}
+fusion_steps {
+  update_priority {
+    producer_name: "triton_softmax.3"
+    consumer_names: "exponential.1.0"
+    us_fused: 2775.07471
+    us_unfused: 5537.75684
+  }
+}
+fusion_steps {
+  update_priority {
+    producer_name: "exponential.1.0"
+    consumer_names: "triton_softmax.2"
+    us_fused: 2775.07471
+    us_unfused: 5537.75684
+  }
+}
+fusion_steps {
+  update_priority {
+    producer_name: "select.2.0"
+    consumer_names: "triton_softmax.3"
+    us_fused: 4501.12598
+    us_unfused: 7263.80811
+  }
+}
+fusion_steps {
+  fusion {
+    fusion_name: "fusion.6"
+    producer_name: "convert.1.0"
+    consumer_name: "select.2.0"
+  }
+}
+fusion_steps {
+  producer_ineligible {
+    producer_name: "gemm_fusion_dot.2"
+    reason: "the producer is not fusible"
+  }
+}
+fusion_steps {
+  update_priority {
+    producer_name: "broadcast.9.0"
+    consumer_names: "fusion.6"
+    us_fused: -685.289
+    us_unfused: -685.289
+  }
+}
+fusion_steps {
+  update_priority {
+    producer_name: "broadcast.8.0"
+    consumer_names: "fusion.6"
+    us_fused: -685.289
+    us_unfused: -685.289
+  }
+}
+fusion_steps {
+  update_priority {
+    producer_name: "fusion.6"
+    consumer_names: "triton_softmax.3"
+    us_fused: 3814.83716
+    us_unfused: 6577.51904
+  }
+}
+fusion_steps {
+  fusion {
+    fusion_name: "fusion.7"
+    producer_name: "triton_softmax.3"
+    consumer_name: "exponential.1.0"
+  }
+}
+fusion_steps {
+  update_priority {
+    producer_name: "fusion.6"
+    consumer_names: "fusion.7"
+    us_fused: 5.13175
+    us_unfused: 5.13175
+  }
+}
+fusion_steps {
+  update_priority {
+    producer_name: "fusion.7"
+    consumer_names: "triton_softmax.2"
+    us_fused: 2783.33618
+    us_unfused: 5546.01758
+  }
+}
+fusion_steps {
+  fusion {
+    fusion_name: "fusion.6"
+    producer_name: "broadcast.9.0"
+    consumer_name: "fusion.6"
+  }
+}
+fusion_steps {
+  producer_ineligible {
+    producer_name: "gemm_fusion_dot.2"
+    reason: "the producer is not fusible"
+  }
+}
+fusion_steps {
+  update_priority {
+    producer_name: "broadcast.8.0"
+    consumer_names: "fusion.6"
+    us_fused: -1310.79895
+    us_unfused: -1310.79895
+  }
+}
+fusion_steps {
+  update_priority {
+    producer_name: "fusion.6"
+    consumer_names: "fusion.7"
+    us_fused: 2438.13232
+    us_unfused: 5269.85156
+  }
+}
+fusion_steps {
+  fusion {
+    fusion_name: "fusion.7"
+    producer_name: "fusion.6"
+    consumer_name: "fusion.7"
+  }
+}
+fusion_steps {
+  producer_ineligible {
+    producer_name: "gemm_fusion_dot.2"
+    reason: "the producer is not fusible"
+  }
+}
+fusion_steps {
+  update_priority {
+    producer_name: "broadcast.8.0"
+    consumer_names: "fusion.7"
+    us_fused: -176.468246
+    us_unfused: -55.6447487
+  }
+}
+fusion_steps {
+  update_priority {
+    producer_name: "fusion.7"
+    consumer_names: "triton_softmax.2"
+    us_fused: 2446.39355
+    us_unfused: 5209.0752
+  }
+}
+fusion_steps {
+  fusion {
+    fusion_name: "triton_softmax.2"
+    producer_name: "fusion.7"
+    consumer_name: "triton_softmax.2"
+  }
+}
+fusion_steps {
+  producer_ineligible {
+    producer_name: "gemm_fusion_dot.2"
+    reason: "the producer is not fusible"
+  }
+}
+fusion_steps {
+  update_priority {
+    producer_name: "triton_softmax.2"
+    consumer_names: "convert.5.0"
+    us_fused: 1760.10498
+    us_unfused: 4522.78662
+  }
+}
+fusion_steps {
+  update_priority {
+    producer_name: "broadcast.8.0"
+    consumer_names: "triton_softmax.2"
+    us_fused: 9.26125
+    us_unfused: 9.26125
+  }
+}
+fusion_steps {
+  fusion {
+    fusion_name: "fusion.8"
+    producer_name: "triton_softmax.2"
+    consumer_name: "convert.5.0"
+  }
+}
+fusion_steps {
+  producer_ineligible {
+    producer_name: "fusion.8"
+    reason: "not fusing because there are only bitcast users"
+  }
+}
+fusion_steps {
+  producer_ineligible {
+    producer_name: "gemm_fusion_dot.2"
+    reason: "the producer is not fusible"
+  }
+}
+fusion_steps {
+  update_priority {
+    producer_name: "broadcast.8.0"
+    consumer_names: "fusion.8"
+    us_fused: -685.288513
+    us_unfused: -685.288513
+  }
+}
+fusion_steps {
+  fusion {
+    fusion_name: "fusion.8"
+    producer_name: "broadcast.8.0"
+    consumer_name: "fusion.8"
+  }
+}
+fusion_steps {
+  producer_ineligible {
+    producer_name: "gemm_fusion_dot.2"
+    reason: "the producer is not fusible"
+  }
+}
+fusion_steps {
+  producer_ineligible {
+    producer_name: "fusion.8"
+    reason: "not fusing because there are only bitcast users"
+  }
+}
+fusion_steps {
+  update_priority {
+    producer_name: "not.1.0"
+    consumer_names: "fusion.8"
+    us_fused: 945.245728
+    us_unfused: 948.861
+  }
+}
+fusion_steps {
+  fusion {
+    fusion_name: "fusion.9"
+    producer_name: "iota.7.0"
+    consumer_name: "compare.1.0"
+  }
+}
+fusion_steps {
+  update_priority {
+    producer_name: "iota.5.0"
+    consumer_names: "fusion.9"
+    us_fused: -20.5757504
+    us_unfused: -20.5757504
+  }
+}
+fusion_steps {
+  update_priority {
+    producer_name: "fusion.9"
+    consumer_names: "not.1.0"
+    us_fused: 25.3372498
+    us_unfused: 31.7312508
+  }
+}
+fusion_steps {
+  fusion {
+    fusion_name: "fusion.9"
+    producer_name: "iota.5.0"
+    consumer_name: "fusion.9"
+  }
+}
+fusion_steps {
+  update_priority {
+    producer_name: "fusion.9"
+    consumer_names: "not.1.0"
+    us_fused: 3.7615
+    us_unfused: 10.1555
+  }
+}
+fusion_steps {
+  fusion {
+    fusion_name: "fusion.10"
+    producer_name: "fusion.9"
+    consumer_name: "not.1.0"
+  }
+}
+fusion_steps {
+  update_priority {
+    producer_name: "fusion.10"
+    consumer_names: "fusion.8"
+    us_fused: 1415.92749
+    us_unfused: 1437.53503
+  }
+}
+fusion_steps {
+  fusion {
+    fusion_name: "fusion.8"
+    producer_name: "fusion.10"
+    consumer_name: "fusion.8"
+  }
+}
+fusion_steps {
+  producer_ineligible {
+    producer_name: "fusion.8"
+    reason: "not fusing because there are only bitcast users"
+  }
+}
+fusion_steps {
+  producer_ineligible {
+    producer_name: "gemm_fusion_dot.2"
+    reason: "the producer is not fusible"
+  }
+}
+gpu_device_info {
+  threads_per_block_limit: 1024
+  threads_per_warp: 32
+  shared_memory_per_block: 49152
+  shared_memory_per_core: 167936
+  threads_per_core_limit: 2048
+  core_count: 108
+  fpus_per_core: 64
+  block_dim_limit_x: 2147483647
+  block_dim_limit_y: 65535
+  block_dim_limit_z: 65535
+  memory_bandwidth: 1555200000000
+  l2_cache_size: 41943040
+  clock_rate_ghz: 1.41
+  device_memory_size: 42406903808
+  shared_memory_per_block_optin: 166912
+  cuda_compute_capability {
+    major: 8
+    feature_extension: NONE
+  }
+  registers_per_core_limit: 65536
+  registers_per_block_limit: 65536
+  scalar_unit_description {
+    rate_infos {
+      key: 4
+      value {
+        clock_rate_ghz: 1.41
+        units_per_core: 64
+        ops_per_clock: 1
+      }
+    }
+    rate_infos {
+      key: 8
+      value {
+        clock_rate_ghz: 1.41
+        units_per_core: 64
+        ops_per_clock: 1
+      }
+    }
+    rate_infos {
+      key: 10
+      value {
+        clock_rate_ghz: 1.41
+        units_per_core: 64
+        ops_per_clock: 2
+      }
+    }
+    rate_infos {
+      key: 11
+      value {
+        clock_rate_ghz: 1.41
+        units_per_core: 64
+        ops_per_clock: 1
+      }
+    }
+    rate_infos {
+      key: 12
+      value {
+        clock_rate_ghz: 1.41
+        units_per_core: 32
+        ops_per_clock: 1
+      }
+    }
+    rate_infos {
+      key: 16
+      value {
+        clock_rate_ghz: 1.41
+        units_per_core: 64
+        ops_per_clock: 2
+      }
+    }
+  }
+  matrix_unit_description {
+    rate_infos {
+      key: 2
+      value {
+        clock_rate_ghz: 1.41
+        units_per_core: 4
+        ops_per_clock: 512
+      }
+    }
+    rate_infos {
+      key: 6
+      value {
+        clock_rate_ghz: 1.41
+        units_per_core: 4
+        ops_per_clock: 512
+      }
+    }
+    rate_infos {
+      key: 10
+      value {
+        clock_rate_ghz: 1.41
+        units_per_core: 4
+        ops_per_clock: 256
+      }
+    }
+    rate_infos {
+      key: 11
+      value {
+        clock_rate_ghz: 1.41
+        units_per_core: 4
+        ops_per_clock: 128
+      }
+    }
+    rate_infos {
+      key: 12
+      value {
+        clock_rate_ghz: 1.41
+        units_per_core: 4
+        ops_per_clock: 16
+      }
+    }
+    rate_infos {
+      key: 16
+      value {
+        clock_rate_ghz: 1.41
+        units_per_core: 4
+        ops_per_clock: 256
+      }
+    }
+  }
+  driver_version: "12.8.0"
+  kernel_mode_driver_version: "570.195.3"
+  runtime_version: "12.9.0"
+  compile_time_toolkit_version: "12.9.0"
+  dnn_version: "9.28.1"
+  cub_version: "3.4.0"
+  device_vendor: "NVIDIA Corporation"
+  platform_version: "Compute Capability 8.0"
+  pci_bus_id: "<undefined>"
+  name: "NVIDIA A100-PCIE-40GB"
+  model_str: "sm_8.0 with 42406903808B RAM, 108 cores, 1410000KHz clock, 1215000KHz mem clock, 41943040B L2$"
+  numa_node: -1
+  thread_dim_limit_x: 1024
+  thread_dim_limit_y: 1024
+  thread_dim_limit_z: 64
+  device_address_bits: 64
+  pcie_bandwidth: 34359738368
+  ecc_enabled: true
+  mem_clock_ghz: 1.215
+  reserved_shared_memory_per_block: 1024
+  max_blocks_per_multiprocessor: 32
+  collective_memory_granularity: 2097152
+}
+hlo_module_before_fusion: "HloModule jit_jax_func, entry_computation_layout={(f16[4,32,2048,96]{3,2,1,0}, f16[4,8,2048,96]{3,2,1,0}, f16[4,8,2048,96]{3,2,1,0})->f16[4,32,2048,96]{3,2,1,0}}\n\nfused_computation.3.gemm_fusion_dot.2_computation {\n  param_1.24 = f16[128,2048,96]{2,1,0} parameter(1)\n  constant.19 = f16[] constant(0.10205)\n  broadcast.15 = f16[128,2048,96]{2,1,0} broadcast(constant.19), dimensions={}\n  multiply.16 = f16[128,2048,96]{2,1,0} multiply(param_1.24, broadcast.15)\n  param_0.15 = f16[4,8,2048,96]{3,2,1,0} parameter(0)\n  broadcast.12 = f16[4,8,4,2048,96]{4,3,2,1,0} broadcast(param_0.15), dimensions={0,1,3,4}\n  bitcast.11 = f16[128,2048,96]{2,1,0} bitcast(broadcast.12)\n  dot.7 = f16[128,2048,2048]{2,1,0} dot(multiply.16, bitcast.11), lhs_batch_dims={0}, lhs_contracting_dims={2}, rhs_batch_dims={0}, rhs_contracting_dims={2}, operand_precision={highest,highest}\n  constant.18 = f16[] constant(0.020004)\n  broadcast.11 = f16[128,2048,2048]{2,1,0} broadcast(constant.18), dimensions={}\n  multiply.15 = f16[128,2048,2048]{2,1,0} multiply(dot.7, broadcast.11)\n  tanh.3 = f16[128,2048,2048]{2,1,0} tanh(multiply.15)\n  constant.20 = f16[] constant(50)\n  broadcast.16 = f16[128,2048,2048]{2,1,0} broadcast(constant.20), dimensions={}\n  ROOT multiply.12 = f16[128,2048,2048]{2,1,0} multiply(tanh.3, broadcast.16)\n}\n\nfused_computation.gemm_fusion_dot.3_computation {\n  param_0 = f16[128,2048,2048]{2,1,0} parameter(0)\n  param_1.2 = f16[4,8,2048,96]{3,2,1,0} parameter(1)\n  broadcast.17 = f16[4,8,4,2048,96]{4,3,2,1,0} broadcast(param_1.2), dimensions={0,1,3,4}\n  bitcast.9 = f16[128,2048,96]{2,1,0} bitcast(broadcast.17)\n  ROOT dot.1 = f16[128,2048,96]{2,1,0} dot(param_0, bitcast.9), lhs_batch_dims={0}, lhs_contracting_dims={2}, rhs_batch_dims={0}, rhs_contracting_dims={1}, operand_precision={highest,highest}\n}\n\nregion_1.3 {\n  Arg_0.6 = f32[] parameter(0)\n  Arg_1.6 = f32[] parameter(1)\n  ROOT add.1.0 = f32[] add(Arg_0.6, Arg_1.6)\n}\n\ntriton_softmax_computation.2 {\n  parameter_0.2 = f32[4,32,2048,2048]{3,2,1,0} parameter(0)\n  constant.5 = f32[] constant(0)\n  reduce.5 = f32[4,32,2048]{2,1,0} reduce(parameter_0.2, constant.5), dimensions={3}, to_apply=region_1.3\n  broadcast.35 = f32[4,32,2048,2048]{3,2,1,0} broadcast(reduce.5), dimensions={0,1,2}\n  ROOT divide.1 = f32[4,32,2048,2048]{3,2,1,0} divide(parameter_0.2, broadcast.35)\n}\n\nregion_0.2 {\n  Arg_0.4 = f32[] parameter(0)\n  Arg_1.4 = f32[] parameter(1)\n  ROOT maximum.1.0 = f32[] maximum(Arg_0.4, Arg_1.4)\n}\n\ntriton_softmax_computation.3 {\n  parameter_0.3 = f32[128,2048,2048]{2,1,0} parameter(0)\n  bitcast.13 = f32[4,32,2048,2048]{3,2,1,0} bitcast(parameter_0.3)\n  constant.12 = f32[] constant(-inf)\n  reduce.6 = f32[128,2048]{1,0} reduce(parameter_0.3, constant.12), dimensions={2}, to_apply=region_0.2\n  bitcast.14 = f32[4,32,2048]{2,1,0} bitcast(reduce.6)\n  broadcast.36 = f32[4,32,2048,2048]{3,2,1,0} broadcast(bitcast.14), dimensions={0,1,2}\n  ROOT subtract.2 = f32[4,32,2048,2048]{3,2,1,0} subtract(bitcast.13, broadcast.36)\n}\n\nENTRY main.4 {\n  iota.5.0 = s64[2048,2048]{1,0} iota(), iota_dimension=1\n  iota.7.0 = s64[2048,2048]{1,0} iota(), iota_dimension=0\n  compare.1.0 = pred[2048,2048]{1,0} compare(iota.5.0, iota.7.0), direction=LE\n  not.1.0 = pred[2048,2048]{1,0} not(compare.1.0)\n  broadcast.8.0 = pred[128,2048,2048]{2,1,0} broadcast(not.1.0), dimensions={1,2}\n  constant.10.0 = f32[] constant(-inf)\n  broadcast.9.0 = f32[128,2048,2048]{2,1,0} broadcast(constant.10.0), dimensions={}\n  Arg_1.7 = f16[4,8,2048,96]{3,2,1,0} parameter(1)\n  Arg_0.7 = f16[4,32,2048,96]{3,2,1,0} parameter(0)\n  bitcast.7.0 = f16[128,2048,96]{2,1,0} bitcast(Arg_0.7)\n  gemm_fusion_dot.2 = f16[128,2048,2048]{2,1,0} fusion(Arg_1.7, bitcast.7.0), kind=kCustom, calls=fused_computation.3.gemm_fusion_dot.2_computation, backend_config={\"operation_queue_id\":\"0\",\"fusion_backend_config\":{\"kind\":\"__triton_gemm\"},\"force_earliest_schedule\":false,\"reification_cost\":[],\"device_type\":\"DEVICE_TYPE_INVALID\"}\n  convert.1.0 = f32[128,2048,2048]{2,1,0} convert(gemm_fusion_dot.2)\n  select.2.0 = f32[128,2048,2048]{2,1,0} select(broadcast.8.0, broadcast.9.0, convert.1.0)\n  triton_softmax.3 = f32[4,32,2048,2048]{3,2,1,0} fusion(select.2.0), kind=kCustom, calls=triton_softmax_computation.3, backend_config={\"operation_queue_id\":\"0\",\"fusion_backend_config\":{\"kind\":\"__triton\",\"block_level_fusion_config\":{\"num_warps\":\"4\",\"output_tiles\":[{\"sizes\":[\"1\",\"1\",\"1\",\"2048\"]}],\"num_ctas\":1,\"num_stages\":1,\"is_tma_allowed\":false,\"is_warp_specialization_allowed\":false,\"waves_per_eu\":0,\"num_tiles_per_pid\":0,\"group_size\":0,\"sequential_tile_sizes\":[],\"mfma_size\":0}},\"force_earliest_schedule\":false,\"reification_cost\":[],\"device_type\":\"DEVICE_TYPE_INVALID\"}\n  exponential.1.0 = f32[4,32,2048,2048]{3,2,1,0} exponential(triton_softmax.3)\n  triton_softmax.2 = f32[4,32,2048,2048]{3,2,1,0} fusion(exponential.1.0), kind=kCustom, calls=triton_softmax_computation.2, backend_config={\"operation_queue_id\":\"0\",\"fusion_backend_config\":{\"kind\":\"__triton\",\"block_level_fusion_config\":{\"num_warps\":\"4\",\"output_tiles\":[{\"sizes\":[\"1\",\"1\",\"1\",\"2048\"]}],\"num_ctas\":1,\"num_stages\":1,\"is_tma_allowed\":false,\"is_warp_specialization_allowed\":false,\"waves_per_eu\":0,\"num_tiles_per_pid\":0,\"group_size\":0,\"sequential_tile_sizes\":[],\"mfma_size\":0}},\"force_earliest_schedule\":false,\"reification_cost\":[],\"device_type\":\"DEVICE_TYPE_INVALID\"}\n  convert.5.0 = f16[4,32,2048,2048]{3,2,1,0} convert(triton_softmax.2)\n  bitcast.8.0 = f16[128,2048,2048]{2,1,0} bitcast(convert.5.0)\n  Arg_2.3 = f16[4,8,2048,96]{3,2,1,0} parameter(2)\n  gemm_fusion_dot.3 = f16[128,2048,96]{2,1,0} fusion(bitcast.8.0, Arg_2.3), kind=kCustom, calls=fused_computation.gemm_fusion_dot.3_computation, backend_config={\"operation_queue_id\":\"0\",\"fusion_backend_config\":{\"kind\":\"__triton_gemm\"},\"force_earliest_schedule\":false,\"reification_cost\":[],\"device_type\":\"DEVICE_TYPE_INVALID\"}\n  ROOT bitcast.6.0 = f16[4,32,2048,96]{3,2,1,0} bitcast(gemm_fusion_dot.3)\n}\n\n"

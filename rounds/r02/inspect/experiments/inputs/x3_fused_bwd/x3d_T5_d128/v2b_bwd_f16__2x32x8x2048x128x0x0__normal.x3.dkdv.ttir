@@ -1,0 +1,156 @@
+module {
+  tt.func public @x3d_dkdv_d128_g4(%q: !tt.ptr<f16> {tt.divisibility = 16 : i32}, %k: !tt.ptr<f16> {tt.divisibility = 16 : i32}, %v: !tt.ptr<f16> {tt.divisibility = 16 : i32}, %do: !tt.ptr<f16> {tt.divisibility = 16 : i32}, %st: !tt.ptr<f32> {tt.divisibility = 16 : i32}, %dk: !tt.ptr<f16> {tt.divisibility = 16 : i32}, %dv: !tt.ptr<f16> {tt.divisibility = 16 : i32}) attributes {noinline = false} {
+    %pid1 = tt.get_program_id x : i32
+    %c2 = arith.constant 16 : i32
+    %v3 = arith.remsi %pid1, %c2 : i32
+    %c4 = arith.constant 16 : i32
+    %v5 = arith.divsi %pid1, %c4 : i32
+    %c6 = arith.constant 32 : i32
+    %v7 = arith.divsi %v5, %c6 : i32
+    %c8 = arith.constant 32 : i32
+    %v9 = arith.remsi %v5, %c8 : i32
+    %c10 = arith.constant 4 : i32
+    %v11 = arith.divsi %v9, %c10 : i32
+    %c12 = arith.constant 8 : i32
+    %v13 = arith.muli %v7, %c12 : i32
+    %v14 = arith.addi %v13, %v11 : i32
+    %v15 = arith.extsi %v14 : i32 to i64
+    %c16 = arith.constant 262144 : i64
+    %v17 = arith.muli %v15, %c16 : i64
+    %v18 = arith.extsi %v5 : i32 to i64
+    %c19 = arith.constant 262144 : i64
+    %v20 = arith.muli %v18, %c19 : i64
+    %p21 = tt.addptr %k, %v17 : !tt.ptr<f16>, i64
+    %p22 = tt.addptr %v, %v17 : !tt.ptr<f16>, i64
+    %p23 = tt.addptr %dk, %v20 : !tt.ptr<f16>, i64
+    %p24 = tt.addptr %dv, %v20 : !tt.ptr<f16>, i64
+    %p25 = tt.addptr %q, %v20 : !tt.ptr<f16>, i64
+    %p26 = tt.addptr %do, %v20 : !tt.ptr<f16>, i64
+    %c27 = arith.constant 128 : i32
+    %v28 = arith.muli %v3, %c27 : i32
+    %r29 = tt.make_range {end = 128 : i32, start = 0 : i32} : tensor<128xi32>
+    %v30 = tt.splat %v28 : i32 -> tensor<128xi32>
+    %v31 = arith.addi %v30, %r29 : tensor<128xi32>
+    %r32 = tt.make_range {end = 128 : i32, start = 0 : i32} : tensor<128xi32>
+    %v33 = tt.expand_dims %v31 {axis = 1 : i32} : tensor<128xi32> -> tensor<128x1xi32>
+    %k34 = arith.constant dense<128> : tensor<128x1xi32>
+    %v35 = arith.muli %v33, %k34 : tensor<128x1xi32>
+    %v36 = tt.broadcast %v35 : tensor<128x1xi32> -> tensor<128x128xi32>
+    %v37 = tt.expand_dims %r32 {axis = 0 : i32} : tensor<128xi32> -> tensor<1x128xi32>
+    %v38 = tt.broadcast %v37 : tensor<1x128xi32> -> tensor<128x128xi32>
+    %v39 = arith.addi %v36, %v38 : tensor<128x128xi32>
+    %k40 = arith.constant dense<2048> : tensor<128x1xi32>
+    %m41 = arith.cmpi slt, %v33, %k40 : tensor<128x1xi32>
+    %v42 = tt.broadcast %m41 : tensor<128x1xi1> -> tensor<128x128xi1>
+    %k43 = arith.constant dense<128> : tensor<1x128xi32>
+    %m44 = arith.cmpi slt, %v37, %k43 : tensor<1x128xi32>
+    %v45 = tt.broadcast %m44 : tensor<1x128xi1> -> tensor<128x128xi1>
+    %m46 = arith.andi %v42, %v45 : tensor<128x128xi1>
+    %k47 = arith.constant dense<0.000000e+00> : tensor<128x128xf16>
+    %v48 = tt.splat %p21 : !tt.ptr<f16> -> tensor<128x128x!tt.ptr<f16>>
+    %pt49 = tt.addptr %v48, %v39 : tensor<128x128x!tt.ptr<f16>>, tensor<128x128xi32>
+    %ld50 = tt.load %pt49, %m46, %k47 : tensor<128x128x!tt.ptr<f16>>
+    %v51 = tt.splat %p22 : !tt.ptr<f16> -> tensor<128x128x!tt.ptr<f16>>
+    %pt52 = tt.addptr %v51, %v39 : tensor<128x128x!tt.ptr<f16>>, tensor<128x128xi32>
+    %ld53 = tt.load %pt52, %m46, %k47 : tensor<128x128x!tt.ptr<f16>>
+    %k54 = arith.constant dense<0.000000e+00> : tensor<128x128xf32>
+    %k55 = arith.constant dense<0.000000e+00> : tensor<128x32xf32>
+    %k56 = arith.constant dense<0xFF800000> : tensor<128x32xf32>
+    %v57 = tt.expand_dims %v31 {axis = 1 : i32} : tensor<128xi32> -> tensor<128x1xi32>
+    %v58 = tt.broadcast %v57 : tensor<128x1xi32> -> tensor<128x32xi32>
+    %k59 = arith.constant dense<2048> : tensor<128x32xi32>
+    %m60 = arith.cmpi slt, %v58, %k59 : tensor<128x32xi32>
+    %c61 = arith.constant 0 : i32
+    %c62 = arith.constant 0 : i32
+    %c63 = arith.constant 1 : i32
+    %c68 = arith.constant 64 : i32
+    %resi64:2 = scf.for %i65 = %c61 to %c68 step %c63 iter_args(%adv66 = %k54, %adk67 = %k54) -> (tensor<128x128xf32>, tensor<128x128xf32>)  : i32 {
+      %c69 = arith.constant 32 : i32
+      %v70 = arith.muli %i65, %c69 : i32
+      %r71 = tt.make_range {end = 32 : i32, start = 0 : i32} : tensor<32xi32>
+      %v72 = tt.splat %v70 : i32 -> tensor<32xi32>
+      %v73 = arith.addi %v72, %r71 : tensor<32xi32>
+      %v74 = tt.expand_dims %v73 {axis = 1 : i32} : tensor<32xi32> -> tensor<32x1xi32>
+      %k75 = arith.constant dense<128> : tensor<32x1xi32>
+      %v76 = arith.muli %v74, %k75 : tensor<32x1xi32>
+      %v77 = tt.broadcast %v76 : tensor<32x1xi32> -> tensor<32x128xi32>
+      %v78 = tt.expand_dims %r32 {axis = 0 : i32} : tensor<128xi32> -> tensor<1x128xi32>
+      %v79 = tt.broadcast %v78 : tensor<1x128xi32> -> tensor<32x128xi32>
+      %v80 = arith.addi %v77, %v79 : tensor<32x128xi32>
+      %k81 = arith.constant dense<2048> : tensor<32x1xi32>
+      %m82 = arith.cmpi slt, %v74, %k81 : tensor<32x1xi32>
+      %v83 = tt.broadcast %m82 : tensor<32x1xi1> -> tensor<32x128xi1>
+      %k84 = arith.constant dense<128> : tensor<1x128xi32>
+      %m85 = arith.cmpi slt, %v78, %k84 : tensor<1x128xi32>
+      %v86 = tt.broadcast %m85 : tensor<1x128xi1> -> tensor<32x128xi1>
+      %m87 = arith.andi %v83, %v86 : tensor<32x128xi1>
+      %k88 = arith.constant dense<0.000000e+00> : tensor<32x128xf16>
+      %v89 = tt.splat %p25 : !tt.ptr<f16> -> tensor<32x128x!tt.ptr<f16>>
+      %pt90 = tt.addptr %v89, %v80 : tensor<32x128x!tt.ptr<f16>>, tensor<32x128xi32>
+      %ld91 = tt.load %pt90, %m87, %k88 : tensor<32x128x!tt.ptr<f16>>
+      %v92 = tt.splat %p26 : !tt.ptr<f16> -> tensor<32x128x!tt.ptr<f16>>
+      %pt93 = tt.addptr %v92, %v80 : tensor<32x128x!tt.ptr<f16>>, tensor<32x128xi32>
+      %ld94 = tt.load %pt93, %m87, %k88 : tensor<32x128x!tt.ptr<f16>>
+      %k95 = arith.constant dense<0x2DA8> : tensor<32x128xf16>
+      %v96 = arith.mulf %ld91, %k95 : tensor<32x128xf16>
+      %tr97 = tt.trans %v96 {order = array<i32: 1, 0>} : tensor<32x128xf16> -> tensor<128x32xf16>
+      %tr98 = tt.trans %ld94 {order = array<i32: 1, 0>} : tensor<32x128xf16> -> tensor<128x32xf16>
+      %c99 = arith.constant 2048 : i32
+      %v100 = arith.muli %v5, %c99 : i32
+      %k101 = arith.constant dense<2048> : tensor<32xi32>
+      %m102 = arith.cmpi slt, %v73, %k101 : tensor<32xi32>
+      %c103 = arith.constant 0 : i32
+      %v104 = arith.addi %v100, %c103 : i32
+      %v105 = tt.splat %v104 : i32 -> tensor<32xi32>
+      %v106 = arith.addi %v105, %v73 : tensor<32xi32>
+      %v107 = tt.splat %st : !tt.ptr<f32> -> tensor<32x!tt.ptr<f32>>
+      %pt108 = tt.addptr %v107, %v106 : tensor<32x!tt.ptr<f32>>, tensor<32xi32>
+      %k109 = arith.constant dense<0.000000e+00> : tensor<32xf32>
+      %ld110 = tt.load %pt108, %m102, %k109 : tensor<32x!tt.ptr<f32>>
+      %c111 = arith.constant 131072 : i32
+      %v112 = arith.addi %v100, %c111 : i32
+      %v113 = tt.splat %v112 : i32 -> tensor<32xi32>
+      %v114 = arith.addi %v113, %v73 : tensor<32xi32>
+      %v115 = tt.splat %st : !tt.ptr<f32> -> tensor<32x!tt.ptr<f32>>
+      %pt116 = tt.addptr %v115, %v114 : tensor<32x!tt.ptr<f32>>, tensor<32xi32>
+      %k117 = arith.constant dense<0.000000e+00> : tensor<32xf32>
+      %ld118 = tt.load %pt116, %m102, %k117 : tensor<32x!tt.ptr<f32>>
+      %v119 = tt.expand_dims %ld110 {axis = 0 : i32} : tensor<32xf32> -> tensor<1x32xf32>
+      %v120 = tt.broadcast %v119 : tensor<1x32xf32> -> tensor<128x32xf32>
+      %v121 = tt.expand_dims %ld118 {axis = 0 : i32} : tensor<32xf32> -> tensor<1x32xf32>
+      %v122 = tt.broadcast %v121 : tensor<1x32xf32> -> tensor<128x32xf32>
+      %d123 = tt.dot %ld50, %tr97, %k55, inputPrecision = tf32 : tensor<128x128xf16> * tensor<128x32xf16> -> tensor<128x32xf32>
+      %v124 = arith.truncf %d123 : tensor<128x32xf32> to tensor<128x32xf16>
+      %v125 = arith.extf %v124 : tensor<128x32xf16> to tensor<128x32xf32>
+      %v126 = tt.expand_dims %v73 {axis = 0 : i32} : tensor<32xi32> -> tensor<1x32xi32>
+      %v127 = tt.broadcast %v126 : tensor<1x32xi32> -> tensor<128x32xi32>
+      %k128 = arith.constant dense<2048> : tensor<128x32xi32>
+      %m129 = arith.cmpi slt, %v127, %k128 : tensor<128x32xi32>
+      %m130 = arith.andi %m60, %m129 : tensor<128x32xi1>
+      %v131 = arith.select %m130, %v125, %k56 : tensor<128x32xi1>, tensor<128x32xf32>
+      %v132 = arith.subf %v131, %v120 : tensor<128x32xf32>
+      %v133 = math.exp %v132 : tensor<128x32xf32>
+      %d134 = tt.dot %ld53, %tr98, %k55, inputPrecision = tf32 : tensor<128x128xf16> * tensor<128x32xf16> -> tensor<128x32xf32>
+      %v135 = arith.truncf %d134 : tensor<128x32xf32> to tensor<128x32xf16>
+      %v136 = arith.extf %v135 : tensor<128x32xf16> to tensor<128x32xf32>
+      %v137 = arith.subf %v136, %v122 : tensor<128x32xf32>
+      %v138 = arith.mulf %v133, %v137 : tensor<128x32xf32>
+      %v139 = arith.truncf %v133 : tensor<128x32xf32> to tensor<128x32xf16>
+      %v140 = arith.truncf %v138 : tensor<128x32xf32> to tensor<128x32xf16>
+      %d141 = tt.dot %v139, %ld94, %adv66, inputPrecision = tf32 : tensor<128x32xf16> * tensor<32x128xf16> -> tensor<128x128xf32>
+      %d142 = tt.dot %v140, %ld91, %adk67, inputPrecision = tf32 : tensor<128x32xf16> * tensor<32x128xf16> -> tensor<128x128xf32>
+      scf.yield %d141, %d142 : tensor<128x128xf32>, tensor<128x128xf32>
+    }
+    %v143 = arith.truncf %resi64#0 : tensor<128x128xf32> to tensor<128x128xf16>
+    %v144 = arith.truncf %resi64#1 : tensor<128x128xf32> to tensor<128x128xf16>
+    %k145 = arith.constant dense<0x2DA8> : tensor<128x128xf16>
+    %v146 = arith.mulf %v144, %k145 : tensor<128x128xf16>
+    %v147 = tt.splat %p24 : !tt.ptr<f16> -> tensor<128x128x!tt.ptr<f16>>
+    %pt148 = tt.addptr %v147, %v39 : tensor<128x128x!tt.ptr<f16>>, tensor<128x128xi32>
+    tt.store %pt148, %v143, %m46 : tensor<128x128x!tt.ptr<f16>>
+    %v149 = tt.splat %p23 : !tt.ptr<f16> -> tensor<128x128x!tt.ptr<f16>>
+    %pt150 = tt.addptr %v149, %v39 : tensor<128x128x!tt.ptr<f16>>, tensor<128x128xi32>
+    tt.store %pt150, %v146, %m46 : tensor<128x128x!tt.ptr<f16>>
+    tt.return
+  }
+}

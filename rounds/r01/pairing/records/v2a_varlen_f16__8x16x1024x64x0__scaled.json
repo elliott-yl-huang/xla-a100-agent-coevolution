@@ -1,0 +1,141 @@
+{
+ "wid": "v2a_varlen_f16/8x16x1024x64x0/scaled",
+ "family": "v2a_varlen_f16",
+ "shape": [
+  8,
+  16,
+  1024,
+  64,
+  0
+ ],
+ "kind": "scaled",
+ "utc_start": "2026-11-26T17:56:04Z",
+ "xla_snapshot": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/snapshots/v1",
+ "gpu_timing_backend": "ncu",
+ "ncu_clock_control": "base",
+ "bytes_min": 67108896,
+ "xla": {
+  "compiler_sha256": "fdea05d68916ff779f3f6b92f80585ca8a29f1516ae8a7ee0378199ac6bc2cbb",
+  "program_sha256": "4f3c62288767aa580f4f056c68b35dc9d91571aaed57b79840eaa90fffe66f05",
+  "compile_key": "11b39f111da8f8a53d2d4acf0c59c8c2c9aaf4f6f2daca2e0c9453d3a52b5742",
+  "G3_compile": true,
+  "compile_error": null,
+  "compile_wall_s": 3.6,
+  "G4_oracle": true,
+  "check": {
+   "passed": true,
+   "per_output": [
+    {
+     "max_abs_err": 0.3102110320683129,
+     "bound": 0.6204320641366258,
+     "ratio": 0.4999919410999383,
+     "finite": true,
+     "passed": true
+    }
+   ],
+   "max_ratio_to_bound": 0.4999919410999383
+  },
+  "chose": {
+   "library_calls": [],
+   "fusion_kinds": [
+    "kCustom",
+    "kLoop"
+   ],
+   "n_fusions": 4,
+   "backend_configs": [
+    "{\"device_type\":\"DEVICE_TYPE_INVALID\",\"force_earliest_schedule\":false,\"native_emitter_backend_config\":{\"type\":\"NATIVE_EMITTER_TYPE_INVALID\",\"unroll_factor\":0}",
+    "{\"sizes\":[\"128\"]}",
+    "{\"sizes\":[\"64\"]}"
+   ]
+  }
+ },
+ "not_built": [],
+ "sides": {
+  "E_fa2_varlen": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "library entry point varlen_fwd",
+   "corpus": "variable-length attention forward: csrc/flash_attn/src/flash_fwd_hdim*_sm80.cu (FlashAttention-2), standing next to the unit of this family, CUTLASS example 41 variable_seqlen",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/expert_builds/flash_attn_sm80/flash_attn_2_cuda.so",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "per_output": [
+     {
+      "max_abs_err": 0.0019355829383753687,
+      "bound": 0.6204320641366258,
+      "ratio": 0.003119733892330124,
+      "finite": true,
+      "passed": true
+     }
+    ],
+    "max_ratio_to_bound": 0.003119733892330124
+   }
+  },
+  "E_fa3_varlen": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "library operator flash_attn_3.fwd as flash_attn_varlen_func calls it",
+   "corpus": "variable-length attention forward: hopper/instantiations/flash_fwd_hdim*_sm80.cu (FlashAttention-3)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/expert_builds/flash_attn3_sm80/flash_attn_3_C.so",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "per_output": [
+     {
+      "max_abs_err": 0.0019355829383753687,
+      "bound": 0.6204320641366258,
+      "ratio": 0.003119733892330124,
+      "finite": true,
+      "passed": true
+     }
+    ],
+    "max_ratio_to_bound": 0.003119733892330124
+   }
+  },
+  "V_sdpa_flash_per_seq": {
+   "kind": "vendor",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "per_output": [
+     {
+      "max_abs_err": 0.0019355829383753687,
+      "bound": 0.6204320641366258,
+      "ratio": 0.003119733892330124,
+      "finite": true,
+      "passed": true
+     }
+    ],
+    "max_ratio_to_bound": 0.003119733892330124
+   }
+  },
+  "E_cutlass41_varlen": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "harness-instantiated template (inputs/expert_wrappers/v2/cutlass41_fmha_varlen.cu)",
+   "corpus": "A52 examples/41_fused_multi_head_attention/fused_multihead_attention_variable_seqlen.cu DefaultFMHAGrouped (Sm80)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/expert_builds/cutlass_v2/libcutlass41_fmha_varlen.so",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "per_output": [
+     {
+      "max_abs_err": 0.0019355829383753687,
+      "bound": 0.6204320641366258,
+      "ratio": 0.003119733892330124,
+      "finite": true,
+      "passed": true
+     }
+    ],
+    "max_ratio_to_bound": 0.003119733892330124
+   }
+  }
+ },
+ "timing": {},
+ "timing_skipped": "correctness-only kind (scaled adverse inputs)",
+ "utc_end": "2026-11-26T17:56:43Z"
+}

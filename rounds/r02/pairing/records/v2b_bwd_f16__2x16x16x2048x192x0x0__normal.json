@@ -1,0 +1,471 @@
+{
+ "wid": "v2b_bwd_f16/2x16x16x2048x192x0x0/normal",
+ "family": "v2b_bwd_f16",
+ "shape": [
+  2,
+  16,
+  16,
+  2048,
+  192,
+  0,
+  0
+ ],
+ "kind": "normal",
+ "utc_start": "2026-11-28T12:50:25Z",
+ "xla_snapshot": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/snapshots/v2",
+ "gpu_timing_backend": "ncu",
+ "ncu_clock_control": "base",
+ "bytes_min": 176160768,
+ "xla": {
+  "compiler_sha256": "5ce79ea7ffc2b3f6fca1ec67062188e884fadada31305f18803095d0d5589e7d",
+  "program_sha256": "cc22adb9c92db8fa4488b1a7308e0ede6da3cb7a1da34ab05ada2963e724aa0e",
+  "compile_key": "c7310539c4dd7e387710eac14b4a5071a64a41826325164600aa87500043a3b8",
+  "G3_compile": true,
+  "compile_error": null,
+  "compile_wall_s": 11.4,
+  "G4_oracle": false,
+  "check": {
+   "passed": false,
+   "per_output": [
+    {
+     "max_abs_err": 0.001068453887143328,
+     "bound": 0.001223625598657453,
+     "ratio": 0.8731869358696178,
+     "finite": true,
+     "passed": true
+    },
+    {
+     "max_abs_err": 0.001042341574336192,
+     "bound": 0.001354580977572507,
+     "ratio": 0.7694937339251083,
+     "finite": true,
+     "passed": true
+    },
+    {
+     "max_abs_err": 0.001018805623899277,
+     "bound": 0.0007880151151968729,
+     "ratio": 1.2928757383603549,
+     "finite": true,
+     "passed": false
+    }
+   ],
+   "max_ratio_to_bound": 1.2928757383603549
+  },
+  "chose": {
+   "library_calls": [
+    "__cublas$lt$matmul"
+   ],
+   "fusion_kinds": [
+    "kCustom",
+    "kInput",
+    "kLoop"
+   ],
+   "n_fusions": 7,
+   "backend_configs": [
+    "{\"sizes\":[\"32\"]}"
+   ]
+  }
+ },
+ "not_built": [],
+ "sides": {
+  "E_fa2_fwdbwd": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "library entry points fwd then bwd (mha_bwd)",
+   "corpus": "A01 attention backward: csrc/flash_attn/src/flash_bwd_hdim*_sm80.cu (FlashAttention-2)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/expert_builds/flash_attn_sm80/flash_attn_2_cuda.so",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "per_output": [
+     {
+      "max_abs_err": 0.00018653853827127476,
+      "bound": 0.001223625598657453,
+      "ratio": 0.1524473976974187,
+      "finite": true,
+      "passed": true
+     },
+     {
+      "max_abs_err": 0.0001913616425833764,
+      "bound": 0.001354580977572507,
+      "ratio": 0.14126999105384477,
+      "finite": true,
+      "passed": true
+     },
+     {
+      "max_abs_err": 0.00013061133656067092,
+      "bound": 0.0007880151151968729,
+      "ratio": 0.16574724778983432,
+      "finite": true,
+      "passed": true
+     }
+    ],
+    "max_ratio_to_bound": 0.16574724778983432
+   }
+  },
+  "E_fa3_fwdbwd": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "library operators flash_attn_3.fwd then flash_attn_3.bwd, as flash_attn_func's forward and backward call them",
+   "corpus": "A01 attention backward: hopper/instantiations/flash_bwd_hdim*_sm80.cu (FlashAttention-3, sm80 path)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/expert_builds/flash_attn3_sm80/flash_attn_3_C.so",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "per_output": [
+     {
+      "max_abs_err": 0.00018653853827127476,
+      "bound": 0.001223625598657453,
+      "ratio": 0.1524473976974187,
+      "finite": true,
+      "passed": true
+     },
+     {
+      "max_abs_err": 0.0001913616425833764,
+      "bound": 0.001354580977572507,
+      "ratio": 0.14126999105384477,
+      "finite": true,
+      "passed": true
+     },
+     {
+      "max_abs_err": 0.00013061133656067092,
+      "bound": 0.0007880151151968729,
+      "ratio": 0.16574724778983432,
+      "finite": true,
+      "passed": true
+     }
+    ],
+    "max_ratio_to_bound": 0.16574724778983432
+   }
+  },
+  "V_sdpa_flash_fwdbwd": {
+   "kind": "vendor",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "per_output": [
+     {
+      "max_abs_err": 0.00018653853827127476,
+      "bound": 0.001223625598657453,
+      "ratio": 0.1524473976974187,
+      "finite": true,
+      "passed": true
+     },
+     {
+      "max_abs_err": 0.0001913616425833764,
+      "bound": 0.001354580977572507,
+      "ratio": 0.14126999105384477,
+      "finite": true,
+      "passed": true
+     },
+     {
+      "max_abs_err": 0.00013061133656067092,
+      "bound": 0.0007880151151968729,
+      "ratio": 0.16574724778983432,
+      "finite": true,
+      "passed": true
+     }
+    ],
+    "max_ratio_to_bound": 0.16574724778983432
+   }
+  },
+  "V_sdpa_efficient_fwdbwd": {
+   "kind": "vendor",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "per_output": [
+     {
+      "max_abs_err": 0.00020627015862634268,
+      "bound": 0.001223625598657453,
+      "ratio": 0.16857293509768004,
+      "finite": true,
+      "passed": true
+     },
+     {
+      "max_abs_err": 0.00022992339526095584,
+      "bound": 0.001354580977572507,
+      "ratio": 0.16973765250490436,
+      "finite": true,
+      "passed": true
+     },
+     {
+      "max_abs_err": 0.00013061133656067092,
+      "bound": 0.0007880151151968729,
+      "ratio": 0.16574724778983432,
+      "finite": true,
+      "passed": true
+     }
+    ],
+    "max_ratio_to_bound": 0.16973765250490436
+   }
+  },
+  "V_sdpa_cudnn_fwdbwd": {
+   "kind": "vendor",
+   "oracle_passed": false,
+   "check": {
+    "passed": false,
+    "error": "side failed rc=1: RuntimeError: No available kernel. Aborting execution."
+   }
+  }
+ },
+ "timing": {
+  "cold": {
+   "halves": {
+    "E_fa2_fwdbwd": {
+     "a": [
+      4229.248,
+      4228.288,
+      4229.856,
+      4228.8,
+      4229.216,
+      4229.952,
+      4229.344,
+      4228.96,
+      4230.528,
+      4228.416
+     ],
+     "b": [
+      4230.0160000000005,
+      4229.952,
+      4229.728,
+      4230.304,
+      4230.08,
+      4230.624,
+      4230.336,
+      4230.656,
+      4228.704000000001,
+      4230.56
+     ]
+    },
+    "E_fa3_fwdbwd": {
+     "a": [
+      3793.568,
+      3787.8720000000003,
+      3784.7360000000003,
+      3786.08,
+      3786.4,
+      3785.088,
+      3783.5519999999997,
+      3785.0240000000003,
+      3785.6320000000005,
+      3784.96
+     ],
+     "b": [
+      3787.904,
+      3787.2000000000003,
+      3787.04,
+      3784.672,
+      3786.976,
+      3785.696,
+      3786.528,
+      3783.6800000000003,
+      3784.4159999999997,
+      3784.384
+     ]
+    },
+    "V_sdpa_efficient_fwdbwd": {
+     "a": [
+      21448.992000000002,
+      21246.528,
+      21063.264,
+      21441.12,
+      21060.384000000002,
+      21411.584000000003,
+      21205.631999999998,
+      21167.488,
+      21410.816000000003,
+      21089.696
+     ],
+     "b": [
+      21433.312,
+      21340.608,
+      21445.984,
+      21054.688000000002,
+      20951.039999999997,
+      21380.832,
+      21248.736,
+      21129.344,
+      21034.944,
+      21423.648
+     ]
+    },
+    "V_sdpa_flash_fwdbwd": {
+     "a": [
+      4518.976,
+      4520.704000000001,
+      4521.856000000001,
+      4521.184,
+      4519.648,
+      4519.872,
+      4522.176,
+      4520.416,
+      4518.88,
+      4520.224
+     ],
+     "b": [
+      4518.88,
+      4520.896,
+      4520.352,
+      4519.552,
+      4522.112,
+      4520.384,
+      4520.8640000000005,
+      4520.608,
+      4520.832,
+      4520.736
+     ]
+    }
+   },
+   "failed": [],
+   "order_a": [
+    "E_fa2_fwdbwd",
+    "E_fa3_fwdbwd",
+    "V_sdpa_efficient_fwdbwd",
+    "V_sdpa_flash_fwdbwd"
+   ]
+  },
+  "warm": {
+   "halves": {
+    "E_fa2_fwdbwd": {
+     "a": [
+      4244.352,
+      4241.152,
+      4241.92,
+      4242.336,
+      4242.528,
+      4241.0560000000005,
+      4242.912,
+      4242.944,
+      4243.136,
+      4242.976
+     ],
+     "b": [
+      4243.584,
+      4241.408,
+      4244.224,
+      4243.7119999999995,
+      4240.992,
+      4241.664,
+      4242.72,
+      4243.872,
+      4243.36,
+      4242.912
+     ]
+    },
+    "E_fa3_fwdbwd": {
+     "a": [
+      3809.28,
+      3802.592,
+      3799.168,
+      3800.032,
+      3801.28,
+      3799.616,
+      3797.504,
+      3797.856,
+      3797.9840000000004,
+      3800.352
+     ],
+     "b": [
+      3806.848,
+      3798.496,
+      3800.736,
+      3799.2320000000004,
+      3797.248,
+      3797.376,
+      3796.704,
+      3799.1360000000004,
+      3799.584,
+      3800.384
+     ]
+    },
+    "V_sdpa_efficient_fwdbwd": {
+     "a": [
+      21437.728,
+      21467.264,
+      21416.576,
+      21420.384,
+      21280.128,
+      21276.800000000003,
+      21185.888,
+      21128.0,
+      21266.08,
+      21414.144
+     ],
+     "b": [
+      21174.912,
+      21194.944,
+      21032.992000000002,
+      21115.2,
+      21446.624000000003,
+      21397.984,
+      21498.976,
+      21164.384000000002,
+      21159.584,
+      21136.288
+     ]
+    },
+    "V_sdpa_flash_fwdbwd": {
+     "a": [
+      4540.256,
+      4536.320000000001,
+      4540.320000000001,
+      4540.64,
+      4541.728,
+      4539.84,
+      4540.0960000000005,
+      4539.776,
+      4539.456,
+      4538.976
+     ],
+     "b": [
+      4541.280000000001,
+      4540.256,
+      4540.576,
+      4540.224,
+      4540.032,
+      4540.704,
+      4539.2,
+      4541.088000000001,
+      4540.448,
+      4539.552000000001
+     ]
+    }
+   },
+   "failed": [],
+   "order_a": [
+    "E_fa2_fwdbwd",
+    "E_fa3_fwdbwd",
+    "V_sdpa_efficient_fwdbwd",
+    "V_sdpa_flash_fwdbwd"
+   ]
+  }
+ },
+ "kernels_per_call": {
+  "E_fa2_fwdbwd": 4,
+  "E_fa3_fwdbwd": 4,
+  "V_sdpa_efficient_fwdbwd": 6,
+  "V_sdpa_flash_fwdbwd": 6
+ },
+ "ratios_cold": {
+  "t_us": {
+   "E_fa2_fwdbwd": 4229.904,
+   "E_fa3_fwdbwd": 3785.664,
+   "V_sdpa_efficient_fwdbwd": 21247.631999999998,
+   "V_sdpa_flash_fwdbwd": 4520.512000000001
+  },
+  "label": "not paired: XLA side missing"
+ },
+ "ratios_warm": {
+  "t_us": {
+   "E_fa2_fwdbwd": 4242.912,
+   "E_fa3_fwdbwd": 3799.4080000000004,
+   "V_sdpa_efficient_fwdbwd": 21271.440000000002,
+   "V_sdpa_flash_fwdbwd": 4540.24
+  },
+  "label": "not paired: XLA side missing"
+ },
+ "utc_end": "2026-11-28T13:06:47Z"
+}

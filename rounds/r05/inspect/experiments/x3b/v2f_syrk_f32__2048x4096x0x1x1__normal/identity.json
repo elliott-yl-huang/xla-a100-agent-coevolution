@@ -1,0 +1,35 @@
+{
+ "wid": "v2f_syrk_f32/2048x4096x0x1x1/normal",
+ "sides": {
+  "v1": {
+   "program_sha256": "c172c99ab17d69864c1b77eea3c9f95bbdc3434aa095e713cd419c0124b3fd7f",
+   "xla_sha256": "1b298cebaf8005a64bf3430a658369ce5b8a7b2d75c0fd0343d60c22cb77d7b3",
+   "executables": {
+    "hlo::fused_computation.gemm_fusion_dot.1_computation": "1358427b54e350018d74f6677fe9935e8c87d43bb44dc1fba00a4d397bed0011",
+    "hlo::fused_select": "52c202d2734122e4ac6b7b51460735e29eb330957bd23d5068c4ae39ceb91c1d",
+    "hlo::ENTRY": "dd836f8ae89559d7be7cb8c2dde50ab5a66ce4a189ee343ca3350d2651c944be",
+    "ptx::loop_select_fusion": "e8f431b6e2d24322d11414c248e1f58653020049668ec53e7ca69724d34d752f",
+    "ptx::gemm_fusion_dot_1": "a68567e7181b84d960e746e1f5e1caf438727a8e21efe213df97acb8ccd3cec4"
+   }
+  },
+  "exp": {
+   "program_sha256": "dfcce15abda1fac8b85255e5e56a43ca16b4cc34770b57e493116354527b04d7",
+   "xla_sha256": "16dd1b399261345bf5148d44395bf310df2f180da95e5ed2533634c4066c6b89",
+   "executables": {
+    "hlo::fused_select": "94f8bd5ffe36755733f02d15c9a38f3dc60f536848a9b40801ba2a5fd967ba0d",
+    "hlo::ENTRY": "4e70b8812522dc599ddb8f1938d483ed207edd92642eeab0b1764e4fd6f63b5e",
+    "ptx::loop_select_fusion": "e8f431b6e2d24322d11414c248e1f58653020049668ec53e7ca69724d34d752f"
+   }
+  }
+ },
+ "exp_program_identical_vs_v1": false,
+ "exp_both_failed_compile_vs_v1": false,
+ "exp_executables_identical_vs_v1": false,
+ "exp_changed_vs_v1": true,
+ "exp_changed_dispatches_vs_v1": [
+  "hlo::ENTRY",
+  "hlo::fused_computation.gemm_fusion_dot.1_computation",
+  "hlo::fused_select",
+  "ptx::gemm_fusion_dot_1"
+ ]
+}

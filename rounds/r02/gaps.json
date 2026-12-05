@@ -1,0 +1,128 @@
+[
+ {
+  "gap_id": "r02-g2",
+  "class": "lowering/target",
+  "readable": false,
+  "readable_note": "the fastest reference is a vendor library (torch's cuDNN call; the units K0758 and K0469 are weak), so the pairing label is 'gap, unreadable' (dgrad3d) or 'XLA fastest' (wgrad3d); the mechanism was read in XLA's own program (layout kernels around cuDNN's kernel) and tested by a controlled A/B (L3D), not inferred from the library",
+  "families": [
+   "v2c_dgrad3d_f16f32",
+   "v2c_wgrad3d_f16f32"
+  ],
+  "workloads": [
+   "v2c_dgrad3d_f16f32/4x16x28x28x64x64x3x3x3x1x1/normal",
+   "v2c_dgrad3d_f16f32/4x16x28x28x64x64x3x3x3x1x1/scaled",
+   "v2c_wgrad3d_f16f32/4x16x28x28x64x128x3x3x3x1x1/normal",
+   "v2c_wgrad3d_f16f32/4x16x28x28x64x128x3x3x3x1x1/scaled"
+  ],
+  "corpus_units": [
+   "K0758",
+   "K0469"
+  ],
+  "phase": "P2 HLO optimization (layout assignment)",
+  "pass": "layout-assignment: GpuLayoutAssignment's HeuristicLayoutAssignment (xla/backends/gpu/transforms/layout_assignment.cc:169-176) gives NHWC on CUDA before Hopper only to 16-bit convolutions of rank 4",
+  "rung": "2 (target-gated policy)",
+  "rule": "on CUDA compute capability 8.x (Ampere and Ada, below Hopper), a 16-bit (f16/bf16) convolution with 3 spatial dimensions gets the channels-last layouts (NDHWC, ODHWI) that 2-D ones already get; f32 convolutions and other GPUs keep their layouts",
+  "predicted_changed": "the 3-D f16->f32 convolution-gradient training workloads (v2c_dgrad3d_f16f32, v2c_wgrad3d_f16f32, normal and scaled) and their evaluation shapes (6 per family); any 16-bit 3-D convolution of the cumulative and model suites",
+  "predicted_unchanged": "every f32 convolution (v2c_*_f32, 2-D and 3-D), every 2-D 16-bit convolution (already NHWC), attention and GEMM workloads",
+  "experiment": "L3D: xla_gpu_force_conv_nhwc=true (xla.proto 146) on the training workloads (node steps 120 and 123): dgrad3d_f16f32 195.5 -> 128.4 us (1.523x, 7 -> 2 kernels), wgrad3d_f16f32 327.0 -> 233.7 us (1.399x, 8 -> 3 kernels), oracle passes (normal and scaled); f32 3-D counterexamples unchanged in kernels and within 1% (0.991-0.998); 2-D f16 program identical",
+  "changes_autotuning": false,
+  "source": "rounds/r02/diagnosis.md section 2"
+ },
+ {
+  "gap_id": "r02-g4",
+  "class": "numerical",
+  "readable": true,
+  "families": [
+   "v2b_bwd_f16"
+  ],
+  "workloads": [
+   "v2b_bwd_f16/2x16x16x2048x192x0x0/normal"
+  ],
+  "corpus_units": [],
+  "phase": "P0 frontend",
+  "pass": null,
+  "rung": "none: frontend (references/XLA_INTEGRATION.md section 2), recorded and reported, no compiler patch",
+  "rule": null,
+  "predicted_changed": null,
+  "predicted_unchanged": null,
+  "experiment": "G4: the exported module with its three multiplies by 1/sqrt(D) (jax rounds the module's Python-float scale to f16: 7.214350e-02 for D 192) done in f32 with the exact constant and rounded once passes at 0.496 of the bound (1.293 exported); every elevated margin of the family falls to about 0.50; the D 64 control (exact f16 constant) is unchanged; G4b: every dot through cuBLAS leaves the failure unchanged (node step 120). v1 fails identically with an identical program (node step 113)",
+  "changes_autotuning": false,
+  "source": "rounds/r02/diagnosis.md section 4"
+ },
+ {
+  "gap_id": "r02-g1",
+  "class": "graph/fusion",
+  "readable": true,
+  "families": [
+   "v2b_bwd_f16",
+   "v2b_bwd_bf16"
+  ],
+  "workloads": [
+   "v2b_bwd_f16/2x32x32x2048x32x0x0/normal",
+   "v2b_bwd_f16/2x32x32x2048x32x1x0/normal",
+   "v2b_bwd_f16/2x32x32x2048x64x1x0/normal",
+   "v2b_bwd_f16/2x32x32x2048x64x1x0/scaled",
+   "v2b_bwd_f16/2x32x32x2048x96x1x0/normal",
+   "v2b_bwd_f16/2x32x8x2048x64x1x0/normal",
+   "v2b_bwd_bf16/2x32x32x2048x64x0x0/normal",
+   "v2b_bwd_bf16/2x32x32x2048x64x0x0/scaled",
+   "v2b_bwd_bf16/2x32x8x2048x64x0x50/normal",
+   "v2b_bwd_f16/2x32x32x2048x96x0x0/normal",
+   "v2b_bwd_f16/2x32x8x2048x96x0x0/normal",
+   "v2b_bwd_f16/2x32x8x2048x128x0x0/normal",
+   "v2b_bwd_bf16/2x32x32x2048x128x0x0/normal",
+   "v2b_bwd_bf16/2x32x8x2048x128x0x50/normal",
+   "v2b_bwd_bf16/2x32x8x2048x128x0x50/scaled"
+  ],
+  "corpus_units": [
+   "K0143",
+   "K0146",
+   "K0147",
+   "K0150",
+   "K0151",
+   "K0153",
+   "K0154",
+   "K0157",
+   "K0163",
+   "K0164",
+   "K0171",
+   "K0172"
+  ],
+  "phase": "P3 fusion",
+  "pass": "fused-attention-rewriter (xla/backends/gpu/transforms/fused_attention_rewriter.cc, matcher xla/backends/gpu/codegen/triton/fused_attention.cc:483-702, pass at xla/service/gpu/gpu_compiler.cc:2104) matches only the forward (probabilities used only by the second dot); GemmFusion, the GEMM rewriters and priority fusion then split the backward into 5 GEMMs that write or read [S, S] matrices and 2 softmax fusions",
+  "rung": "5 of CLAUDE.md (emitter / fusion-kind extension; L4 of references/XLA_INTEGRATION.md section 9), as r01's c1",
+  "rule": "on CUDA compute capability >= 8.0 with Triton enabled: the backward of the frontend's attention composition (s = dot(g(q), k) -> score chain -> optional row/column mask -> f32 softmax P; dP = convert(dot(dO, v)); D = rowsum(dP * P); dS = convert(P * (dP - D) [* (1 - t*t)]); dQ = h(dot(dS, k)); dK = h(dot(dS^T, q)); dV = dot(convert(P)^T, dO); grouped-query K/V broadcasts) is outlined into three kCustom fusions (row statistics m, l, D; dQ; dK and dV per query head) whose computations are the original ops, when the padded head size is <= 64, or 128 with at most 2/3 of the score tiles computed (a -inf mask), q_len and kv_len >= 64, each kernel has at least as many programs as the device has SMs and its tiles fit in shared memory",
+  "predicted_changed": "training: v2b_bwd_f16/2x32x32x2048x32x0x0/normal, v2b_bwd_f16/2x32x32x2048x32x1x0/normal, v2b_bwd_f16/2x32x32x2048x64x1x0/normal, v2b_bwd_f16/2x32x32x2048x64x1x0/scaled, v2b_bwd_f16/2x32x32x2048x96x1x0/normal, v2b_bwd_f16/2x32x8x2048x64x1x0/normal, v2b_bwd_bf16/2x32x32x2048x64x0x0/normal, v2b_bwd_bf16/2x32x32x2048x64x0x0/scaled, v2b_bwd_bf16/2x32x8x2048x64x0x50/normal; and the evaluation shapes of the two families in the rule's class (sealed)",
+  "predicted_unchanged": "training workloads with padded head size 128 and no mask: v2b_bwd_f16/2x32x32x2048x96x0x0/normal, v2b_bwd_f16/2x32x8x2048x96x0x0/normal, v2b_bwd_f16/2x32x8x2048x128x0x0/normal, v2b_bwd_bf16/2x32x32x2048x128x0x0/normal, v2b_bwd_bf16/2x32x8x2048x128x0x50/normal, v2b_bwd_bf16/2x32x8x2048x128x0x50/scaled; head size 192/256 (9 normal + 1 scaled); r01's forward attention programs (c1's pattern); decode/paged (q_len < 64); every convolution family; the models",
+  "experiment": "X3 (node steps 122, 124), X3b (126), X3c (128), X3b tile sweep (129a), X3d (129b) and its tile sweeps (129c, 129d): the fused form as three hand-written Triton kernels in one module (exp side of tools/run_workload.py), oracle on normal and scaled kinds, cold ABBA timing against v1: padded head size <= 64 1.14-3.89x; 128 non-causal 0.66-0.81x; 128 causal 1.31-1.38x (diagnosis section 1.2)",
+  "changes_autotuning": false,
+  "source": "rounds/r02/diagnosis.md sections 1, 1.1, 1.2"
+ },
+ {
+  "gap_id": "r02-g3",
+  "class": "backend-selection/configuration",
+  "readable": true,
+  "families": [
+   "v2c_dgrad2d_f16f32"
+  ],
+  "workloads": [
+   "v2c_dgrad2d_f16f32/32x56x56x128x256x3x3x2x1/normal",
+   "v2c_dgrad2d_f16f32/32x28x28x256x256x3x3x2x1/normal",
+   "v2c_dgrad2d_f16f32/32x56x56x64x128x1x1x2x0/normal"
+  ],
+  "corpus_units": [
+   "K0910",
+   "K0913",
+   "K0919"
+  ],
+  "phase": "P4 backend and configuration (the f16 rounding before the convert is in the exported module, P0)",
+  "pass": "the legacy __cudnn$convBackwardInput call has no f16-input/f32-output configuration, and conv-fusion-rewriter rejects an upcast convert at a fusion output (conv_fusion_rewriter.cc, IsConvFusionOutputsValid), so the convert to f32 stays a separate kernel (21-43% of XLA's time)",
+  "rung": "none this round: the fix needs a cuDNN-graph engine with an f32 output for f16 operands (an L2 predicate change in ConvFusionRewriter plus a default switch to an experimental path) or a non-library convolution kernel, both larger than the gap (<= 1.47x on 3 workloads of one family)",
+  "rule": null,
+  "predicted_changed": null,
+  "predicted_unchanged": null,
+  "experiment": "CF: xla_gpu_experimental_enable_conv_fusion=true (xla.proto 455), node steps 121 and 123: every program changes and passes, kernel counts unchanged (the convert stays), 0.906-1.002x v1",
+  "changes_autotuning": false,
+  "source": "rounds/r02/diagnosis.md sections 3, 3.1"
+ }
+]

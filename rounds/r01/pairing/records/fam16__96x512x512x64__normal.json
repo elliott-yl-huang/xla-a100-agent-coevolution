@@ -1,0 +1,316 @@
+{
+ "wid": "fam16/96x512x512x64/normal",
+ "family": "fam16",
+ "shape": [
+  96,
+  512,
+  512,
+  64
+ ],
+ "kind": "normal",
+ "utc_start": "2026-11-26T17:45:43Z",
+ "xla_snapshot": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/snapshots/v1",
+ "gpu_timing_backend": "ncu",
+ "ncu_clock_control": "base",
+ "bytes_min": 62914560,
+ "xla": {
+  "compiler_sha256": "fdea05d68916ff779f3f6b92f80585ca8a29f1516ae8a7ee0378199ac6bc2cbb",
+  "program_sha256": "fff1258e6ced89439f6c750546fbcc83dc57e8caa5d1b51c349299384edd5252",
+  "compile_key": "3017a9e4cdfc0f9ff1bdfc4f89ee06ce7bb91f197bdb329ab08c3c42d1498e7a",
+  "G3_compile": true,
+  "compile_error": null,
+  "compile_wall_s": 3.2,
+  "G4_oracle": true,
+  "check": {
+   "passed": true,
+   "per_output": [
+    {
+     "max_abs_err": 0.00031566228480844893,
+     "bound": 0.0006413245696168979,
+     "ratio": 0.49220363566768255,
+     "finite": true,
+     "passed": true
+    }
+   ],
+   "max_ratio_to_bound": 0.49220363566768255
+  },
+  "chose": {
+   "library_calls": [],
+   "fusion_kinds": [
+    "kCustom"
+   ],
+   "n_fusions": 2,
+   "backend_configs": [
+    "{\"sizes\":[\"64\"]}"
+   ]
+  }
+ },
+ "not_built": [],
+ "sides": {
+  "V_cublas_softmax": {
+   "kind": "vendor",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "per_output": [
+     {
+      "max_abs_err": 0.00031566228480844893,
+      "bound": 0.0006413245696168979,
+      "ratio": 0.49220363566768255,
+      "finite": true,
+      "passed": true
+     }
+    ],
+    "max_ratio_to_bound": 0.49220363566768255
+   }
+  },
+  "E1_cutlass35": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "harness-instantiated template",
+   "corpus": "examples/35_gemm_softmax (cutlass::arch::Sm80, GemmSoftmax, 3 stages)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/expert_builds/cutlass_pairing/libcutlass_fam16.so",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "per_output": [
+     {
+      "max_abs_err": 0.00031566228480844893,
+      "bound": 0.0006413245696168979,
+      "ratio": 0.49220363566768255,
+      "finite": true,
+      "passed": true
+     }
+    ],
+    "max_ratio_to_bound": 0.49220363566768255
+   }
+  }
+ },
+ "timing": {
+  "cold": {
+   "halves": {
+    "xla": {
+     "a": [
+      210.464,
+      209.376,
+      209.312,
+      209.632,
+      209.60000000000002,
+      208.54399999999998,
+      209.312,
+      209.92000000000002,
+      209.47200000000004,
+      208.64000000000001
+     ],
+     "b": [
+      210.656,
+      208.44799999999998,
+      208.73600000000002,
+      209.568,
+      209.824,
+      210.464,
+      208.99200000000002,
+      209.47199999999998,
+      210.688,
+      208.672
+     ]
+    },
+    "E1_cutlass35": {
+     "a": [
+      1210.6560000000002,
+      1210.048,
+      1210.1760000000002,
+      1209.6000000000001,
+      1210.432,
+      1210.9440000000002,
+      1211.0400000000002,
+      1209.824,
+      1210.88,
+      1210.6560000000002
+     ],
+     "b": [
+      1211.808,
+      1210.72,
+      1209.952,
+      1210.688,
+      1209.728,
+      1210.24,
+      1211.0400000000002,
+      1210.624,
+      1210.688,
+      1210.336
+     ]
+    },
+    "V_cublas_softmax": {
+     "a": [
+      217.024,
+      215.264,
+      214.912,
+      215.584,
+      215.392,
+      214.848,
+      214.976,
+      215.424,
+      214.688,
+      214.72000000000003
+     ],
+     "b": [
+      216.352,
+      214.88,
+      215.072,
+      214.94400000000002,
+      214.49599999999998,
+      215.264,
+      214.912,
+      214.68800000000002,
+      214.72,
+      215.168
+     ]
+    }
+   },
+   "failed": [],
+   "order_a": [
+    "xla",
+    "E1_cutlass35",
+    "V_cublas_softmax"
+   ]
+  },
+  "warm": {
+   "halves": {
+    "xla": {
+     "a": [
+      212.76799999999997,
+      210.976,
+      211.264,
+      211.488,
+      211.45600000000002,
+      212.032,
+      211.072,
+      211.424,
+      210.848,
+      211.232
+     ],
+     "b": [
+      212.44799999999998,
+      211.264,
+      212.06400000000002,
+      211.584,
+      210.91199999999998,
+      211.328,
+      211.93599999999998,
+      211.424,
+      210.94400000000002,
+      211.55200000000002
+     ]
+    },
+    "E1_cutlass35": {
+     "a": [
+      1206.944,
+      1205.8239999999998,
+      1205.408,
+      1204.256,
+      1205.9199999999998,
+      1205.5040000000001,
+      1205.28,
+      1204.128,
+      1204.0960000000002,
+      1205.664
+     ],
+     "b": [
+      1206.72,
+      1205.056,
+      1204.6080000000002,
+      1205.44,
+      1205.504,
+      1204.416,
+      1205.152,
+      1205.312,
+      1205.536,
+      1205.056
+     ]
+    },
+    "V_cublas_softmax": {
+     "a": [
+      222.688,
+      219.04000000000002,
+      218.94400000000002,
+      219.64800000000002,
+      220.096,
+      219.296,
+      219.616,
+      219.68,
+      219.648,
+      218.912
+     ],
+     "b": [
+      222.43200000000002,
+      219.584,
+      218.72,
+      219.808,
+      219.872,
+      219.552,
+      219.55200000000002,
+      219.296,
+      218.912,
+      219.296
+     ]
+    }
+   },
+   "failed": [],
+   "order_a": [
+    "xla",
+    "E1_cutlass35",
+    "V_cublas_softmax"
+   ]
+  }
+ },
+ "kernels_per_call": {
+  "xla": 2,
+  "E1_cutlass35": 3,
+  "V_cublas_softmax": 2
+ },
+ "ratios_cold": {
+  "t_us": {
+   "xla": 209.472,
+   "E1_cutlass35": 1210.64,
+   "V_cublas_softmax": 214.96
+  },
+  "t_fast_ref": "V_cublas_softmax",
+  "t_fast_us": 214.96,
+  "r_fast_cold": 0.9744696687755862,
+  "r_fast_cold_halves": [
+   0.9735217552993679,
+   0.9748380853122905
+  ],
+  "t_expert_best_ref": "E1_cutlass35",
+  "t_expert_best_us": 1210.64,
+  "r_expert_cold": 0.17302583757351483,
+  "expert_weak": true,
+  "xla_beats_expert": true,
+  "gap": false,
+  "label": "parity"
+ },
+ "ratios_warm": {
+  "t_us": {
+   "xla": 211.424,
+   "E1_cutlass35": 1205.36,
+   "V_cublas_softmax": 219.568
+  },
+  "t_fast_ref": "V_cublas_softmax",
+  "t_fast_us": 219.568,
+  "r_fast_cold": 0.9629089849158347,
+  "r_fast_cold_halves": [
+   0.9622641509433961,
+   0.9632706602536073
+  ],
+  "t_expert_best_ref": "E1_cutlass35",
+  "t_expert_best_us": 1205.36,
+  "r_expert_cold": 0.17540319904426896,
+  "expert_weak": true,
+  "xla_beats_expert": true,
+  "gap": false,
+  "label": "parity"
+ },
+ "utc_end": "2026-11-26T17:49:56Z"
+}

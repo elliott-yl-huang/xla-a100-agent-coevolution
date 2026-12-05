@@ -1,0 +1,219 @@
+{
+ "written_by": "tacc/autotune_noise.py",
+ "utc_start": "2026-11-26T10:55:04Z",
+ "snapshot": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/snapshots/v1",
+ "compiler_sha256": "fdea05d68916ff779f3f6b92f80585ca8a29f1516ae8a7ee0378199ac6bc2cbb",
+ "flags": [],
+ "wids": [
+  "v2a_dec_f16/1x16x16x1x16384x128x0x0x2/normal",
+  "v2a_prefill_f16/4x32x8x2048x64x1x0/normal",
+  "v2_swiglu_bf16/2048x11008x4096/normal"
+ ],
+ "workloads": {
+  "v2a_dec_f16/1x16x16x1x16384x128x0x0x2/normal": {
+   "wid": "v2a_dec_f16/1x16x16x1x16384x128x0x0x2/normal",
+   "mlir_sha256": "dadbd8834df3524218c3573e8fcd69edffdcd9ab083d9314b91c615beb3a0993",
+   "fresh": [
+    {
+     "ok": true,
+     "error": null,
+     "compile_wall_s": 0.563,
+     "program_sha256": "9827837fffb5807a5225700df298ed820cb435acf31ed84fadba202b842e6f73",
+     "units": 15,
+     "library_calls": [],
+     "autotune_seeded_files": 0,
+     "autotune_cache_files": 4,
+     "autotune_tuned_here": 4,
+     "autotune_kept_entries": 0
+    },
+    {
+     "ok": true,
+     "error": null,
+     "compile_wall_s": 0.548,
+     "program_sha256": "4dca21451242d80a19a7a269a44e2b43ba25a60bb66c7311fcc17290be5fc00d",
+     "units": 15,
+     "library_calls": [],
+     "autotune_seeded_files": 0,
+     "autotune_cache_files": 4,
+     "autotune_tuned_here": 4,
+     "autotune_kept_entries": 0
+    },
+    {
+     "ok": true,
+     "error": null,
+     "compile_wall_s": 0.555,
+     "program_sha256": "e94fa05cc8b77ae5c70a77d0be5a135c192021c34821311b05aa4c665c31b391",
+     "units": 15,
+     "library_calls": [],
+     "autotune_seeded_files": 0,
+     "autotune_cache_files": 4,
+     "autotune_tuned_here": 4,
+     "autotune_kept_entries": 0
+    }
+   ],
+   "compiles_ok": true,
+   "fresh_identical": false,
+   "units_differing": {
+    "c1_vs_c2": [
+     "hlo::ENTRY",
+     "ptx::input_reduce_fusion"
+    ],
+    "c1_vs_c3": [
+     "hlo::ENTRY",
+     "ptx::input_reduce_fusion_2"
+    ]
+   },
+   "seeded_from_c1": {
+    "ok": true,
+    "error": null,
+    "compile_wall_s": 0.372,
+    "program_sha256": "9827837fffb5807a5225700df298ed820cb435acf31ed84fadba202b842e6f73",
+    "units": 15,
+    "library_calls": [],
+    "autotune_seeded_files": 4,
+    "autotune_cache_files": 4,
+    "autotune_tuned_here": 0,
+    "autotune_kept_entries": 4
+   },
+   "seeded_reproduces_seed": true
+  },
+  "v2a_prefill_f16/4x32x8x2048x64x1x0/normal": {
+   "wid": "v2a_prefill_f16/4x32x8x2048x64x1x0/normal",
+   "mlir_sha256": "8bad1a3a6799da946ad6d82143ca1ac8d26aa3590180c34ffe195ab6d5e429c7",
+   "fresh": [
+    {
+     "ok": true,
+     "error": null,
+     "compile_wall_s": 1.49,
+     "program_sha256": "2e9d7c2a739c303321d99abf852ff93df7d8c776844a9bec2e95fa68d3ff06ab",
+     "units": 9,
+     "library_calls": [],
+     "autotune_seeded_files": 0,
+     "autotune_cache_files": 2,
+     "autotune_tuned_here": 2,
+     "autotune_kept_entries": 0
+    },
+    {
+     "ok": true,
+     "error": null,
+     "compile_wall_s": 1.432,
+     "program_sha256": "2e9d7c2a739c303321d99abf852ff93df7d8c776844a9bec2e95fa68d3ff06ab",
+     "units": 9,
+     "library_calls": [],
+     "autotune_seeded_files": 0,
+     "autotune_cache_files": 2,
+     "autotune_tuned_here": 2,
+     "autotune_kept_entries": 0
+    },
+    {
+     "ok": true,
+     "error": null,
+     "compile_wall_s": 1.494,
+     "program_sha256": "2e9d7c2a739c303321d99abf852ff93df7d8c776844a9bec2e95fa68d3ff06ab",
+     "units": 9,
+     "library_calls": [],
+     "autotune_seeded_files": 0,
+     "autotune_cache_files": 2,
+     "autotune_tuned_here": 2,
+     "autotune_kept_entries": 0
+    }
+   ],
+   "compiles_ok": true,
+   "fresh_identical": true,
+   "units_differing": {
+    "c1_vs_c2": [],
+    "c1_vs_c3": []
+   },
+   "seeded_from_c1": {
+    "ok": true,
+    "error": null,
+    "compile_wall_s": 0.429,
+    "program_sha256": "2e9d7c2a739c303321d99abf852ff93df7d8c776844a9bec2e95fa68d3ff06ab",
+    "units": 9,
+    "library_calls": [],
+    "autotune_seeded_files": 2,
+    "autotune_cache_files": 2,
+    "autotune_tuned_here": 0,
+    "autotune_kept_entries": 2
+   },
+   "seeded_reproduces_seed": true
+  },
+  "v2_swiglu_bf16/2048x11008x4096/normal": {
+   "wid": "v2_swiglu_bf16/2048x11008x4096/normal",
+   "mlir_sha256": "9a540ba26303494d754c94de8299de5a4c3ade48b81fbee4a61524f2828c4726",
+   "fresh": [
+    {
+     "ok": true,
+     "error": null,
+     "compile_wall_s": 1.61,
+     "program_sha256": "d32b1cc0ac8e787f48ef89dab0e6b25747ab95b768376db1b2c4fa173d51af11",
+     "units": 6,
+     "library_calls": [],
+     "autotune_seeded_files": 0,
+     "autotune_cache_files": 2,
+     "autotune_tuned_here": 2,
+     "autotune_kept_entries": 0
+    },
+    {
+     "ok": true,
+     "error": null,
+     "compile_wall_s": 1.61,
+     "program_sha256": "d32b1cc0ac8e787f48ef89dab0e6b25747ab95b768376db1b2c4fa173d51af11",
+     "units": 6,
+     "library_calls": [],
+     "autotune_seeded_files": 0,
+     "autotune_cache_files": 2,
+     "autotune_tuned_here": 2,
+     "autotune_kept_entries": 0
+    },
+    {
+     "ok": true,
+     "error": null,
+     "compile_wall_s": 1.63,
+     "program_sha256": "ae4b44859e2f3b3e08204f722ef45e248e2d41881f06d82f144af0520a7a376e",
+     "units": 6,
+     "library_calls": [],
+     "autotune_seeded_files": 0,
+     "autotune_cache_files": 2,
+     "autotune_tuned_here": 2,
+     "autotune_kept_entries": 0
+    }
+   ],
+   "compiles_ok": true,
+   "fresh_identical": false,
+   "units_differing": {
+    "c1_vs_c2": [],
+    "c1_vs_c3": [
+     "hlo::ENTRY",
+     "ptx::gemm_fusion_dot_2"
+    ]
+   },
+   "seeded_from_c1": {
+    "ok": true,
+    "error": null,
+    "compile_wall_s": 0.436,
+    "program_sha256": "d32b1cc0ac8e787f48ef89dab0e6b25747ab95b768376db1b2c4fa173d51af11",
+    "units": 6,
+    "library_calls": [],
+    "autotune_seeded_files": 2,
+    "autotune_cache_files": 2,
+    "autotune_tuned_here": 0,
+    "autotune_kept_entries": 2
+   },
+   "seeded_reproduces_seed": true
+  }
+ },
+ "complete": true,
+ "utc_end": "2026-11-26T10:55:47Z",
+ "summary": {
+  "workloads": 3,
+  "compiles_ok": 3,
+  "fresh_identical": 1,
+  "fresh_differing": [
+   "v2_swiglu_bf16/2048x11008x4096/normal",
+   "v2a_dec_f16/1x16x16x1x16384x128x0x0x2/normal"
+  ],
+  "seeded_reproduce": 3,
+  "seeded_not_reproducing": []
+ }
+}

@@ -1,0 +1,18 @@
+######## 9 expert runnability sampling: Ampere CUTLASS example programs, built for sm_80, no source change [08:00:09]
+{"unit": "examples/14_ampere_tf32_tensorop_gemm/ampere_tf32_tensorop_gemm.cu", "expected": "pass", "verdict": "pass", "as_expected": true, "build_rc": 0, "run_rc": "0", "build_s": 16, "last": "Passed"}
+{"unit": "examples/16_ampere_tensorop_conv2dfprop/ampere_tensorop_conv2dfprop.cu", "expected": "pass", "verdict": "pass", "as_expected": true, "build_rc": 0, "run_rc": "0", "build_s": 13, "last": "conv_1,1,32,32,32,32,3,3,0.0230912,817.384"}
+{"unit": "examples/18_ampere_fp64_tensorop_affine2_gemm/ampere_fp64_tensorop_affine2_gemm.cu", "expected": "pass", "verdict": "pass", "as_expected": true, "build_rc": 0, "run_rc": "0", "build_s": 18, "last": "Passed"}
+{"unit": "examples/23_ampere_gemm_operand_reduction_fusion/ampere_gemm_operand_reduction_fusion.cu", "expected": "pass", "verdict": "pass", "as_expected": true, "build_rc": 0, "run_rc": "0", "build_s": 19, "last": "gemm_1,1024,1024,1024,1,0,0"}
+{"unit": "examples/27_ampere_3xtf32_fast_accurate_tensorop_gemm/27_ampere_3xtf32_fast_accurate_tensorop_gemm.cu", "expected": "pass", "verdict": "pass", "as_expected": true, "build_rc": 0, "run_rc": "0", "build_s": 15, "last": "3456,4096,4096,4.93713760e+00,2.34881274e+04,3.82082010e-07,2.61451630e-04,1.14653750e-06"}
+{"unit": "examples/35_gemm_softmax/gemm_softmax.cu", "expected": "pass", "verdict": "pass", "as_expected": true, "build_rc": 0, "run_rc": "0", "build_s": 15, "last": "Passed"}
+{"unit": "examples/47_ampere_gemm_universal_streamk/ampere_gemm_universal_streamk.cu", "expected": "pass", "verdict": "pass", "as_expected": true, "build_rc": 0, "run_rc": "0", "build_s": 24, "last": "  Speedup vs Basic-SplitK: 0.999"}
+{"unit": "examples/42_ampere_tensorop_group_conv/ampere_tensorop_group_conv.cu", "expected": "pass", "verdict": "pass", "as_expected": true, "build_rc": 0, "run_rc": "0", "build_s": 16, "last": "conv_1,1,32,32,32,32,3,3,1,0,0"}
+negative controls (kernels for later GPUs: must not build, or must not pass, on sm_80):
+{"unit": "examples/48_hopper_warp_specialized_gemm/48_hopper_warp_specialized_gemm.cu", "expected": "fail", "verdict": "pass", "as_expected": false, "build_rc": 0, "run_rc": "0", "build_s": 25, "last": "This example requires a GPU of NVIDIA's Hopper Architecture (compute capability 90)."}
+{"unit": "examples/58_ada_fp8_gemm/ada_fp8_gemm.cu", "expected": "fail", "verdict": "fail", "as_expected": true, "build_rc": 0, "run_rc": "0", "build_s": 42, "last": "Failed"}
+
+######## 11 SU usage of this job so far [08:03:32]
+3613282        00:03:26                 billing=32,cpu=32,node=1 
+3613282.bat+   00:03:26                      cpu=32,mem=0,node=1 
+
+######## done [08:03:32]

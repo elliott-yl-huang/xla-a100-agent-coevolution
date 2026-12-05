@@ -1,0 +1,21 @@
+# Round r01, triage: existing options tried before any compiler change (xla-expert-triage section 3.1).
+# name<TAB>XLA DebugOptions<TAB>edited module. Option names verified in xla/xla.proto at 97b8433b (v1).
+# Order changed on 2026-11-25 before either job started: p_once_barrier first, because the diagnosis of gap r01-g1 waits for it.
+p_once_barrier	-	rounds/r01/inspect/experiments/inputs/p_once_barrier/{family}_{shape}.mlir
+topk8	xla_gpu_fusion_autotune_top_k_configs=8	-
+mof_flags	xla_gpu_experimental_enable_same_shape_multi_output_fusion=true xla_gpu_unsupported_enable_triton_multi_output_fusion=true	-
+exhaustive_tiling	xla_gpu_exhaustive_tiling_search=true	-
+no_softmax_rewriter	xla_disable_hlo_passes=triton-softmax-rewriter	-
+no_softmax_rewriter_mof	xla_disable_hlo_passes=triton-softmax-rewriter xla_gpu_experimental_enable_same_shape_multi_output_fusion=true	-
+# Added 2026-11-25 after topk8: the same option with the autotuner's measurements and the cost model's ranking written to files (compile and check only).
+topk8_logs	xla_gpu_fusion_autotune_top_k_configs=8 xla_dump_autotune_logs_to={out}/autotune_{shape}.txt xla_gpu_dump_cost_model_top_k_candidates_to={out}/costmodel_{shape}.txt	-	notime
+# Added 2026-11-25 after T1 (topk8) and T3 (exhaustive_tiling) were both measured: the two options together, to see whether their gains add (they act on different kernels).
+topk8_exh	xla_gpu_fusion_autotune_top_k_configs=8 xla_gpu_exhaustive_tiling_search=true	-
+# Added 2026-11-25 after c1_topk8_exh kept a 1.5 x slower tile for the two S x S GEMMs at S = 2048: the exhaustive search twice more on v1, with the autotuner's
+# measurements written to files (compile and check only), to see what it measures for that tile and how well two of its measurements of one configuration agree.
+exh_logs_a	xla_gpu_exhaustive_tiling_search=true xla_dump_autotune_logs_to={out}/autotune_{shape}.txt	-	notime
+exh_logs_b	xla_gpu_exhaustive_tiling_search=true xla_dump_autotune_logs_to={out}/autotune_{shape}.txt	-	notime
+# Added 2026-11-26, second triage pass (hardware lens): every tiling the cost model considers for the two softmax fusions, up to 64 per fusion, timed by the
+# autotuner and written to files (compile and check only). The hardware profile (inspect/hardware_profile/) shows that the slow tilings are those whose blocks
+# leave a multiprocessor under-occupied; this gives the measured time of each tiling, to test an occupancy rule against all of them and not only the first eight.
+topk64_logs	xla_gpu_fusion_autotune_top_k_configs=64 xla_dump_autotune_logs_to={out}/autotune_{shape}.txt xla_gpu_dump_cost_model_top_k_candidates_to={out}/costmodel_{shape}.txt	-	notime

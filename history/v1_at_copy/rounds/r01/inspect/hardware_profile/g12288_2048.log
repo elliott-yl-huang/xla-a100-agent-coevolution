@@ -1,0 +1,15 @@
+CAPPED start utc=2026-11-26T06:34:00Z cap=32G cmd=/opt/apps/cuda/12.8/bin/ncu --cache-control all --clock-control base --section LaunchStats --section Occupancy --section SpeedOfLight --section MemoryWorkloadAnalysis --section ComputeWorkloadAnalysis --section SchedulerStats --section WarpStateStats -o /work/11944/elliott_yl_huang/ls6/xla_a100/repo/rounds/r01/inspect/hardware_profile/g12288_2048 /work/11944/elliott_yl_huang/ls6/xla_a100/venvs/xla/bin/python -I /work/11944/elliott_yl_huang/ls6/xla_a100/repo/tools/harness/xla_side.py bench /work/11944/elliott_yl_huang/ls6/xla_a100/repo/artifacts/compile/e013397415e7b15b9f4c3e7779b4dfdc/program /work/11944/elliott_yl_huang/ls6/xla_a100/repo/artifacts/cases/fam20__4x6x2048x2048x128__normal --iters 1
+==PROF== Connected to process 470322 (/work/11944/elliott_yl_huang/ls6/xla_a100/python/cpython-3.12.16-linux-x86_64-gnu/bin/python3.12)
+==PROF== Profiling "gemm_fusion_dot_5" - 0: 0%
+==WARNING== Backing up device memory in system memory. Kernel replay might be slow. Consider using "--replay-mode application" to avoid memory save-and-restore.
+....50%....100% - 14 passes
+==PROF== Profiling "gemm_fusion_dot_7" - 1: 0%....50%....100% - 14 passes
+==PROF== Profiling "fusion_12" - 2: 0%....50%....100% - 14 passes
+==PROF== Profiling "gemm_fusion_dot_9" - 3: 0%....50%....100% - 14 passes
+==PROF== Profiling "gemm_fusion_dot_8" - 4: 0%....50%....100% - 14 passes
+==PROF== Profiling "fusion_14" - 5: 0%....50%....100% - 14 passes
+==PROF== Profiling "gemm_fusion_dot_6" - 6: 0%....50%....100% - 14 passes
+{"iters": 1}
+==PROF== Disconnected from process 470322
+==PROF== Report: /work/11944/elliott_yl_huang/ls6/xla_a100/repo/rounds/r01/inspect/hardware_profile/g12288_2048.ncu-rep
+CAPPED cap=32G enforced=no exit_code=0 mem_peak_bytes=25249509376 wall_s=249.6

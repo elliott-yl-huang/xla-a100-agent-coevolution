@@ -1,0 +1,17 @@
+========= COMPUTE-SANITIZER
+Traceback (most recent call last):
+  File "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/repo/tools/harness/xla_side.py", line 329, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/repo/tools/harness/xla_side.py", line 325, in main
+    return {"compile": cmd_compile, "run": cmd_run, "bench": cmd_bench}[a.cmd](a)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/repo/tools/harness/xla_side.py", line 252, in cmd_run
+    jax, be, dev, exe = _load(a.program)
+                        ^^^^^^^^^^^^^^^^
+  File "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/repo/tools/harness/xla_side.py", line 236, in _load
+    with open(os.path.join(program, "m.xla"), "rb") as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+NotADirectoryError: [Errno 20] Not a directory: 'artifacts/compile/a7cd472775e0a6895193796787c5f77d/program/m.xla/m.xla'
+========= Target application returned an error
+========= RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)

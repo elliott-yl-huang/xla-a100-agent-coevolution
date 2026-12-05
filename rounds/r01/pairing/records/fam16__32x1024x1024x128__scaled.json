@@ -1,0 +1,93 @@
+{
+ "wid": "fam16/32x1024x1024x128/scaled",
+ "family": "fam16",
+ "shape": [
+  32,
+  1024,
+  1024,
+  128
+ ],
+ "kind": "scaled",
+ "utc_start": "2026-11-26T17:45:18Z",
+ "xla_snapshot": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/snapshots/v1",
+ "gpu_timing_backend": "ncu",
+ "ncu_clock_control": "base",
+ "bytes_min": 83886080,
+ "xla": {
+  "compiler_sha256": "fdea05d68916ff779f3f6b92f80585ca8a29f1516ae8a7ee0378199ac6bc2cbb",
+  "program_sha256": "d2abd1b883b4a6c9a8e5167bb8f11f05d3954a28662194301f8c99514141d787",
+  "compile_key": "8ac66a9a96cd0dce2da86d89cbcb0dbe851e5ad975726ce6578c5b4de8e50661",
+  "G3_compile": true,
+  "compile_error": null,
+  "compile_wall_s": 3.7,
+  "G4_oracle": true,
+  "check": {
+   "passed": true,
+   "per_output": [
+    {
+     "max_abs_err": 0.06053211685948956,
+     "bound": 0.12107423371897912,
+     "ratio": 0.49995870302172135,
+     "finite": true,
+     "passed": true
+    }
+   ],
+   "max_ratio_to_bound": 0.49995870302172135
+  },
+  "chose": {
+   "library_calls": [],
+   "fusion_kinds": [
+    "kCustom"
+   ],
+   "n_fusions": 2,
+   "backend_configs": [
+    "{\"sizes\":[\"32\"]}"
+   ]
+  }
+ },
+ "not_built": [],
+ "sides": {
+  "V_cublas_softmax": {
+   "kind": "vendor",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "per_output": [
+     {
+      "max_abs_err": 0.06053211685948956,
+      "bound": 0.12107423371897912,
+      "ratio": 0.49995870302172135,
+      "finite": true,
+      "passed": true
+     }
+    ],
+    "max_ratio_to_bound": 0.49995870302172135
+   }
+  },
+  "E1_cutlass35": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "harness-instantiated template",
+   "corpus": "examples/35_gemm_softmax (cutlass::arch::Sm80, GemmSoftmax, 3 stages)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/expert_builds/cutlass_pairing/libcutlass_fam16.so",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "per_output": [
+     {
+      "max_abs_err": 0.06053211685948956,
+      "bound": 0.12107423371897912,
+      "ratio": 0.49995870302172135,
+      "finite": true,
+      "passed": true
+     }
+    ],
+    "max_ratio_to_bound": 0.49995870302172135
+   }
+  }
+ },
+ "timing": {},
+ "timing_skipped": "correctness-only kind (scaled adverse inputs)",
+ "utc_end": "2026-11-26T17:45:42Z"
+}

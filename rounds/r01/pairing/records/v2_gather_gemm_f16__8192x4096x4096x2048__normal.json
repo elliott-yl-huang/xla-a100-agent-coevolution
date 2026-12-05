@@ -1,0 +1,252 @@
+{
+ "wid": "v2_gather_gemm_f16/8192x4096x4096x2048/normal",
+ "family": "v2_gather_gemm_f16",
+ "shape": [
+  8192,
+  4096,
+  4096,
+  2048
+ ],
+ "kind": "normal",
+ "utc_start": "2026-11-26T17:32:17Z",
+ "xla_snapshot": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/snapshots/v1",
+ "gpu_timing_backend": "ncu",
+ "ncu_clock_control": "base",
+ "bytes_min": 369106944,
+ "xla": {
+  "compiler_sha256": "fdea05d68916ff779f3f6b92f80585ca8a29f1516ae8a7ee0378199ac6bc2cbb",
+  "program_sha256": "246d24b066be674388493dd39009aaca17d8fb3fb3dc427d382017c38e870461",
+  "compile_key": "0c830565d238b28d7056a67840615676e240babfe0df2099b061d77a8a9700c8",
+  "G3_compile": true,
+  "compile_error": null,
+  "compile_wall_s": 8.2,
+  "G4_oracle": true,
+  "check": {
+   "passed": true,
+   "per_output": [
+    {
+     "max_abs_err": 1.807889566407539e-05,
+     "bound": 2.0395480785518884e-05,
+     "ratio": 0.8864167436990107,
+     "finite": true,
+     "passed": true
+    }
+   ],
+   "max_ratio_to_bound": 0.8864167436990107
+  },
+  "chose": {
+   "library_calls": [],
+   "fusion_kinds": [
+    "kCustom",
+    "kInput",
+    "kLoop"
+   ],
+   "n_fusions": 3,
+   "backend_configs": [
+    "{\"device_type\":\"DEVICE_TYPE_INVALID\",\"force_earliest_schedule\":false,\"native_emitter_backend_config\":{\"type\":\"NATIVE_EMITTER_TYPE_INVALID\",\"unroll_factor\":0}",
+    "{\"sizes\":[\"16\"]}"
+   ]
+  }
+ },
+ "not_built": [],
+ "sides": {
+  "V_torch": {
+   "kind": "vendor",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "per_output": [
+     {
+      "max_abs_err": 5.197740392759442e-06,
+      "bound": 2.0395480785518884e-05,
+      "ratio": 0.25484765215487937,
+      "finite": true,
+      "passed": true
+     }
+    ],
+    "max_ratio_to_bound": 0.25484765215487937
+   }
+  },
+  "E_cutlass36": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "harness-instantiated template (inputs/expert_wrappers/v2/cutlass36_gather_gemm.cu)",
+   "corpus": "A48 examples/36_gather_scatter_fusion/gather_scatter_fusion.cu Gemm (GatherB, ScatterD, Sm80)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/expert_builds/cutlass_v2/libcutlass36_gather_gemm.so",
+   "oracle_passed": false,
+   "check": {
+    "passed": false,
+    "per_output": [
+     {
+      "max_abs_err": 5.0884278607554734e-05,
+      "bound": 2.0395480785518884e-05,
+      "ratio": 2.494880073809458,
+      "finite": true,
+      "passed": false
+     }
+    ],
+    "max_ratio_to_bound": 2.494880073809458
+   }
+  }
+ },
+ "timing": {
+  "cold": {
+   "halves": {
+    "xla": {
+     "a": [
+      9463.264000000001,
+      9450.112,
+      9447.648000000001,
+      9454.368,
+      9451.84,
+      9456.16,
+      9467.008000000002,
+      9464.0,
+      9464.416000000001,
+      9453.184000000001
+     ],
+     "b": [
+      9471.648000000001,
+      9454.4,
+      9458.816,
+      9462.112,
+      9454.912,
+      9478.271999999999,
+      9459.488000000001,
+      9461.6,
+      9458.688,
+      9462.688
+     ]
+    },
+    "V_torch": {
+     "a": [
+      7287.84,
+      7285.376,
+      7286.272,
+      7284.928,
+      7285.216,
+      7283.1359999999995,
+      7283.328,
+      7286.080000000001,
+      7285.856,
+      7284.544
+     ],
+     "b": [
+      7289.248,
+      7284.544000000001,
+      7285.568,
+      7285.536,
+      7283.9039999999995,
+      7286.144,
+      7285.824,
+      7287.072,
+      7283.232,
+      7285.536
+     ]
+    }
+   },
+   "failed": [],
+   "order_a": [
+    "xla",
+    "V_torch"
+   ]
+  },
+  "warm": {
+   "halves": {
+    "xla": {
+     "a": [
+      9481.248,
+      9465.44,
+      9466.208,
+      9462.336000000001,
+      9459.328,
+      9477.76,
+      9477.184,
+      9465.312,
+      9464.608,
+      9453.152
+     ],
+     "b": [
+      9474.592,
+      9455.552000000001,
+      9477.024,
+      9467.488,
+      9470.688,
+      9480.256,
+      9458.272,
+      9474.240000000002,
+      9473.536,
+      9472.864
+     ]
+    },
+    "V_torch": {
+     "a": [
+      7315.392,
+      7312.032,
+      7310.592000000001,
+      7310.688,
+      7308.320000000001,
+      7307.936,
+      7309.4400000000005,
+      7309.024,
+      7310.2080000000005,
+      7308.544000000001
+     ],
+     "b": [
+      7315.360000000001,
+      7310.336,
+      7307.232,
+      7306.400000000001,
+      7309.856000000001,
+      7308.8,
+      7308.64,
+      7307.296,
+      7311.584,
+      7309.152
+     ]
+    }
+   },
+   "failed": [],
+   "order_a": [
+    "xla",
+    "V_torch"
+   ]
+  }
+ },
+ "kernels_per_call": {
+  "xla": 4,
+  "V_torch": 9
+ },
+ "ratios_cold": {
+  "t_us": {
+   "xla": 9459.152000000002,
+   "V_torch": 7285.536
+  },
+  "t_fast_ref": "V_torch",
+  "t_fast_us": 7285.536,
+  "r_fast_cold": 1.2983467517009046,
+  "r_fast_cold_halves": [
+   1.2978558455277587,
+   1.2985349634454606
+  ],
+  "gap": true,
+  "label": "gap, unreadable"
+ },
+ "ratios_warm": {
+  "t_us": {
+   "xla": 9469.088,
+   "V_torch": 7309.296
+  },
+  "t_fast_ref": "V_torch",
+  "t_fast_us": 7309.296,
+  "r_fast_cold": 1.2954856391094298,
+  "r_fast_cold_halves": [
+   1.294884254395181,
+   1.2961049536898193
+  ],
+  "gap": true,
+  "label": "gap, unreadable"
+ },
+ "utc_end": "2026-11-26T17:36:16Z"
+}

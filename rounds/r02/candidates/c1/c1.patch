@@ -1,0 +1,143 @@
+diff --git a/xla/backends/gpu/transforms/layout_assignment.cc b/xla/backends/gpu/transforms/layout_assignment.cc
+index a04fc95..93d8059 100644
+--- a/xla/backends/gpu/transforms/layout_assignment.cc
++++ b/xla/backends/gpu/transforms/layout_assignment.cc
+@@ -167,13 +167,23 @@ HeuristicLayoutAssignment(const HloInstruction* instr,
+     }
+ 
+     // Volta and pre-Volta
+-    // If we're not Volta or not fp16/bfloat16, or not conv2D, the decision is
+-    // easy: Use NCHW.
++    // If we're not Volta or not fp16/bfloat16, the decision is easy: Use NCHW.
+     bool is_volta = cc->IsAtLeast(se::CudaComputeCapability::kVolta);
+-    if (!isFloat16 || !is_volta || conv_shape.dimensions().size() != 4) {
++    if (!isFloat16 || !is_volta) {
+       return kAllNCHW;
+     }
+-    return kAllNHWC;
++    if (conv_shape.dimensions().size() == 4) {
++      return kAllNHWC;
++    }
++    // A 16-bit 3-D convolution on Ampere and Ada (compute capability 8.x):
++    // cuDNN's tensor-core kernels for it are channels-last, as for 2-D ones,
++    // so with NCDHW layouts cuDNN transposes the operands and the result
++    // around the kernel, besides the transposes XLA adds to reach NCDHW. Use
++    // NDHWC there. Volta and Turing keep NCDHW (not measured).
++    if (conv_shape.dimensions().size() == 5 && cc->IsAtLeastAmpere()) {
++      return kAllNHWC;
++    }
++    return kAllNCHW;
+   }
+ 
+   if (gpu_version.IsRocm()) {
+diff --git a/xla/backends/gpu/transforms/layout_assignment_test.cc b/xla/backends/gpu/transforms/layout_assignment_test.cc
+index 7566f16..b3ece1f 100644
+--- a/xla/backends/gpu/transforms/layout_assignment_test.cc
++++ b/xla/backends/gpu/transforms/layout_assignment_test.cc
+@@ -1014,6 +1014,106 @@ ENTRY entry {
+       absl_testing::IsOkAndHolds(true));
+ }
+ 
++// A 16-bit 3-D convolution on Ampere gets channels-last layouts, as a 2-D one
++// does: the operands and the result, all bf012 / oi012, become
++// N(D)HWC / O(D)HWI, minor-to-major {1,4,3,2,0}.
++TEST_F(LayoutAssignmentTest, F16Conv3DHasNHWCLayoutAmpere) {
++  const char* hlo = R"(
++ENTRY entry {
++  p0 = f16[2,4,8,16,16]{4,3,2,1,0} parameter(0)
++  p1 = f16[8,4,3,3,3]{4,3,2,1,0} parameter(1)
++  ROOT conv = (f16[2,8,8,16,16]{4,3,2,1,0}, u8[0]{0}) custom-call(p0, p1),
++    window={size=3x3x3 pad=1_1x1_1x1_1}, dim_labels=bf012_oi012->bf012,
++    custom_call_target="__cudnn$convForward"
++})";
++  ASSERT_OK_AND_ASSIGN(std::unique_ptr<HloModule> hlo_module,
++                       ParseAndReturnVerifiedModule(hlo));
++  ComputationLayout computation_layout(
++      hlo_module->entry_computation()->ComputeProgramShape());
++
++  GpuLayoutAssignment layout_assignment(&computation_layout,
++                                        se::CudaComputeCapability::Ampere(),
++                                        default_device_description_);
++
++  EXPECT_THAT(layout_assignment.Run(hlo_module.get()),
++              absl_testing::IsOkAndHolds(true));
++
++  EXPECT_THAT(
++      RunFileCheck(hlo_module->ToString(HloPrintOptions::ShortParsable()), R"(
++// CHECK-DAG: [[P0:[^ ]+]] = {{.*}} parameter(0)
++// CHECK-DAG: [[P1:[^ ]+]] = {{.*}} parameter(1)
++// CHECK-DAG: [[COPY_P0:[^ ]+]] = {{.*}}{1,4,3,2,0} copy([[P0]])
++// CHECK-DAG: [[COPY_P1:[^ ]+]] = {{.*}}{1,4,3,2,0} copy([[P1]])
++// CHECK:     [[CONV:[^ ]+]] = {{.*}}{1,4,3,2,0}, {{.*}} custom-call([[COPY_P0]], [[COPY_P1]])
++)"),
++      absl_testing::IsOkAndHolds(true));
++}
++
++// An f32 3-D convolution on Ampere keeps NC(D)HW: the rule is for 16-bit
++// types. bf012 / oi012 in their default layouts are already NCDHW / OIDHW, so
++// the convolution reads the parameters directly.
++TEST_F(LayoutAssignmentTest, F32Conv3DHasNCHWLayoutAmpere) {
++  const char* hlo = R"(
++ENTRY entry {
++  p0 = f32[2,4,8,16,16]{4,3,2,1,0} parameter(0)
++  p1 = f32[8,4,3,3,3]{4,3,2,1,0} parameter(1)
++  ROOT conv = (f32[2,8,8,16,16]{4,3,2,1,0}, u8[0]{0}) custom-call(p0, p1),
++    window={size=3x3x3 pad=1_1x1_1x1_1}, dim_labels=bf012_oi012->bf012,
++    custom_call_target="__cudnn$convForward"
++})";
++  ASSERT_OK_AND_ASSIGN(std::unique_ptr<HloModule> hlo_module,
++                       ParseAndReturnVerifiedModule(hlo));
++  ComputationLayout computation_layout(
++      hlo_module->entry_computation()->ComputeProgramShape());
++
++  GpuLayoutAssignment layout_assignment(&computation_layout,
++                                        se::CudaComputeCapability::Ampere(),
++                                        default_device_description_);
++
++  EXPECT_THAT(layout_assignment.Run(hlo_module.get()),
++              absl_testing::IsOkAndHolds(true));
++
++  EXPECT_THAT(
++      RunFileCheck(hlo_module->ToString(HloPrintOptions::ShortParsable()), R"(
++// CHECK-DAG: [[P0:[^ ]+]] = {{.*}} parameter(0)
++// CHECK-DAG: [[P1:[^ ]+]] = {{.*}} parameter(1)
++// CHECK:     {{.*}}{4,3,2,1,0}, {{.*}} custom-call([[P0]], [[P1]])
++)"),
++      absl_testing::IsOkAndHolds(true));
++}
++
++// A 16-bit 3-D convolution on Volta keeps NC(D)HW: the rule is for compute
++// capability 8.x only.
++TEST_F(LayoutAssignmentTest, F16Conv3DHasNCHWLayoutVolta) {
++  const char* hlo = R"(
++ENTRY entry {
++  p0 = f16[2,4,8,16,16]{4,3,2,1,0} parameter(0)
++  p1 = f16[8,4,3,3,3]{4,3,2,1,0} parameter(1)
++  ROOT conv = (f16[2,8,8,16,16]{4,3,2,1,0}, u8[0]{0}) custom-call(p0, p1),
++    window={size=3x3x3 pad=1_1x1_1x1_1}, dim_labels=bf012_oi012->bf012,
++    custom_call_target="__cudnn$convForward"
++})";
++  ASSERT_OK_AND_ASSIGN(std::unique_ptr<HloModule> hlo_module,
++                       ParseAndReturnVerifiedModule(hlo));
++  ComputationLayout computation_layout(
++      hlo_module->entry_computation()->ComputeProgramShape());
++
++  GpuLayoutAssignment layout_assignment(&computation_layout,
++                                        se::CudaComputeCapability::Volta(),
++                                        default_device_description_);
++
++  EXPECT_THAT(layout_assignment.Run(hlo_module.get()),
++              absl_testing::IsOkAndHolds(true));
++
++  EXPECT_THAT(
++      RunFileCheck(hlo_module->ToString(HloPrintOptions::ShortParsable()), R"(
++// CHECK-DAG: [[P0:[^ ]+]] = {{.*}} parameter(0)
++// CHECK-DAG: [[P1:[^ ]+]] = {{.*}} parameter(1)
++// CHECK:     {{.*}}{4,3,2,1,0}, {{.*}} custom-call([[P0]], [[P1]])
++)"),
++      absl_testing::IsOkAndHolds(true));
++}
++
+ TEST_F(LayoutAssignmentTest, ReduceOperandLayout) {
+   const char* module_str = R"(
+ scalar_add_computation {

@@ -1,0 +1,431 @@
+{
+ "wid": "v2c_dgrad2d_f16/32x56x56x64x64x3x3x1x1/normal",
+ "family": "v2c_dgrad2d_f16",
+ "shape": [
+  32,
+  56,
+  56,
+  64,
+  64,
+  3,
+  3,
+  1,
+  1
+ ],
+ "kind": "normal",
+ "utc_start": "2026-11-28T13:07:33Z",
+ "xla_snapshot": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/snapshots/v2",
+ "gpu_timing_backend": "ncu",
+ "ncu_clock_control": "base",
+ "bytes_min": 25763840,
+ "xla": {
+  "compiler_sha256": "5ce79ea7ffc2b3f6fca1ec67062188e884fadada31305f18803095d0d5589e7d",
+  "program_sha256": "b0ef7f336c88998f7b44d48b4f92ba29c2fc3071c55a460038fdb4790d86a3b8",
+  "compile_key": "1f889474f6a45a3b3995ea9404ac672df3678fe5ce34d87f4a8db37eb64a966e",
+  "G3_compile": true,
+  "compile_error": null,
+  "compile_wall_s": 28.3,
+  "G4_oracle": true,
+  "check": {
+   "passed": true,
+   "per_output": [
+    {
+     "max_abs_err": 0.0019523883020156063,
+     "bound": 0.003914776604031212,
+     "ratio": 0.49872278791212477,
+     "finite": true,
+     "passed": true
+    }
+   ],
+   "max_ratio_to_bound": 0.49872278791212477
+  },
+  "chose": {
+   "library_calls": [
+    "__cudnn$convBackwardInput"
+   ],
+   "fusion_kinds": [],
+   "n_fusions": 0,
+   "backend_configs": [
+    "{\"cudnn_conv_backend_config\":{\"activation_mode\":\"kNone\",\"algorithm\":{\"algo_id\":\"22\",\"is_cudnn_frontend\":false,\"math_type\":\"DEFAULT_MATH\",\"tuning_knobs\":{\"13\":\"0\",\"14\":\"2\",\"2\":\"4\",\"23\":\"0\"}"
+   ]
+  }
+ },
+ "not_built": [],
+ "sides": {
+  "V_torch_cudnn": {
+   "kind": "vendor",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "per_output": [
+     {
+      "max_abs_err": 0.0019523883020156063,
+      "bound": 0.003914776604031212,
+      "ratio": 0.49872278791212477,
+      "finite": true,
+      "passed": true
+     }
+    ],
+    "max_ratio_to_bound": 0.49872278791212477
+   }
+  },
+  "E_K0883": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "unit-test kernel type, harness-instantiated (inputs/expert_wrappers/v2/cutlass_conv_v2c_dgrad2d_f16.cu)",
+   "corpus": "CUTLASS test/unit/conv/device (inputs/expert_wrappers/v2/cutlass_conv_units.json: K0883)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/expert_builds/cutlass_v2/libcutlass_conv_v2c_dgrad2d_f16.so",
+   "oracle_passed": false,
+   "check": {
+    "passed": false,
+    "per_output": [
+     {
+      "max_abs_err": 0.015170651677181013,
+      "bound": 0.003914776604031212,
+      "ratio": 3.8752279406081938,
+      "finite": true,
+      "passed": false
+     }
+    ],
+    "max_ratio_to_bound": 3.8752279406081938
+   }
+  },
+  "E_K0884": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "unit-test kernel type, harness-instantiated (inputs/expert_wrappers/v2/cutlass_conv_v2c_dgrad2d_f16.cu)",
+   "corpus": "CUTLASS test/unit/conv/device (inputs/expert_wrappers/v2/cutlass_conv_units.json: K0884)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/expert_builds/cutlass_v2/libcutlass_conv_v2c_dgrad2d_f16.so",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "per_output": [
+     {
+      "max_abs_err": 0.0019523883020156063,
+      "bound": 0.003914776604031212,
+      "ratio": 0.49872278791212477,
+      "finite": true,
+      "passed": true
+     }
+    ],
+    "max_ratio_to_bound": 0.49872278791212477
+   }
+  },
+  "E_K0885": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "unit-test kernel type, harness-instantiated (inputs/expert_wrappers/v2/cutlass_conv_v2c_dgrad2d_f16.cu)",
+   "corpus": "CUTLASS test/unit/conv/device (inputs/expert_wrappers/v2/cutlass_conv_units.json: K0885)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/expert_builds/cutlass_v2/libcutlass_conv_v2c_dgrad2d_f16.so",
+   "oracle_passed": false,
+   "check": {
+    "passed": false,
+    "per_output": [
+     {
+      "max_abs_err": 0.015948425279930234,
+      "bound": 0.003914776604031212,
+      "ratio": 4.073904310020516,
+      "finite": true,
+      "passed": false
+     }
+    ],
+    "max_ratio_to_bound": 4.073904310020516
+   }
+  },
+  "E_K0886": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "unit-test kernel type, harness-instantiated (inputs/expert_wrappers/v2/cutlass_conv_v2c_dgrad2d_f16.cu)",
+   "corpus": "CUTLASS test/unit/conv/device (inputs/expert_wrappers/v2/cutlass_conv_units.json: K0886)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/expert_builds/cutlass_v2/libcutlass_conv_v2c_dgrad2d_f16.so",
+   "oracle_passed": false,
+   "check": {
+    "passed": false,
+    "per_output": [
+     {
+      "max_abs_err": 0.015170651677181013,
+      "bound": 0.003914776604031212,
+      "ratio": 3.8752279406081938,
+      "finite": true,
+      "passed": false
+     }
+    ],
+    "max_ratio_to_bound": 3.8752279406081938
+   }
+  },
+  "E_K0887": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "unit-test kernel type, harness-instantiated (inputs/expert_wrappers/v2/cutlass_conv_v2c_dgrad2d_f16.cu)",
+   "corpus": "CUTLASS test/unit/conv/device (inputs/expert_wrappers/v2/cutlass_conv_units.json: K0887)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/expert_builds/cutlass_v2/libcutlass_conv_v2c_dgrad2d_f16.so",
+   "oracle_passed": false,
+   "check": {
+    "passed": false,
+    "per_output": [
+     {
+      "max_abs_err": 0.015170651677181013,
+      "bound": 0.003914776604031212,
+      "ratio": 3.8752279406081938,
+      "finite": true,
+      "passed": false
+     }
+    ],
+    "max_ratio_to_bound": 3.8752279406081938
+   }
+  },
+  "E_K0888": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "unit-test kernel type, harness-instantiated (inputs/expert_wrappers/v2/cutlass_conv_v2c_dgrad2d_f16.cu)",
+   "corpus": "CUTLASS test/unit/conv/device (inputs/expert_wrappers/v2/cutlass_conv_units.json: K0888)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/expert_builds/cutlass_v2/libcutlass_conv_v2c_dgrad2d_f16.so",
+   "oracle_passed": false,
+   "check": {
+    "passed": false,
+    "per_output": [
+     {
+      "max_abs_err": 0.015170651677181013,
+      "bound": 0.003914776604031212,
+      "ratio": 3.8752279406081938,
+      "finite": true,
+      "passed": false
+     }
+    ],
+    "max_ratio_to_bound": 3.8752279406081938
+   }
+  }
+ },
+ "timing": {
+  "cold": {
+   "halves": {
+    "xla": {
+     "a": [
+      95.52,
+      95.392,
+      94.144,
+      94.464,
+      94.624,
+      95.2,
+      95.072,
+      95.232,
+      94.336,
+      93.824
+     ],
+     "b": [
+      95.488,
+      94.11200000000001,
+      93.792,
+      94.496,
+      92.768,
+      95.584,
+      93.60000000000001,
+      95.232,
+      96.0,
+      93.792
+     ]
+    },
+    "E_K0884": {
+     "a": [
+      186.816,
+      185.824,
+      186.016,
+      185.632,
+      185.40800000000002,
+      185.312,
+      184.576,
+      185.856,
+      185.472,
+      185.056
+     ],
+     "b": [
+      186.304,
+      185.12,
+      185.728,
+      185.632,
+      184.576,
+      184.928,
+      185.568,
+      185.472,
+      185.632,
+      185.6
+     ]
+    },
+    "V_torch_cudnn": {
+     "a": [
+      94.016,
+      93.44,
+      93.08800000000001,
+      94.144,
+      92.48,
+      93.024,
+      92.608,
+      93.696,
+      93.12,
+      93.504
+     ],
+     "b": [
+      95.616,
+      92.70400000000001,
+      94.816,
+      93.44,
+      93.504,
+      93.60000000000001,
+      93.184,
+      94.72,
+      91.84,
+      93.72800000000001
+     ]
+    }
+   },
+   "failed": [],
+   "order_a": [
+    "xla",
+    "E_K0884",
+    "V_torch_cudnn"
+   ]
+  },
+  "warm": {
+   "halves": {
+    "xla": {
+     "a": [
+      92.48,
+      90.4,
+      90.88,
+      91.584,
+      90.144,
+      90.144,
+      89.72800000000001,
+      92.544,
+      90.464,
+      90.656
+     ],
+     "b": [
+      92.672,
+      89.92,
+      90.528,
+      90.688,
+      90.144,
+      90.432,
+      91.392,
+      90.848,
+      91.488,
+      90.208
+     ]
+    },
+    "E_K0884": {
+     "a": [
+      185.376,
+      168.89600000000002,
+      169.856,
+      168.832,
+      169.696,
+      169.472,
+      169.184,
+      169.952,
+      169.92000000000002,
+      169.856
+     ],
+     "b": [
+      185.15200000000002,
+      169.92000000000002,
+      169.40800000000002,
+      170.144,
+      169.40800000000002,
+      170.016,
+      168.576,
+      168.928,
+      170.17600000000002,
+      170.016
+     ]
+    },
+    "V_torch_cudnn": {
+     "a": [
+      90.528,
+      88.57600000000001,
+      89.21600000000001,
+      88.96000000000001,
+      89.504,
+      88.544,
+      89.696,
+      88.16,
+      88.864,
+      90.016
+     ],
+     "b": [
+      90.144,
+      90.4,
+      90.88,
+      89.024,
+      89.952,
+      88.83200000000001,
+      89.056,
+      88.48,
+      88.896,
+      88.928
+     ]
+    }
+   },
+   "failed": [],
+   "order_a": [
+    "xla",
+    "E_K0884",
+    "V_torch_cudnn"
+   ]
+  }
+ },
+ "kernels_per_call": {
+  "xla": 1,
+  "E_K0884": 1,
+  "V_torch_cudnn": 1
+ },
+ "ratios_cold": {
+  "t_us": {
+   "xla": 94.56,
+   "E_K0884": 185.584,
+   "V_torch_cudnn": 93.47200000000001
+  },
+  "t_fast_ref": "V_torch_cudnn",
+  "t_fast_us": 93.47200000000001,
+  "r_fast_cold": 1.0116398493666552,
+  "r_fast_cold_halves": [
+   1.0168096054888507,
+   1.0080383102445698
+  ],
+  "t_expert_best_ref": "E_K0884",
+  "t_expert_best_us": 185.584,
+  "r_expert_cold": 0.5095266833347702,
+  "expert_weak": true,
+  "xla_beats_expert": true,
+  "gap": false,
+  "label": "parity"
+ },
+ "ratios_warm": {
+  "t_us": {
+   "xla": 90.59200000000001,
+   "E_K0884": 169.856,
+   "V_torch_cudnn": 89.03999999999999
+  },
+  "t_fast_ref": "V_torch_cudnn",
+  "t_fast_us": 89.03999999999999,
+  "r_fast_cold": 1.0174303683737649,
+  "r_fast_cold_halves": [
+   1.016522988505747,
+   1.017610062893082
+  ],
+  "t_expert_best_ref": "E_K0884",
+  "t_expert_best_us": 169.856,
+  "r_expert_cold": 0.5333458929917108,
+  "expert_weak": true,
+  "xla_beats_expert": true,
+  "gap": false,
+  "label": "parity"
+ },
+ "utc_end": "2026-11-28T13:19:17Z"
+}

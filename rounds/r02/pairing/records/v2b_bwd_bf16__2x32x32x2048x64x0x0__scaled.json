@@ -1,0 +1,238 @@
+{
+ "wid": "v2b_bwd_bf16/2x32x32x2048x64x0x0/scaled",
+ "family": "v2b_bwd_bf16",
+ "shape": [
+  2,
+  32,
+  32,
+  2048,
+  64,
+  0,
+  0
+ ],
+ "kind": "scaled",
+ "utc_start": "2026-11-28T12:49:20Z",
+ "xla_snapshot": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/snapshots/v2",
+ "gpu_timing_backend": "ncu",
+ "ncu_clock_control": "base",
+ "bytes_min": 117440512,
+ "xla": {
+  "compiler_sha256": "5ce79ea7ffc2b3f6fca1ec67062188e884fadada31305f18803095d0d5589e7d",
+  "program_sha256": "8d5b8f5b739239b235ca030b86dac365dff8a801975cf3257314444a231b026a",
+  "compile_key": "d68620ec865697beb315575b6cece21fe9644f671900bae35d09e59621fbbf0b",
+  "G3_compile": true,
+  "compile_error": null,
+  "compile_wall_s": 10.5,
+  "G4_oracle": true,
+  "check": {
+   "passed": true,
+   "per_output": [
+    {
+     "max_abs_err": 2.7894325605017833,
+     "bound": 5.578875121003566,
+     "ratio": 0.49999910376197865,
+     "finite": true,
+     "passed": true
+    },
+    {
+     "max_abs_err": 182.74515752559324,
+     "bound": 365.49032505118646,
+     "ratio": 0.49999998631974735,
+     "finite": true,
+     "passed": true
+    },
+    {
+     "max_abs_err": 1.5430721693085718,
+     "bound": 3.0861543386171437,
+     "ratio": 0.49999837986067724,
+     "finite": true,
+     "passed": true
+    }
+   ],
+   "max_ratio_to_bound": 0.49999998631974735
+  },
+  "chose": {
+   "library_calls": [],
+   "fusion_kinds": [
+    "kCustom"
+   ],
+   "n_fusions": 7,
+   "backend_configs": [
+    "{\"sizes\":[\"128\"]}",
+    "{\"sizes\":[\"32\"]}",
+    "{\"sizes\":[\"64\"]}"
+   ]
+  }
+ },
+ "not_built": [],
+ "sides": {
+  "E_fa2_fwdbwd": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "library entry points fwd then bwd (mha_bwd)",
+   "corpus": "A01 attention backward: csrc/flash_attn/src/flash_bwd_hdim*_sm80.cu (FlashAttention-2)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/expert_builds/flash_attn_sm80/flash_attn_2_cuda.so",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "per_output": [
+     {
+      "max_abs_err": 0.02794301948285491,
+      "bound": 5.578875121003566,
+      "ratio": 0.0050087192985650356,
+      "finite": true,
+      "passed": true
+     },
+     {
+      "max_abs_err": 2.2117099763099684,
+      "bound": 365.49032505118646,
+      "ratio": 0.006051350267617129,
+      "finite": true,
+      "passed": true
+     },
+     {
+      "max_abs_err": 0.036426318570146776,
+      "bound": 3.0861543386171437,
+      "ratio": 0.011803142219539424,
+      "finite": true,
+      "passed": true
+     }
+    ],
+    "max_ratio_to_bound": 0.011803142219539424
+   }
+  },
+  "E_fa3_fwdbwd": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "library operators flash_attn_3.fwd then flash_attn_3.bwd, as flash_attn_func's forward and backward call them",
+   "corpus": "A01 attention backward: hopper/instantiations/flash_bwd_hdim*_sm80.cu (FlashAttention-3, sm80 path)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/expert_builds/flash_attn3_sm80/flash_attn_3_C.so",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "per_output": [
+     {
+      "max_abs_err": 0.02794301948285491,
+      "bound": 5.578875121003566,
+      "ratio": 0.0050087192985650356,
+      "finite": true,
+      "passed": true
+     },
+     {
+      "max_abs_err": 2.2117099763099684,
+      "bound": 365.49032505118646,
+      "ratio": 0.006051350267617129,
+      "finite": true,
+      "passed": true
+     },
+     {
+      "max_abs_err": 0.036426318570146776,
+      "bound": 3.0861543386171437,
+      "ratio": 0.011803142219539424,
+      "finite": true,
+      "passed": true
+     }
+    ],
+    "max_ratio_to_bound": 0.011803142219539424
+   }
+  },
+  "V_sdpa_flash_fwdbwd": {
+   "kind": "vendor",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "per_output": [
+     {
+      "max_abs_err": 0.02794301948285491,
+      "bound": 5.578875121003566,
+      "ratio": 0.0050087192985650356,
+      "finite": true,
+      "passed": true
+     },
+     {
+      "max_abs_err": 2.1648349763099684,
+      "bound": 365.49032505118646,
+      "ratio": 0.0059230978987112335,
+      "finite": true,
+      "passed": true
+     },
+     {
+      "max_abs_err": 0.036426318570146776,
+      "bound": 3.0861543386171437,
+      "ratio": 0.011803142219539424,
+      "finite": true,
+      "passed": true
+     }
+    ],
+    "max_ratio_to_bound": 0.011803142219539424
+   }
+  },
+  "V_sdpa_efficient_fwdbwd": {
+   "kind": "vendor",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "per_output": [
+     {
+      "max_abs_err": 0.030809264733428154,
+      "bound": 5.578875121003566,
+      "ratio": 0.005522486893000389,
+      "finite": true,
+      "passed": true
+     },
+     {
+      "max_abs_err": 2.3934592606514684,
+      "bound": 365.49032505118646,
+      "ratio": 0.006548625494577093,
+      "finite": true,
+      "passed": true
+     },
+     {
+      "max_abs_err": 0.036426318570146776,
+      "bound": 3.0861543386171437,
+      "ratio": 0.011803142219539424,
+      "finite": true,
+      "passed": true
+     }
+    ],
+    "max_ratio_to_bound": 0.011803142219539424
+   }
+  },
+  "V_sdpa_cudnn_fwdbwd": {
+   "kind": "vendor",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "per_output": [
+     {
+      "max_abs_err": 0.02891958198285491,
+      "bound": 5.578875121003566,
+      "ratio": 0.005183765787116715,
+      "finite": true,
+      "passed": true
+     },
+     {
+      "max_abs_err": 2.1648349763099684,
+      "bound": 365.49032505118646,
+      "ratio": 0.0059230978987112335,
+      "finite": true,
+      "passed": true
+     },
+     {
+      "max_abs_err": 0.036426318570146776,
+      "bound": 3.0861543386171437,
+      "ratio": 0.011803142219539424,
+      "finite": true,
+      "passed": true
+     }
+    ],
+    "max_ratio_to_bound": 0.011803142219539424
+   }
+  }
+ },
+ "timing": {},
+ "timing_skipped": "correctness-only kind (scaled adverse inputs)",
+ "utc_end": "2026-11-28T12:52:29Z"
+}

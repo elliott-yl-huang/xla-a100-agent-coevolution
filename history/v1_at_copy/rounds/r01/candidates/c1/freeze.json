@@ -1,0 +1,71 @@
+{
+ "frozen_utc": "2026-11-25T17:41:04Z",
+ "round": "r01",
+ "candidate": "c1",
+ "v_r": {
+  "version": "v1",
+  "sha": "97b8433b3ed82b78b742f751d2c7f510e5d78d25"
+ },
+ "candidate_commit": "8f93b5c96f37dfb6d25420ac135a62341be777fd",
+ "branch": "r01/c1-triton-sibling-mof",
+ "patch": {
+  "file": "rounds/r01/candidates/c1/c1.patch",
+  "sha256": "5e45be82890309b14d54759bec0c2313dfd26832dfb0d543e3bee624db2113c6",
+  "diffstat": "8 files changed, 546 insertions(+), 15 deletions(-)",
+  "format": "unified diff made with diff -ruN outside git; applied to v1 it gives the candidate commit's tree (checked at the freeze with a temporary index)",
+  "tree_of_v1_plus_patch": "57ebcc9e11150a928e40e8c658d5c0aa53997d39",
+  "tree_of_candidate_commit": "57ebcc9e11150a928e40e8c658d5c0aa53997d39",
+  "sha256_of_git_diff_v1_candidate": "e998343342e1e189cee765a40fe819f809654c2de4825a8862fde32770b436c9"
+ },
+ "changed_files": [
+  "xla/backends/gpu/transforms/BUILD",
+  "xla/backends/gpu/transforms/multi_output_fusion.cc",
+  "xla/backends/gpu/transforms/multi_output_fusion.h",
+  "xla/backends/gpu/transforms/multi_output_fusion_test.cc",
+  "xla/codegen/tiling/BUILD",
+  "xla/codegen/tiling/tiling_space.cc",
+  "xla/codegen/xtile/tiling_from_block_parameters.cc",
+  "xla/service/gpu/fusion_pipeline.cc"
+ ],
+ "changes_autotuning": false,
+ "changes_autotuning_reason": "the patch adds no autotuner backend, configuration list, search-space rule or cost-model constant; the merged fusion's tile comes from the existing cost-model search (tiling of generic Triton fusions is not measured at the default xla_gpu_fusion_autotune_top_k_configs=1). Gate runs therefore reuse v_r's autotune decisions (MEASUREMENT section 9)",
+ "development_snapshot": {
+  "name": "r01-c1",
+  "plugin_sha256": "ef227f210580f7a1f417214086f96e2661ee89e839484e4a4598116abef91aa4"
+ },
+ "design_review": {
+  "proposal": "rounds/r01/proposals/c1.json",
+  "proposal_sha256": "e1c784607b2e0953ca442ff1e1f2ec3417f639bb96897874d3f1236634a830f7",
+  "review": "rounds/r01/proposals/c1.review.json",
+  "review_sha256": "770bec89a7a03d23406b2973f89aa6412c9de222f81a5e99da96102b468efa9b"
+ },
+ "build_fix_attempts": 0,
+ "design_revisions": 0,
+ "config_sha256": {
+  "config/experiment.json": "0abdb214cf1f8f255aed782ede1f7773a061126de006b89178d57dbe67d98d8b"
+ },
+ "inputs_sha256": {
+  "inputs/batches.json": "3c3e8771aadc96b324c6d9a5b623d784b8442fc2b6b9df27005055fd4a3bcb74",
+  "inputs/expert_corpus_a100/batches.json": "1e985de7176185c98d573206ab3637dd6a53abaf1aad69d11aaff52dca6a2a80",
+  "inputs/expert_corpus_a100/corpus.json": "ef2c6c4fa072d1f410dfcda7b2cf4d021cd3604e0af97316adb555924bb6e6eb",
+  "inputs/expert_corpus_a100/families.json": "61d0ff94908e83a022f9c678a6a124c7f6f96f790de6216e1bce13b151dfb060",
+  "inputs/expert_corpus_a100/pool_summary.json": "9ef2e323a1f6dda40993f5234a2efe2dd96b326fbca046aa9edf9239a176f02d",
+  "inputs/pairing_table.json": "5f7fdd8f6f5a9241439ec58a79f662db8fc882152ca7cec52cfea5256564c58c",
+  "config/experiment.json": "0abdb214cf1f8f255aed782ede1f7773a061126de006b89178d57dbe67d98d8b"
+ },
+ "inputs_unchanged_since_s0": true,
+ "inputs_changed_since_s0": [],
+ "s6_evidence": [
+  "s6_dev/build_and_tests",
+  "s6_dev/compare_vr_cand.json",
+  "s6_dev/deviceless",
+  "s6_dev/experiments",
+  "s6_dev/findings.md",
+  "s6_dev/program_diff.jsonl",
+  "s6_dev/ptx_facts.jsonl",
+  "s6_dev/repeat_runs.json",
+  "s6_dev/runs",
+  "s6_dev/timing_experiments.tsv"
+ ],
+ "note": "from here on the candidate does not change; a fix is a new candidate with a new round evaluation set"
+}

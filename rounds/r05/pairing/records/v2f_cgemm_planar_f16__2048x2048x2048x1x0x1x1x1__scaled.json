@@ -1,0 +1,120 @@
+{
+ "wid": "v2f_cgemm_planar_f16/2048x2048x2048x1x0x1x1x1/scaled",
+ "family": "v2f_cgemm_planar_f16",
+ "shape": [
+  2048,
+  2048,
+  2048,
+  1,
+  0,
+  1,
+  1,
+  1
+ ],
+ "kind": "scaled",
+ "utc_start": "2026-12-02T14:14:15Z",
+ "xla_snapshot": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/snapshots/v4",
+ "gpu_timing_backend": "ncu",
+ "ncu_clock_control": "base",
+ "bytes_min": 50331648,
+ "xla": {
+  "compiler_sha256": "9b6e57c909f15c8810c37add2621cd5d14dad4d3c19f7bbe1346b8a865552c7c",
+  "program_sha256": "0bf07445d778549da288872e0ed0e47a4d6b43c9541969a031d7b2fec8f765fd",
+  "compile_key": "d98d71fe6da01f1f1f265cce12cda39456a0abb6097b3fa90e345001e5e26cc9",
+  "G3_compile": true,
+  "compile_error": null,
+  "compile_wall_s": 6.1,
+  "G4_oracle": true,
+  "check": {
+   "passed": true,
+   "per_output": [
+    {
+     "max_abs_err": 0.29245388341951184,
+     "bound": 0.5849177668390236,
+     "ratio": 0.49999145178983534,
+     "finite": true,
+     "passed": true
+    },
+    {
+     "max_abs_err": 0.29731714306399226,
+     "bound": 0.5946442861279845,
+     "ratio": 0.4999915916117978,
+     "finite": true,
+     "passed": true
+    }
+   ],
+   "max_ratio_to_bound": 0.4999915916117978
+  },
+  "chose": {
+   "library_calls": [
+    "__cublas$lt$matmul"
+   ],
+   "fusion_kinds": [
+    "kLoop"
+   ],
+   "n_fusions": 4,
+   "backend_configs": [
+    "{\"device_type\":\"DEVICE_TYPE_INVALID\",\"force_earliest_schedule\":false,\"native_emitter_backend_config\":{\"type\":\"NATIVE_EMITTER_TYPE_INVALID\",\"unroll_factor\":0}"
+   ]
+  }
+ },
+ "not_built": [],
+ "sides": {
+  "V_torch": {
+   "kind": "vendor",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "per_output": [
+     {
+      "max_abs_err": 0.29245388341951184,
+      "bound": 0.5849177668390236,
+      "ratio": 0.49999145178983534,
+      "finite": true,
+      "passed": true
+     },
+     {
+      "max_abs_err": 0.29731714306399226,
+      "bound": 0.5946442861279845,
+      "ratio": 0.4999915916117978,
+      "finite": true,
+      "passed": true
+     }
+    ],
+    "max_ratio_to_bound": 0.4999915916117978
+   }
+  },
+  "E_K0505": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "unit-test kernel type, harness-instantiated (inputs/expert_wrappers/v2/cutlass_b5_v2f_cgemm_planar_f16.cu); the unit writes fp32 planes (its epilogue's output type), converted to the contract's fp16 inside the timed call (an upper bound for an fp16-epilogue variant)",
+   "corpus": "CUTLASS test/unit/gemm/device/gemm_planar_complex_f16_f16_f32_tensor_op_sm80.cu:178-208 and 212-214 (inputs/expert_wrappers/v2/cutlass_b5_units.json: K0505)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/expert_builds/cutlass_v2/libcutlass_b5_v2f_cgemm_planar_f16.so",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "per_output": [
+     {
+      "max_abs_err": 0.12797805675108975,
+      "bound": 0.5849177668390236,
+      "ratio": 0.21879666511533893,
+      "finite": true,
+      "passed": true
+     },
+     {
+      "max_abs_err": 0.20268285693600774,
+      "bound": 0.5946442861279845,
+      "ratio": 0.34084722861086164,
+      "finite": true,
+      "passed": true
+     }
+    ],
+    "max_ratio_to_bound": 0.34084722861086164
+   }
+  }
+ },
+ "timing": {},
+ "timing_skipped": "correctness-only kind (scaled adverse inputs)",
+ "utc_end": "2026-12-02T14:14:41Z"
+}

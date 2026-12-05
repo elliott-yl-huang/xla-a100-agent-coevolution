@@ -1,0 +1,16 @@
+r02 c1: NHWC layouts for 16-bit 3-D convolutions on compute capability 8.x
+
+HeuristicLayoutAssignment gave a convolution channels-last layouts on CUDA
+before Hopper only when it was 16-bit and 2-D. A 16-bit 3-D convolution got
+NCDHW on Ampere, where cuDNN's tensor-core kernels for it are channels-last:
+cuDNN then transposes the operands and the result around the kernel, and XLA
+adds transposes to reach NCDHW (run v2, round r02: 6 layout kernels, 30-43%
+of the time of the 3-D f16 convolution-gradient training workloads on the
+A100; xla_gpu_force_conv_nhwc removes them, 1.40-1.52x, and leaves the f32
+3-D convolutions unchanged). Give 16-bit 3-D convolutions NDHWC on compute
+capability 8.x; f32 convolutions, Volta and Turing are unchanged.
+
+Tests: LayoutAssignmentTest.F16Conv3DHasNHWCLayoutAmpere,
+F32Conv3DHasNCHWLayoutAmpere, F16Conv3DHasNCHWLayoutVolta.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

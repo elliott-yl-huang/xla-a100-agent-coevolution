@@ -1,0 +1,96 @@
+{
+ "wid": "v2_gather_gemm_f16/8192x4096x4096x2048/scaled",
+ "family": "v2_gather_gemm_f16",
+ "shape": [
+  8192,
+  4096,
+  4096,
+  2048
+ ],
+ "kind": "scaled",
+ "utc_start": "2026-11-26T17:36:17Z",
+ "xla_snapshot": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/snapshots/v1",
+ "gpu_timing_backend": "ncu",
+ "ncu_clock_control": "base",
+ "bytes_min": 369106944,
+ "xla": {
+  "compiler_sha256": "fdea05d68916ff779f3f6b92f80585ca8a29f1516ae8a7ee0378199ac6bc2cbb",
+  "program_sha256": "246d24b066be674388493dd39009aaca17d8fb3fb3dc427d382017c38e870461",
+  "compile_key": "0c830565d238b28d7056a67840615676e240babfe0df2099b061d77a8a9700c8",
+  "G3_compile": true,
+  "compile_error": null,
+  "compile_wall_s": 8.2,
+  "G4_oracle": false,
+  "check": {
+   "passed": false,
+   "per_output": [
+    {
+     "max_abs_err": 0.0017001520172925666,
+     "bound": 0.0009994287213683129,
+     "ratio": 1.7011238329882066,
+     "finite": true,
+     "passed": false
+    }
+   ],
+   "max_ratio_to_bound": 1.7011238329882066
+  },
+  "chose": {
+   "library_calls": [],
+   "fusion_kinds": [
+    "kCustom",
+    "kInput",
+    "kLoop"
+   ],
+   "n_fusions": 3,
+   "backend_configs": [
+    "{\"device_type\":\"DEVICE_TYPE_INVALID\",\"force_earliest_schedule\":false,\"native_emitter_backend_config\":{\"type\":\"NATIVE_EMITTER_TYPE_INVALID\",\"unroll_factor\":0}",
+    "{\"sizes\":[\"16\"]}"
+   ]
+  }
+ },
+ "not_built": [],
+ "sides": {
+  "V_torch": {
+   "kind": "vendor",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "per_output": [
+     {
+      "max_abs_err": 0.0004947143606841564,
+      "bound": 0.0009994287213683129,
+      "ratio": 0.49499714197411243,
+      "finite": true,
+      "passed": true
+     }
+    ],
+    "max_ratio_to_bound": 0.49499714197411243
+   }
+  },
+  "E_cutlass36": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "harness-instantiated template (inputs/expert_wrappers/v2/cutlass36_gather_gemm.cu)",
+   "corpus": "A48 examples/36_gather_scatter_fusion/gather_scatter_fusion.cu Gemm (GatherB, ScatterD, Sm80)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/expert_builds/cutlass_v2/libcutlass36_gather_gemm.so",
+   "oracle_passed": false,
+   "check": {
+    "passed": false,
+    "per_output": [
+     {
+      "max_abs_err": 0.004443996527697891,
+      "bound": 0.0009994287213683129,
+      "ratio": 4.446536739121963,
+      "finite": true,
+      "passed": false
+     }
+    ],
+    "max_ratio_to_bound": 4.446536739121963
+   }
+  }
+ },
+ "timing": {},
+ "timing_skipped": "correctness-only kind (scaled adverse inputs)",
+ "utc_end": "2026-11-26T17:36:44Z"
+}

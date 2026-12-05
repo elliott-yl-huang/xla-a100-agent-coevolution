@@ -1,0 +1,33 @@
+{
+ "wid": "v2c_dgrad2d_f16f32/32x56x56x64x64x3x3x1x1/normal",
+ "sides": {
+  "v1": {
+   "program_sha256": "02972d10cbcd426d790362ac0a52c750cf8f107607845cbdfce15070c262ee23",
+   "xla_sha256": "bb59fc2977a6c71162420b80e09c5cd8d087443490420ee4ecd6eb57a4ec5dc1",
+   "executables": {
+    "hlo::wrapped_convert_computation": "6f10fc06acadeff3c54ab3721d12a8c2cf08e7794160eb64c2d77662ad09960e",
+    "hlo::ENTRY": "0fc85330d76152d80faf9169824113cdfe4042af649469f59db0f7e51c6b7764",
+    "ptx::wrapped_convert": "8229651e337e515ed31e7c2fcd683a64977d6b6ff710552beef831ac7215aa38"
+   }
+  },
+  "exp": {
+   "program_sha256": "405f2668b90148af331b1b9d5ca8aa03ccfe5a88a664ff27de0dd859890d28ee",
+   "xla_sha256": "69e6f5042c1b7de9559df264290d9cf591247cf4c02324d20ce94b5ab50f4553",
+   "executables": {
+    "hlo::conv_dgrad_fusion_comp": "4a28ada5a6af381592cf18c1421771f5c67682e7e654618985349258e02cd6bc",
+    "hlo::wrapped_convert_computation": "6f10fc06acadeff3c54ab3721d12a8c2cf08e7794160eb64c2d77662ad09960e",
+    "hlo::ENTRY": "dae07483da3321232fdc00b582d1b0f4ec5b938784fb6fb7e9a8d91b0e9f5aef",
+    "ptx::wrapped_convert": "7a8757e1400276e1559f9c0b03f0ee991dde6547aad08e94e5c14f99704fc147"
+   }
+  }
+ },
+ "exp_program_identical_vs_v1": false,
+ "exp_both_failed_compile_vs_v1": false,
+ "exp_executables_identical_vs_v1": false,
+ "exp_changed_vs_v1": true,
+ "exp_changed_dispatches_vs_v1": [
+  "hlo::ENTRY",
+  "hlo::conv_dgrad_fusion_comp",
+  "ptx::wrapped_convert"
+ ]
+}

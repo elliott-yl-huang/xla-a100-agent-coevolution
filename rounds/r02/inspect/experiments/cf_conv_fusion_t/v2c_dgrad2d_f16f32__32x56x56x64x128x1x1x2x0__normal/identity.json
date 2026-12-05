@@ -1,0 +1,33 @@
+{
+ "wid": "v2c_dgrad2d_f16f32/32x56x56x64x128x1x1x2x0/normal",
+ "sides": {
+  "v1": {
+   "program_sha256": "b576b712866ec5e2a58934e5532da53cd577f41f8fbfe11e63099b6023b28c3a",
+   "xla_sha256": "a8e7c66af0543e7aa9f6bfb5c101081396b25c952e9da9f70c042d5b25cbe8a3",
+   "executables": {
+    "hlo::wrapped_convert_computation": "6f10fc06acadeff3c54ab3721d12a8c2cf08e7794160eb64c2d77662ad09960e",
+    "hlo::ENTRY": "7de7b6d59e7ee8a5922b5f16f8cd6c64832812eaa398c9f6441a79433aef195d",
+    "ptx::wrapped_convert": "8229651e337e515ed31e7c2fcd683a64977d6b6ff710552beef831ac7215aa38"
+   }
+  },
+  "exp": {
+   "program_sha256": "af153b6e687d5679f07a4012330b3cf1f7614a4c5f4b1b858de888e69c110f42",
+   "xla_sha256": "1d5bdfbcca4451ce09e52843adf95f8ef6775e38361e6e61844ff19df8840d8d",
+   "executables": {
+    "hlo::conv_dgrad_fusion_comp": "0a5a9641be8d7df984e023383d733dd542eda3d3cb5e979940ce5a9b404cd39d",
+    "hlo::wrapped_convert_computation": "6f10fc06acadeff3c54ab3721d12a8c2cf08e7794160eb64c2d77662ad09960e",
+    "hlo::ENTRY": "eb89529705eed8fad746b9a6419ca010ddf0e0907662c3c053dbda5680e0e0ec",
+    "ptx::wrapped_convert": "7a8757e1400276e1559f9c0b03f0ee991dde6547aad08e94e5c14f99704fc147"
+   }
+  }
+ },
+ "exp_program_identical_vs_v1": false,
+ "exp_both_failed_compile_vs_v1": false,
+ "exp_executables_identical_vs_v1": false,
+ "exp_changed_vs_v1": true,
+ "exp_changed_dispatches_vs_v1": [
+  "hlo::ENTRY",
+  "hlo::conv_dgrad_fusion_comp",
+  "ptx::wrapped_convert"
+ ]
+}

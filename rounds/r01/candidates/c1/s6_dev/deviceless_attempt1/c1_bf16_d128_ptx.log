@@ -1,0 +1,9 @@
+CAPPED start utc=2026-11-26T14:23:15Z cap=32G cmd=/work/11944/elliott_yl_huang/ls6/xla_a100_v2/snapshots/r01-c1/bin/hlo-opt --platform=gpu --stage=ptx --xla_gpu_target_config_filename=/work/11944/elliott_yl_huang/ls6/xla_a100_v2/repo/rounds/r01/inspect/a100_gpu_target_config.pbtxt --xla_gpu_autotune_level=0 --xla_gpu_cuda_data_dir=/work/11944/elliott_yl_huang/ls6/xla_a100_v2/venvs/xla/lib/python3.12/site-packages/nvidia/cuda_nvcc --o=/work/11944/elliott_yl_huang/ls6/xla_a100_v2/repo/rounds/r01/candidates/c1/s6_dev/deviceless_attempt1/c1_bf16_d128_ptx.ptx.txt /work/11944/elliott_yl_huang/ls6/xla_a100_v2/repo/artifacts/compile/b1167e4ca6fb965a71f0ec507fa8c318/program/dump/module_0000.jit_jax_func.before_optimizations.txt
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+E0000 00:00:1795702995.290033 2459981 cuda_platform.cc:57] failed call to cuInit: INTERNAL: CUDA error: Failed call to cuInit: UNKNOWN ERROR (303)
+=== Source Location Trace: === 
+xla/stream_executor/cuda/cuda_status.cc:50
+
+I0000 00:00:1795702996.006008 2460238 subprocess_compilation.cc:349] ptxas warning : Registers are spilled to local memory in function 'fused_attention', 240 bytes spill stores, 224 bytes spill loads
+
+CAPPED cap=32G enforced=no exit_code=0 mem_peak_bytes=106233856 wall_s=0.9

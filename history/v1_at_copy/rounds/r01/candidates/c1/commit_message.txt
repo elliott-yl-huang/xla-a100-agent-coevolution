@@ -1,0 +1,19 @@
+[gpu] Sibling multi-output fusion of generic Triton fusions
+
+Two generic Triton fusions that read a common operand and produce outputs
+of the same shape are fused into one Triton fusion with two outputs, when
+the cost model finds a tiling for it that is not estimated slower than the
+two fusions. The common operand is then read once, and instructions that
+priority fusion copied into both (a softmax with two users) are computed
+once.
+
+MultiOutputFusion already does this for loop and input fusions; custom
+fusions were left out. The block-level emitter can tile several outputs of
+one shape, so far only behind
+xla_gpu_experimental_enable_same_shape_multi_output_fusion; TilingSpace
+now admits that case for generic Triton fusions without the flag.
+
+Candidate c1 of round r01 (gap r01-g1) of the XLA/A100 co-evolution
+experiment. Not an upstream change.
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>

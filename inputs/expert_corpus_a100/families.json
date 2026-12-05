@@ -1,0 +1,876 @@
+{
+ "n_families": 67,
+ "families": [
+  {
+   "family": "A01",
+   "operator": "attention backward",
+   "precision": "16-bit float",
+   "category": "attention",
+   "pool_units": 44,
+   "corpus_units": 32,
+   "distinct_configurations_in_pool": 44,
+   "harness_contract": "fam20",
+   "batches": [
+    "b02"
+   ]
+  },
+  {
+   "family": "A02",
+   "operator": "attention forward (prefill)",
+   "precision": "16-bit float",
+   "category": "attention",
+   "pool_units": 144,
+   "corpus_units": 33,
+   "distinct_configurations_in_pool": 144,
+   "harness_contract": "fam11",
+   "batches": [
+    "b04"
+   ]
+  },
+  {
+   "family": "A03",
+   "operator": "attention forward, split-KV (decode)",
+   "precision": "16-bit float",
+   "category": "attention",
+   "pool_units": 48,
+   "corpus_units": 32,
+   "distinct_configurations_in_pool": 24,
+   "harness_contract": "fam09",
+   "batches": [
+    "b07"
+   ]
+  },
+  {
+   "family": "A04",
+   "operator": "rank-2k update",
+   "precision": "complex",
+   "category": "blas3",
+   "pool_units": 51,
+   "corpus_units": 32,
+   "distinct_configurations_in_pool": 10,
+   "harness_contract": null,
+   "batches": [
+    "b01"
+   ]
+  },
+  {
+   "family": "A05",
+   "operator": "rank-2k update",
+   "precision": "f32",
+   "category": "blas3",
+   "pool_units": 4,
+   "corpus_units": 4,
+   "distinct_configurations_in_pool": 1,
+   "harness_contract": null,
+   "batches": [
+    "b10"
+   ]
+  },
+  {
+   "family": "A06",
+   "operator": "rank-2k update",
+   "precision": "f32 on TF32 tensor cores",
+   "category": "blas3",
+   "pool_units": 4,
+   "corpus_units": 4,
+   "distinct_configurations_in_pool": 1,
+   "harness_contract": null,
+   "batches": [
+    "b10"
+   ]
+  },
+  {
+   "family": "A07",
+   "operator": "rank-2k update",
+   "precision": "f64",
+   "category": "blas3",
+   "pool_units": 47,
+   "corpus_units": 32,
+   "distinct_configurations_in_pool": 10,
+   "harness_contract": null,
+   "batches": [
+    "b03"
+   ]
+  },
+  {
+   "family": "A08",
+   "operator": "rank-2k update",
+   "precision": "integer",
+   "category": "blas3",
+   "pool_units": 1,
+   "corpus_units": 1,
+   "distinct_configurations_in_pool": 1,
+   "harness_contract": null,
+   "batches": [
+    "b02"
+   ]
+  },
+  {
+   "family": "A09",
+   "operator": "rank-2k update",
+   "precision": "not stated in the unit",
+   "category": "blas3",
+   "pool_units": 8,
+   "corpus_units": 8,
+   "distinct_configurations_in_pool": 3,
+   "harness_contract": null,
+   "batches": [
+    "b03"
+   ]
+  },
+  {
+   "family": "A10",
+   "operator": "rank-k update",
+   "precision": "complex",
+   "category": "blas3",
+   "pool_units": 24,
+   "corpus_units": 24,
+   "distinct_configurations_in_pool": 4,
+   "harness_contract": null,
+   "batches": [
+    "b05"
+   ]
+  },
+  {
+   "family": "A11",
+   "operator": "rank-k update",
+   "precision": "f32",
+   "category": "blas3",
+   "pool_units": 28,
+   "corpus_units": 28,
+   "distinct_configurations_in_pool": 9,
+   "harness_contract": null,
+   "batches": [
+    "b02"
+   ]
+  },
+  {
+   "family": "A12",
+   "operator": "rank-k update",
+   "precision": "f32 on TF32 tensor cores",
+   "category": "blas3",
+   "pool_units": 28,
+   "corpus_units": 28,
+   "distinct_configurations_in_pool": 9,
+   "harness_contract": null,
+   "batches": [
+    "b07"
+   ]
+  },
+  {
+   "family": "A13",
+   "operator": "rank-k update",
+   "precision": "f64",
+   "category": "blas3",
+   "pool_units": 13,
+   "corpus_units": 13,
+   "distinct_configurations_in_pool": 5,
+   "harness_contract": null,
+   "batches": [
+    "b09"
+   ]
+  },
+  {
+   "family": "A14",
+   "operator": "symmetric matmul",
+   "precision": "complex",
+   "category": "blas3",
+   "pool_units": 42,
+   "corpus_units": 32,
+   "distinct_configurations_in_pool": 8,
+   "harness_contract": null,
+   "batches": [
+    "b09"
+   ]
+  },
+  {
+   "family": "A15",
+   "operator": "symmetric matmul",
+   "precision": "f32",
+   "category": "blas3",
+   "pool_units": 28,
+   "corpus_units": 28,
+   "distinct_configurations_in_pool": 12,
+   "harness_contract": null,
+   "batches": [
+    "b06"
+   ]
+  },
+  {
+   "family": "A16",
+   "operator": "symmetric matmul",
+   "precision": "f32 on TF32 tensor cores",
+   "category": "blas3",
+   "pool_units": 28,
+   "corpus_units": 28,
+   "distinct_configurations_in_pool": 12,
+   "harness_contract": null,
+   "batches": [
+    "b01"
+   ]
+  },
+  {
+   "family": "A17",
+   "operator": "symmetric matmul",
+   "precision": "f64",
+   "category": "blas3",
+   "pool_units": 40,
+   "corpus_units": 32,
+   "distinct_configurations_in_pool": 4,
+   "harness_contract": null,
+   "batches": [
+    "b07"
+   ]
+  },
+  {
+   "family": "A18",
+   "operator": "symmetric matmul",
+   "precision": "integer",
+   "category": "blas3",
+   "pool_units": 1,
+   "corpus_units": 1,
+   "distinct_configurations_in_pool": 1,
+   "harness_contract": null,
+   "batches": [
+    "b02"
+   ]
+  },
+  {
+   "family": "A19",
+   "operator": "triangular matmul",
+   "precision": "complex",
+   "category": "blas3",
+   "pool_units": 20,
+   "corpus_units": 20,
+   "distinct_configurations_in_pool": 3,
+   "harness_contract": null,
+   "batches": [
+    "b08"
+   ]
+  },
+  {
+   "family": "A20",
+   "operator": "triangular matmul",
+   "precision": "f32",
+   "category": "blas3",
+   "pool_units": 37,
+   "corpus_units": 32,
+   "distinct_configurations_in_pool": 12,
+   "harness_contract": null,
+   "batches": [
+    "b10"
+   ]
+  },
+  {
+   "family": "A21",
+   "operator": "triangular matmul",
+   "precision": "f32 on TF32 tensor cores",
+   "category": "blas3",
+   "pool_units": 37,
+   "corpus_units": 32,
+   "distinct_configurations_in_pool": 12,
+   "harness_contract": null,
+   "batches": [
+    "b04"
+   ]
+  },
+  {
+   "family": "A22",
+   "operator": "triangular matmul",
+   "precision": "f64",
+   "category": "blas3",
+   "pool_units": 51,
+   "corpus_units": 32,
+   "distinct_configurations_in_pool": 6,
+   "harness_contract": null,
+   "batches": [
+    "b08"
+   ]
+  },
+  {
+   "family": "A23",
+   "operator": "conv2d data gradient",
+   "precision": "16-bit float",
+   "category": "conv",
+   "pool_units": 6,
+   "corpus_units": 6,
+   "distinct_configurations_in_pool": 3,
+   "harness_contract": "fam19",
+   "batches": [
+    "b09"
+   ]
+  },
+  {
+   "family": "A24",
+   "operator": "conv2d data gradient",
+   "precision": "f32",
+   "category": "conv",
+   "pool_units": 21,
+   "corpus_units": 21,
+   "distinct_configurations_in_pool": 9,
+   "harness_contract": null,
+   "batches": [
+    "b10"
+   ]
+  },
+  {
+   "family": "A25",
+   "operator": "conv2d data gradient",
+   "precision": "mixed integer and 16-bit float",
+   "category": "conv",
+   "pool_units": 1,
+   "corpus_units": 1,
+   "distinct_configurations_in_pool": 1,
+   "harness_contract": null,
+   "batches": [
+    "b09"
+   ]
+  },
+  {
+   "family": "A26",
+   "operator": "conv2d forward",
+   "precision": "16-bit float",
+   "category": "conv",
+   "pool_units": 5,
+   "corpus_units": 5,
+   "distinct_configurations_in_pool": 1,
+   "harness_contract": "fam17",
+   "batches": [
+    "b03"
+   ]
+  },
+  {
+   "family": "A27",
+   "operator": "conv2d forward",
+   "precision": "f32",
+   "category": "conv",
+   "pool_units": 19,
+   "corpus_units": 19,
+   "distinct_configurations_in_pool": 6,
+   "harness_contract": null,
+   "batches": [
+    "b08"
+   ]
+  },
+  {
+   "family": "A28",
+   "operator": "conv2d forward",
+   "precision": "integer",
+   "category": "conv",
+   "pool_units": 1,
+   "corpus_units": 1,
+   "distinct_configurations_in_pool": 1,
+   "harness_contract": null,
+   "batches": [
+    "b09"
+   ]
+  },
+  {
+   "family": "A29",
+   "operator": "conv2d forward",
+   "precision": "mixed integer and 16-bit float",
+   "category": "conv",
+   "pool_units": 1,
+   "corpus_units": 1,
+   "distinct_configurations_in_pool": 1,
+   "harness_contract": null,
+   "batches": [
+    "b03"
+   ]
+  },
+  {
+   "family": "A30",
+   "operator": "conv2d forward",
+   "precision": "not stated in the unit",
+   "category": "conv",
+   "pool_units": 32,
+   "corpus_units": 32,
+   "distinct_configurations_in_pool": 14,
+   "harness_contract": null,
+   "batches": [
+    "b03"
+   ]
+  },
+  {
+   "family": "A31",
+   "operator": "conv2d forward",
+   "precision": "quaternion",
+   "category": "conv",
+   "pool_units": 1,
+   "corpus_units": 1,
+   "distinct_configurations_in_pool": 1,
+   "harness_contract": null,
+   "batches": [
+    "b10"
+   ]
+  },
+  {
+   "family": "A32",
+   "operator": "conv2d weight gradient",
+   "precision": "16-bit float",
+   "category": "conv",
+   "pool_units": 2,
+   "corpus_units": 2,
+   "distinct_configurations_in_pool": 1,
+   "harness_contract": null,
+   "batches": [
+    "b05"
+   ]
+  },
+  {
+   "family": "A33",
+   "operator": "conv2d weight gradient",
+   "precision": "f32",
+   "category": "conv",
+   "pool_units": 11,
+   "corpus_units": 11,
+   "distinct_configurations_in_pool": 5,
+   "harness_contract": null,
+   "batches": [
+    "b01"
+   ]
+  },
+  {
+   "family": "A34",
+   "operator": "conv2d weight gradient",
+   "precision": "mixed integer and 16-bit float",
+   "category": "conv",
+   "pool_units": 1,
+   "corpus_units": 1,
+   "distinct_configurations_in_pool": 1,
+   "harness_contract": null,
+   "batches": [
+    "b10"
+   ]
+  },
+  {
+   "family": "A35",
+   "operator": "conv3d data gradient",
+   "precision": "f32",
+   "category": "conv",
+   "pool_units": 10,
+   "corpus_units": 10,
+   "distinct_configurations_in_pool": 5,
+   "harness_contract": null,
+   "batches": [
+    "b08"
+   ]
+  },
+  {
+   "family": "A36",
+   "operator": "conv3d forward",
+   "precision": "f32",
+   "category": "conv",
+   "pool_units": 9,
+   "corpus_units": 9,
+   "distinct_configurations_in_pool": 6,
+   "harness_contract": null,
+   "batches": [
+    "b03"
+   ]
+  },
+  {
+   "family": "A37",
+   "operator": "conv3d weight gradient",
+   "precision": "f32",
+   "category": "conv",
+   "pool_units": 7,
+   "corpus_units": 7,
+   "distinct_configurations_in_pool": 5,
+   "harness_contract": null,
+   "batches": [
+    "b05"
+   ]
+  },
+  {
+   "family": "A38",
+   "operator": "depthwise conv2d forward",
+   "precision": "mixed integer and 16-bit float",
+   "category": "conv",
+   "pool_units": 1,
+   "corpus_units": 1,
+   "distinct_configurations_in_pool": 1,
+   "harness_contract": null,
+   "batches": [
+    "b03"
+   ]
+  },
+  {
+   "family": "A39",
+   "operator": "grouped conv2d forward",
+   "precision": "f32",
+   "category": "conv",
+   "pool_units": 9,
+   "corpus_units": 9,
+   "distinct_configurations_in_pool": 2,
+   "harness_contract": null,
+   "batches": [
+    "b09"
+   ]
+  },
+  {
+   "family": "A40",
+   "operator": "grouped conv2d forward",
+   "precision": "mixed integer and 16-bit float",
+   "category": "conv",
+   "pool_units": 1,
+   "corpus_units": 1,
+   "distinct_configurations_in_pool": 1,
+   "harness_contract": null,
+   "batches": [
+    "b03"
+   ]
+  },
+  {
+   "family": "A41",
+   "operator": "fusion example: 13_two_tensor_op_fusion",
+   "precision": "16-bit float",
+   "category": "fusion",
+   "pool_units": 5,
+   "corpus_units": 5,
+   "distinct_configurations_in_pool": 2,
+   "harness_contract": null,
+   "batches": [
+    "b07"
+   ]
+  },
+  {
+   "family": "A42",
+   "operator": "fusion example: 13_two_tensor_op_fusion",
+   "precision": "integer",
+   "category": "fusion",
+   "pool_units": 4,
+   "corpus_units": 4,
+   "distinct_configurations_in_pool": 1,
+   "harness_contract": null,
+   "batches": [
+    "b01"
+   ]
+  },
+  {
+   "family": "A43",
+   "operator": "fusion example: 17_fprop_per_channel_bias",
+   "precision": "mixed integer and 16-bit float",
+   "category": "fusion",
+   "pool_units": 1,
+   "corpus_units": 1,
+   "distinct_configurations_in_pool": 1,
+   "harness_contract": null,
+   "batches": [
+    "b10"
+   ]
+  },
+  {
+   "family": "A44",
+   "operator": "fusion example: 23_ampere_gemm_operand_reduction_fusion",
+   "precision": "mixed integer and 16-bit float",
+   "category": "fusion",
+   "pool_units": 1,
+   "corpus_units": 1,
+   "distinct_configurations_in_pool": 1,
+   "harness_contract": null,
+   "batches": [
+    "b02"
+   ]
+  },
+  {
+   "family": "A45",
+   "operator": "fusion example: 25_ampere_fprop_mainloop_fusion",
+   "precision": "mixed integer and 16-bit float",
+   "category": "fusion",
+   "pool_units": 2,
+   "corpus_units": 2,
+   "distinct_configurations_in_pool": 1,
+   "harness_contract": null,
+   "batches": [
+    "b05"
+   ]
+  },
+  {
+   "family": "A46",
+   "operator": "fusion example: 26_ampere_wgrad_mainloop_fusion",
+   "precision": "mixed integer and 16-bit float",
+   "category": "fusion",
+   "pool_units": 1,
+   "corpus_units": 1,
+   "distinct_configurations_in_pool": 1,
+   "harness_contract": null,
+   "batches": [
+    "b02"
+   ]
+  },
+  {
+   "family": "A47",
+   "operator": "fusion example: 35_gemm_softmax",
+   "precision": "16-bit float",
+   "category": "fusion",
+   "pool_units": 1,
+   "corpus_units": 1,
+   "distinct_configurations_in_pool": 1,
+   "harness_contract": "fam16",
+   "batches": [
+    "b07"
+   ]
+  },
+  {
+   "family": "A48",
+   "operator": "fusion example: 36_gather_scatter_fusion",
+   "precision": "mixed integer and 16-bit float",
+   "category": "fusion",
+   "pool_units": 1,
+   "corpus_units": 1,
+   "distinct_configurations_in_pool": 1,
+   "harness_contract": null,
+   "batches": [
+    "b06"
+   ]
+  },
+  {
+   "family": "A49",
+   "operator": "fusion example: 37_gemm_layernorm_gemm_fusion",
+   "precision": "16-bit float",
+   "category": "fusion",
+   "pool_units": 1,
+   "corpus_units": 1,
+   "distinct_configurations_in_pool": 1,
+   "harness_contract": null,
+   "batches": [
+    "b05"
+   ]
+  },
+  {
+   "family": "A50",
+   "operator": "fusion example: 39_gemm_permute",
+   "precision": "16-bit float",
+   "category": "fusion",
+   "pool_units": 1,
+   "corpus_units": 1,
+   "distinct_configurations_in_pool": 1,
+   "harness_contract": null,
+   "batches": [
+    "b09"
+   ]
+  },
+  {
+   "family": "A51",
+   "operator": "fusion example: 41_fused_multi_head_attention",
+   "precision": "16-bit float",
+   "category": "fusion",
+   "pool_units": 1,
+   "corpus_units": 1,
+   "distinct_configurations_in_pool": 1,
+   "harness_contract": null,
+   "batches": [
+    "b03"
+   ]
+  },
+  {
+   "family": "A52",
+   "operator": "fusion example: 41_fused_multi_head_attention",
+   "precision": "mixed integer and 16-bit float",
+   "category": "fusion",
+   "pool_units": 2,
+   "corpus_units": 2,
+   "distinct_configurations_in_pool": 2,
+   "harness_contract": null,
+   "batches": [
+    "b07"
+   ]
+  },
+  {
+   "family": "A53",
+   "operator": "fusion example: 45_dual_gemm",
+   "precision": "16-bit float",
+   "category": "fusion",
+   "pool_units": 1,
+   "corpus_units": 1,
+   "distinct_configurations_in_pool": 1,
+   "harness_contract": null,
+   "batches": [
+    "b03"
+   ]
+  },
+  {
+   "family": "A54",
+   "operator": "fusion example: 59_ampere_gather_scatter_conv",
+   "precision": "f32",
+   "category": "fusion",
+   "pool_units": 1,
+   "corpus_units": 1,
+   "distinct_configurations_in_pool": 1,
+   "harness_contract": null,
+   "batches": [
+    "b03"
+   ]
+  },
+  {
+   "family": "A55",
+   "operator": "gemm",
+   "precision": "16-bit float",
+   "category": "gemm",
+   "pool_units": 207,
+   "corpus_units": 33,
+   "distinct_configurations_in_pool": 129,
+   "harness_contract": "fam01",
+   "batches": [
+    "b02"
+   ]
+  },
+  {
+   "family": "A56",
+   "operator": "gemm",
+   "precision": "f32",
+   "category": "gemm",
+   "pool_units": 42,
+   "corpus_units": 32,
+   "distinct_configurations_in_pool": 17,
+   "harness_contract": "fam04",
+   "batches": [
+    "b05"
+   ]
+  },
+  {
+   "family": "A57",
+   "operator": "gemm",
+   "precision": "f32 on TF32 tensor cores",
+   "category": "gemm",
+   "pool_units": 68,
+   "corpus_units": 33,
+   "distinct_configurations_in_pool": 18,
+   "harness_contract": null,
+   "batches": [
+    "b06"
+   ]
+  },
+  {
+   "family": "A58",
+   "operator": "gemm",
+   "precision": "f64",
+   "category": "gemm",
+   "pool_units": 21,
+   "corpus_units": 21,
+   "distinct_configurations_in_pool": 11,
+   "harness_contract": null,
+   "batches": [
+    "b08"
+   ]
+  },
+  {
+   "family": "A59",
+   "operator": "gemm",
+   "precision": "integer",
+   "category": "gemm",
+   "pool_units": 126,
+   "corpus_units": 33,
+   "distinct_configurations_in_pool": 107,
+   "harness_contract": null,
+   "batches": [
+    "b09"
+   ]
+  },
+  {
+   "family": "A60",
+   "operator": "gemm",
+   "precision": "mixed integer and 16-bit float",
+   "category": "gemm",
+   "pool_units": 4,
+   "corpus_units": 4,
+   "distinct_configurations_in_pool": 4,
+   "harness_contract": null,
+   "batches": [
+    "b05"
+   ]
+  },
+  {
+   "family": "A61",
+   "operator": "gemm",
+   "precision": "not stated in the unit",
+   "category": "gemm",
+   "pool_units": 10,
+   "corpus_units": 10,
+   "distinct_configurations_in_pool": 5,
+   "harness_contract": null,
+   "batches": [
+    "b06"
+   ]
+  },
+  {
+   "family": "A62",
+   "operator": "mixed-precision gemm",
+   "precision": "integer",
+   "category": "gemm",
+   "pool_units": 4,
+   "corpus_units": 4,
+   "distinct_configurations_in_pool": 4,
+   "harness_contract": null,
+   "batches": [
+    "b03"
+   ]
+  },
+  {
+   "family": "A63",
+   "operator": "mixed-precision gemm",
+   "precision": "mixed integer and 16-bit float",
+   "category": "gemm",
+   "pool_units": 33,
+   "corpus_units": 32,
+   "distinct_configurations_in_pool": 33,
+   "harness_contract": null,
+   "batches": [
+    "b01"
+   ]
+  },
+  {
+   "family": "A64",
+   "operator": "complex gemm",
+   "precision": "complex",
+   "category": "gemm_complex",
+   "pool_units": 55,
+   "corpus_units": 32,
+   "distinct_configurations_in_pool": 24,
+   "harness_contract": null,
+   "batches": [
+    "b06"
+   ]
+  },
+  {
+   "family": "A65",
+   "operator": "structured-sparse gemm",
+   "precision": "16-bit float",
+   "category": "sparse_gemm",
+   "pool_units": 96,
+   "corpus_units": 33,
+   "distinct_configurations_in_pool": 51,
+   "harness_contract": null,
+   "batches": [
+    "b05"
+   ]
+  },
+  {
+   "family": "A66",
+   "operator": "structured-sparse gemm",
+   "precision": "f32",
+   "category": "sparse_gemm",
+   "pool_units": 56,
+   "corpus_units": 32,
+   "distinct_configurations_in_pool": 19,
+   "harness_contract": null,
+   "batches": [
+    "b10"
+   ]
+  },
+  {
+   "family": "A67",
+   "operator": "structured-sparse gemm",
+   "precision": "integer",
+   "category": "sparse_gemm",
+   "pool_units": 45,
+   "corpus_units": 32,
+   "distinct_configurations_in_pool": 44,
+   "harness_contract": null,
+   "batches": [
+    "b04"
+   ]
+  }
+ ]
+}

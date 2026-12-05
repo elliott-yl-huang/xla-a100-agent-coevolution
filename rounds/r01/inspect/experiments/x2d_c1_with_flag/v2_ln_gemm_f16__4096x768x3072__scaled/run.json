@@ -1,0 +1,57 @@
+{
+ "wid": "v2_ln_gemm_f16/4096x768x3072/scaled",
+ "utc_start": "2026-11-28T16:19:08Z",
+ "sides": {
+  "v1": {
+   "build": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/snapshots/v1",
+   "compile_key": "fc9f6aca43fe0cd65e913d40224b6ab169eb34978845586f8c886ee387e0aed9",
+   "compile_rc": 0,
+   "compile_timed_out": false,
+   "compile_wall_s": 4.0,
+   "xla_sha256": "dbbcdaa72f723f0712326fe4663f852cac7ecc460d21a11712d5520d143e8464",
+   "program_sha256": "79cee7e5b411bcd7fd1cad25e5471a68872d3c0ebdf47f20869fb6a7f1d8100e",
+   "compile_error": null,
+   "autotune_seed": null,
+   "autotune": {
+    "autotune_seeded_files": 0,
+    "autotune_cache_files": 2,
+    "autotune_tuned_here": 2,
+    "autotune_kept_entries": 0
+   }
+  },
+  "exp": {
+   "build": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/snapshots/r01-c1-gate",
+   "compile_key": "d3a4dc8949062a28ba26a7d6cd33ebce1ccc49a2bd2999f0c4f6528c3fcfa397",
+   "compile_rc": 0,
+   "compile_timed_out": false,
+   "compile_wall_s": 6.7,
+   "xla_sha256": "a3ee93a043a4d93bdc6889ddfa77001dc790aa866ddca642abeab13ea8014d5b",
+   "program_sha256": "79cee7e5b411bcd7fd1cad25e5471a68872d3c0ebdf47f20869fb6a7f1d8100e",
+   "compile_error": null,
+   "autotune_seed": "fc9f6aca43fe0cd65e913d40224b6ab169eb34978845586f8c886ee387e0aed9",
+   "autotune": {
+    "autotune_seeded_files": 2,
+    "autotune_cache_files": 2,
+    "autotune_tuned_here": 0,
+    "autotune_kept_entries": 2
+   },
+   "extra_flags": [
+    "xla_disable_hlo_passes=dot-strength-reduction"
+   ],
+   "input": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/repo/artifacts/mlir/x64_prec-highest_sdpa-ref/v2_ln_gemm_f16/4096x768x3072/w.mlir",
+   "input_sha256": "30ee8139bec25850f0518599d7a70b725b7b94446f5dbdf3cec489f33505f4b4"
+  }
+ },
+ "case_dir": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/repo/artifacts/cases/v2_ln_gemm_f16__4096x768x3072__scaled",
+ "mlir": "/work/11944/elliott_yl_huang/ls6/xla_a100_v2/repo/artifacts/mlir/x64_prec-highest_sdpa-ref/v2_ln_gemm_f16/4096x768x3072/w.mlir",
+ "mlir_sha256": "30ee8139bec25850f0518599d7a70b725b7b94446f5dbdf3cec489f33505f4b4",
+ "target_flags": [],
+ "timing_backend": "ncu",
+ "fresh_autotune": false,
+ "exp_seed": true,
+ "timing": {
+  "done": false,
+  "skipped": "correctness-only kind (scaled adverse inputs)"
+ },
+ "utc_end": "2026-11-28T16:19:08Z"
+}

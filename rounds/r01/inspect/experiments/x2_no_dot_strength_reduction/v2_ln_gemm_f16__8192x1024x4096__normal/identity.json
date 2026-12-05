@@ -1,0 +1,40 @@
+{
+ "wid": "v2_ln_gemm_f16/8192x1024x4096/normal",
+ "sides": {
+  "v1": {
+   "program_sha256": "d7bb73df3673c6525969c02ecea44b8707bd0df2daa773110843aea7b81a4794",
+   "xla_sha256": "4d9aabf9b962b9f6a13101aed9e072d44f9305c900d0a0eaabef1ca0fea92684",
+   "executables": {
+    "hlo::fused_computation.gemm_fusion_dot.2_computation": "55f4b4be8cb9fa26c02595b738e036900035aa786f4dad50c45311121c4d7f5b",
+    "hlo::region_0.1.clone": "73185d0c846e637311f041a063dab25aa7c5c70c2dda94a2e0f16a32cd8cba68",
+    "hlo::region_0.1": "b152cc7ab7eaa9f4cc5f605905f4ebedba19e7911d32453481094cc52ae72e6a",
+    "hlo::fused_computation.1": "5063ae6480c232591fd62c448acd40d1359dd7dd428f1a32089cbb2d3817b2dd",
+    "hlo::ENTRY": "9749f6a3e287e24276c67357558220769b5e877f25886ec4f9e87207e13d9e92",
+    "ptx::fusion_7": "d0d22834ae673562d822ee371c4319349ee6dc0922055633cc230198383c4009",
+    "ptx::gemm_fusion_dot_2": "83f6ce48bae99b21d89048af486699199ba8314ff3f001a5ff35b69efeb3ddac"
+   }
+  },
+  "exp": {
+   "program_sha256": "f2492e1939dd6b21ba9fc851608d3bc4c07d06ff72b29d3ed0c23f23d352d045",
+   "xla_sha256": "98202fa0e739423c41f969c3e5b0fec13c306d8e721f5a2ed876b991469f767f",
+   "executables": {
+    "hlo::fused_computation.gemm_fusion_dot.2_computation": "3671c91c617c84f1beeecd0f94d03a9e90c7a50832c05831819bc234f19d4b91",
+    "hlo::region_0.1.clone": "73185d0c846e637311f041a063dab25aa7c5c70c2dda94a2e0f16a32cd8cba68",
+    "hlo::region_0.1": "b152cc7ab7eaa9f4cc5f605905f4ebedba19e7911d32453481094cc52ae72e6a",
+    "hlo::fused_computation.1": "5063ae6480c232591fd62c448acd40d1359dd7dd428f1a32089cbb2d3817b2dd",
+    "hlo::ENTRY": "62322fb9caa238d5fc643d405b60640028febff08b9852b35a455f5b77853f5a",
+    "ptx::fusion_7": "d0d22834ae673562d822ee371c4319349ee6dc0922055633cc230198383c4009",
+    "ptx::gemm_fusion_dot_2": "28c0081bf0ab8d141822a78cb8f27cafdefcd6680c0eb2d82a35112c00c6f3cf"
+   }
+  }
+ },
+ "exp_program_identical_vs_v1": false,
+ "exp_both_failed_compile_vs_v1": false,
+ "exp_executables_identical_vs_v1": false,
+ "exp_changed_vs_v1": true,
+ "exp_changed_dispatches_vs_v1": [
+  "hlo::ENTRY",
+  "hlo::fused_computation.gemm_fusion_dot.2_computation",
+  "ptx::gemm_fusion_dot_2"
+ ]
+}

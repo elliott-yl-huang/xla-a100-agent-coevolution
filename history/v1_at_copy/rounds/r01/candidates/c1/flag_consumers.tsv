@@ -1,0 +1,8 @@
+# Frozen candidate c1 (snapshot r01-c1-gate) and v1 (the control) with the two debug options whose passes consume Triton fusions and that the
+# design audit listed as "not read at design time" (proposals/c1/consumers_audit.md). Option names verified in xla/xla.proto at 97b8433b (v1),
+# lines 675 and 1503. Compile and oracle check only (tacc/flag_consumers.slurm). Informative, after the freeze; feeds nothing back into the candidate.
+verify_triton_numerics	xla_gpu_verify_triton_fusion_numerics=true	-	notime
+cost_model_stats	xla_gpu_collect_cost_model_stats=true	-	notime
+# Added 2026-11-25 after the two runs above: the two multi-output options of the triage experiment mof_flags (verified in xla/xla.proto at v1), because the audit notes that the
+# candidate changes what the second one can reach (same-shape producer-consumer fusions are now tiled). Compile and oracle check only.
+mof_flags	xla_gpu_experimental_enable_same_shape_multi_output_fusion=true xla_gpu_unsupported_enable_triton_multi_output_fusion=true	-	notime

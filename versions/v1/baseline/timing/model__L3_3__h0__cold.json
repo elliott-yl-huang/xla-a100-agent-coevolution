@@ -1,0 +1,74 @@
+{
+ "workload": "model/L3_3/h0",
+ "mode": "cold",
+ "halves": {
+  "a": {},
+  "b": {}
+ },
+ "aliases": [
+  [
+   "v1"
+  ]
+ ],
+ "k": {},
+ "timing_backend": "ncu",
+ "utc": "2026-11-25T23:00:13Z",
+ "ncu_clock_control": "base",
+ "reduced": {
+  "v1": {
+   "samples_us": [
+    8486.624,
+    8478.688,
+    8486.272
+   ],
+   "positions": [
+    "before_a",
+    "between",
+    "after_b"
+   ],
+   "launches_per_sample": 34,
+   "warmup_calls": 0,
+   "check_run_wall_s": 103.9,
+   "protocol": "MEASUREMENT.md section 7",
+   "sample_wall_s": [
+    116.2,
+    12.9,
+    13.1
+   ],
+   "unaccounted_s": [
+    116.192,
+    12.892,
+    13.092
+   ],
+   "wall_mismatch": true,
+   "per_kernel_us": [
+    {
+     "ampere_sgemm_32x32_sliced1x4_tn": 2098.3360000000002,
+     "loop_reduce_fusion": 12.8,
+     "fusion_18": 11.008000000000001,
+     "ampere_sgemm_128x64_tn": 3537.6960000000004,
+     "void cublasLt::globalKernel<8, 32, float, float, float, 1, 1, 1>(int, int, long, T3 *, cublasLtEpilogue_t, int, T4 *, long, void *, long, long, long, T5 *, long, int *)": 346.11199999999997,
+     "gemm_fusion_dot_33": 2480.672
+    },
+    {
+     "ampere_sgemm_32x32_sliced1x4_tn": 2097.792,
+     "loop_reduce_fusion": 12.608,
+     "fusion_18": 10.144,
+     "ampere_sgemm_128x64_tn": 3535.776,
+     "void cublasLt::globalKernel<8, 32, float, float, float, 1, 1, 1>(int, int, long, T3 *, cublasLtEpilogue_t, int, T4 *, long, void *, long, long, long, T5 *, long, int *)": 340.03200000000004,
+     "gemm_fusion_dot_33": 2482.3360000000002
+    },
+    {
+     "ampere_sgemm_32x32_sliced1x4_tn": 2100.224,
+     "loop_reduce_fusion": 12.672,
+     "fusion_18": 9.952,
+     "ampere_sgemm_128x64_tn": 3537.7279999999996,
+     "void cublasLt::globalKernel<8, 32, float, float, float, 1, 1, 1>(int, int, long, T3 *, cublasLtEpilogue_t, int, T4 *, long, void *, long, long, long, T5 *, long, int *)": 344.25600000000003,
+     "gemm_fusion_dot_33": 2481.44
+    }
+   ]
+  }
+ },
+ "lower_bounds": {},
+ "untimed": {}
+}
