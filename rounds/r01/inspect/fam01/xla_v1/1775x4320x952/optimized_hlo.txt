@@ -1,0 +1,22 @@
+HloModule jit_jax_func, is_scheduled=true, entry_computation_layout={(f16[1775,952]{1,0}, f16[952,4320]{1,0})->f16[1775,4320]{1,0}}, frontend_attributes={fingerprint_before_lhs="3ea178ce9179df729fa2c502ba3229b6"}
+
+%fused_computation (param_0.1: f16[1775,952]) -> f16[1776,952] {
+  %param_0.1 = f16[1775,952]{1,0} parameter(0)
+  %constant_1 = f16[] constant(0), metadata={source_file="-" source_line=3 source_end_line=3 source_column=10 source_end_column=10}
+  ROOT %pad.1 = f16[1776,952]{1,0} pad(%param_0.1, %constant_1), padding=0_1x0_0, metadata={source_file="-" source_line=3 source_end_line=3 source_column=10 source_end_column=10}
+}
+
+%wrapped_slice_computation (param_0.2: f16[1776,4320]) -> f16[1775,4320] {
+  %param_0.2 = f16[1776,4320]{1,0} parameter(0)
+  ROOT %slice.1 = f16[1775,4320]{1,0} slice(%param_0.2), slice={[0:1775], [0:4320]}, metadata={source_file="-" source_line=3 source_end_line=3 source_column=10 source_end_column=10}
+}
+
+ENTRY %main.1 (Arg_0.1: f16[1775,952], Arg_1.1: f16[952,4320]) -> f16[1775,4320] {
+  %Arg_1.1 = f16[952,4320]{1,0} parameter(1)
+  %Arg_0.1 = f16[1775,952]{1,0} parameter(0)
+  %fusion.1 = f16[1776,952]{1,0} fusion(%Arg_0.1), kind=kLoop, calls=%fused_computation, metadata={source_file="-" source_line=3 source_end_line=3 source_column=10 source_end_column=10}
+  %custom-call.1 = (f16[1776,4320]{1,0}, s8[4194304]{0}) custom-call(%fusion.1, %Arg_1.1), custom_call_target="__cublas$lt$matmul", metadata={source_file="-" source_line=3 source_end_line=3 source_column=10 source_end_column=10}, backend_config={"device_type":"DEVICE_TYPE_INVALID","force_earliest_schedule":false,"gemm_backend_config":{"algorithm_proto":{"cublaslt":{"algo_id":6,"cluster_shape_id":0,"cta_swizzling":1,"custom_option":0,"inner_shape_id":0,"numerical_impl_flags":"66050","reduction_scheme":0,"split_k":1,"stages_id":11,"tile_id":20},"library_version":"120903"},"alpha_imag":0,"alpha_real":1,"autotune_workspace_size":"4194304","beta":0,"damax_output":false,"dot_dimension_numbers":{"lhs_batch_dimensions":[],"lhs_contracting_dimensions":["1"],"rhs_batch_dimensions":[],"rhs_contracting_dimensions":["0"]},"epilogue":"DEFAULT","grad_x":false,"grad_y":false,"lhs_stride":"1690752","precision_config":{"algorithm":"ALG_UNSET","operand_precision":["HIGHEST","HIGHEST"]},"rhs_stride":"4112640","scale_mode":0,"selected_algorithm":"0"},"operation_queue_id":"0","reification_cost":[]}
+  %get-tuple-element = f16[1776,4320]{1,0} get-tuple-element(%custom-call.1), index=0, metadata={source_file="-" source_line=3 source_end_line=3 source_column=10 source_end_column=10}
+  ROOT %wrapped_slice = f16[1775,4320]{1,0} fusion(%get-tuple-element), kind=kLoop, calls=%wrapped_slice_computation, metadata={source_file="-" source_line=3 source_end_line=3 source_column=10 source_end_column=10}
+}
+

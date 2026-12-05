@@ -1,0 +1,54 @@
+{
+ "wid": "fam11/1x8x1899x1899x128/normal",
+ "sides": {
+  "v1": {
+   "program_sha256": "0d97c40b874c334cc170feb36430a0a4b1ad27825c47e5b9206f217285f97a62",
+   "xla_sha256": "077ad57e89bbc22ef645f946be2f2eaafedd3246d93ad0fb622d59b736435816",
+   "executables": {
+    "hlo::fused_computation.gemm_fusion_dot.2_computation": "25d6f21653d9d81ba80c9e4b75c7f1c7932d5183488204cac5b5fbec90a0b61c",
+    "hlo::fused_computation.gemm_fusion_dot.3_computation": "b027343b2ce00bc9ff63507d11821482c1fba462e67dd61a73fddbc50ed76f35",
+    "hlo::region_1.2": "14f9ad8b6d9801f5e2ff275d60606eae53f1d96de33ae5e87527d655f4c3fe04",
+    "hlo::region_0.1": "e979bfe8477649255a1b28f4d86246c3a15a10e004bf2054893d491ada3b5e81",
+    "hlo::fused_computation.1": "dd33c260dcb5a4e6350d22eed733c65ad2966318565451b8bed275988f36bd9c",
+    "hlo::ENTRY": "c815dd60e664f3d505a386efa9dd2d9ef1263705bb967cccf14db458255a112f",
+    "ptx::fusion_7": "c9641179764c51181f9d4c37d195e2c31cf3bbcf60a58b39610247e8848751c6",
+    "ptx::gemm_fusion_dot_3": "eceb2aa685b670b8671d13ace442b539d291da0e2091f13ba0de63a55cc8dfcd",
+    "ptx::gemm_fusion_dot_2": "acdaf67bc1b63245bc9f56ecbe8f0ca246b36eace4686c06e3a667fd3bac909f"
+   }
+  },
+  "vr": {
+   "program_sha256": "8ec15a3ba7f66e782840866df41b9cfbb4fbb2ed33e0c736f6f0f19f9a50f4f3",
+   "xla_sha256": "a8a5ae912dcaea061add6758e29f29d0c7a700076306993a38fd74ab15ff66bc",
+   "executables": {
+    "hlo::ENTRY": "3ef6f22117750e27db6195c845243fedaadd384d1858eaff5aac0cfd564b2068"
+   }
+  },
+  "cand": {
+   "program_sha256": "8ec15a3ba7f66e782840866df41b9cfbb4fbb2ed33e0c736f6f0f19f9a50f4f3",
+   "xla_sha256": "918f8d3c54c47c36f16a4944bfe5bee07d8a3630158d39d5cc355fbc3c41a570",
+   "executables": {
+    "hlo::ENTRY": "3ef6f22117750e27db6195c845243fedaadd384d1858eaff5aac0cfd564b2068"
+   }
+  }
+ },
+ "program_identical_vs_vr": true,
+ "both_failed_compile_vs_vr": false,
+ "executables_identical_vs_vr": true,
+ "changed_vs_vr": false,
+ "changed_dispatches_vs_vr": [],
+ "program_identical_vs_v1": false,
+ "both_failed_compile_vs_v1": false,
+ "executables_identical_vs_v1": false,
+ "changed_vs_v1": true,
+ "changed_dispatches_vs_v1": [
+  "hlo::ENTRY",
+  "hlo::fused_computation.1",
+  "hlo::fused_computation.gemm_fusion_dot.2_computation",
+  "hlo::fused_computation.gemm_fusion_dot.3_computation",
+  "hlo::region_0.1",
+  "hlo::region_1.2",
+  "ptx::fusion_7",
+  "ptx::gemm_fusion_dot_2",
+  "ptx::gemm_fusion_dot_3"
+ ]
+}

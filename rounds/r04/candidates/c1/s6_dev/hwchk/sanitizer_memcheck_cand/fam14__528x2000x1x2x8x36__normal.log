@@ -1,0 +1,5 @@
+CAPPED start utc=2026-12-02T16:12:39Z cap=32G cmd=timeout -s TERM -k 30 1200 /opt/apps/cuda/12.8/bin/compute-sanitizer --tool memcheck --print-limit 50 --error-exitcode 99 /work/11944/elliott_yl_huang/ls6/xla_a100/venvs/xla/bin/python -I /work/11944/elliott_yl_huang/ls6/xla_a100/repo/tools/harness/xla_side.py run /work/11944/elliott_yl_huang/ls6/xla_a100/repo/artifacts/compile/54f36ebc4f71b1568e316c6f1b4259e9/program /work/11944/elliott_yl_huang/ls6/xla_a100/repo/artifacts/cases/fam14__528x2000x1x2x8x36__normal /work/11944/elliott_yl_huang/ls6/xla_a100/repo/rounds/r04/candidates/c1/s6_dev/hwchk/sanitizer_memcheck_cand/fam14__528x2000x1x2x8x36__normal_out
+========= COMPUTE-SANITIZER
+{"outputs": 1, "integer_outputs_widened": []}
+========= ERROR SUMMARY: 0 errors
+CAPPED cap=32G enforced=no exit_code=0 mem_peak_bytes=1494482944 wall_s=6.1

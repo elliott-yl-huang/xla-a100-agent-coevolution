@@ -1,0 +1,24 @@
+HloLiveRange (max 5):
+  InstructionSequence:
+    0:Arg_1.1
+    1:Arg_0.1
+    2:input_concatenate_fusion.1
+    3:gemm_fusion_dot.1
+    4:input_concatenate_fusion
+  BufferLiveRange:
+    Arg_0.1{}:0-5
+    input_concatenate_fusion.1{}:2-3
+    Arg_1.1{}:0-5
+    gemm_fusion_dot.1{}:3-4
+    input_concatenate_fusion{}:4-5
+  Live ranges at 4 (peak):
+    Arg_1.1{}: 16960000 bytes (cumulative: 16960000 bytes)
+    gemm_fusion_dot.1{}: 424000 bytes (cumulative: 17384000 bytes)
+    input_concatenate_fusion{}: 135680 bytes (cumulative: 17519680 bytes)
+    Arg_0.1{}: 64000 bytes (cumulative: 17583680 bytes)
+  Stack trace breakdown for peak usage: 17 583 680 bytes
+    main.1 (100.0%, total: 17 583 680 bytes, current: 0 bytes, remaining: 17 583 680 bytes)
+      ├── Arg_1.1 (96.5%, total: 16 960 000 bytes, current: 16 960 000 bytes, remaining: 623 680 bytes)
+      ├── gemm_fusion_dot.1 (2.4%, total: 424 000 bytes, current: 424 000 bytes, remaining: 199 680 bytes)
+      ├── input_concatenate_fusion (0.8%, total: 135 680 bytes, current: 135 680 bytes, remaining: 64 000 bytes)
+      └── Arg_0.1 (0.4%, total: 64 000 bytes, current: 64 000 bytes, remaining: 0 bytes)

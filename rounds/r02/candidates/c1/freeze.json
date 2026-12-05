@@ -1,0 +1,65 @@
+{
+ "frozen_utc": "2026-11-28T08:36:53Z",
+ "round": "r02",
+ "candidate": "c1",
+ "v_r": {
+  "version": "v2",
+  "sha": "5ece36e69fb9c0ecd7afe2065d5ffdd567c113a0"
+ },
+ "candidate_commit": "b2ac9ff59786eb179c93b8db2ea3e3ce595e8404",
+ "branch": "r02/c1-conv-tf32-exact",
+ "patch": {
+  "file": "rounds/r02/candidates/c1/c1.patch",
+  "sha256": "be431b281c0311bb250bfbcb58e4f6138955c5cd119c1b21740ca02d78ca9803",
+  "diffstat": "8 files changed, 599 insertions(+)",
+  "format": "unified diff; applied to v2 with a temporary index it gives the candidate commit's tree (checked at the freeze)",
+  "tree_of_v2_plus_patch": "0d456e454917d10d7fe7f59ef55c2aa52a57a8bd",
+  "tree_of_candidate_commit": "0d456e454917d10d7fe7f59ef55c2aa52a57a8bd",
+  "sha256_of_git_diff_v2_candidate": "3c7ec65da27dd8e5b4fadcd463c34013836c35aae720818b5c697b60e68ac8a7"
+ },
+ "changed_files": [
+  "xla/backends/gpu/transforms/BUILD",
+  "xla/backends/gpu/transforms/conv_tf32_exact_precision.cc",
+  "xla/backends/gpu/transforms/conv_tf32_exact_precision.h",
+  "xla/backends/gpu/transforms/conv_tf32_exact_precision_test.cc",
+  "xla/backends/gpu/transforms/layout_assignment.cc",
+  "xla/backends/gpu/transforms/layout_assignment_test.cc",
+  "xla/service/gpu/BUILD",
+  "xla/service/gpu/nvptx_compiler.cc"
+ ],
+ "changes_autotuning": true,
+ "changes_autotuning_reason": "lowering HIGHEST to HIGH on TF32-exact convolutions lets the cuDNN autotuner consider TF32 tensor-core engines (cudnn.cc allow_tf32), and the NHWC layout changes the convolution the autotuner sees; gate runs use --fresh-autotune (MEASUREMENT section 9)",
+ "development_snapshot": {
+  "name": "r02-c1",
+  "plugin_sha256": "841663f83f337889972c33f2c05a04058f089e9cb151112d593f25567660c7e6"
+ },
+ "design_review": {
+  "proposal": "rounds/r02/proposals/c1.json",
+  "proposal_sha256": "af1d48d37d52a18c89d95c5afc5012290d583f2ac4cf220e6336dd0adb9a4eae",
+  "review": "rounds/r02/proposals/c1.review.json",
+  "review_sha256": "5c49873032692ed4a1edaf057caa671a8170468a013a26159e4bdda6e4e79652"
+ },
+ "build_fix_attempts": 0,
+ "design_revisions": 0,
+ "config_sha256": {
+  "config/experiment.json": "0abdb214cf1f8f255aed782ede1f7773a061126de006b89178d57dbe67d98d8b"
+ },
+ "inputs_sha256": {
+  "inputs/batches.json": "3c3e8771aadc96b324c6d9a5b623d784b8442fc2b6b9df27005055fd4a3bcb74",
+  "inputs/expert_corpus_a100/batches.json": "1e985de7176185c98d573206ab3637dd6a53abaf1aad69d11aaff52dca6a2a80",
+  "inputs/expert_corpus_a100/corpus.json": "ef2c6c4fa072d1f410dfcda7b2cf4d021cd3604e0af97316adb555924bb6e6eb",
+  "inputs/expert_corpus_a100/families.json": "61d0ff94908e83a022f9c678a6a124c7f6f96f790de6216e1bce13b151dfb060",
+  "inputs/expert_corpus_a100/pool_summary.json": "9ef2e323a1f6dda40993f5234a2efe2dd96b326fbca046aa9edf9239a176f02d",
+  "inputs/pairing_table.json": "5f7fdd8f6f5a9241439ec58a79f662db8fc882152ca7cec52cfea5256564c58c",
+  "config/experiment.json": "0abdb214cf1f8f255aed782ede1f7773a061126de006b89178d57dbe67d98d8b"
+ },
+ "inputs_unchanged_since_s0": true,
+ "inputs_changed_since_s0": [],
+ "s6_evidence": [
+  "s6_dev/build_and_tests",
+  "s6_dev/runs",
+  "s6_dev/wids_devcheck.txt",
+  "ledger.jsonl (test_plan_result T3, T4; dev_check)"
+ ],
+ "note": "from here on the candidate does not change; a fix is a new candidate with a new round evaluation set"
+}

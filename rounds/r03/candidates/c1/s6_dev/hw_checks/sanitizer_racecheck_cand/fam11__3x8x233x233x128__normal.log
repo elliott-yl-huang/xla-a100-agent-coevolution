@@ -1,0 +1,5 @@
+CAPPED start utc=2026-11-29T11:06:49Z cap=32G cmd=timeout -s TERM -k 30 1200 /opt/apps/cuda/12.8/bin/compute-sanitizer --tool racecheck --print-limit 50 --error-exitcode 99 /work/11944/elliott_yl_huang/ls6/xla_a100/venvs/xla/bin/python -I /work/11944/elliott_yl_huang/ls6/xla_a100/repo/tools/harness/xla_side.py run /work/11944/elliott_yl_huang/ls6/xla_a100/repo/artifacts/compile/1272bebd5433b28a5e5347a1edf7e56a/program /work/11944/elliott_yl_huang/ls6/xla_a100/repo/artifacts/cases/fam11__3x8x233x233x128__normal /work/11944/elliott_yl_huang/ls6/xla_a100/repo/rounds/r03/candidates/c1/s6_dev/hw_checks/sanitizer_racecheck_cand/fam11__3x8x233x233x128__normal_out
+========= COMPUTE-SANITIZER
+{"outputs": 1, "integer_outputs_widened": []}
+========= RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)
+CAPPED cap=32G enforced=no exit_code=0 mem_peak_bytes=4100182016 wall_s=5.2

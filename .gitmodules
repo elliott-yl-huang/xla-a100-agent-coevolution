@@ -1,0 +1,23 @@
+# Pins, for when this folder becomes a git repository: `git submodule add` each path at the commit
+# in third_party/SOURCES.lock.json. Until then the clones under third_party/kernel_refs/ are plain
+# shallow clones at those commits.
+[submodule "third_party/xla"]
+	path = third_party/xla
+	url = https://github.com/openxla/xla.git
+	shallow = true
+	update = none
+[submodule "third_party/kernel_refs/cutlass"]
+	path = third_party/kernel_refs/cutlass
+	url = https://github.com/NVIDIA/cutlass.git
+	shallow = true
+	update = none
+[submodule "third_party/kernel_refs/flash-attention"]
+	path = third_party/kernel_refs/flash-attention
+	url = https://github.com/Dao-AILab/flash-attention.git
+	shallow = true
+	update = none
+[submodule "third_party/kernel_refs/KernelBench"]
+	path = third_party/kernel_refs/KernelBench
+	url = https://github.com/ScalingIntelligence/KernelBench.git
+	shallow = true
+	update = none

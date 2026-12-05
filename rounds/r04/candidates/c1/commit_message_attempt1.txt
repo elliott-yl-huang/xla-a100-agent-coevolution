@@ -1,0 +1,8 @@
+[XLA:GPU] GroupedDotRewriter test: do not name an instruction s8
+
+The HLO parser reads s8 as the int8 type, so the module of
+RewritesOneRowGroupsInSimplifiedForm did not parse. Rename the slices.
+
+Round r04 candidate c1, build-fix attempt 1.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

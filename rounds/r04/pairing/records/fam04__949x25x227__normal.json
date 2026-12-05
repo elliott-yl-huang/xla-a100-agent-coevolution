@@ -1,0 +1,615 @@
+{
+ "wid": "fam04/949x25x227/normal",
+ "family": "fam04",
+ "shape": [
+  949,
+  25,
+  227
+ ],
+ "kind": "normal",
+ "utc_start": "2026-11-30T15:11:56Z",
+ "xla_snapshot": "/work/11944/elliott_yl_huang/ls6/xla_a100/snapshots/v4",
+ "gpu_timing_backend": "ncu",
+ "ncu_clock_control": "base",
+ "bytes_min": 979292,
+ "xla": {
+  "compiler_sha256": "c570a581ddeafb62a8588212aee209de9965c943cf2114fff03d0974607ee276",
+  "program_sha256": "7f9d8214ff7381961050aeaf74dbd1fe3107abedb48678c5e9d78888fc26a8b3",
+  "compile_key": "4b8dac3fb7516fc902a84377a9291022302e3fe2510623e78691b04aaf05f4ab",
+  "G3_compile": true,
+  "compile_error": null,
+  "compile_wall_s": 5.5,
+  "G4_oracle": true,
+  "check": {
+   "passed": true,
+   "finite": true,
+   "rel_frobenius": 2.7001816512505435e-07,
+   "tol": 0.0001,
+   "max_abs_err": 3.3634973277685276e-05
+  },
+  "chose": {
+   "library_calls": [],
+   "fusion_kinds": [
+    "kCustom"
+   ],
+   "n_fusions": 1,
+   "backend_configs": [
+    "{\"sizes\":[\"128\"]}"
+   ]
+  }
+ },
+ "not_built": [],
+ "sides": {
+  "V_cublas": {
+   "kind": "vendor",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "finite": true,
+    "rel_frobenius": 9.525285851090642e-08,
+    "tol": 0.0001,
+    "max_abs_err": 7.897297706449535e-06
+   }
+  },
+  "E1_K0434_simt128x128": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "harness-instantiated template",
+   "corpus": "unit K0434 | gemm, f32; test/unit/gemm/device/simt_sgemm_tn_sm80.cu:111 (cutlass::arch::Sm80)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100/expert_builds/cutlass_pairing/libcutlass_fam04.so",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "finite": true,
+    "rel_frobenius": 2.7001816512505435e-07,
+    "tol": 0.0001,
+    "max_abs_err": 3.3634973277685276e-05
+   }
+  },
+  "E1_K0449_simt128x256": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "harness-instantiated template",
+   "corpus": "unit K0449 | gemm, f32; test/unit/gemm/device/simt_sgemm_tn_sm80.cu:263 (cutlass::arch::Sm80)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100/expert_builds/cutlass_pairing/libcutlass_fam04.so",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "finite": true,
+    "rel_frobenius": 2.7001816512505435e-07,
+    "tol": 0.0001,
+    "max_abs_err": 3.3634973277685276e-05
+   }
+  },
+  "E1_K0445_simt64x64": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "harness-instantiated template",
+   "corpus": "unit K0445 | gemm, f32; test/unit/gemm/device/simt_sgemm_tn_sm80.cu:82 (cutlass::arch::Sm80)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100/expert_builds/cutlass_pairing/libcutlass_fam04.so",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "finite": true,
+    "rel_frobenius": 2.7001816512505435e-07,
+    "tol": 0.0001,
+    "max_abs_err": 3.3634973277685276e-05
+   }
+  },
+  "E1_K0440_simt32x64": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "harness-instantiated template",
+   "corpus": "unit K0440 | gemm, f32; test/unit/gemm/device/simt_sgemm_tn_sm80.cu:53 (cutlass::arch::Sm80)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100/expert_builds/cutlass_pairing/libcutlass_fam04.so",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "finite": true,
+    "rel_frobenius": 2.7001816512505435e-07,
+    "tol": 0.0001,
+    "max_abs_err": 3.3634973277685276e-05
+   }
+  },
+  "E1_K0810_3xtf32": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "harness-instantiated template",
+   "corpus": "unit K0810 | gemm, f32; examples/27_ampere_3xtf32_fast_accurate_tensorop_gemm (cutlass::arch::Sm80)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100/expert_builds/cutlass_pairing/libcutlass_fam04.so",
+   "oracle_passed": false,
+   "check": {
+    "passed": false,
+    "error": "side failed rc=1: RuntimeError: fam04_gemm cfg 4 returned 1 (1: the kernel refuses this shape)"
+   }
+  },
+  "E1_K0810_3xtf32_align1": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "harness-instantiated template",
+   "corpus": "unit K0810 | gemm, f32; examples/27_ampere_3xtf32_fast_accurate_tensorop_gemm (cutlass::arch::Sm80)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100/expert_builds/cutlass_pairing/libcutlass_fam04.so",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "finite": true,
+    "rel_frobenius": 2.833231472406246e-07,
+    "tol": 0.0001,
+    "max_abs_err": 2.0631092382927818e-05
+   }
+  },
+  "E1_K0447_cute_simt": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "harness-instantiated template",
+   "corpus": "unit K0447 | gemm, f32; test/unit/gemm/device/sm80_gemm_f32_f32_f32_simt.cu:54 (cutlass::arch::Sm80)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100/expert_builds/cutlass_pairing/libcutlass_fam04.so",
+   "oracle_passed": false,
+   "check": {
+    "passed": false,
+    "error": "side failed rc=1: RuntimeError: fam04_gemm cfg 6 returned 1 (1: the kernel refuses this shape)"
+   }
+  }
+ },
+ "timing": {
+  "cold": {
+   "halves": {
+    "xla": {
+     "a": [
+      15.584,
+      14.496,
+      14.784,
+      14.752,
+      14.56,
+      14.496,
+      14.464,
+      14.88,
+      14.624,
+      14.496
+     ],
+     "b": [
+      15.552,
+      14.56,
+      14.56,
+      14.72,
+      14.72,
+      14.56,
+      14.528,
+      14.688,
+      14.592,
+      14.464
+     ]
+    },
+    "E1_K0434_simt128x128": {
+     "a": [
+      95.264,
+      94.11200000000001,
+      94.784,
+      94.528,
+      94.432,
+      94.048,
+      94.592,
+      94.72,
+      94.56,
+      94.24
+     ],
+     "b": [
+      95.36,
+      94.368,
+      94.272,
+      94.24,
+      94.496,
+      94.304,
+      94.464,
+      94.4,
+      94.336,
+      94.56
+     ]
+    },
+    "E1_K0440_simt32x64": {
+     "a": [
+      53.92,
+      53.728,
+      53.856,
+      53.792,
+      53.696,
+      53.696,
+      53.696,
+      53.76,
+      53.728,
+      53.728
+     ],
+     "b": [
+      53.984,
+      53.664,
+      53.76,
+      53.696,
+      53.792,
+      53.728,
+      53.696,
+      53.728,
+      53.824,
+      53.76
+     ]
+    },
+    "E1_K0445_simt64x64": {
+     "a": [
+      52.32,
+      51.744,
+      51.872,
+      51.872,
+      51.968,
+      51.872,
+      51.904,
+      51.84,
+      51.744,
+      51.808
+     ],
+     "b": [
+      52.384,
+      51.712,
+      51.808,
+      51.872,
+      51.904,
+      51.84,
+      51.744,
+      51.744,
+      51.776,
+      51.872
+     ]
+    },
+    "E1_K0449_simt128x256": {
+     "a": [
+      178.56,
+      177.792,
+      177.6,
+      177.76,
+      177.568,
+      177.66400000000002,
+      177.632,
+      177.632,
+      177.696,
+      177.66400000000002
+     ],
+     "b": [
+      178.464,
+      177.728,
+      177.76,
+      177.66400000000002,
+      177.952,
+      177.76,
+      177.728,
+      177.728,
+      177.728,
+      177.824
+     ]
+    },
+    "E1_K0810_3xtf32_align1": {
+     "a": [
+      33.632,
+      33.472,
+      33.12,
+      33.376,
+      33.408,
+      33.184,
+      33.056,
+      33.216,
+      33.312,
+      33.344
+     ],
+     "b": [
+      33.696,
+      33.152,
+      33.312,
+      33.376,
+      33.184,
+      33.184,
+      33.376,
+      33.408,
+      33.344,
+      33.376
+     ]
+    },
+    "V_cublas": {
+     "a": [
+      21.216,
+      20.992,
+      20.832,
+      20.832,
+      20.896,
+      20.736,
+      21.184,
+      20.96,
+      20.96,
+      20.928
+     ],
+     "b": [
+      21.12,
+      20.864,
+      20.928,
+      20.896,
+      20.896,
+      20.992,
+      20.8,
+      20.864,
+      20.992,
+      20.832
+     ]
+    }
+   },
+   "failed": [],
+   "order_a": [
+    "xla",
+    "E1_K0434_simt128x128",
+    "E1_K0440_simt32x64",
+    "E1_K0445_simt64x64",
+    "E1_K0449_simt128x256",
+    "E1_K0810_3xtf32_align1",
+    "V_cublas"
+   ]
+  },
+  "warm": {
+   "halves": {
+    "xla": {
+     "a": [
+      14.944,
+      13.824,
+      13.92,
+      14.016,
+      13.824,
+      13.792,
+      13.76,
+      13.952,
+      13.856,
+      13.888
+     ],
+     "b": [
+      14.528,
+      13.888,
+      13.92,
+      13.984,
+      13.856,
+      13.792,
+      13.728,
+      13.952,
+      13.952,
+      13.792
+     ]
+    },
+    "E1_K0434_simt128x128": {
+     "a": [
+      99.712,
+      98.592,
+      98.816,
+      98.72,
+      98.72,
+      98.72,
+      98.816,
+      98.72,
+      98.88,
+      98.752
+     ],
+     "b": [
+      99.872,
+      98.976,
+      98.944,
+      98.752,
+      98.912,
+      98.4,
+      98.848,
+      98.72,
+      98.784,
+      98.656
+     ]
+    },
+    "E1_K0440_simt32x64": {
+     "a": [
+      53.984,
+      51.2,
+      51.52,
+      51.552,
+      51.52,
+      51.456,
+      51.456,
+      51.456,
+      51.488,
+      51.488
+     ],
+     "b": [
+      53.92,
+      51.2,
+      51.552,
+      51.52,
+      51.52,
+      51.456,
+      51.424,
+      51.456,
+      51.456,
+      51.552
+     ]
+    },
+    "E1_K0445_simt64x64": {
+     "a": [
+      51.616,
+      49.44,
+      49.44,
+      49.472,
+      49.472,
+      49.408,
+      49.408,
+      49.376,
+      49.408,
+      49.44
+     ],
+     "b": [
+      51.52,
+      49.472,
+      49.472,
+      49.472,
+      49.44,
+      49.408,
+      49.408,
+      49.408,
+      49.408,
+      49.472
+     ]
+    },
+    "E1_K0449_simt128x256": {
+     "a": [
+      178.464,
+      176.96,
+      176.992,
+      176.736,
+      177.024,
+      176.89600000000002,
+      176.928,
+      176.512,
+      176.832,
+      176.608
+     ],
+     "b": [
+      178.336,
+      176.768,
+      177.184,
+      176.8,
+      176.89600000000002,
+      176.576,
+      176.832,
+      176.768,
+      176.8,
+      177.056
+     ]
+    },
+    "E1_K0810_3xtf32_align1": {
+     "a": [
+      33.824,
+      31.776,
+      31.776,
+      31.68,
+      31.808,
+      31.648,
+      31.744,
+      31.648,
+      31.712,
+      31.712
+     ],
+     "b": [
+      33.728,
+      31.808,
+      31.744,
+      31.744,
+      31.808,
+      31.616,
+      31.68,
+      31.616,
+      31.744,
+      31.648
+     ]
+    },
+    "V_cublas": {
+     "a": [
+      19.232,
+      18.432000000000002,
+      18.464000000000002,
+      18.560000000000002,
+      18.560000000000002,
+      18.464000000000002,
+      18.464000000000002,
+      18.592,
+      18.560000000000002,
+      18.432000000000002
+     ],
+     "b": [
+      19.2,
+      18.464000000000002,
+      18.464000000000002,
+      18.592,
+      18.592000000000002,
+      18.432000000000002,
+      18.496000000000002,
+      18.560000000000002,
+      18.624000000000002,
+      18.432000000000002
+     ]
+    }
+   },
+   "failed": [],
+   "order_a": [
+    "xla",
+    "E1_K0434_simt128x128",
+    "E1_K0440_simt32x64",
+    "E1_K0445_simt64x64",
+    "E1_K0449_simt128x256",
+    "E1_K0810_3xtf32_align1",
+    "V_cublas"
+   ]
+  }
+ },
+ "kernels_per_call": {
+  "xla": 1,
+  "E1_K0434_simt128x128": 1,
+  "E1_K0440_simt32x64": 1,
+  "E1_K0445_simt64x64": 1,
+  "E1_K0449_simt128x256": 1,
+  "E1_K0810_3xtf32_align1": 1,
+  "V_cublas": 2
+ },
+ "ratios_cold": {
+  "t_us": {
+   "xla": 14.576,
+   "E1_K0434_simt128x128": 94.44800000000001,
+   "E1_K0440_simt32x64": 53.728,
+   "E1_K0445_simt64x64": 51.856,
+   "E1_K0449_simt128x256": 177.728,
+   "E1_K0810_3xtf32_align1": 33.344,
+   "V_cublas": 20.912
+  },
+  "t_fast_ref": "V_cublas",
+  "t_fast_us": 20.912,
+  "r_fast_cold": 0.6970160673297628,
+  "r_fast_cold_halves": [
+   0.6967150496562261,
+   0.6975497702909648
+  ],
+  "t_expert_best_ref": "E1_K0810_3xtf32_align1",
+  "t_expert_best_us": 33.344,
+  "r_expert_cold": 0.43714011516314777,
+  "expert_weak": true,
+  "xla_beats_expert": true,
+  "gap": false,
+  "label": "XLA fastest"
+ },
+ "ratios_warm": {
+  "t_us": {
+   "xla": 13.888,
+   "E1_K0434_simt128x128": 98.768,
+   "E1_K0440_simt32x64": 51.488,
+   "E1_K0445_simt64x64": 49.44,
+   "E1_K0449_simt128x256": 176.864,
+   "E1_K0810_3xtf32_align1": 31.744,
+   "V_cublas": 18.528000000000002
+  },
+  "t_fast_ref": "V_cublas",
+  "t_fast_us": 18.528000000000002,
+  "r_fast_cold": 0.7495682210708117,
+  "r_fast_cold_halves": [
+   0.749351771823682,
+   0.7504317789291881
+  ],
+  "t_expert_best_ref": "E1_K0810_3xtf32_align1",
+  "t_expert_best_us": 31.744,
+  "r_expert_cold": 0.4375,
+  "expert_weak": true,
+  "xla_beats_expert": true,
+  "gap": false,
+  "label": "XLA fastest"
+ },
+ "utc_end": "2026-11-30T15:19:07Z"
+}

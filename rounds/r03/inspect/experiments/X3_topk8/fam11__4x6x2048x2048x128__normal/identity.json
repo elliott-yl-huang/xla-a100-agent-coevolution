@@ -1,0 +1,44 @@
+{
+ "wid": "fam11/4x6x2048x2048x128/normal",
+ "sides": {
+  "v1": {
+   "program_sha256": "0dda228ef2dac71d0810345ce507fd88384ec2cf44a09d64e113b72f7149a083",
+   "xla_sha256": "fbfd1aa514eb38f992b5c3003b3538852a9ecebb49a4363f5a867d7023770636",
+   "executables": {
+    "hlo::fused_computation.gemm_fusion_dot.2_computation": "f2065532c5e8ab9c864da627f4beaf3b766db8fb9cd799ba53dba76aab37b9b5",
+    "hlo::fused_computation.gemm_fusion_dot.3_computation": "569cd446ce46890834f83726c66db70a7f6fee7e7049fcc4dc4d63a6873eb51d",
+    "hlo::region_1.2": "14f9ad8b6d9801f5e2ff275d60606eae53f1d96de33ae5e87527d655f4c3fe04",
+    "hlo::region_0.1": "e979bfe8477649255a1b28f4d86246c3a15a10e004bf2054893d491ada3b5e81",
+    "hlo::fused_computation.1": "a40d017d94b0028e9831b8be3937ea5ba5de5b74c47ae4879e1ae3510d5189b9",
+    "hlo::ENTRY": "1e2f1bfddcf313b95e6aedc36b1eb0003d4c9d843674a10f699fd108b8bea220",
+    "ptx::fusion_7": "bcf50de0d6e978dba084027ecd6a69a589dc4e8bfe381b6d9665e6f5eb080697",
+    "ptx::gemm_fusion_dot_2": "2f9bd1105cc91f0106ec9d9cde2e9fae5d3e239ffc3ce7dce06a8d9c38d80762",
+    "ptx::gemm_fusion_dot_3": "e68d7cbe8f2ab59f7a43ce4b3b40faf8fd876a4997957ab20f35a021780bc081"
+   }
+  },
+  "exp": {
+   "program_sha256": "7b65028663c590ea54b3eb25c1b596942153d8ab55d87ea058654210e0b0dd43",
+   "xla_sha256": "9832040b99bd16e5e88474427a60d77512ca6a5f265e7242f96637e4e3f26411",
+   "executables": {
+    "hlo::fused_computation.gemm_fusion_dot.2_computation": "f2065532c5e8ab9c864da627f4beaf3b766db8fb9cd799ba53dba76aab37b9b5",
+    "hlo::region_1.2": "14f9ad8b6d9801f5e2ff275d60606eae53f1d96de33ae5e87527d655f4c3fe04",
+    "hlo::region_0.1": "e979bfe8477649255a1b28f4d86246c3a15a10e004bf2054893d491ada3b5e81",
+    "hlo::fused_computation.1": "a40d017d94b0028e9831b8be3937ea5ba5de5b74c47ae4879e1ae3510d5189b9",
+    "hlo::ENTRY": "a614e3f4e35976413f4c9e99da06b9c25c80af25ba383475cac762beeb32dec9",
+    "ptx::fusion_7": "6bd3469f32319c72ac870321aa649c57318d8389901101a2a1f88f3f9db0fd84",
+    "ptx::gemm_fusion_dot_2": "02769005b31e9ac943736afa14d6ff407fc1db8b2e704488f31d98c937d33147"
+   }
+  }
+ },
+ "exp_program_identical_vs_v1": false,
+ "exp_both_failed_compile_vs_v1": false,
+ "exp_executables_identical_vs_v1": false,
+ "exp_changed_vs_v1": true,
+ "exp_changed_dispatches_vs_v1": [
+  "hlo::ENTRY",
+  "hlo::fused_computation.gemm_fusion_dot.3_computation",
+  "ptx::fusion_7",
+  "ptx::gemm_fusion_dot_2",
+  "ptx::gemm_fusion_dot_3"
+ ]
+}

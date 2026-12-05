@@ -1,0 +1,48 @@
+{
+ "wid": "fam14/752x400x2x459/normal",
+ "sides": {
+  "v1": {
+   "program_sha256": "11ca85edb68b6ffea3f58fa75cdb08b3b462deea345ace22b99ff647d4e7de7d",
+   "xla_sha256": "9c2039bf88b4c532382b3c49acc6dc09c8f0179a4bea67a03cb90b4792db5040",
+   "executables": {
+    "hlo::fused_computation.gemm_fusion_dot.2_computation": "b2c6d562615b5cacbecbdbd18ee1b1836c75c18c7b7beb3eb61a2f4d61a830e4",
+    "hlo::fused_computation.gemm_fusion_dot.3_computation": "f000723e17e5bdbc0fb366745c40e5e917c360743bade5b15f54dc966c76c76d",
+    "hlo::wrapped_concatenate_computation": "2205e9c43c01bcfd2ac6e04f3fdb4a8300363f7d7d82a1be5afbd31f7ad0096c",
+    "hlo::ENTRY": "057bcb331adf6fa89a4e402666710e6aceff1ae655f8a843cf17683b148caf0e",
+    "ptx::wrapped_concatenate": "d5446a842ea78f8b23578ac9828ba1f6185dee0e8a5d5ce327195350333c7dc8",
+    "ptx::gemm_fusion_dot_2": "8455de2680be43bbd1876da6f2c35dcc097855b3ff91fc178c94b7dc5977a68a",
+    "ptx::gemm_fusion_dot_3": "b04b58f68025d76e4d2d741237bf2d924faa4552fc0f625ec852131346f356db"
+   }
+  },
+  "exp": {
+   "program_sha256": "2704d500423ab1d55dbeeb6c8ca76e947f573fd40660a5959d330a0a711059e1",
+   "xla_sha256": "7d5356b85203873b3e2105c535186ff4fcce521a949985e91a021d5548cd3d2b",
+   "executables": {
+    "hlo::fused_computation.gemm_fusion_dot_computation": "08564749bc7415863caeab14e0dd4de47760d438ee39355a4b723523d94fa097",
+    "hlo::fused_transpose": "d8e3f7b798dd0b8e665b0cd1078acf72d511814518ac8804983a9d5f2189f34b",
+    "hlo::ENTRY": "8f55c0913b3d32bed5fc24af3b0cdd72aef247974186878cb82841b5c77dae35",
+    "ptx::module_0000.jit_jax_func.1.ptx": "7901a03925b23b6290fed4a74a6cf5fb7c9055e61d0909881912885b8a43b77c",
+    "ptx::loop_transpose_fusion": "59fbef86372fbec12eb7c3a38c91ba20b385daed1c9e4deffa9d1f43f74c20df",
+    "ptx::gemm_fusion_dot": "420716a7a9dfe014205b1d40f7497b97e0499578152f353c820ad5aa4c97684f"
+   }
+  }
+ },
+ "exp_program_identical_vs_v1": false,
+ "exp_both_failed_compile_vs_v1": false,
+ "exp_executables_identical_vs_v1": false,
+ "exp_changed_vs_v1": true,
+ "exp_changed_dispatches_vs_v1": [
+  "hlo::ENTRY",
+  "hlo::fused_computation.gemm_fusion_dot.2_computation",
+  "hlo::fused_computation.gemm_fusion_dot.3_computation",
+  "hlo::fused_computation.gemm_fusion_dot_computation",
+  "hlo::fused_transpose",
+  "hlo::wrapped_concatenate_computation",
+  "ptx::gemm_fusion_dot",
+  "ptx::gemm_fusion_dot_2",
+  "ptx::gemm_fusion_dot_3",
+  "ptx::loop_transpose_fusion",
+  "ptx::module_0000.jit_jax_func.1.ptx",
+  "ptx::wrapped_concatenate"
+ ]
+}

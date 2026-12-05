@@ -1,0 +1,180 @@
+{
+ "change_id": "r04-c1-grouped-dot-rewriter_rev1",
+ "change_type": "pass",
+ "summary": "On CUDA compute capability 8.x, a concatenate along rows of G >= 2 F16/BF16 dots, whose lhs are consecutive stride-1 row slices covering one rank-2 array A and whose rhs are the G unit slices (group dimension outermost, each used once) of one stacked rank-3 array B, (a one-row group may arrive with its unit row dimension removed by the pre-SPMD algebraic simplifier, reshape[1,N](dot[N](reshape[K](slice(A)), rhs)), and is matched in that form), all with the same dimension numbers and precision config and no other users, is replaced by one batched dot of broadcast(A) [G, S, K] against B [G, K, N] followed by a concatenate of each group's own row block (batch j_i, rows o_i..o_i+M_i). It fires only if XLA's GEMM cost model (best over the device's default Triton configs, on scratch copies) predicts the batched dot cheaper than the G dots both at the device's reported SM clock and at 0.5x of it. Each output element still depends only on its own group's operands (no ragged-dot: v4's ragged-dot expansion mixes groups and propagates NaN across them).",
+ "target_component": "xla/backends/gpu/transforms/grouped_dot_rewriter.{h,cc} (new pass) and its test; xla/service/gpu/gpu_compiler.cc (one AddPass in RunOptimizationPasses before the simplification fixed point)",
+ "workload_contract": "rounds/r04/manifest.json",
+ "hardware_contract": "se::CudaComputeCapability major == 8 from DeviceDescription::gpu_compute_capability(); cost decision from the device's own SM count, clock, memory bandwidth, shared memory and matrix-unit F16/BF16 rate (DeviceDescription), default Triton configs for its compute capability. Hopper+, ROCm and oneAPI never run the pass.",
+ "gap_ids": [
+  "r04-g2"
+ ],
+ "motivating_train_workloads": [
+  "fam14/1928x728x249x60x556x52x11x3/normal",
+  "fam14/2120x1000x1x5x1x25/normal",
+  "fam14/528x2000x1x2x8x36/normal",
+  "fam14/752x400x2x459/normal",
+  "fam14/752x400x2x459/scaled"
+ ],
+ "expert_mechanism": "CUTLASS example 24 grouped GEMM (inspect/fam14/expert.md): one persistent launch walks the tiles of every group and writes each tile into C_cat's rows, so small groups share one launch with the large ones and there is no concatenate. The pass gives XLA one launch over all groups (one batched GEMM over broadcast(A) and B, plus one gather), at the price of G x the arithmetic, where the cost model predicts the trade wins. The expert's per-group tile walk itself (no wasted arithmetic) is strategy D, a new emitter, not this change.",
+ "predicted_reach": {
+  "families": [
+   "fam14"
+  ],
+  "changed_workloads": [
+   "fam14 training: 2120x1000x1x5x1x25, 528x2000x1x2x8x36, 752x400x2x459 (normal and scaled): measured H2 2.34, 3.80, 1.18 x over v4",
+   "fam14 evaluation shapes where the two-clock decision fires (unknown until the gate; M3 needs >= 5 of 6)"
+  ],
+  "must_not_change": [
+   "fam14/1928x728x249x60x556x52x11x3 (decision refuses: predicted 0.75 at 0.5x clock; H2 measured 0.72)",
+   "fam01 (11), fam11 (11), fam17 (11), fam20 (11): no concatenate",
+   "fam04 (5): one dot, no concatenate",
+   "the 12 models: no concatenate with a dot operand (diagnosis.md section 8)"
+  ]
+ },
+ "change_layer": "P2 HLO optimization: a pass before the simplification pipeline (rung L3), with a target-gated cost decision",
+ "alternative_layers_considered": [
+  "P0 frontend emitting a batched or ragged GEMM: fixed by the protocol",
+  "P2 emitting ragged-dot (strategy as presented): NaN not isolated between groups in v4's expansion (design.md section 3)",
+  "P4 tuning option xla_gpu_experimental_enable_horizontal_fusion (G1): 1.08-1.13 on 2 of 4 shapes",
+  "P4 cuDNN ragged-dot fusion option (G2): not taken on sm_80",
+  "P5 a grouped-GEMM Triton emitter (strategy D): rung L5, kept for later"
+ ],
+ "alternatives": {
+  "existing_constructs": "ragged-dot + RaggedDotRewriter (not NaN-isolated); cuDNN ragged-dot fusion (not used on sm_80); horizontal fusion option (small effect); DotMerger (dots must share an operand); H1 outflat and H3 padbatch dense forms (measured, slower: design.md sections 2 and 8)",
+  "why_insufficient": "No existing option or pass predicate turns G dots over row slices into one launch. No new opcode, fusion kind, custom-call target, option or proto field: the pass emits broadcast, dot, slice, reshape and concatenate."
+ },
+ "changes_autotuning": {
+  "value": false,
+  "explanation": "A matched program has one GEMM fusion instead of G; it is autotuned like any dot over the same backends and search space. Nothing about what the autotuner considers or how it ranks changes; unmatched programs keep identical HLO and autotune keys (S6 program identity). The pass uses the cost model to decide a rewrite, not to rank configurations. Gate without --fresh-autotune (design.md section 9)."
+ },
+ "serialized_artifacts": "No proto, thunk, custom-call target or DebugOptions field changes. The emitted ops already serialize (H2's m.xla was loaded for every check and timing). The AOT compatibility rules are not engaged.",
+ "semantic_contract": {
+  "input_output_invariants": "Output element (m, n) of group i = sum over k of A[m,k] * B[j_i,k,n], the frontend's dot over the same products with f32 accumulation and one rounding to the result type; sum order over K may differ (tile, split-K), as the autotuner may already choose. Blocks of other groups are computed and never read, so an inf or NaN reaches exactly the outputs it reached before (design.md sections 2 and 6).",
+  "side_effects_and_aliases": "None: pure ops. F is a temporary of G*S*N elements, visible to buffer assignment (design.md section 10).",
+  "target_legality": "CUDA compute capability 8.x only; elsewhere the pass does nothing. Any unmatched condition or cost-model error leaves the module unchanged (design.md section 7).",
+  "lowering_mapping": "proposals/c1/consumers_audit.md"
+ },
+ "principles": {
+  "P1": {
+   "score": 3,
+   "rationale": "One pass, one call site, no option; the rewrite is local to one concatenate and its dots, and the result is ordinary HLO a reader recognises (broadcast, batched dot, slices, concatenate).",
+   "evidence": [
+    "proposals/c1/design.md"
+   ]
+  },
+  "P2": {
+   "score": 3,
+   "rationale": "The decision is visible in the optimized HLO (one batched GEMM fusion and one concatenate fusion instead of G GEMM fusions) and in the profiled kernel list; the pass logs both estimates at both clocks at VLOG(1). The cost model's internals (chosen config, per-term times) are only in VLOG.",
+   "evidence": [
+    "proposals/c1/design.md",
+    "inspect/experiments/programs/30b46cfbb926bdf61011fee2d848b77a/program/optimized_hlo.txt",
+    "inspect/experiments/knob.3629905.out"
+   ]
+  },
+  "P3": {
+   "score": 3,
+   "rationale": "Uses existing ops only and introduces no second representation of a grouped GEMM; ragged-dot, the canonical grouped op, is deliberately not emitted because its sm_80 lowering changes NaN semantics (design.md section 3). Alternative dense forms measured and rejected (H1, H3).",
+   "evidence": [
+    "proposals/c1/design.md",
+    "proposals/c1/consumers_audit.md"
+   ]
+  },
+  "P4": {
+   "score": 3,
+   "rationale": "Every condition (types, ranks, dimension numbers, precision config, slice strides and coverage, group permutation, single users, sharding, control dependencies, target) is checked on HLO before any instruction is created; estimates run on scratch copies; unit tests planned for both forms of a group, with negative cases for each.",
+   "evidence": [
+    "proposals/c1/test_plan.md",
+    "proposals/c1/design.md"
+   ]
+  },
+  "P5": {
+   "score": 3,
+   "rationale": "No information hidden from later passes: ordinary ops with explicit shapes; the dropped blocks are plain dead data, not effects; F is an ordinary temporary for buffer assignment.",
+   "evidence": [
+    "proposals/c1/consumers_audit.md"
+   ]
+  },
+  "P6": {
+   "score": 3,
+   "rationale": "Unit tests incl. evaluator equivalence with non-finite inputs and a control that shows the ragged-dot failure; dev check on all 5 fam14 workloads normal and scaled; program identity on 44 + 5 + 12 other programs; development timing with a second fresh compile; repeat runs and sanitizers; then the gate.",
+   "evidence": [
+    "proposals/c1/test_plan.md"
+   ]
+  },
+  "P7": {
+   "score": 3,
+   "rationale": "Consumers from the pass's position to the executable listed with v4 locations; those not read line by line are covered by H2, which compiled and ran this exact form through the same snapshot on all 5 workloads. Revision 1: the input at the pass's position was checked with a per-pass dump (job 3631553), which found the one-row form the first design missed.",
+   "evidence": [
+    "proposals/c1/consumers_audit.md",
+    "inspect/experiments/programs/30b46cfbb926bdf61011fee2d848b77a/program/optimized_hlo.txt",
+    "inspect/experiments/knob.3629905.out"
+   ]
+  },
+  "P8": {
+   "score": 3,
+   "rationale": "Explicit capability gate from se::CudaComputeCapability; the decision uses the device's own numbers and must hold at the reported clock and at half of it; unsupported targets and refused cases keep the previous program; no new kernel or launch logic.",
+   "evidence": [
+    "proposals/c1/design.md",
+    "proposals/c1/test_plan.md"
+   ]
+  }
+ },
+ "hard_gates": {
+  "G0": {
+   "status": "PASS",
+   "evidence": "manifest.json",
+   "note": "fam14 contract with the float64 oracle (tools/), fp16 inputs, normal and scaled kinds"
+  },
+  "G1": {
+   "status": "PASS",
+   "evidence": "proposals/c1/design.md",
+   "note": "design.md section 8: ragged-dot, cuDNN ragged option, horizontal fusion, DotMerger, H1, H3 and a grouped emitter compared, most measured; no new opcode, fusion kind, target or option"
+  },
+  "G2": {
+   "status": "PLANNED",
+   "evidence": "",
+   "plan": "test_plan.md T1 cases 1-7 (verifier after each) and 20-21 (HloEvaluator before/after on random inputs: finite within one f16 ulp; with an inf in one group's B and a NaN in one row of A, identical NaN/inf positions and other groups finite; control run on ragged-dot shows the cross-group NaN), and T2: run_workload.py --steps check vr=v4 cand=r04-c1 on all 5 fam14 training workloads, normal and scaled. Failure: any mismatch, a workload that passes with v4 and fails with the candidate, or a compile failure."
+  },
+  "G3": {
+   "status": "PLANNED",
+   "evidence": "",
+   "plan": "test_plan.md T1 negative cases 8-19 (module text unchanged, pass returns false) and T2 program identity (tacc/program_diff.py) of 11 fam01, 11 fam11, 11 fam17, 11 fam20, 5 fam04 and 12 model programs against v4, plus G = 6 fam14 identical to v4. Failure: any of them differs, or a negative case changes the module."
+  },
+  "G4": {
+   "status": "PASS",
+   "evidence": "proposals/c1/consumers_audit.md",
+   "note": "emits only existing ops that v4 lowers end to end (H2: all 5 workloads compiled and passed); other targets never run the pass; refused cases keep the previous program"
+  },
+  "G5": {
+   "status": "PLANNED",
+   "evidence": "",
+   "plan": "test_plan.md T5: merge gate M1-M7 on the frozen candidate with raw records under rounds/r04/candidates/c1/, pinned SHAs in freeze.json."
+  },
+  "G6": {
+   "status": "PLANNED",
+   "evidence": "",
+   "plan": "test_plan.md T3 and T4: kernel list, grid and block from ncu on 2120x1000 and 752x400 (expect one batched GEMM and one concatenate fusion); oracle check 3 times each on 528x2000 and 752x400, bit-identical across runs; compute-sanitizer racecheck and memcheck on 752x400 if available. Failure: an unexplained kernel, run-to-run differences, or a reported hazard."
+  },
+  "G7": {
+   "status": "PASS",
+   "evidence": "proposals/c1/integrity.md",
+   "note": "evaluation set sealed; held-out never read; the rule names no shape"
+  },
+  "G8": {
+   "status": "PASS",
+   "evidence": "proposals/c1/integrity.md",
+   "note": "no test, harness, oracle or input changed; the cost decision can only prevent a rewrite"
+  }
+ },
+ "revision": {
+  "of": "r04-c1-grouped-dot-rewriter",
+  "number": 1,
+  "stage": "S6",
+  "reason": "first build matched only 2 of 4 fam14 training shapes: one-row groups reach the pass in the simplified rank-1 form (per-pass dump job 3631553); matcher and per-group estimate extended, design sections 1, 4, 5 corrected",
+  "files": [
+   "proposals/c1/design.md",
+   "proposals/c1/consumers_audit.md",
+   "proposals/c1/test_plan.md"
+  ]
+ }
+}

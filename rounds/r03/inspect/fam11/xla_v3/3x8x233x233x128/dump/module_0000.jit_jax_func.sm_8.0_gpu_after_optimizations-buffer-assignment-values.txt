@@ -1,0 +1,85 @@
+
+Total bytes used: 10938184 (10.43MiB)
+
+Used values:
+<0 Arg_0.2 @0>
+ positions:
+  Arg_0.2
+ uses:
+  maximum.1.0, operand 0
+ from instruction: %Arg_0.2 = f32[] parameter(0)
+<1 Arg_1.2 @0>
+ positions:
+  Arg_1.2
+ uses:
+  maximum.1.0, operand 1
+ from instruction: %Arg_1.2 = f32[] parameter(1)
+<2 maximum.1.0 @0>
+ positions:
+  maximum.1.0
+ uses:
+  (none)
+ from instruction: %maximum.1.0 = f32[] maximum(%Arg_0.2, %Arg_1.2), metadata={source_file="-" source_line=13 source_end_line=13 source_column=26 source_end_column=26}
+<3 Arg_0.4 @0>
+ positions:
+  Arg_0.4
+ uses:
+  add.1.0, operand 0
+ from instruction: %Arg_0.4 = f32[] parameter(0)
+<4 Arg_1.4 @0>
+ positions:
+  Arg_1.4
+ uses:
+  add.1.0, operand 1
+ from instruction: %Arg_1.4 = f32[] parameter(1)
+<5 add.1.0 @0>
+ positions:
+  add.1.0
+ uses:
+  (none)
+ from instruction: %add.1.0 = f32[] add(%Arg_0.4, %Arg_1.4), metadata={source_file="-" source_line=22 source_end_line=22 source_column=27 source_end_column=27}
+<28 Arg_0.5 @0>
+ positions:
+  Arg_0.5
+  bitcast.8.0
+ uses:
+  bitcast.8.0, operand 0
+  gemm_fusion_dot.2, operand 0
+ from instruction: %Arg_0.5 = f16[3,8,233,128]{3,2,1,0} parameter(0)
+<29 Arg_1.5 @0>
+ positions:
+  Arg_1.5
+  bitcast.9.0
+ uses:
+  bitcast.9.0, operand 0
+  gemm_fusion_dot.2, operand 1
+ from instruction: %Arg_1.5 = f16[3,8,233,128]{3,2,1,0} parameter(1)
+<30 gemm_fusion_dot.2 @0>
+ positions:
+  gemm_fusion_dot.2
+ uses:
+  fusion.7, operand 0
+ from instruction: %gemm_fusion_dot.2 = f16[24,233,233]{2,1,0} fusion(%bitcast.8.0, %bitcast.9.0), kind=kCustom, calls=%fused_computation.gemm_fusion_dot.2_computation, metadata={source_file="-" source_line=9 source_end_line=9 source_column=10 source_end_column=10}, backend_config={"operation_queue_id":"0","fusion_backend_config":{"kind":"__triton_nested_gemm_fusion","block_level_fusion_config":{"num_warps":"4","output_tiles":[{"sizes":["1","128","128"]}],"num_ctas":1,"num_stages":4,"is_tma_allowed":false,"is_warp_specialization_allowed":false,"waves_per_eu":0,"num_tiles_per_pid":0,"group_size":0,"sequential_tile_sizes":[],"mfma_size":0}},"force_earliest_schedule":false,"reification_cost":[],"device_type":"DEVICE_TYPE_INVALID"}
+<31 fusion.7 @0>
+ positions:
+  fusion.7
+  bitcast.10.0
+ uses:
+  bitcast.10.0, operand 0
+  gemm_fusion_dot.3, operand 0
+ from instruction: %fusion.7 = f16[3,8,233,233]{3,2,1,0} fusion(%gemm_fusion_dot.2), kind=kCustom, calls=%fused_computation.1, metadata={source_file="-" source_line=26 source_end_line=26 source_column=11 source_end_column=11}, backend_config={"operation_queue_id":"0","fusion_backend_config":{"kind":"__triton","block_level_fusion_config":{"num_warps":"4","output_tiles":[{"sizes":["1","1","16","256"]}],"num_ctas":1,"num_stages":1,"is_tma_allowed":false,"is_warp_specialization_allowed":false,"waves_per_eu":0,"num_tiles_per_pid":0,"group_size":0,"sequential_tile_sizes":[],"mfma_size":0}},"force_earliest_schedule":false,"reification_cost":[],"device_type":"DEVICE_TYPE_INVALID"}
+<32 Arg_2.1 @0>
+ positions:
+  Arg_2.1
+  bitcast.11.0
+ uses:
+  bitcast.11.0, operand 0
+  gemm_fusion_dot.3, operand 1
+ from instruction: %Arg_2.1 = f16[3,8,233,128]{3,2,1,0} parameter(2)
+<33 gemm_fusion_dot.3 @0>
+ positions:
+  gemm_fusion_dot.3
+  bitcast.6.0
+ uses:
+  bitcast.6.0, operand 0
+ from instruction: %gemm_fusion_dot.3 = f16[24,233,128]{2,1,0} fusion(%bitcast.10.0, %bitcast.11.0), kind=kCustom, calls=%fused_computation.gemm_fusion_dot.3_computation, metadata={source_file="-" source_line=29 source_end_line=29 source_column=11 source_end_column=11}, backend_config={"operation_queue_id":"0","fusion_backend_config":{"kind":"__triton_nested_gemm_fusion","block_level_fusion_config":{"num_warps":"4","output_tiles":[{"sizes":["1","64","128"]}],"num_ctas":1,"num_stages":3,"is_tma_allowed":false,"is_warp_specialization_allowed":false,"waves_per_eu":0,"num_tiles_per_pid":0,"group_size":0,"sequential_tile_sizes":[],"mfma_size":0}},"force_earliest_schedule":false,"reification_cost":[],"device_type":"DEVICE_TYPE_INVALID"}

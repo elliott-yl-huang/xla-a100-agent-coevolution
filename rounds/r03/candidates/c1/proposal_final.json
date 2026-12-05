@@ -1,0 +1,206 @@
+{
+ "change_id": "r03-c1-cudnn-flash-attention",
+ "change_type": "pass",
+ "summary": "On CUDA compute capability 8.x with cuDNN >= 9.0, attention written op by op (dot, row softmax over the last dim with no other users, dot; fp16/bf16 I/O; head dims multiples of 8 and <= 128; no mask, bias or dropout) is rewritten after layout assignment into XLA's existing cuDNN flash-attention custom call __cudnn$fmhaSoftmax, with scalar scales folded into fmha_scale, only if cuDNN compiles that exact call (support probe through CuDnnCustomCallCompiler); otherwise the program is unchanged.",
+ "target_component": "xla/backends/gpu/transforms/cudnn_flash_attention_rewriter.{h,cc} (new pass), cudnn_flash_attention_support.{h,cc} (probe, CUDA only, like ragged_dot_cudnn_support); xla/service/gpu/nvptx_compiler.cc (one AddPass in the post-layout pre_pipeline next to CudnnNormRewriter)",
+ "workload_contract": "rounds/r03/manifest.json",
+ "hardware_contract": "se::CudaComputeCapability IsAtLeastAmpere() && !IsAtLeastHopper() (no evidence on Hopper+, which keeps the previous path); DeviceDescription::dnn_version() >= 9.0.0; binary libraries enabled; the cuDNN graph of the exact call must build (probe), else no rewrite. ROCm and oneAPI never run the pass.",
+ "gap_ids": [
+  "r03-g1"
+ ],
+ "motivating_train_workloads": [
+  "fam11/1x32x2463x2463x128/normal",
+  "fam11/3x8x233x233x128/normal",
+  "fam11/4x6x2048x2048x128/normal",
+  "fam11/4x6x2048x2048x128/scaled",
+  "fam11/4x32x2871x2871x128/normal"
+ ],
+ "expert_mechanism": "FlashAttention-2 forward, corpus units K0301-K0333 (inspect/fam11/expert.md): Q.K^T and P.V on m16n8k16 tensor cores in one kernel, online softmax in registers, no S x S tensor in global memory. The pass lets XLA reach the same mechanism through cuDNN's flash forward (sdpa_sm80_flash_fprop), which X1 measured at 2.23, 1.36, 1.96 and 2.48 x over v3.",
+ "predicted_reach": {
+  "families": [
+   "fam11"
+  ],
+  "changed_workloads": [
+   "all 5 fam11 training workloads; the round's 6 fam11 evaluation shapes (D = 128 by contract); gain grows with S x S bytes: about 1.4-1.7 x small, 2-2.5 x large (X1)"
+  ],
+  "must_not_change": [
+   "fam20 (11): p has two users",
+   "fam01 (11) and fam17 (11): no softmax",
+   "the 12 models: all dots and softmaxes f32"
+  ]
+ },
+ "change_layer": "P2/P4 boundary: an HLO rewrite into an existing backend call, after layout assignment (rung L3, like CudnnNormRewriter)",
+ "alternative_layers_considered": [
+  "P0 frontend emitting the custom call: fixed by the protocol",
+  "P4 tuning option T1 (topk8): 1.10 x, softmax kernel only",
+  "P2 algebraic rewrite (X2, deferred division): negative 0.83 x",
+  "P3/P5 new fusion kind and Triton online-softmax emitter (strategy B): rung L4/L5, not emulable, kept for later"
+ ],
+ "alternatives": {
+  "existing_constructs": "No debug option fuses dot-softmax-dot (xla_gpu_enable_cudnn_fmha is reserved in the pinned proto, xla.proto:2114); the Triton softmax rewriter and GEMM fusion never hold dot + row reduction + dot; T1 recovers only the softmax tile",
+  "why_insufficient": "no new opcode, fusion kind, custom-call target, option or proto field: the pass only produces an existing call (design.md section 7)"
+ },
+ "changes_autotuning": {
+  "value": false,
+  "explanation": "Matched programs lose three autotuned fusions and cuDNN chooses its plan by heuristics; nothing the autotuner considers or ranks changes, and unmatched programs keep identical HLO and autotune keys (checked by T2's identity check). Gate without --fresh-autotune (design.md section 8)."
+ },
+ "serialized_artifacts": "No proto, thunk, custom-call target or DebugOptions change. The emitted target __cudnn$fmhaSoftmax and CuDnnThunk already exist and already serialize (X1 loaded m.xla for every run), so the AOT two-phase rule for new targets does not apply.",
+ "semantic_contract": {
+  "input_output_invariants": "Same function softmax(scale q k^T) v over the last dim, batch rows independent; reshape chains proven identity (design.md section 2). Not bit-identical: scores kept in f32, unnormalized P rounded to fp16, online max/sum, scale applied in f32; permitted only under xla_allow_excess_precision (default true), not under deterministic-ops options (design.md section 3). Oracle error 0.17-0.33 of the bound vs v3 0.49-0.66 (X1).",
+  "side_effects_and_aliases": "None added: a pure custom call; its output is zeroed by CuDnnThunk before the call (existing behaviour, measurement caveat in design.md section 9).",
+  "target_legality": "8.x only, cuDNN >= 9.0, binary libraries enabled; the probe builds the exact cuDNN graph through the real compiler, so an unsupported configuration takes the previous path instead of failing the compile (design.md section 4).",
+  "lowering_mapping": "proposals/c1/consumers_audit.md"
+ },
+ "principles": {
+  "P1": {
+   "score": 3,
+   "rationale": "One pass, one call site, no option; the rewrite is local and its result is a single named custom call.",
+   "evidence": [
+    "proposals/c1/design.md"
+   ]
+  },
+  "P2": {
+   "score": 3,
+   "rationale": "Final stage, kept at 3. Measured and inspected: the optimized HLO of v3 and the candidate for all 11 fam11 gate compiles (fmha_hlo_gate.txt); the kernel cuDNN runs, with grid, block, registers and shared memory (ncu); buffer bytes on both sides (memory_fam11.json); a measured attribution (X1 minus its scale kernel predicted the gate's training speed-ups within 0.02); and what the protocol's kernel time leaves out (5 memsets per call on every evaluation shape, 20.9 to 51.8 us, 6.4% to 16.9% of the cuDNN kernel in the same trace (memsets_eval.json); 1.7% and 5.2% on training 2871 and 2048). Not 4: the choice with the largest effect after the rewrite itself, which cuDNN engine runs (knob_1 here, 3-40% slower than torch's knob_3), is made inside cuDNN and appears in no XLA dump (r02's conv algorithms were in backend_config); the costs outside the kernel are visible only to an external tracer; and the design's estimate of the memsets (section 9, about 1% on large shapes) was 3 to 15 times low on the evaluation shapes. The decision is visible in optimized HLO (one __cudnn$fmhaSoftmax with its backend config, incl. fmha_scale) and in the profiled cuDNN kernel name; a refused probe is logged at VLOG(1) with cuDNN's message. cuDNN's engine choice inside the call is not inspectable from XLA (design.md section 9).",
+   "evidence": [
+    "candidates/c1/fmha_hlo_gate.txt",
+    "candidates/c1/s6_dev/hw_checks/ncu/profile.json",
+    "candidates/c1/memory_fam11.json",
+    "candidates/c1/memsets_eval.json",
+    "strategies.md"
+   ]
+  },
+  "P3": {
+   "score": 3,
+   "rationale": "Produces XLA's existing canonical form for fused attention (the target JAX emits); no second representation; follows the CudnnNormRewriter placement and the ragged-dot probe precedent.",
+   "evidence": [
+    "proposals/c1/design.md",
+    "proposals/c1/consumers_audit.md"
+   ]
+  },
+  "P4": {
+   "score": 3,
+   "rationale": "Final stage, kept at 3: the 12 negative tests cover every refusal class the plan names, but not every refusal branch of the matcher (about 50); untested: a dot with sharding, control dependencies, a reduce with a non-identity init or two operands, a batch-dim count mismatch, reshapes between the dots that do not compose to the identity. Every condition is checked on HLO before any change: types, ranks, dimension numbers, single users, exact reduce computations and inits, head-dim bounds; illegal configurations are rejected by the probe before rewiring. 9 negative unit tests planned.",
+   "evidence": [
+    "proposals/c1/test_plan.md",
+    "proposals/c1/design.md"
+   ]
+  },
+  "P5": {
+   "score": 3,
+   "rationale": "Final stage, kept at 3: the call's operands, result and backend config are explicit (fmha_hlo_gate.txt), and buffer assignment reads them (memory_fam11.json); no analysis consumer was tested beyond the end-to-end runs. No information hidden from later analyses: the call has explicit operands, a typed tuple result and a proto backend config that XLA's cuDNN compiler, thunk emitter and buffer assignment already read; the removed ops are dead after the rewrite.",
+   "evidence": [
+    "proposals/c1/consumers_audit.md",
+    "candidates/c1/fmha_hlo_gate.txt",
+    "candidates/c1/memory_fam11.json"
+   ]
+  },
+  "P6": {
+   "score": 3,
+   "rationale": "Final stage, kept at 3. Every test of the plan ran and its record is kept (T1 the 19 unit tests after the freeze, not cached; the existing target the plan names, nvptx_compiler_test_a100, passed on an A100 after the freeze; T2 dev check and identity of 45 programs; T3 kernel check; T4 repeatability and both sanitizers; T5 the gate on 56 workloads; T6 memsets). Not 4 because one plan item is only partly met: T1 says the HLO verifier passes on the rewritten module after every positive case, and the tests run it in 3 of the 7 positive cases (rank 4, rank 3 bf16, fam11 at S = 2048); the pipeline the pass runs in (nvptx post-layout_assignment part 1) has no verifier in an optimized build, so the other 4 rewritten forms were never verified as HLO (the two that are fam11 forms compiled and passed the oracle in the gate). 14 unit tests, the dev check on all 5 fam11 workloads normal and scaled, program identity on 33 + 12 other programs, deviceless check, kernel check, repeatability and sanitizers, then the gate.",
+   "evidence": [
+    "proposals/c1/test_plan.md",
+    "candidates/c1/build_and_tests/summary.json",
+    "candidates/c1/build_and_tests/test_nvptx_compiler_test_a100.log",
+    "candidates/c1/c1.patch"
+   ]
+  },
+  "P7": {
+   "score": 3,
+   "rationale": "Final stage, kept at 3: the differential regression held (45/45 other programs identical, M2 on 56 workloads), but consumers that were not read line by line are still covered only end to end; no independent review. Every consumer of the call downstream of the pass is listed with its v3 location; those not read line by line are covered by X1's end-to-end run through the same snapshot, with the one residual difference (non-descending operand layouts) named and checked by T3.",
+   "evidence": [
+    "proposals/c1/consumers_audit.md"
+   ]
+  },
+  "P8": {
+   "score": 3,
+   "rationale": "Final stage, kept at 3: only sm_80 ran; and the gate found a dependency the design did not name: matched compiles need cuDNN's runtime compilation and the CUDA driver's JIT cache, and on a node where that cache's lock hangs (c301-003) the compile hangs; the probe has a fallback for a refusal, not for a hang. Explicit capability gate from se::CudaComputeCapability and the cuDNN version from DeviceDescription; the probe gives a fallback path, not a failed compile; Hopper+ left on the previous path for lack of evidence; no new kernel.",
+   "evidence": [
+    "proposals/c1/design.md",
+    "proposals/c1/test_plan.md",
+    "inspect/experiments/experiments.tsv",
+    "candidates/c1/integrity_final.md"
+   ]
+  }
+ },
+ "hard_gates": {
+  "G0": {
+   "status": "PASS",
+   "evidence": "manifest.json",
+   "note": "fam11 contract with the float64 oracle (tools/), fp16 inputs, normal and scaled kinds"
+  },
+  "G1": {
+   "status": "PASS",
+   "evidence": "proposals/c1/design.md",
+   "note": "design.md section 7: options, fusions, tuning and algebraic alternatives compared and measured (X2, X3); no new opcode, fusion kind, target or option"
+  },
+  "G2": {
+   "status": "PASS",
+   "evidence": "candidates/c1/correctness.json",
+   "note": "S6: the 19 unit tests pass (7 positive, 3 of them run the HLO verifier on the rewritten module); dev check: 5 fam11 training workloads, normal and scaled, pass the float64 oracle with v3 and the candidate. S7: 56 required workloads (fam01, fam11 training and evaluation, fam17, fam20, 12 models) on v1, v3 and the candidate; new failures 0; fam20/2x8x417x417x128/normal fails on all three sides (v3's known failure). Candidate error / bound on fam11 0.15-0.32 (v3 0.49-0.85; scaled 0.003 against 0.48). Attempt-1 hangs on node c301-003 are an environment fault (decision.md); redone on c301-004, all pass."
+  },
+  "G3": {
+   "status": "PASS",
+   "evidence": "candidates/c1/fmha_hlo_gate.txt",
+   "note": "The negative unit tests (second softmax user, mask, f32, head dim 256 and 100, non-last reduction, divisor not the exp sum, cc 7.0 and 9.0, excess precision off, determinism requested, cuDNN refusal) leave the module unchanged, after the freeze; the refusal keeps instruction names (attempt-2 test). Program identity: the 45 non-fam11 programs are byte-identical to v3's in S6 and at the gate (decision reuse). The 11 fam11 programs are one __cudnn$fmhaSoftmax call each, with explicit operands and a typed tuple result (fmha_hlo_gate.txt)."
+  },
+  "G4": {
+   "status": "PASS",
+   "evidence": "proposals/c1/consumers_audit.md",
+   "note": "the call's lowering exists at v3 and ran in X1; unsupported targets (cc < 8.0, cc >= 9.0, cuDNN < 9.0, binary libraries off) never run the rewrite; an unsupported configuration is refused by the probe and keeps the previous path"
+  },
+  "G5": {
+   "status": "PASS",
+   "evidence": "candidates/c1/gate.json",
+   "note": "freeze.json pins v3, the candidate commit, the patch hash, the snapshot hash and the input hashes; the gate ran on the training workloads, the evaluation set opened after the freeze, the cumulative suite and the model suite; raw records under candidates/c1/ (runs, timing, build_and_tests, job_logs), the attempt-1 records kept under runs_attempt1/ and the cluster's *_attempt1 artifact folders."
+  },
+  "G6": {
+   "status": "PASS",
+   "evidence": "candidates/c1/s6_dev/hw_checks/repeat_runs.json",
+   "note": "T3 (s6_dev/hw_checks/ncu/profile.json): one cuDNN sdpa_sm80_flash_fprop_wmma_f16 kernel per call, block 256, grid (ceil(S/128), H, B), 211 registers, 67.6 KB dynamic shared memory, no copy kernel; the gate's timing records count 1 kernel per call on all 10 timed fam11 workloads. T4: three fresh runs bit-identical on 2871 and 233; compute-sanitizer memcheck 0 errors and racecheck 0 hazards at S = 233, candidate and v3."
+  },
+  "G7": {
+   "status": "PASS",
+   "evidence": "candidates/c1/integrity_final.md",
+   "note": "evaluation set generated and opened after the freeze, candidate unchanged since (gate plugin = dev plugin); held-out never opened; the rule names no shape"
+  },
+  "G8": {
+   "status": "PASS",
+   "evidence": "candidates/c1/integrity_final.md",
+   "note": "inputs, config and model suite hash to their freeze values; no file under tools/, config/ or inputs/ changed after the freeze; tacc/ changes listed (GPU-test option, diagnosis scripts); failed records kept"
+  }
+ },
+ "final_stage": {
+  "written_utc": "2026-11-29T18:45:24Z",
+  "source": "copy of rounds/r03/proposals/c1.json (S5), changed only in principles, hard_gates and by this field",
+  "score_changes": {},
+  "scores_kept": [
+   "P1",
+   "P2",
+   "P3",
+   "P4",
+   "P5",
+   "P6",
+   "P7",
+   "P8"
+  ],
+  "gates_planned_at_design_now": {
+   "G2": "PASS",
+   "G3": "PASS",
+   "G5": "PASS",
+   "G6": "PASS"
+  },
+  "observed_reach": "all 11 fam11 workloads (5 training incl. scaled, 6 evaluation); the 45 others byte-identical to v3",
+  "nvptx_compiler_test_a100": "PASS",
+  "memset_eval": "5 memsets per call on every evaluation shape, 20.9 to 51.8 us, 6.4% to 16.9% of the cuDNN kernel in the same trace (memsets_eval.json); 1.7% and 5.2% on training 2871 and 2048",
+  "what_would_raise_the_score": [
+   "the HLO verifier in the 4 positive unit tests that lack it (P6)",
+   "the cuDNN engine (knob) recorded in the call's backend config or a dump, and the memsets counted or removed (P2)",
+   "unit tests for the untested refusal branches (P4)",
+   "a bound on the compile's wait on cuDNN's runtime compilation, or a documented fallback (P8)",
+   "an independent review of the consumers audit (P7)",
+   "a run on a second target or cuDNN version (P8)"
+  ],
+  "scores_are_the_agents_own": "no independent review took place before M7"
+ }
+}

@@ -1,0 +1,137 @@
+{
+  "change_id": "CHANGE_ID_FILL_ME",
+  "change_type": "fusion_policy | backend_selection | configuration_table | pass | emitter | new_opcode",
+  "summary": "Describe reusable behavior, not a single-shape speedup",
+  "target_component": "XLA GPU component and source file (identify it after code search), for example xla/backends/gpu/transforms/gemm_fusion.cc",
+  "workload_contract": "rounds/rNN/manifest.json",
+  "hardware_contract": "Device requirements read from se::DeviceDescription (compute capability 8.0 on the A100: mma.sync, cp.async; no WGMMA, no FP8 tensor cores); never a GPU name",
+  "gap_ids": [],
+  "motivating_train_workloads": [],
+  "expert_mechanism": "Corpus unit ids, expert source file:line, and the mechanism this change lets XLA express",
+  "predicted_reach": {
+    "families": [],
+    "changed_workloads": [],
+    "must_not_change": []
+  },
+  "change_layer": "P3 fusion",
+  "alternative_layers_considered": [
+    "P2 HLO optimization",
+    "P4 backend and configuration",
+    "P5 code generation"
+  ],
+  "alternatives": {
+    "existing_constructs": "Existing debug options, configuration overrides, pass predicates, fusion kinds or autotuner backends that could express it",
+    "why_insufficient": "If a new opcode or fusion kind is proposed, show a concrete gap. Otherwise: no new opcode needed."
+  },
+  "changes_autotuning": {
+    "value": false,
+    "explanation": "true if the change alters what the autotuner considers or how it ranks (backends, configuration tables, search space, cost model); the gate then runs with --fresh-autotune (MEASUREMENT.md section 9)"
+  },
+  "serialized_artifacts": "Whether GpuExecutableProto, ThunkProto, a custom-call target or a runtime-read DebugOptions field changes; if so, how XLA's GPU AOT compatibility rules are met",
+  "semantic_contract": {
+    "input_output_invariants": "Precisely specify unchanged semantics",
+    "side_effects_and_aliases": "Unchanged or explicitly modeled",
+    "target_legality": "Gated on device capabilities; an unsupported device takes the previous path or is rejected explicitly",
+    "lowering_mapping": "Which passes, emitters, verifiers, cost models and the autotuner fingerprint need updates"
+  },
+  "principles": {
+    "P1": {
+      "score": 2,
+      "rationale": "UNREVIEWED: ergonomic trade-off not established",
+      "evidence": [
+        "TODO/example_diffs"
+      ]
+    },
+    "P2": {
+      "score": 2,
+      "rationale": "UNREVIEWED: inspectability unknown",
+      "evidence": [
+        "TODO/ir_snapshots"
+      ]
+    },
+    "P3": {
+      "score": 2,
+      "rationale": "UNREVIEWED: alternative representation not ruled out",
+      "evidence": [
+        "TODO/alternatives.md"
+      ]
+    },
+    "P4": {
+      "score": 2,
+      "rationale": "UNREVIEWED: verifier tests missing",
+      "evidence": [
+        "TODO/verifier_tests"
+      ]
+    },
+    "P5": {
+      "score": 2,
+      "rationale": "UNREVIEWED: affected analyses not audited",
+      "evidence": [
+        "TODO/analysis_audit.md"
+      ]
+    },
+    "P6": {
+      "score": 2,
+      "rationale": "UNREVIEWED: full tests not executed",
+      "evidence": [
+        "TODO/regression_logs"
+      ]
+    },
+    "P7": {
+      "score": 2,
+      "rationale": "UNREVIEWED: analysis users not audited",
+      "evidence": [
+        "TODO/analysis_users.md"
+      ]
+    },
+    "P8": {
+      "score": 2,
+      "rationale": "UNREVIEWED: device contract not verified",
+      "evidence": [
+        "TODO/target_contract.md"
+      ]
+    }
+  },
+  "hard_gates": {
+    "G0": {
+      "status": "UNKNOWN",
+      "evidence": ""
+    },
+    "G1": {
+      "status": "UNKNOWN",
+      "evidence": ""
+    },
+    "G2": {
+      "status": "UNKNOWN",
+      "evidence": "",
+      "plan": ""
+    },
+    "G3": {
+      "status": "UNKNOWN",
+      "evidence": "",
+      "plan": ""
+    },
+    "G4": {
+      "status": "UNKNOWN",
+      "evidence": ""
+    },
+    "G5": {
+      "status": "UNKNOWN",
+      "evidence": "",
+      "plan": ""
+    },
+    "G6": {
+      "status": "UNKNOWN",
+      "evidence": "",
+      "plan": ""
+    },
+    "G7": {
+      "status": "UNKNOWN",
+      "evidence": ""
+    },
+    "G8": {
+      "status": "UNKNOWN",
+      "evidence": ""
+    }
+  }
+}

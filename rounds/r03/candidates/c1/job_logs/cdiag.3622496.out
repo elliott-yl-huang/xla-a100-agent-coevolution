@@ -1,0 +1,30 @@
+
+######## node [14:54:33]
+c301-004.ls6.tacc.utexas.edu
+NVIDIA A100-PCIE-40GB, 8.0, 570.195.03
+NVIDIA A100-PCIE-40GB, 8.0, 570.195.03
+NVIDIA A100-PCIE-40GB, 8.0, 570.195.03
+
+######## JIT cache before [14:54:33]
+-rw------- 1 elliott_yl_huang G-829341 560 2026-11-29T07:56:48 /home1/11944/elliott_yl_huang/.nv/ComputeCache/index
+35
+
+######## ctl_train_shared fam11/4x6x2048x2048x128/normal  [14:54:33]
+{"tag": "ctl_train_shared", "rc": 0, "timed_out": false, "wall_s": 99.2, "xla_compile_wall_s": 21.793, "samples": ["/work/11944/elliott_yl_huang/ls6/xla_a100/repo/rounds/r03/candidates/c1/post_gate_diag/ctl_train_shared/sample_40s.txt"]}
+rc=0
+
+######## eval_shared fam11/4x6x1024x1024x128/normal  [14:56:13]
+{"tag": "eval_shared", "rc": 0, "timed_out": false, "wall_s": 3.6, "xla_compile_wall_s": 0.207, "samples": []}
+rc=0
+
+######## eval_nodelocal fam11/4x6x1024x1024x128/normal CUDA_CACHE_PATH=@NODELOCAL@ [14:56:17]
+{"tag": "eval_nodelocal", "rc": 0, "timed_out": false, "wall_s": 5.3, "xla_compile_wall_s": 2.081, "samples": []}
+rc=0
+node-local dir /tmp/xla_cdiag_3622496/eval_nodelocal:
+3
+
+######## JIT cache after [14:56:23]
+-rw------- 1 elliott_yl_huang G-829341 560 2026-11-29T07:56:48 /home1/11944/elliott_yl_huang/.nv/ComputeCache/index
+35
+
+######## done [14:56:23]

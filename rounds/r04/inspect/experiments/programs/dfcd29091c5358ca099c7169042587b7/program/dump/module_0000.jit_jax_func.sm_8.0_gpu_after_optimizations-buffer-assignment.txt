@@ -1,0 +1,18 @@
+BufferAssignment:
+allocation 0: size 8448000, page 0, parameter 1, shape |f16[4,2000,528]| at ShapeIndex {}:
+ value: <20 Arg_1.1 @0> (size=8448000,offset=0): f16[4,2000,528]{2,1,0}
+allocation 1: size 188000, page 0, parameter 0, shape |f16[47,2000]| at ShapeIndex {}:
+ value: <22 Arg_0.1 @0> (size=188000,offset=0): f16[47,2000]{1,0}
+allocation 2: size 49632, page 0, output shape is |f16[47,528]|, maybe-live-out:
+ value: <26 input_concatenate_fusion @0> (size=49632,offset=0): f16[47,528]{1,0}
+allocation 3: size 4, page 0, thread-local:
+ value: <2 add.1 @0> (size=4,offset=0): f32[]
+allocation 4: size 4, page 0, thread-local:
+ value: <1 rhs @0> (size=4,offset=0): f32[]
+allocation 5: size 4, page 0, thread-local:
+ value: <0 lhs @0> (size=4,offset=0): f32[]
+allocation 6: size 13436432, page 0, preallocated-temp:
+ value: <21 wrapped_transpose @0> (size=8448000,offset=0): f16[2000,4,528]{2,1,0}
+ value: <23 custom-call.1{} @0> (size=16,offset=13436416): (f32[2,2112,47]{1,2,0}, s8[4194304]{0})
+ value: <24 custom-call.1{0} @0> (size=794112,offset=12642304): f32[2,2112,47]{1,2,0}
+ value: <25 custom-call.1{1} @0> (size=4194304,offset=8448000): s8[4194304]{0}

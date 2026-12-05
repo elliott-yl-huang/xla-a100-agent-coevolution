@@ -1,0 +1,133 @@
+{
+ "steps": [
+  {
+   "name": "build",
+   "phase": "gate",
+   "command": [
+    "apptainer",
+    "exec",
+    "--bind",
+    "/work",
+    "--bind",
+    "/scratch",
+    "--bind",
+    "/tmp",
+    "/work/11944/elliott_yl_huang/ls6/xla_a100/containers/ml-build.sif",
+    "bash",
+    "/tmp/elliott_yl_huang/cand_build.sh"
+   ],
+   "exit_code": 0,
+   "log": "/work/11944/elliott_yl_huang/ls6/xla_a100/repo/rounds/r04/candidates/c1/build_and_tests/build.log",
+   "mem_cap": "200G",
+   "mem_cap_class": "build",
+   "mem_peak_bytes": 165642240,
+   "wall_s": 115.3,
+   "timed_out": false,
+   "utc": "2026-12-02T23:10:35Z"
+  },
+  {
+   "name": "test_grouped_dot_rewriter_test",
+   "phase": "gate",
+   "command": [
+    "apptainer",
+    "exec",
+    "--bind",
+    "/work",
+    "--bind",
+    "/scratch",
+    "--bind",
+    "/tmp",
+    "/work/11944/elliott_yl_huang/ls6/xla_a100/containers/ml-build.sif",
+    "bash",
+    "/tmp/elliott_yl_huang/cand_test.sh",
+    "//xla/backends/gpu/transforms:grouped_dot_rewriter_test"
+   ],
+   "exit_code": 0,
+   "log": "/work/11944/elliott_yl_huang/ls6/xla_a100/repo/rounds/r04/candidates/c1/build_and_tests/test_grouped_dot_rewriter_test.log",
+   "mem_cap": "200G",
+   "mem_cap_class": "build",
+   "mem_peak_bytes": 43155456,
+   "wall_s": 15.6,
+   "timed_out": false,
+   "utc": "2026-12-02T23:12:09Z"
+  },
+  {
+   "name": "test_ragged_dot_rewriter_test",
+   "phase": "gate",
+   "command": [
+    "apptainer",
+    "exec",
+    "--bind",
+    "/work",
+    "--bind",
+    "/scratch",
+    "--bind",
+    "/tmp",
+    "/work/11944/elliott_yl_huang/ls6/xla_a100/containers/ml-build.sif",
+    "bash",
+    "/tmp/elliott_yl_huang/cand_test.sh",
+    "//xla/hlo/transforms/expanders:ragged_dot_rewriter_test"
+   ],
+   "exit_code": 0,
+   "log": "/work/11944/elliott_yl_huang/ls6/xla_a100/repo/rounds/r04/candidates/c1/build_and_tests/test_ragged_dot_rewriter_test.log",
+   "mem_cap": "200G",
+   "mem_cap_class": "build",
+   "mem_peak_bytes": 43589632,
+   "wall_s": 14.2,
+   "timed_out": false,
+   "utc": "2026-12-02T23:13:38Z"
+  },
+  {
+   "name": "test_gpu_dot_fusion_cost_model_test",
+   "phase": "gate",
+   "command": [
+    "apptainer",
+    "exec",
+    "--bind",
+    "/work",
+    "--bind",
+    "/scratch",
+    "--bind",
+    "/tmp",
+    "/work/11944/elliott_yl_huang/ls6/xla_a100/containers/ml-build.sif",
+    "bash",
+    "/tmp/elliott_yl_huang/cand_test.sh",
+    "//xla/service/gpu/model:gpu_dot_fusion_cost_model_test"
+   ],
+   "exit_code": 0,
+   "log": "/work/11944/elliott_yl_huang/ls6/xla_a100/repo/rounds/r04/candidates/c1/build_and_tests/test_gpu_dot_fusion_cost_model_test.log",
+   "mem_cap": "200G",
+   "mem_cap_class": "build",
+   "mem_peak_bytes": 41459712,
+   "wall_s": 14.9,
+   "timed_out": false,
+   "utc": "2026-12-02T23:15:08Z"
+  },
+  {
+   "name": "test_triton_configs_test",
+   "phase": "gate",
+   "command": [
+    "apptainer",
+    "exec",
+    "--bind",
+    "/work",
+    "--bind",
+    "/scratch",
+    "--bind",
+    "/tmp",
+    "/work/11944/elliott_yl_huang/ls6/xla_a100/containers/ml-build.sif",
+    "bash",
+    "/tmp/elliott_yl_huang/cand_test.sh",
+    "//xla/backends/gpu/autotuner/triton:triton_configs_test"
+   ],
+   "exit_code": 0,
+   "log": "/work/11944/elliott_yl_huang/ls6/xla_a100/repo/rounds/r04/candidates/c1/build_and_tests/test_triton_configs_test.log",
+   "mem_cap": "200G",
+   "mem_cap_class": "build",
+   "mem_peak_bytes": 44638208,
+   "wall_s": 14.2,
+   "timed_out": false,
+   "utc": "2026-12-02T23:16:31Z"
+  }
+ ]
+}

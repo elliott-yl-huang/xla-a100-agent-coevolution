@@ -1,0 +1,11 @@
+[XLA:GPU] GroupedDotRewriter: match one-row groups in their simplified form
+
+Before the optimization pipeline, the algebraic simplifier removes the unit
+row dimension of a one-row dot, so such a group reaches the pass as
+reshape[1, N](dot[N](reshape[K](slice(A)), rhs)) rather than as a rank-2
+dot. Match that form too, and estimate every group as its rank-2 dot
+[M_i, K] x [K, N] (the GEMM cost model rejects a rank-1 lhs).
+
+Round r04 candidate c1, design revision 1.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

@@ -1,0 +1,375 @@
+{
+ "written_by": "tools/pair.py table",
+ "round": "r02",
+ "utc": "2026-11-27T21:36:38Z",
+ "gpu": "NVIDIA A100",
+ "definitions": "references/EXPERT_EVIDENCE.md section 3",
+ "families": [
+  {
+   "family": "fam17",
+   "status": "paired",
+   "outcome": "gap, readable",
+   "status_note": null,
+   "experts_G2_shapes": {
+    "E1_cutlass16": 4
+   },
+   "not_built": [],
+   "geomean_r_fast_cold": 2.069503037530352,
+   "geomean_r_expert_cold": 2.069503037530352,
+   "label_depends_on_cache_state": false,
+   "shapes": [
+    {
+     "wid": "fam17/1x131x131x24x56x3/normal",
+     "shape": [
+      1,
+      131,
+      131,
+      24,
+      56,
+      3
+     ],
+     "kind": "normal",
+     "G3_xla_compile": true,
+     "G4_xla_oracle": true,
+     "xla_chose": {
+      "library_calls": [
+       "__cudnn$convForward"
+      ],
+      "fusion_kinds": [
+       "kCustom",
+       "kInput"
+      ],
+      "n_fusions": 3,
+      "backend_configs": [
+       "{\"cudnn_conv_backend_config\":{\"activation_mode\":\"kNone\",\"algorithm\":{\"algo_id\":\"12\",\"is_cudnn_frontend\":false,\"math_type\":\"DEFAULT_MATH\",\"tuning_knobs\":{\"10\":\"1\",\"5\":\"1\",\"6\":\"0\",\"7\":\"1\"}",
+       "{\"device_type\":\"DEVICE_TYPE_INVALID\",\"force_earliest_schedule\":false,\"native_emitter_backend_config\":{\"type\":\"NATIVE_EMITTER_TYPE_INVALID\",\"unroll_factor\":0}"
+      ]
+     },
+     "refs_oracle": {
+      "V_cudnn": true,
+      "E1_cutlass16": true
+     },
+     "kernels_per_call": {
+      "xla": 5,
+      "E1_cutlass16": 1,
+      "V_cudnn": 5
+     },
+     "ratios_cold": {
+      "t_us": {
+       "xla": 76.68799999999999,
+       "E1_cutlass16": 49.152,
+       "V_cudnn": 84.736
+      },
+      "t_fast_ref": "E1_cutlass16",
+      "t_fast_us": 49.152,
+      "r_fast_cold": 1.5602213541666663,
+      "r_fast_cold_halves": [
+       1.5643112992510584,
+       1.5595703125
+      ],
+      "t_expert_best_ref": "E1_cutlass16",
+      "t_expert_best_us": 49.152,
+      "r_expert_cold": 1.5602213541666663,
+      "expert_weak": false,
+      "xla_beats_expert": false,
+      "gap": true,
+      "label": "gap, readable"
+     },
+     "ratios_warm": {
+      "t_us": {
+       "xla": 72.912,
+       "E1_cutlass16": 46.768,
+       "V_cudnn": 80.512
+      },
+      "t_fast_ref": "E1_cutlass16",
+      "t_fast_us": 46.768,
+      "r_fast_cold": 1.5590147109134451,
+      "r_fast_cold_halves": [
+       1.557797537619699,
+       1.5636550308008212
+      ],
+      "t_expert_best_ref": "E1_cutlass16",
+      "t_expert_best_us": 46.768,
+      "r_expert_cold": 1.5590147109134451,
+      "expert_weak": false,
+      "xla_beats_expert": false,
+      "gap": true,
+      "label": "gap, readable"
+     }
+    },
+    {
+     "wid": "fam17/1x154x154x40x16x5/normal",
+     "shape": [
+      1,
+      154,
+      154,
+      40,
+      16,
+      5
+     ],
+     "kind": "normal",
+     "G3_xla_compile": true,
+     "G4_xla_oracle": true,
+     "xla_chose": {
+      "library_calls": [
+       "__cudnn$convForward"
+      ],
+      "fusion_kinds": [
+       "kCustom",
+       "kInput"
+      ],
+      "n_fusions": 3,
+      "backend_configs": [
+       "{\"cudnn_conv_backend_config\":{\"activation_mode\":\"kNone\",\"algorithm\":{\"algo_id\":\"28\",\"is_cudnn_frontend\":false,\"math_type\":\"DEFAULT_MATH\",\"tuning_knobs\":{\"2\":\"3\",\"3\":\"0\"}",
+       "{\"device_type\":\"DEVICE_TYPE_INVALID\",\"force_earliest_schedule\":false,\"native_emitter_backend_config\":{\"type\":\"NATIVE_EMITTER_TYPE_INVALID\",\"unroll_factor\":0}"
+      ]
+     },
+     "refs_oracle": {
+      "V_cudnn": true,
+      "E1_cutlass16": true
+     },
+     "kernels_per_call": {
+      "xla": 4,
+      "E1_cutlass16": 1,
+      "V_cudnn": 9
+     },
+     "ratios_cold": {
+      "t_us": {
+       "xla": 324.672,
+       "E1_cutlass16": 107.968,
+       "V_cudnn": 1566.544
+      },
+      "t_fast_ref": "E1_cutlass16",
+      "t_fast_us": 107.968,
+      "r_fast_cold": 3.007113218731476,
+      "r_fast_cold_halves": [
+       3.00696502667457,
+       3.009635339460421
+      ],
+      "t_expert_best_ref": "E1_cutlass16",
+      "t_expert_best_us": 107.968,
+      "r_expert_cold": 3.007113218731476,
+      "expert_weak": false,
+      "xla_beats_expert": false,
+      "gap": true,
+      "label": "gap, readable"
+     },
+     "ratios_warm": {
+      "t_us": {
+       "xla": 321.03999999999996,
+       "E1_cutlass16": 106.08,
+       "V_cudnn": 1397.792
+      },
+      "t_fast_ref": "E1_cutlass16",
+      "t_fast_us": 106.08,
+      "r_fast_cold": 3.026395173453997,
+      "r_fast_cold_halves": [
+       3.0236873868436938,
+       3.029708942844216
+      ],
+      "t_expert_best_ref": "E1_cutlass16",
+      "t_expert_best_us": 106.08,
+      "r_expert_cold": 3.026395173453997,
+      "expert_weak": false,
+      "xla_beats_expert": false,
+      "gap": true,
+      "label": "gap, readable"
+     }
+    },
+    {
+     "wid": "fam17/1x32x32x32x32x3/normal",
+     "shape": [
+      1,
+      32,
+      32,
+      32,
+      32,
+      3
+     ],
+     "kind": "normal",
+     "G3_xla_compile": true,
+     "G4_xla_oracle": true,
+     "xla_chose": {
+      "library_calls": [
+       "__cudnn$convForward"
+      ],
+      "fusion_kinds": [
+       "kCustom",
+       "kInput",
+       "kLoop"
+      ],
+      "n_fusions": 3,
+      "backend_configs": [
+       "{\"cudnn_conv_backend_config\":{\"activation_mode\":\"kNone\",\"algorithm\":{\"algo_id\":\"12\",\"is_cudnn_frontend\":false,\"math_type\":\"DEFAULT_MATH\",\"tuning_knobs\":{\"10\":\"0\",\"5\":\"1\",\"6\":\"0\",\"7\":\"1\"}",
+       "{\"device_type\":\"DEVICE_TYPE_INVALID\",\"force_earliest_schedule\":false,\"native_emitter_backend_config\":{\"type\":\"NATIVE_EMITTER_TYPE_INVALID\",\"unroll_factor\":0}"
+      ]
+     },
+     "refs_oracle": {
+      "V_cudnn": true,
+      "E1_cutlass16": true
+     },
+     "kernels_per_call": {
+      "xla": 5,
+      "E1_cutlass16": 1,
+      "V_cudnn": 5
+     },
+     "ratios_cold": {
+      "t_us": {
+       "xla": 44.032,
+       "E1_cutlass16": 28.416,
+       "V_cudnn": 48.848
+      },
+      "t_fast_ref": "E1_cutlass16",
+      "t_fast_us": 28.416,
+      "r_fast_cold": 1.5495495495495495,
+      "r_fast_cold_halves": [
+       1.5478065241844767,
+       1.5578116187253241
+      ],
+      "t_expert_best_ref": "E1_cutlass16",
+      "t_expert_best_us": 28.416,
+      "r_expert_cold": 1.5495495495495495,
+      "expert_weak": false,
+      "xla_beats_expert": false,
+      "gap": true,
+      "label": "gap, readable"
+     },
+     "ratios_warm": {
+      "t_us": {
+       "xla": 41.376000000000005,
+       "E1_cutlass16": 26.688,
+       "V_cudnn": 44.432
+      },
+      "t_fast_ref": "E1_cutlass16",
+      "t_fast_us": 26.688,
+      "r_fast_cold": 1.5503597122302162,
+      "r_fast_cold_halves": [
+       1.5518896220755851,
+       1.5503597122302162
+      ],
+      "t_expert_best_ref": "E1_cutlass16",
+      "t_expert_best_us": 26.688,
+      "r_expert_cold": 1.5503597122302162,
+      "expert_weak": false,
+      "xla_beats_expert": false,
+      "gap": true,
+      "label": "gap, readable"
+     }
+    },
+    {
+     "wid": "fam17/1x32x32x32x32x3/scaled",
+     "shape": [
+      1,
+      32,
+      32,
+      32,
+      32,
+      3
+     ],
+     "kind": "scaled",
+     "G3_xla_compile": true,
+     "G4_xla_oracle": true,
+     "xla_chose": {
+      "library_calls": [
+       "__cudnn$convForward"
+      ],
+      "fusion_kinds": [
+       "kCustom",
+       "kInput",
+       "kLoop"
+      ],
+      "n_fusions": 3,
+      "backend_configs": [
+       "{\"cudnn_conv_backend_config\":{\"activation_mode\":\"kNone\",\"algorithm\":{\"algo_id\":\"12\",\"is_cudnn_frontend\":false,\"math_type\":\"DEFAULT_MATH\",\"tuning_knobs\":{\"10\":\"0\",\"5\":\"1\",\"6\":\"0\",\"7\":\"1\"}",
+       "{\"device_type\":\"DEVICE_TYPE_INVALID\",\"force_earliest_schedule\":false,\"native_emitter_backend_config\":{\"type\":\"NATIVE_EMITTER_TYPE_INVALID\",\"unroll_factor\":0}"
+      ]
+     },
+     "refs_oracle": {
+      "V_cudnn": true,
+      "E1_cutlass16": true
+     },
+     "kernels_per_call": null
+    },
+    {
+     "wid": "fam17/30x11x11x120x168x5/normal",
+     "shape": [
+      30,
+      11,
+      11,
+      120,
+      168,
+      5
+     ],
+     "kind": "normal",
+     "G3_xla_compile": true,
+     "G4_xla_oracle": true,
+     "xla_chose": {
+      "library_calls": [
+       "__cudnn$convForward"
+      ],
+      "fusion_kinds": [
+       "kCustom",
+       "kInput"
+      ],
+      "n_fusions": 3,
+      "backend_configs": [
+       "{\"cudnn_conv_backend_config\":{\"activation_mode\":\"kNone\",\"algorithm\":{\"algo_id\":\"3\",\"is_cudnn_frontend\":false,\"math_type\":\"DEFAULT_MATH\",\"tuning_knobs\":{\"11\":\"0\"}",
+       "{\"device_type\":\"DEVICE_TYPE_INVALID\",\"force_earliest_schedule\":false,\"native_emitter_backend_config\":{\"type\":\"NATIVE_EMITTER_TYPE_INVALID\",\"unroll_factor\":0}"
+      ]
+     },
+     "refs_oracle": {
+      "V_cudnn": true,
+      "E1_cutlass16": true
+     },
+     "kernels_per_call": {
+      "xla": 8,
+      "E1_cutlass16": 1,
+      "V_cudnn": 8
+     },
+     "ratios_cold": {
+      "t_us": {
+       "xla": 222.592,
+       "E1_cutlass16": 88.224,
+       "V_cudnn": 222.464
+      },
+      "t_fast_ref": "E1_cutlass16",
+      "t_fast_us": 88.224,
+      "r_fast_cold": 2.523032281465361,
+      "r_fast_cold_halves": [
+       2.521944142183533,
+       2.523481414324569
+      ],
+      "t_expert_best_ref": "E1_cutlass16",
+      "t_expert_best_us": 88.224,
+      "r_expert_cold": 2.523032281465361,
+      "expert_weak": false,
+      "xla_beats_expert": false,
+      "gap": true,
+      "label": "gap, readable"
+     },
+     "ratios_warm": {
+      "t_us": {
+       "xla": 219.376,
+       "E1_cutlass16": 86.096,
+       "V_cudnn": 220.08
+      },
+      "t_fast_ref": "E1_cutlass16",
+      "t_fast_us": 86.096,
+      "r_fast_cold": 2.5480393978814346,
+      "r_fast_cold_halves": [
+       2.5492931547619047,
+       2.5490523968784844
+      ],
+      "t_expert_best_ref": "E1_cutlass16",
+      "t_expert_best_us": 86.096,
+      "r_expert_cold": 2.5480393978814346,
+      "expert_weak": false,
+      "xla_beats_expert": false,
+      "gap": true,
+      "label": "gap, readable"
+     }
+    }
+   ]
+  }
+ ]
+}

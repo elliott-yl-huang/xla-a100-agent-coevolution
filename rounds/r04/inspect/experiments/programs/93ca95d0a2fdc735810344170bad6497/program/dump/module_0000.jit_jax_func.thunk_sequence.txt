@@ -1,0 +1,3 @@
+001: kCustomKernel [source       | next=003 (2)] kernel=gemm_fusion_dot_2, profile_annotation=gemm_fusion_dot.2, launch dimensions=blocks: {47, 1, 1}, threads/block: {64, 1, 1}, cluster_dim=nullopt, shmem_bytes=9216
+002: kCustomKernel [source       | next=003 (1)] kernel=gemm_fusion_dot_3, profile_annotation=gemm_fusion_dot.3, launch dimensions=blocks: {96, 1, 1}, threads/block: {128, 1, 1}, cluster_dim=nullopt, shmem_bytes=24576
+003: kCustomKernel [prev=002 (1) | sink        ] kernel=wrapped_concatenate, profile_annotation=wrapped_concatenate, launch dimensions=blocks: {2697, 1, 1}, threads/block: {128, 1, 1}, cluster_dim=nullopt, shmem_bytes=0

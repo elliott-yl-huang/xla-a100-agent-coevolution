@@ -1,0 +1,22 @@
+
+Total bytes used: 728732 (711.7KiB)
+
+Used values:
+<3 Arg_0.1 @0>
+ positions:
+  Arg_0.1
+ uses:
+  gemm_fusion_dot.1, operand 0
+ from instruction: %Arg_0.1 = f32[43,28]{1,0} parameter(0)
+<4 Arg_1.1 @0>
+ positions:
+  Arg_1.1
+ uses:
+  gemm_fusion_dot.1, operand 1
+ from instruction: %Arg_1.1 = f32[28,2549]{1,0} parameter(1)
+<5 gemm_fusion_dot.1 @0>
+ positions:
+  gemm_fusion_dot.1
+ uses:
+  (none)
+ from instruction: %gemm_fusion_dot.1 = f32[43,2549]{1,0} fusion(%Arg_0.1, %Arg_1.1), kind=kCustom, calls=%fused_computation.gemm_fusion_dot.1_computation, metadata={source_file="-" source_line=3 source_end_line=3 source_column=10 source_end_column=10}, backend_config={"operation_queue_id":"0","fusion_backend_config":{"kind":"__triton_nested_gemm_fusion","block_level_fusion_config":{"num_warps":"2","output_tiles":[{"sizes":["8","256"]}],"num_ctas":1,"num_stages":1,"is_tma_allowed":false,"is_warp_specialization_allowed":false,"waves_per_eu":0,"num_tiles_per_pid":0,"group_size":0,"sequential_tile_sizes":[],"mfma_size":0}},"force_earliest_schedule":false,"reification_cost":[],"device_type":"DEVICE_TYPE_INVALID"}

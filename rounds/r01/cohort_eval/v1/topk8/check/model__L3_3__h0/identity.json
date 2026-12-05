@@ -1,0 +1,42 @@
+{
+ "wid": "model/L3_3/h0",
+ "sides": {
+  "v1": {
+   "program_sha256": "14bca7ad36618c4a4eeb101afd1e7cbd7b7b5b7b5dabc622c318c2d628e4f506",
+   "xla_sha256": "1eed54c129acb0b006ec69cef099f3098072506bdd0253bccbf9815e3e017dce",
+   "executables": {
+    "hlo::fused_computation.1.gemm_fusion_dot.33_computation": "4acabf6fd75099d02534c7ebfcbd5240fce64a9a9142ff520f1693d578788654",
+    "hlo::dot.reduce_sub_computation": "63a1e0525143ddc73635a0866b34cc8fba9245a0d47f2b0e986734cfab23f66e",
+    "hlo::fused_reduce": "9a52b4be82366feb3b417aa8bee394722ddd8b349ad2893105a7c3a738c77cdf",
+    "hlo::fused_computation.1": "4327380b4f0d7c76345e453a23deab24b9adfa8dea3f139985524accd1f08c87",
+    "hlo::ENTRY": "6c3323682364573f2f85cc54c332b3235b1f69865f94e48498555887955a27ad",
+    "ptx::loop_reduce_fusion": "d8644936ad0b706a6946ef26f6bc1a411f4af83c71337369bc4136ab4ef33d7a",
+    "ptx::fusion_18": "b9c810ff0fe64b640733d6a6e2c0c0c5d35ffe4dc73e808d8223fcbae2f4edc6",
+    "ptx::gemm_fusion_dot_33": "b8b161c5724ed24cf2edb93af3507050e62f90bfce37bd6ec3497d637c604c6b"
+   }
+  },
+  "exp": {
+   "program_sha256": "d943b0e6ed246c58a3b201b051333695712d3194e862a5f20c65ff363303d2fe",
+   "xla_sha256": "2542933a22724ba1cb4619cec68b32c4cc258ba58dfef5e28ab764a4ae7f293f",
+   "executables": {
+    "hlo::dot.reduce_sub_computation": "63a1e0525143ddc73635a0866b34cc8fba9245a0d47f2b0e986734cfab23f66e",
+    "hlo::fused_reduce": "9a52b4be82366feb3b417aa8bee394722ddd8b349ad2893105a7c3a738c77cdf",
+    "hlo::fused_computation.1": "4327380b4f0d7c76345e453a23deab24b9adfa8dea3f139985524accd1f08c87",
+    "hlo::ENTRY": "36ddbeb01443ca69a24e2ed3aa0282aec43c8bfa36964bcf49a8c12f23e3b938",
+    "ptx::fusion_18": "f9489acec6b08a7d93220800df65b2d2a66664a252c3f1927d917158ee4c36c5",
+    "ptx::loop_reduce_fusion": "1bf8b2c4da01b34ddcafc39ffb497525a1015605bce3b9f52dcd8867ede2bc12"
+   }
+  }
+ },
+ "exp_program_identical_vs_v1": false,
+ "exp_both_failed_compile_vs_v1": false,
+ "exp_executables_identical_vs_v1": false,
+ "exp_changed_vs_v1": true,
+ "exp_changed_dispatches_vs_v1": [
+  "hlo::ENTRY",
+  "hlo::fused_computation.1.gemm_fusion_dot.33_computation",
+  "ptx::fusion_18",
+  "ptx::gemm_fusion_dot_33",
+  "ptx::loop_reduce_fusion"
+ ]
+}

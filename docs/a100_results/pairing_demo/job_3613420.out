@@ -1,0 +1,49 @@
+
+######## node [09:11:49]
+v330-005.ls6.tacc.utexas.edu
+NVIDIA A100-PCIE-40GB, 8.0, 570.195.03
+xla_cuda_plugin.so
+
+######## G1: expert wrappers for sm_80 [09:11:49]
+-rwx------ 1 elliott_yl_huang G-829341 1201344 Nov 25 01:35 /work/11944/elliott_yl_huang/ls6/xla_a100/expert_builds/cutlass_pairing/libcutlass_fam01.so
+-rwx------ 1 elliott_yl_huang G-829341 1126072 Nov 25 01:35 /work/11944/elliott_yl_huang/ls6/xla_a100/expert_builds/cutlass_pairing/libcutlass_fam17.so
+
+######## G2-G5: every training shape of the families [09:11:49]
+--- fam01/43x2552x24/normal
+/work/11944/elliott_yl_huang/ls6/xla_a100/validation/3613247/rounds/demo/pairing/records/fam01__43x2552x24__normal.json exists; records are not overwritten
+--- fam01/1775x4320x952/normal
+/work/11944/elliott_yl_huang/ls6/xla_a100/validation/3613247/rounds/demo/pairing/records/fam01__1775x4320x952__normal.json exists; records are not overwritten
+--- fam01/2048x2048x2048/normal
+/work/11944/elliott_yl_huang/ls6/xla_a100/validation/3613247/rounds/demo/pairing/records/fam01__2048x2048x2048__normal.json exists; records are not overwritten
+--- fam01/2048x2048x2048/scaled
+/work/11944/elliott_yl_huang/ls6/xla_a100/validation/3613247/rounds/demo/pairing/records/fam01__2048x2048x2048__scaled.json exists; records are not overwritten
+--- fam01/3277x184x56/normal
+/work/11944/elliott_yl_huang/ls6/xla_a100/validation/3613247/rounds/demo/pairing/records/fam01__3277x184x56__normal.json exists; records are not overwritten
+--- fam17/1x32x32x32x32x3/normal
+/work/11944/elliott_yl_huang/ls6/xla_a100/validation/3613247/rounds/demo/pairing/records/fam17__1x32x32x32x32x3__normal.json exists; records are not overwritten
+--- fam17/1x32x32x32x32x3/scaled
+/work/11944/elliott_yl_huang/ls6/xla_a100/validation/3613247/rounds/demo/pairing/records/fam17__1x32x32x32x32x3__scaled.json exists; records are not overwritten
+--- fam17/1x131x131x24x56x3/normal
+/work/11944/elliott_yl_huang/ls6/xla_a100/validation/3613247/rounds/demo/pairing/records/fam17__1x131x131x24x56x3__normal.json exists; records are not overwritten
+--- fam17/1x154x154x40x16x5/normal
+/work/11944/elliott_yl_huang/ls6/xla_a100/validation/3613247/rounds/demo/pairing/records/fam17__1x154x154x40x16x5__normal.json exists; records are not overwritten
+--- fam17/30x11x11x120x168x5/normal
+{"wid": "fam17/30x11x11x120x168x5/normal", "xla": {"G3": true, "G4": true, "chose": {"library_calls": ["__cudnn$convForward"], "fusion_kinds": ["kInput"], "n_fusions": 3, "backend_configs": ["{\"cudnn_conv_backend_config\":{\"activation_mode\":\"kNone\",\"algorithm\":{\"algo_id\":\"3\",\"is_cudnn_frontend\":false,\"math_type\":\"DEFAULT_MATH\",\"tuning_knobs\":{\"11\":\"0\"}", "{\"device_type\":\"DEVICE_TYPE_INVALID\",\"force_earliest_schedule\":false,\"native_emitter_backend_config\":{\"type\":\"NATIVE_EMITTER_TYPE_INVALID\",\"unroll_factor\":0}"]}}, "sides": {"V_cudnn": true, "E1_cutlass16": true}, "not_built": [], "t_us": {"xla": 221.09, "E1_cutlass16": 88.06, "V_cudnn": 221.39}, "r_fast": 2.5105377906976747, "r_expert": 2.5105377906976747, "label": "gap, readable", "timing_skipped": null}
+{"waiting_for": "/work/11944/elliott_yl_huang/ls6/xla_a100/repo/artifacts/checks/fam17__30x11x11x120x168x5__normal/ref_E1_cutlass16_88750888cebea9bb.json.lock", "holder": {"host": "v330-005.ls6.tacc.utexas.edu", "pid": 2200327, "slurm_job_id": "3613247", "utc": "2026-11-25T09:05:09Z"}}
+
+######## table [09:25:15]
+{"families": {"fam01": ["paired", "parity"], "fam17": ["paired", "gap, readable"]}, "table": "rounds/demo/pairing/pairing_table.json"}
+
+== fam01: paired, outcome parity, geomean r_fast 0.9163559309981153, r_expert 0.7840554563772145, experts passing G2: {'E1_cutlass47_cfg0': 4, 'E1_cutlass47_cfg1': 4, 'E1_cutlass47_cfg2': 4, 'E1_cutlass47_cfg3': 3}
+   [1775, 4320, 952] | us: {'xla': 150.2, 'E1_cutlass47_cfg0': 153.9, 'E1_cutlass47_cfg1': 145.4, 'E1_cutlass47_cfg2': 164.9, 'E1_cutlass47_cfg3': 210.4, 'V_cublas': 138.5} | fastest: V_cublas | r_fast 1.08 | r_expert 1.03 | parity | XLA chose: ['__cublas$lt$matmul'] ['kLoop'] | k: {'xla': 2, 'E1_cutlass47_cfg0': 1, 'E1_cutlass47_cfg1': 1, 'E1_cutlass47_cfg2': 1, 'E1_cutlass47_cfg3': 1, 'V_cublas': 1}
+   [2048, 2048, 2048] | us: {'xla': 130.8, 'E1_cutlass47_cfg0': 136.6, 'E1_cutlass47_cfg1': 153.8, 'E1_cutlass47_cfg2': 147.4, 'V_cublas': 129.1} | fastest: V_cublas | r_fast 1.01 | r_expert 0.96 | parity | XLA chose: ['__cublas$lt$matmul'] [] | k: {'xla': 1, 'E1_cutlass47_cfg0': 1, 'E1_cutlass47_cfg1': 1, 'E1_cutlass47_cfg2': 1, 'V_cublas': 1}
+   [3277, 184, 56] | us: {'xla': 8.6, 'E1_cutlass47_cfg0': 14.6, 'E1_cutlass47_cfg1': 13.6, 'E1_cutlass47_cfg2': 23.3, 'E1_cutlass47_cfg3': 40.8, 'V_cublas': 12.0} | fastest: V_cublas | r_fast 0.72 | r_expert 0.63 | XLA fastest | XLA chose: [] ['kCustom'] | k: {'xla': 1, 'E1_cutlass47_cfg0': 1, 'E1_cutlass47_cfg1': 1, 'E1_cutlass47_cfg2': 1, 'E1_cutlass47_cfg3': 1, 'V_cublas': 1}
+   [43, 2552, 24] | us: {'xla': 7.4, 'E1_cutlass47_cfg0': 13.1, 'E1_cutlass47_cfg1': 12.2, 'E1_cutlass47_cfg2': 20.0, 'E1_cutlass47_cfg3': 27.0, 'V_cublas': 8.3} | fastest: V_cublas | r_fast 0.90 | r_expert 0.61 | parity | XLA chose: [] ['kCustom'] | k: {'xla': 1, 'E1_cutlass47_cfg0': 1, 'E1_cutlass47_cfg1': 1, 'E1_cutlass47_cfg2': 1, 'E1_cutlass47_cfg3': 1, 'V_cublas': 1}
+
+== fam17: paired, outcome gap, readable, geomean r_fast 2.0660201797612716, r_expert 2.0660201797612716, experts passing G2: {'E1_cutlass16': 4}
+   [1, 131, 131, 24, 56, 3] | us: {'xla': 75.9, 'E1_cutlass16': 49.1, 'V_cudnn': 84.4} | fastest: E1_cutlass16 | r_fast 1.55 | r_expert 1.55 | gap, readable | XLA chose: ['__cudnn$convForward'] ['kCustom', 'kInput'] | k: {'xla': 5, 'E1_cutlass16': 1, 'V_cudnn': 5}
+   [1, 154, 154, 40, 16, 5] | us: {'xla': 325.1, 'E1_cutlass16': 107.8, 'V_cudnn': 1562.3} | fastest: E1_cutlass16 | r_fast 3.01 | r_expert 3.01 | gap, readable | XLA chose: ['__cudnn$convForward'] ['kInput'] | k: {'xla': 4, 'E1_cutlass16': 1, 'V_cudnn': 9}
+   [1, 32, 32, 32, 32, 3] | us: {'xla': 44.2, 'E1_cutlass16': 28.4, 'V_cudnn': 48.6} | fastest: E1_cutlass16 | r_fast 1.56 | r_expert 1.56 | gap, readable | XLA chose: ['__cudnn$convForward'] ['kCustom', 'kInput'] | k: {'xla': 5, 'E1_cutlass16': 1, 'V_cudnn': 5}
+   [30, 11, 11, 120, 168, 5] | us: {'xla': 221.1, 'E1_cutlass16': 88.1, 'V_cudnn': 221.4} | fastest: E1_cutlass16 | r_fast 2.51 | r_expert 2.51 | gap, readable | XLA chose: ['__cudnn$convForward'] ['kInput'] | k: {'xla': 8, 'E1_cutlass16': 1, 'V_cudnn': 8}
+
+######## done [09:25:15]

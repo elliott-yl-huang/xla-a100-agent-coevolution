@@ -1,0 +1,1315 @@
+diff --git a/xla/backends/gpu/transforms/BUILD b/xla/backends/gpu/transforms/BUILD
+index ea88b72..30cab36 100644
+--- a/xla/backends/gpu/transforms/BUILD
++++ b/xla/backends/gpu/transforms/BUILD
+@@ -5192,3 +5192,65 @@ xla_cc_test(
+         "@tsl//tsl/platform:path",
+     ],
+ )
++
++cc_library(
++    name = "grouped_dot_rewriter",
++    srcs = ["grouped_dot_rewriter.cc"],
++    hdrs = ["grouped_dot_rewriter.h"],
++    deps = [
++        "//xla:shape_util",
++        "//xla:xla_data_proto_cc",
++        "//xla/backends/gpu/autotuner/triton:triton_configs",
++        "//xla/codegen/xtile:block_level_parameters",
++        "//xla/hlo/ir:hlo",
++        "//xla/hlo/pass:hlo_pass",
++        "//xla/service:decision",
++        "//xla/service:hlo_module_config",
++        "//xla/service/gpu:matmul_utils",
++        "//xla/service/gpu/model:gpu_dot_fusion_cost_model",
++        "//xla/service/gpu/model:gpu_performance_model_base",
++        "//xla/stream_executor:device_description",
++        "//xla/stream_executor/cuda:cuda_compute_capability",
++        "@com_google_absl//absl/algorithm:container",
++        "@com_google_absl//absl/container:flat_hash_set",
++        "@com_google_absl//absl/log",
++        "@com_google_absl//absl/status",
++        "@com_google_absl//absl/status:status_macros",
++        "@com_google_absl//absl/status:statusor",
++        "@com_google_absl//absl/strings",
++        "@com_google_absl//absl/strings:string_view",
++        "@com_google_absl//absl/time",
++    ],
++)
++
++xla_cc_test(
++    name = "grouped_dot_rewriter_test",
++    srcs = ["grouped_dot_rewriter_test.cc"],
++    deps = [
++        ":grouped_dot_rewriter",
++        "//xla:error_spec",
++        "//xla:literal",
++        "//xla:literal_util",
++        "//xla:shape_util",
++        "//xla:types",
++        "//xla:xla_data_proto_cc",
++        "//xla/hlo/evaluator:hlo_evaluator",
++        "//xla/hlo/ir:hlo",
++        "//xla/hlo/testlib:hlo_hardware_independent_test_base",
++        "//xla/hlo/testlib:verified_hlo_module",
++        "//xla/hlo/transforms/expanders:ragged_dot_rewriter",
++        "//xla/service:decision",
++        "//xla/service/gpu:gpu_device_info_for_tests",
++        "//xla/stream_executor:device_description",
++        "//xla/stream_executor/cuda:cuda_compute_capability",
++        "//xla/tests:literal_test_util",
++        "@com_google_absl//absl/status",
++        "@com_google_absl//absl/status:status_macros",
++        "@com_google_absl//absl/status:status_matchers",
++        "@com_google_absl//absl/status:statusor",
++        "@com_google_absl//absl/strings",
++        "@com_google_absl//absl/strings:string_view",
++        "@com_google_absl//absl/types:span",
++        "@com_google_googletest//:gtest_main",
++    ],
++)
+diff --git a/xla/backends/gpu/transforms/grouped_dot_rewriter.cc b/xla/backends/gpu/transforms/grouped_dot_rewriter.cc
+new file mode 100644
+index 0000000..4609409
+--- /dev/null
++++ b/xla/backends/gpu/transforms/grouped_dot_rewriter.cc
+@@ -0,0 +1,488 @@
++/* Copyright 2026 The OpenXLA Authors.
++
++Licensed under the Apache License, Version 2.0 (the "License");
++you may not use this file except in compliance with the License.
++You may obtain a copy of the License at
++
++    http://www.apache.org/licenses/LICENSE-2.0
++
++Unless required by applicable law or agreed to in writing, software
++distributed under the License is distributed on an "AS IS" BASIS,
++WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++See the License for the specific language governing permissions and
++limitations under the License.
++==============================================================================*/
++
++#include "xla/backends/gpu/transforms/grouped_dot_rewriter.h"
++
++#include <cstddef>
++#include <cstdint>
++#include <memory>
++#include <optional>
++#include <utility>
++#include <vector>
++
++#include "absl/algorithm/container.h"
++#include "absl/container/flat_hash_set.h"
++#include "absl/log/log.h"
++#include "absl/status/status.h"
++#include "absl/status/status_macros.h"
++#include "absl/status/statusor.h"
++#include "absl/strings/str_cat.h"
++#include "absl/strings/string_view.h"
++#include "absl/time/time.h"
++#include "xla/backends/gpu/autotuner/triton/triton_configs.h"
++#include "xla/codegen/xtile/block_level_parameters.h"
++#include "xla/hlo/ir/hlo_casting_utils.h"
++#include "xla/hlo/ir/hlo_computation.h"
++#include "xla/hlo/ir/hlo_instruction.h"
++#include "xla/hlo/ir/hlo_instructions.h"
++#include "xla/hlo/ir/hlo_module.h"
++#include "xla/hlo/ir/hlo_opcode.h"
++#include "xla/service/decision.h"
++#include "xla/service/gpu/matmul_utils.h"
++#include "xla/service/gpu/model/gpu_dot_fusion_cost_model.h"
++#include "xla/service/gpu/model/gpu_performance_model_base.h"
++#include "xla/service/hlo_module_config.h"
++#include "xla/shape.h"
++#include "xla/shape_util.h"
++#include "xla/stream_executor/cuda/cuda_compute_capability.h"
++#include "xla/stream_executor/device_description.h"
++#include "xla/xla_data.pb.h"
++
++namespace xla::gpu {
++namespace {
++
++// The cost decision must hold at the device's reported SM clock and at this
++// fraction of it. Replacing G launches by G times the arithmetic pays off less
++// as the SM clock drops, while memory speed does not change, and GPUs run
++// anywhere between their base and boost clocks. 0.5 is below the base/boost
++// ratio of NVIDIA datacenter GPUs (A100 PCIe 0.54, A100 SXM 0.78, H100 SXM
++// 0.80).
++constexpr float kMinSustainedClockFraction = 0.5f;
++
++// One matched concatenate of per-group dots.
++struct GroupedDot {
++  HloInstruction* concatenate = nullptr;
++  // A: rank 2; the dots' lhs are slices of it along its non-contracting
++  // dimension.
++  HloInstruction* lhs = nullptr;
++  int64_t lhs_contracting_dimension = 0;
++  // B: rank 3, groups in dimension 0; the dots' rhs are its groups.
++  HloInstruction* rhs = nullptr;
++  int64_t rhs_contracting_dimension = 0;  // In B's numbering: 1 or 2.
++  // Per group, in the concatenate's order: first row in A, number of rows,
++  // and the group of B.
++  std::vector<int64_t> row_offsets;
++  std::vector<int64_t> row_counts;
++  std::vector<int64_t> groups;
++  std::vector<HloDotInstruction*> dots;
++};
++
++bool HasControlDependencies(const HloInstruction* instruction) {
++  return !instruction->control_predecessors().empty() ||
++         !instruction->control_successors().empty();
++}
++
++const HloSliceInstruction* AsUnitStrideSlice(const HloInstruction* instr) {
++  if (instr->opcode() != HloOpcode::kSlice) {
++    return nullptr;
++  }
++  const auto* slice = Cast<HloSliceInstruction>(instr);
++  if (!absl::c_all_of(slice->slice_strides(),
++                      [](int64_t stride) { return stride == 1; })) {
++    return nullptr;
++  }
++  return slice;
++}
++
++bool SamePrecisionConfig(const PrecisionConfig& a, const PrecisionConfig& b) {
++  return a.algorithm() == b.algorithm() &&
++         absl::c_equal(a.operand_precision(), b.operand_precision());
++}
++
++bool IsStaticAndNonEmpty(const Shape& shape) {
++  return shape.IsArray() && shape.is_static() &&
++         !ShapeUtil::IsZeroElementArray(shape);
++}
++
++// Returns the match if `instr` is a concatenate of per-group dots in the form
++// the pass rewrites (header comment), and std::nullopt otherwise. Creates
++// nothing.
++std::optional<GroupedDot> MatchGroupedDot(HloInstruction* instr) {
++  if (instr->opcode() != HloOpcode::kConcatenate ||
++      instr->concatenate_dimension() != 0 || instr->operand_count() < 2 ||
++      instr->has_sharding() || HasControlDependencies(instr) ||
++      instr->shape().dimensions().size() != 2 ||
++      !IsStaticAndNonEmpty(instr->shape())) {
++    return std::nullopt;
++  }
++  const PrimitiveType type = instr->shape().element_type();
++  if (type != F16 && type != BF16) {
++    return std::nullopt;
++  }
++  GroupedDot match;
++  match.concatenate = instr;
++  const int64_t num_groups = instr->operand_count();
++  int64_t next_row = 0;
++  for (int64_t i = 0; i < num_groups; ++i) {
++    HloInstruction* operand = instr->mutable_operand(i);
++    if (operand->opcode() != HloOpcode::kDot || operand->user_count() != 1 ||
++        operand->operand_count() != 2 || operand->has_sharding() ||
++        HasControlDependencies(operand) ||
++        absl::c_count(instr->operands(), operand) != 1) {
++      return std::nullopt;
++    }
++    auto* dot = Cast<HloDotInstruction>(operand);
++    const DotDimensionNumbers& dnums = dot->dot_dimension_numbers();
++    if (dnums.lhs_batch_dimensions_size() != 0 ||
++        dnums.rhs_batch_dimensions_size() != 0 ||
++        dnums.lhs_contracting_dimensions_size() != 1 ||
++        dnums.rhs_contracting_dimensions_size() != 1 ||
++        dot->shape().element_type() != type ||
++        dot->operand(0)->shape().element_type() != type ||
++        dot->operand(1)->shape().element_type() != type ||
++        dot->operand(0)->shape().dimensions().size() != 2 ||
++        dot->operand(1)->shape().dimensions().size() != 2) {
++      return std::nullopt;
++    }
++
++    // Lhs: rows [o_i, o_i + M_i) of A, all of A's contracting dimension.
++    const HloSliceInstruction* lhs_slice = AsUnitStrideSlice(dot->operand(0));
++    if (lhs_slice == nullptr) {
++      return std::nullopt;
++    }
++    HloInstruction* a = dot->mutable_operand(0)->mutable_operand(0);
++    const int64_t contracting = dnums.lhs_contracting_dimensions(0);
++    const int64_t row_dim = 1 - contracting;
++    if (a->shape().dimensions().size() != 2 ||
++        !IsStaticAndNonEmpty(a->shape()) ||
++        lhs_slice->slice_starts(contracting) != 0 ||
++        lhs_slice->slice_limits(contracting) !=
++            a->shape().dimensions(contracting)) {
++      return std::nullopt;
++    }
++    const int64_t first_row = lhs_slice->slice_starts(row_dim);
++    const int64_t end_row = lhs_slice->slice_limits(row_dim);
++    if (first_row != next_row || end_row <= first_row) {
++      return std::nullopt;
++    }
++
++    // Rhs: group j_i of B, with B's dimension 0 removed by a reshape.
++    const HloInstruction* rhs_reshape = dot->operand(1);
++    if (rhs_reshape->opcode() != HloOpcode::kReshape) {
++      return std::nullopt;
++    }
++    const HloSliceInstruction* rhs_slice =
++        AsUnitStrideSlice(rhs_reshape->operand(0));
++    if (rhs_slice == nullptr) {
++      return std::nullopt;
++    }
++    HloInstruction* b =
++        dot->mutable_operand(1)->mutable_operand(0)->mutable_operand(0);
++    const Shape& b_shape = b->shape();
++    if (b_shape.dimensions().size() != 3 || !IsStaticAndNonEmpty(b_shape) ||
++        b_shape.element_type() != type) {
++      return std::nullopt;
++    }
++    const int64_t group = rhs_slice->slice_starts(0);
++    if (rhs_slice->slice_limits(0) != group + 1) {
++      return std::nullopt;
++    }
++    for (int64_t d = 1; d < 3; ++d) {
++      if (rhs_slice->slice_starts(d) != 0 ||
++          rhs_slice->slice_limits(d) != b_shape.dimensions(d)) {
++        return std::nullopt;
++      }
++    }
++    // [1, X, Y] -> [X, Y]: the reshape only drops B's group dimension.
++    if (rhs_reshape->shape().dimensions(0) != b_shape.dimensions(1) ||
++        rhs_reshape->shape().dimensions(1) != b_shape.dimensions(2)) {
++      return std::nullopt;
++    }
++    const int64_t b_contracting = dnums.rhs_contracting_dimensions(0) + 1;
++
++    if (i == 0) {
++      match.lhs = a;
++      match.lhs_contracting_dimension = contracting;
++      match.rhs = b;
++      match.rhs_contracting_dimension = b_contracting;
++    } else if (a != match.lhs || b != match.rhs ||
++               contracting != match.lhs_contracting_dimension ||
++               b_contracting != match.rhs_contracting_dimension ||
++               !SamePrecisionConfig(dot->precision_config(),
++                                    match.dots[0]->precision_config())) {
++      return std::nullopt;
++    }
++    match.row_offsets.push_back(first_row);
++    match.row_counts.push_back(end_row - first_row);
++    match.groups.push_back(group);
++    match.dots.push_back(dot);
++    next_row = end_row;
++  }
++
++  // The slices cover A's rows, and every group of B is used exactly once.
++  if (next_row !=
++          match.lhs->shape().dimensions(1 - match.lhs_contracting_dimension) ||
++      match.rhs->shape().dimensions(0) != num_groups) {
++    return std::nullopt;
++  }
++  std::vector<int64_t> sorted_groups = match.groups;
++  absl::c_sort(sorted_groups);
++  for (int64_t g = 0; g < num_groups; ++g) {
++    if (sorted_groups[g] != g) {
++      return std::nullopt;
++    }
++  }
++  return match;
++}
++
++// The batched dot that replaces the G dots: broadcast(A) [G, A's dims] against
++// B, batch dimension 0 on both sides.
++DotDimensionNumbers BatchedDotDimensionNumbers(const GroupedDot& match) {
++  DotDimensionNumbers dnums;
++  dnums.add_lhs_batch_dimensions(0);
++  dnums.add_rhs_batch_dimensions(0);
++  dnums.add_lhs_contracting_dimensions(match.lhs_contracting_dimension + 1);
++  dnums.add_rhs_contracting_dimensions(match.rhs_contracting_dimension);
++  return dnums;
++}
++
++Shape BroadcastLhsShape(const GroupedDot& match) {
++  const Shape& a = match.lhs->shape();
++  return ShapeUtil::MakeShape(
++      a.element_type(), {match.rhs->shape().dimensions(0), a.dimensions(0),
++                         a.dimensions(1)});
++}
++
++Shape BatchedDotShape(const GroupedDot& match) {
++  const Shape& a = match.lhs->shape();
++  const Shape& b = match.rhs->shape();
++  const int64_t rows = a.dimensions(1 - match.lhs_contracting_dimension);
++  // B's non-contracting dimension is the one of 1 and 2 that is not
++  // contracted.
++  const int64_t n = b.dimensions(3 - match.rhs_contracting_dimension);
++  return ShapeUtil::MakeShape(a.element_type(), {b.dimensions(0), rows, n});
++}
++
++// Copy of `device` whose SM clock, and the F16/BF16 matrix-unit rate that
++// follows it, are scaled by `fraction`. Memory bandwidth is unchanged.
++stream_executor::DeviceDescription WithScaledSmClock(
++    const stream_executor::DeviceDescription& device, float fraction) {
++  stream_executor::DeviceDescription scaled = device;
++  scaled.set_clock_rate_ghz(device.clock_rate_ghz() * fraction);
++  if (const stream_executor::ExecutionUnitDescription* units =
++          device.matrix_unit_description()) {
++    stream_executor::ExecutionUnitDescription scaled_units = *units;
++    for (PrimitiveType type : {F16, BF16}) {
++      std::optional<stream_executor::ExecutionUnitDescription::RateInfo> rate =
++          units->GetRateInfo(type);
++      if (rate.has_value()) {
++        rate->clock_rate_ghz *= fraction;
++        scaled_units.SetRateInfo(type, *rate);
++      }
++    }
++    scaled.set_matrix_unit_description(scaled_units);
++  }
++  return scaled;
++}
++
++// Estimates one dot with the given operand and result shapes on `device`: the
++// cost model's best time over the device's default Triton GEMM configurations
++// (those that fit in shared memory). The dot is built in a scratch module, so
++// the estimate depends only on the dot itself, and nothing is added to the
++// module being compiled.
++absl::StatusOr<absl::Duration> EstimateDot(
++    const Shape& lhs_shape, const Shape& rhs_shape, const Shape& result_shape,
++    const DotDimensionNumbers& dnums, const PrecisionConfig& precision_config,
++    const stream_executor::DeviceDescription& device) {
++  HloComputation::Builder builder("grouped_dot_estimate");
++  HloInstruction* lhs = builder.AddInstruction(
++      HloInstruction::CreateParameter(0, lhs_shape, "lhs"));
++  HloInstruction* rhs = builder.AddInstruction(
++      HloInstruction::CreateParameter(1, rhs_shape, "rhs"));
++  HloInstruction* dot = builder.AddInstruction(HloInstruction::CreateDot(
++      result_shape, lhs, rhs, dnums, precision_config));
++  HloModule scratch("grouped_dot_estimate", HloModuleConfig());
++  scratch.AddEntryComputation(builder.Build());
++
++  const int64_t element_bytes =
++      ShapeUtil::ByteSizeOfPrimitiveType(lhs_shape.element_type());
++  const int64_t num_batch_dims = result_shape.dimensions().size() - 2;
++  std::optional<absl::Duration> best;
++  absl::Status last_error = absl::NotFoundError(
++      "no default Triton GEMM configuration fits in shared memory");
++  for (const TritonGemmConfig& config :
++       GetDefaultTritonConfigs(device.gpu_compute_capability())) {
++    const int64_t shared_memory_bytes =
++        (int64_t{config.block_m} + config.block_n) * config.block_k *
++        element_bytes * config.num_stages;
++    if (shared_memory_bytes > device.shared_memory_per_block_optin()) {
++      continue;
++    }
++    xtile::BlockLevelParameters params;
++    std::vector<int64_t> tile(num_batch_dims, 1);
++    tile.push_back(config.block_m);
++    tile.push_back(config.block_n);
++    params.output_tile_sizes = {tile};
++    params.num_warps = config.num_warps;
++    params.num_ctas = config.num_ctas;
++    params.num_stages = config.num_stages;
++    params.is_tma_allowed = config.is_tma_allowed;
++    absl::StatusOr<EstimateRunTimeData> estimate =
++        gpu_dot_fusion_cost_model::EstimateRunTimeForDotOpWithBlockParameters(
++            Cast<HloDotInstruction>(dot), params, device, config.block_k);
++    if (!estimate.ok()) {
++      last_error = estimate.status();
++      continue;
++    }
++    if (!best.has_value() || estimate->exec_time < *best) {
++      best = estimate->exec_time;
++    }
++  }
++  if (!best.has_value()) {
++    return last_error;
++  }
++  return *best;
++}
++
++// The cost decision of the design (r04-c1 design.md section 4): fire only if
++// the batched dot is predicted faster than the G dots at the device's SM
++// clock and at kMinSustainedClockFraction of it. The concatenate before and
++// the gather after move the same elements and are left out of both sides.
++absl::StatusOr<Decision> DecideByCostModel(
++    const GroupedDot& match, const stream_executor::DeviceDescription& device) {
++  const Shape lhs_shape = BroadcastLhsShape(match);
++  const Shape result_shape = BatchedDotShape(match);
++  const DotDimensionNumbers dnums = BatchedDotDimensionNumbers(match);
++  for (float fraction : {1.0f, kMinSustainedClockFraction}) {
++    const stream_executor::DeviceDescription scaled =
++        fraction == 1.0f ? device : WithScaledSmClock(device, fraction);
++    absl::Duration per_group = absl::ZeroDuration();
++    for (const HloDotInstruction* dot : match.dots) {
++      ABSL_ASSIGN_OR_RETURN(
++          absl::Duration time,
++          EstimateDot(dot->operand(0)->shape(), dot->operand(1)->shape(),
++                      dot->shape(), dot->dot_dimension_numbers(),
++                      dot->precision_config(), scaled));
++      per_group += time;
++    }
++    ABSL_ASSIGN_OR_RETURN(
++        absl::Duration batched,
++        EstimateDot(lhs_shape, match.rhs->shape(), result_shape, dnums,
++                    match.dots[0]->precision_config(), scaled));
++    VLOG(1) << "grouped-dot-rewriter: " << match.concatenate->name()
++            << " G=" << match.dots.size() << " clock x" << fraction
++            << ": per-group " << per_group << ", batched " << batched;
++    if (batched >= per_group) {
++      return Decision::Forbid(absl::StrCat(
++          "the batched dot is not predicted faster at ", fraction,
++          " x the SM clock: ", absl::FormatDuration(batched), " vs ",
++          absl::FormatDuration(per_group), " for the ", match.dots.size(),
++          " dots"));
++    }
++  }
++  return Decision::Allow();
++}
++
++absl::Status Rewrite(const GroupedDot& match) {
++  HloComputation* computation = match.concatenate->parent();
++  const PrimitiveType type = match.concatenate->shape().element_type();
++  const HloDotInstruction* first_dot = match.dots[0];
++
++  HloInstruction* broadcast =
++      computation->AddInstruction(HloInstruction::CreateBroadcast(
++          BroadcastLhsShape(match), match.lhs,
++          /*broadcast_dimensions=*/{1, 2}));
++  broadcast->set_metadata(first_dot->metadata());
++  const Shape batched_shape = BatchedDotShape(match);
++  HloInstruction* batched = computation->AddInstruction(
++      HloInstruction::CreateDot(batched_shape, broadcast, match.rhs,
++                                BatchedDotDimensionNumbers(match),
++                                first_dot->precision_config()));
++  batched->set_metadata(first_dot->metadata());
++  batched->set_frontend_attributes(first_dot->frontend_attributes());
++
++  const int64_t n = batched_shape.dimensions(2);
++  std::vector<HloInstruction*> blocks;
++  blocks.reserve(match.dots.size());
++  for (size_t i = 0; i < match.dots.size(); ++i) {
++    const int64_t group = match.groups[i];
++    const int64_t first_row = match.row_offsets[i];
++    const int64_t rows = match.row_counts[i];
++    HloInstruction* block =
++        computation->AddInstruction(HloInstruction::CreateSlice(
++            ShapeUtil::MakeShape(type, {1, rows, n}), batched,
++            /*start_indices=*/{group, first_row, 0},
++            /*limit_indices=*/{group + 1, first_row + rows, n},
++            /*strides=*/{1, 1, 1}));
++    block->set_metadata(match.dots[i]->metadata());
++    HloInstruction* reshape = computation->AddInstruction(
++        HloInstruction::CreateReshape(ShapeUtil::MakeShape(type, {rows, n}),
++                                      block));
++    reshape->set_metadata(match.dots[i]->metadata());
++    blocks.push_back(reshape);
++  }
++  std::unique_ptr<HloInstruction> concatenate =
++      HloInstruction::CreateConcatenate(match.concatenate->shape(), blocks,
++                                        /*dimension=*/0);
++  concatenate->set_metadata(match.concatenate->metadata());
++  concatenate->set_original_value(match.concatenate->original_value());
++  return computation->ReplaceWithNewInstruction(match.concatenate,
++                                                std::move(concatenate));
++}
++
++}  // namespace
++
++absl::StatusOr<bool> GroupedDotRewriter::RunImpl(
++    HloModule* module,
++    const absl::flat_hash_set<absl::string_view>& execution_threads) {
++  const stream_executor::CudaComputeCapability* cuda_cc =
++      device_description_.gpu_compute_capability().cuda_compute_capability();
++  if (cuda_cc == nullptr ||
++      cuda_cc->major != stream_executor::CudaComputeCapability::kAmpere) {
++    return false;
++  }
++  bool changed = false;
++  for (HloComputation* computation :
++       module->MakeNonfusionComputations(execution_threads)) {
++    // Match first, in post order, then rewrite: a rewrite removes only its own
++    // concatenate, dots and their unused operands, never an instruction of
++    // another match (each dot has one user, its concatenate).
++    std::vector<GroupedDot> matches;
++    for (HloInstruction* instr : computation->MakeInstructionPostOrder()) {
++      std::optional<GroupedDot> match = MatchGroupedDot(instr);
++      if (match.has_value()) {
++        matches.push_back(*std::move(match));
++      }
++    }
++    for (const GroupedDot& match : matches) {
++      Decision decision = Decision::Allow();
++      if (decision_override_ != nullptr) {
++        decision = decision_override_(*match.concatenate);
++      } else {
++        absl::StatusOr<Decision> by_model =
++            DecideByCostModel(match, device_description_);
++        if (!by_model.ok()) {
++          VLOG(1) << "grouped-dot-rewriter: no rewrite of "
++                  << match.concatenate->name()
++                  << ", the cost model failed: " << by_model.status();
++          continue;
++        }
++        decision = *std::move(by_model);
++      }
++      if (decision.IsForbidden()) {
++        VLOG(1) << "grouped-dot-rewriter: no rewrite of "
++                << match.concatenate->name() << ": " << decision.Explain();
++        continue;
++      }
++      VLOG(1) << "grouped-dot-rewriter: rewriting " << match.concatenate->name()
++              << " (" << match.dots.size() << " groups)";
++      ABSL_RETURN_IF_ERROR(Rewrite(match));
++      changed = true;
++    }
++  }
++  return changed;
++}
++
++}  // namespace xla::gpu
+diff --git a/xla/backends/gpu/transforms/grouped_dot_rewriter.h b/xla/backends/gpu/transforms/grouped_dot_rewriter.h
+new file mode 100644
+index 0000000..ee522fd
+--- /dev/null
++++ b/xla/backends/gpu/transforms/grouped_dot_rewriter.h
+@@ -0,0 +1,81 @@
++/* Copyright 2026 The OpenXLA Authors.
++
++Licensed under the Apache License, Version 2.0 (the "License");
++you may not use this file except in compliance with the License.
++You may obtain a copy of the License at
++
++    http://www.apache.org/licenses/LICENSE-2.0
++
++Unless required by applicable law or agreed to in writing, software
++distributed under the License is distributed on an "AS IS" BASIS,
++WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++See the License for the specific language governing permissions and
++limitations under the License.
++==============================================================================*/
++
++#ifndef XLA_BACKENDS_GPU_TRANSFORMS_GROUPED_DOT_REWRITER_H_
++#define XLA_BACKENDS_GPU_TRANSFORMS_GROUPED_DOT_REWRITER_H_
++
++#include <functional>
++#include <utility>
++
++#include "absl/container/flat_hash_set.h"
++#include "absl/status/statusor.h"
++#include "absl/strings/string_view.h"
++#include "xla/hlo/ir/hlo_instruction.h"
++#include "xla/hlo/ir/hlo_module.h"
++#include "xla/hlo/pass/hlo_pass_interface.h"
++#include "xla/service/decision.h"
++#include "xla/stream_executor/device_description.h"
++
++namespace xla::gpu {
++
++// Rewrites a grouped GEMM written as one dot per group and a concatenate,
++//
++//   C = concatenate(dot(slice(A, rows of group i), reshape(slice(B, [j_i]))),
++//                   ...), dimension 0
++//
++// where the lhs slices are consecutive and cover A's rows, and each group of
++// B (B's outermost dimension) is used exactly once, into one batched dot of
++// every row against every group followed by a concatenate of each group's own
++// block:
++//
++//   F  = dot(broadcast(A) [G, rows, K], B [G, K, N])            [G, rows, N]
++//   C' = concatenate(reshape(slice(F, [j_i, rows of group i, :])), ...)
++//
++// One GEMM launch replaces G launches and the copy into C, at the price of G
++// times the arithmetic. Every output element is still the frontend's dot of
++// its own row with its own group of B; the blocks of other groups are
++// computed and never read, so an inf or NaN in one group cannot reach another
++// group's rows (unlike the expansion of a ragged dot).
++//
++// The rewrite fires only on CUDA compute capability 8.x, for F16 and BF16
++// dots, and only when XLA's GEMM cost model predicts the batched dot cheaper
++// than the G dots both at the device's SM clock and at half of it.
++class GroupedDotRewriter : public HloModulePass {
++ public:
++  // Replaces the cost decision, for tests. It is called with the matched
++  // concatenate.
++  using DecisionOverride = std::function<Decision(const HloInstruction&)>;
++
++  explicit GroupedDotRewriter(
++      stream_executor::DeviceDescription device_description,
++      DecisionOverride decision_override = nullptr)
++      : device_description_(std::move(device_description)),
++        decision_override_(std::move(decision_override)) {}
++
++  absl::string_view name() const override { return "grouped-dot-rewriter"; }
++
++ protected:
++  absl::StatusOr<bool> RunImpl(
++      HloModule* module,
++      const absl::flat_hash_set<absl::string_view>& execution_threads) override;
++
++ private:
++  stream_executor::DeviceDescription device_description_;
++  DecisionOverride decision_override_;
++};
++
++}  // namespace xla::gpu
++
++#endif  // XLA_BACKENDS_GPU_TRANSFORMS_GROUPED_DOT_REWRITER_H_
+diff --git a/xla/backends/gpu/transforms/grouped_dot_rewriter_test.cc b/xla/backends/gpu/transforms/grouped_dot_rewriter_test.cc
+new file mode 100644
+index 0000000..97bba2f
+--- /dev/null
++++ b/xla/backends/gpu/transforms/grouped_dot_rewriter_test.cc
+@@ -0,0 +1,621 @@
++/* Copyright 2026 The OpenXLA Authors.
++
++Licensed under the Apache License, Version 2.0 (the "License");
++you may not use this file except in compliance with the License.
++You may obtain a copy of the License at
++
++    http://www.apache.org/licenses/LICENSE-2.0
++
++Unless required by applicable law or agreed to in writing, software
++distributed under the License is distributed on an "AS IS" BASIS,
++WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++See the License for the specific language governing permissions and
++limitations under the License.
++==============================================================================*/
++
++#include "xla/backends/gpu/transforms/grouped_dot_rewriter.h"
++
++#include <gmock/gmock.h>
++#include <gtest/gtest.h>
++
++#include <cmath>
++#include <cstdint>
++#include <limits>
++#include <memory>
++#include <optional>
++#include <random>
++#include <string>
++#include <utility>
++#include <vector>
++
++#include "absl/status/status.h"
++#include "absl/status/status_macros.h"
++#include "absl/status/status_matchers.h"
++#include "absl/status/statusor.h"
++#include "absl/strings/match.h"
++#include "absl/strings/str_cat.h"
++#include "absl/strings/str_join.h"
++#include "absl/strings/str_replace.h"
++#include "absl/strings/string_view.h"
++#include "absl/types/span.h"
++#include "xla/error_spec.h"
++#include "xla/hlo/evaluator/hlo_evaluator.h"
++#include "xla/hlo/ir/hlo_instruction.h"
++#include "xla/hlo/ir/hlo_module.h"
++#include "xla/hlo/ir/hlo_opcode.h"
++#include "xla/hlo/testlib/hlo_hardware_independent_test_base.h"
++#include "xla/hlo/testlib/verified_hlo_module.h"
++#include "xla/hlo/transforms/expanders/ragged_dot_rewriter.h"
++#include "xla/literal.h"
++#include "xla/literal_util.h"
++#include "xla/service/decision.h"
++#include "xla/service/gpu/gpu_device_info_for_tests.h"
++#include "xla/shape.h"
++#include "xla/shape_util.h"
++#include "xla/stream_executor/cuda/cuda_compute_capability.h"
++#include "xla/stream_executor/device_description.h"
++#include "xla/tests/literal_test_util.h"
++#include "xla/types.h"
++#include "xla/xla_data.pb.h"
++
++namespace xla::gpu {
++namespace {
++
++using ::stream_executor::CudaComputeCapability;
++using ::stream_executor::DeviceDescription;
++using ::stream_executor::GpuComputeCapability;
++
++// Three groups of 2, 3 and 1 rows; A [6, 8], B [3, 8, 4]; fam14's form.
++constexpr absl::string_view kThreeGroups = R"hlo(
++HloModule m
++
++ENTRY e {
++  a = f16[6,8]{1,0} parameter(0)
++  b = f16[3,8,4]{2,1,0} parameter(1)
++  a0 = f16[2,8]{1,0} slice(a), slice={[0:2], [0:8]}
++  b0s = f16[1,8,4]{2,1,0} slice(b), slice={[0:1], [0:8], [0:4]}
++  b0 = f16[8,4]{1,0} reshape(b0s)
++  d0 = f16[2,4]{1,0} dot(a0, b0), lhs_contracting_dims={1}, rhs_contracting_dims={0}, operand_precision={highest,highest}
++  a1 = f16[3,8]{1,0} slice(a), slice={[2:5], [0:8]}
++  b1s = f16[1,8,4]{2,1,0} slice(b), slice={[1:2], [0:8], [0:4]}
++  b1 = f16[8,4]{1,0} reshape(b1s)
++  d1 = f16[3,4]{1,0} dot(a1, b1), lhs_contracting_dims={1}, rhs_contracting_dims={0}, operand_precision={highest,highest}
++  a2 = f16[1,8]{1,0} slice(a), slice={[5:6], [0:8]}
++  b2s = f16[1,8,4]{2,1,0} slice(b), slice={[2:3], [0:8], [0:4]}
++  b2 = f16[8,4]{1,0} reshape(b2s)
++  d2 = f16[1,4]{1,0} dot(a2, b2), lhs_contracting_dims={1}, rhs_contracting_dims={0}, operand_precision={highest,highest}
++  ROOT c = f16[6,4]{1,0} concatenate(d0, d1, d2), dimensions={0}
++})hlo";
++
++// The same function written as a ragged dot (the strategy as first proposed).
++constexpr absl::string_view kThreeGroupsRagged = R"hlo(
++HloModule r
++
++ENTRY e {
++  a = f16[6,8]{1,0} parameter(0)
++  b = f16[3,8,4]{2,1,0} parameter(1)
++  gs = s64[3]{0} constant({2, 3, 1})
++  ROOT rd = f16[6,4]{1,0} ragged-dot(a, b, gs), lhs_contracting_dims={1}, rhs_contracting_dims={1}, lhs_ragged_dims={0}, rhs_group_dims={0}
++})hlo";
++
++// fam14's frontend form for `rows` (one group per entry), K and N, as v4's
++// importer produces it from the exported StableHLO: every lhs slice is written
++// twice (one copy unused), and each rhs is reshape(slice(B)).
++std::string FrontendForm(absl::Span<const int64_t> rows, int64_t k,
++                         int64_t n) {
++  int64_t total = 0;
++  for (int64_t r : rows) {
++    total += r;
++  }
++  const int64_t g = rows.size();
++  std::string hlo = absl::StrCat("HloModule f\n\nENTRY e {\n  a = f16[", total,
++                                 ",", k, "]{1,0} parameter(0)\n  b = f16[", g,
++                                 ",", k, ",", n, "]{2,1,0} parameter(1)\n");
++  std::vector<std::string> dots;
++  int64_t offset = 0;
++  for (int64_t i = 0; i < g; ++i) {
++    const std::string slice = absl::StrCat("slice={[", offset, ":",
++                                           offset + rows[i], "], [0:", k, "]}");
++    absl::StrAppend(&hlo, "  a", i, " = f16[", rows[i], ",", k,
++                    "]{1,0} slice(a), ", slice, "\n");
++    absl::StrAppend(&hlo, "  a", i, "copy = f16[", rows[i], ",", k,
++                    "]{1,0} slice(a), ", slice, "\n");
++    absl::StrAppend(&hlo, "  b", i, "s = f16[1,", k, ",", n,
++                    "]{2,1,0} slice(b), slice={[", i, ":", i + 1, "], [0:", k,
++                    "], [0:", n, "]}\n");
++    absl::StrAppend(&hlo, "  b", i, " = f16[", k, ",", n, "]{1,0} reshape(b", i,
++                    "s)\n");
++    absl::StrAppend(&hlo, "  d", i, " = f16[", rows[i], ",", n, "]{1,0} dot(a",
++                    i, ", b", i,
++                    "), lhs_contracting_dims={1}, rhs_contracting_dims={0}, "
++                    "operand_precision={highest,highest}\n");
++    dots.push_back(absl::StrCat("d", i));
++    offset += rows[i];
++  }
++  absl::StrAppend(&hlo, "  ROOT c = f16[", total, ",", n,
++                  "]{1,0} concatenate(", absl::StrJoin(dots, ", "),
++                  "), dimensions={0}\n}\n");
++  return hlo;
++}
++
++// Applies each (from, to) replacement to every occurrence in `hlo`; fails if
++// one of them does not occur, so that a negative test cannot silently run on
++// the unedited module.
++absl::StatusOr<std::string> Edit(
++    absl::string_view hlo,
++    std::vector<std::pair<absl::string_view, absl::string_view>> edits) {
++  std::string result(hlo);
++  for (const auto& [from, to] : edits) {
++    if (!absl::StrContains(result, from)) {
++      return absl::NotFoundError(absl::StrCat("edit not found: ", from));
++    }
++    result = absl::StrReplaceAll(result, {{from, to}});
++  }
++  return result;
++}
++
++int64_t CountOpcode(const HloModule& module, HloOpcode opcode) {
++  int64_t count = 0;
++  for (const HloComputation* computation : module.computations()) {
++    for (const HloInstruction* instruction : computation->instructions()) {
++      if (instruction->opcode() == opcode) {
++        ++count;
++      }
++    }
++  }
++  return count;
++}
++
++class GroupedDotRewriterTest : public HloHardwareIndependentTestBase {
++ protected:
++  static DeviceDescription A100() {
++    return TestGpuDeviceInfo::A100SXMDeviceInfo();
++  }
++  static GroupedDotRewriter::DecisionOverride Always() {
++    return [](const HloInstruction&) { return Decision::Allow(); };
++  }
++  static GroupedDotRewriter::DecisionOverride Never() {
++    return [](const HloInstruction&) { return Decision::Forbid("test"); };
++  }
++
++  // Checks that the forced rewrite leaves `hlo` unchanged.
++  void ExpectNoRewrite(absl::string_view hlo,
++                       DeviceDescription device = A100()) {
++    RunAndFilecheckHloRewrite(hlo, GroupedDotRewriter(device, Always()),
++                              std::nullopt);
++  }
++
++  // Evaluates `hlo` before and after the forced rewrite on the same inputs.
++  absl::StatusOr<std::pair<Literal, Literal>> EvaluateBeforeAndAfter(
++      absl::string_view hlo, std::vector<Literal>* inputs) {
++    ABSL_ASSIGN_OR_RETURN(std::unique_ptr<VerifiedHloModule> module,
++                          ParseAndReturnVerifiedModule(hlo));
++    std::unique_ptr<HloModule> original = module->Clone();
++    GroupedDotRewriter pass(A100(), Always());
++    ABSL_ASSIGN_OR_RETURN(bool changed, RunHloPass(&pass, module.get()));
++    if (!changed) {
++      return absl::InternalError("the rewrite did not fire");
++    }
++    if (inputs->empty()) {
++      std::minstd_rand0 rng(42);
++      for (const HloInstruction* p :
++           original->entry_computation()->parameter_instructions()) {
++        const Shape& shape = p->shape();
++        if (shape.element_type() == F16) {
++          ABSL_ASSIGN_OR_RETURN(
++              Literal literal,
++              LiteralUtil::CreateRandomLiteral<F16>(shape, &rng, 0.0, 1.0));
++          inputs->push_back(std::move(literal));
++        } else {
++          ABSL_ASSIGN_OR_RETURN(
++              Literal literal,
++              LiteralUtil::CreateRandomLiteral<BF16>(shape, &rng, 0.0, 1.0));
++          inputs->push_back(std::move(literal));
++        }
++      }
++    }
++    std::vector<const Literal*> args;
++    for (const Literal& input : *inputs) {
++      args.push_back(&input);
++    }
++    ABSL_ASSIGN_OR_RETURN(Literal before,
++                          HloEvaluator().Evaluate(*original, args));
++    ABSL_ASSIGN_OR_RETURN(Literal after,
++                          HloEvaluator().Evaluate(*module, args));
++    return std::make_pair(std::move(before), std::move(after));
++  }
++
++  void ExpectSameResults(absl::string_view hlo) {
++    std::vector<Literal> inputs;
++    ASSERT_OK_AND_ASSIGN(auto results, EvaluateBeforeAndAfter(hlo, &inputs));
++    EXPECT_TRUE(LiteralTestUtil::Near(results.first, results.second,
++                                      ErrorSpec{/*aabs=*/1e-3,
++                                                /*arel=*/1e-3}));
++  }
++};
++
++// ---------------------------------------------------------------------------
++// Positive cases.
++
++// fam14's own form at 528x2000x1x2x8x36, with the real cost decision.
++TEST_F(GroupedDotRewriterTest, RewritesFrontendFormWhenCostModelAgrees) {
++  RunAndFilecheckHloRewrite(FrontendForm({1, 2, 8, 36}, 2000, 528),
++                            GroupedDotRewriter(A100()), R"(
++    // CHECK: %[[BCAST:[^ ]+]] = f16[4,47,2000]{{.*}} broadcast(%a), dimensions={1,2}
++    // CHECK: %[[DOT:[^ ]+]] = f16[4,47,528]{{.*}} dot(%[[BCAST]], %b), lhs_batch_dims={0}, lhs_contracting_dims={2}, rhs_batch_dims={0}, rhs_contracting_dims={1}, operand_precision={highest,highest}
++    // CHECK: slice(%[[DOT]]), slice={[0:1], [0:1], [0:528]}
++    // CHECK: slice(%[[DOT]]), slice={[1:2], [1:3], [0:528]}
++    // CHECK: slice(%[[DOT]]), slice={[2:3], [3:11], [0:528]}
++    // CHECK: slice(%[[DOT]]), slice={[3:4], [11:47], [0:528]}
++    // CHECK: ROOT %{{[^ ]+}} = f16[47,528]{1,0} concatenate(
++  )",
++                            [](HloModule* module) {
++                              EXPECT_EQ(CountOpcode(*module, HloOpcode::kDot),
++                                        1);
++                            });
++}
++
++TEST_F(GroupedDotRewriterTest, RewritesOneLargeGroupWhenCostModelAgrees) {
++  ASSERT_OK_AND_ASSIGN(
++      std::unique_ptr<VerifiedHloModule> module,
++      ParseAndReturnVerifiedModule(FrontendForm({2, 459}, 400, 752)));
++  GroupedDotRewriter pass(A100());
++  ASSERT_OK_AND_ASSIGN(bool changed, RunHloPass(&pass, module.get()));
++  EXPECT_TRUE(changed);
++  EXPECT_EQ(CountOpcode(*module, HloOpcode::kDot), 1);
++}
++
++TEST_F(GroupedDotRewriterTest, RewritesSmallGroupsWhenCostModelAgrees) {
++  ASSERT_OK_AND_ASSIGN(
++      std::unique_ptr<VerifiedHloModule> module,
++      ParseAndReturnVerifiedModule(FrontendForm({1, 5, 1, 25}, 1000, 2120)));
++  GroupedDotRewriter pass(A100());
++  ASSERT_OK_AND_ASSIGN(bool changed, RunHloPass(&pass, module.get()));
++  EXPECT_TRUE(changed);
++  EXPECT_EQ(CountOpcode(*module, HloOpcode::kDot), 1);
++}
++
++TEST_F(GroupedDotRewriterTest, RewritesBf16WithContractingDimLastInB) {
++  constexpr absl::string_view kHlo = R"hlo(
++HloModule m
++
++ENTRY e {
++  a = bf16[6,8]{1,0} parameter(0)
++  b = bf16[3,4,8]{2,1,0} parameter(1)
++  a0 = bf16[2,8]{1,0} slice(a), slice={[0:2], [0:8]}
++  b0s = bf16[1,4,8]{2,1,0} slice(b), slice={[0:1], [0:4], [0:8]}
++  b0 = bf16[4,8]{1,0} reshape(b0s)
++  d0 = bf16[2,4]{1,0} dot(a0, b0), lhs_contracting_dims={1}, rhs_contracting_dims={1}
++  a1 = bf16[3,8]{1,0} slice(a), slice={[2:5], [0:8]}
++  b1s = bf16[1,4,8]{2,1,0} slice(b), slice={[1:2], [0:4], [0:8]}
++  b1 = bf16[4,8]{1,0} reshape(b1s)
++  d1 = bf16[3,4]{1,0} dot(a1, b1), lhs_contracting_dims={1}, rhs_contracting_dims={1}
++  a2 = bf16[1,8]{1,0} slice(a), slice={[5:6], [0:8]}
++  b2s = bf16[1,4,8]{2,1,0} slice(b), slice={[2:3], [0:4], [0:8]}
++  b2 = bf16[4,8]{1,0} reshape(b2s)
++  d2 = bf16[1,4]{1,0} dot(a2, b2), lhs_contracting_dims={1}, rhs_contracting_dims={1}
++  ROOT c = bf16[6,4]{1,0} concatenate(d0, d1, d2), dimensions={0}
++})hlo";
++  RunAndFilecheckHloRewrite(kHlo, GroupedDotRewriter(A100(), Always()), R"(
++    // CHECK: %[[BCAST:[^ ]+]] = bf16[3,6,8]{{.*}} broadcast(%a), dimensions={1,2}
++    // CHECK: %[[DOT:[^ ]+]] = bf16[3,6,4]{{.*}} dot(%[[BCAST]], %b), lhs_batch_dims={0}, lhs_contracting_dims={2}, rhs_batch_dims={0}, rhs_contracting_dims={2}
++  )");
++  ExpectSameResults(kHlo);
++}
++
++TEST_F(GroupedDotRewriterTest, RewritesGroupsInPermutedOrderOfB) {
++  ASSERT_OK_AND_ASSIGN(
++      std::string hlo,
++      Edit(kThreeGroups,
++           {{"slice={[0:1], [0:8], [0:4]}", "slice={[9:9]}"},
++            {"slice={[1:2], [0:8], [0:4]}", "slice={[0:1], [0:8], [0:4]}"},
++            {"slice={[2:3], [0:8], [0:4]}", "slice={[1:2], [0:8], [0:4]}"},
++            {"slice={[9:9]}", "slice={[2:3], [0:8], [0:4]}"}}));
++  RunAndFilecheckHloRewrite(hlo, GroupedDotRewriter(A100(), Always()), R"(
++    // CHECK: %[[DOT:[^ ]+]] = f16[3,6,4]{{.*}} dot(
++    // CHECK: slice(%[[DOT]]), slice={[2:3], [0:2], [0:4]}
++    // CHECK: slice(%[[DOT]]), slice={[0:1], [2:5], [0:4]}
++    // CHECK: slice(%[[DOT]]), slice={[1:2], [5:6], [0:4]}
++  )");
++  ExpectSameResults(hlo);
++}
++
++TEST_F(GroupedDotRewriterTest, RewritesLhsStoredContractingDimFirst) {
++  constexpr absl::string_view kHlo = R"hlo(
++HloModule m
++
++ENTRY e {
++  a = f16[8,6]{1,0} parameter(0)
++  b = f16[3,8,4]{2,1,0} parameter(1)
++  a0 = f16[8,2]{1,0} slice(a), slice={[0:8], [0:2]}
++  b0s = f16[1,8,4]{2,1,0} slice(b), slice={[0:1], [0:8], [0:4]}
++  b0 = f16[8,4]{1,0} reshape(b0s)
++  d0 = f16[2,4]{1,0} dot(a0, b0), lhs_contracting_dims={0}, rhs_contracting_dims={0}
++  a1 = f16[8,3]{1,0} slice(a), slice={[0:8], [2:5]}
++  b1s = f16[1,8,4]{2,1,0} slice(b), slice={[1:2], [0:8], [0:4]}
++  b1 = f16[8,4]{1,0} reshape(b1s)
++  d1 = f16[3,4]{1,0} dot(a1, b1), lhs_contracting_dims={0}, rhs_contracting_dims={0}
++  a2 = f16[8,1]{1,0} slice(a), slice={[0:8], [5:6]}
++  b2s = f16[1,8,4]{2,1,0} slice(b), slice={[2:3], [0:8], [0:4]}
++  b2 = f16[8,4]{1,0} reshape(b2s)
++  d2 = f16[1,4]{1,0} dot(a2, b2), lhs_contracting_dims={0}, rhs_contracting_dims={0}
++  ROOT c = f16[6,4]{1,0} concatenate(d0, d1, d2), dimensions={0}
++})hlo";
++  RunAndFilecheckHloRewrite(kHlo, GroupedDotRewriter(A100(), Always()), R"(
++    // CHECK: %[[BCAST:[^ ]+]] = f16[3,8,6]{{.*}} broadcast(%a), dimensions={1,2}
++    // CHECK: dot(%[[BCAST]], %b), lhs_batch_dims={0}, lhs_contracting_dims={1}, rhs_batch_dims={0}, rhs_contracting_dims={1}
++  )");
++  ExpectSameResults(kHlo);
++}
++
++TEST_F(GroupedDotRewriterTest, KeepsOtherUsersOfTheSlices) {
++  ASSERT_OK_AND_ASSIGN(
++      std::string hlo,
++      Edit(kThreeGroups,
++           {{"ROOT c = f16[6,4]{1,0} concatenate(d0, d1, d2), dimensions={0}",
++             "c = f16[6,4]{1,0} concatenate(d0, d1, d2), dimensions={0}\n"
++             "  ROOT t = (f16[6,4]{1,0}, f16[2,8]{1,0}) tuple(c, a0)"}}));
++  RunAndFilecheckHloRewrite(hlo, GroupedDotRewriter(A100(), Always()), R"(
++    // CHECK: %[[A0:[^ ]+]] = f16[2,8]{1,0} slice(%a), slice={[0:2], [0:8]}
++    // CHECK: ROOT {{.*}} tuple(%{{[^ ]+}}, %[[A0]])
++  )",
++                            [](HloModule* module) {
++                              EXPECT_EQ(CountOpcode(*module, HloOpcode::kDot),
++                                        1);
++                            });
++}
++
++TEST_F(GroupedDotRewriterTest, SecondRunChangesNothing) {
++  ASSERT_OK_AND_ASSIGN(std::unique_ptr<VerifiedHloModule> module,
++                       ParseAndReturnVerifiedModule(kThreeGroups));
++  GroupedDotRewriter pass(A100(), Always());
++  ASSERT_OK_AND_ASSIGN(bool changed, RunHloPass(&pass, module.get()));
++  EXPECT_TRUE(changed);
++  ASSERT_OK_AND_ASSIGN(changed, RunHloPass(&pass, module.get()));
++  EXPECT_FALSE(changed);
++}
++
++// ---------------------------------------------------------------------------
++// Semantics, with HloEvaluator.
++
++TEST_F(GroupedDotRewriterTest, SameResultsOnFiniteInputs) {
++  ExpectSameResults(kThreeGroups);
++}
++
++// An inf in one group's B and a NaN in one row of A reach exactly the outputs
++// they reached before. The ragged-dot expansion is the control: there the inf
++// of group 1 also poisons the rows of groups 0 and 2.
++TEST_F(GroupedDotRewriterTest, NonFiniteValuesStayInTheirGroup) {
++  std::minstd_rand0 rng(7);
++  std::vector<Literal> inputs;
++  ASSERT_OK_AND_ASSIGN(Literal a,
++                       LiteralUtil::CreateRandomLiteral<F16>(
++                           ShapeUtil::MakeShape(F16, {6, 8}), &rng, 1.0, 0.25));
++  ASSERT_OK_AND_ASSIGN(
++      Literal b, LiteralUtil::CreateRandomLiteral<F16>(
++                     ShapeUtil::MakeShape(F16, {3, 8, 4}), &rng, 1.0, 0.25));
++  a.Set<half>({0, 0}, std::numeric_limits<half>::quiet_NaN());  // Group 0.
++  b.Set<half>({1, 0, 0}, std::numeric_limits<half>::infinity());  // Group 1.
++  inputs.push_back(std::move(a));
++  inputs.push_back(std::move(b));
++  ASSERT_OK_AND_ASSIGN(auto results, EvaluateBeforeAndAfter(kThreeGroups,
++                                                            &inputs));
++  const Literal& before = results.first;
++  const Literal& after = results.second;
++  for (int64_t m = 0; m < 6; ++m) {
++    for (int64_t n = 0; n < 4; ++n) {
++      const float x = static_cast<float>(before.Get<half>({m, n}));
++      const float y = static_cast<float>(after.Get<half>({m, n}));
++      EXPECT_EQ(std::isnan(x), std::isnan(y)) << m << "," << n;
++      EXPECT_EQ(std::isinf(x), std::isinf(y)) << m << "," << n;
++      if (std::isfinite(x) && std::isfinite(y)) {
++        EXPECT_NEAR(x, y, 1e-2) << m << "," << n;
++      }
++    }
++  }
++  // Row 0 has the NaN of A; rows 2-4 (group 1) are inf in column 0. Row 1
++  // (group 0) and row 5 (group 2) are finite.
++  EXPECT_TRUE(std::isnan(static_cast<float>(after.Get<half>({0, 1}))));
++  EXPECT_TRUE(std::isinf(static_cast<float>(after.Get<half>({3, 0}))));
++  EXPECT_TRUE(std::isfinite(static_cast<float>(after.Get<half>({1, 0}))));
++  EXPECT_TRUE(std::isfinite(static_cast<float>(after.Get<half>({5, 0}))));
++
++  // Control: the ragged form of the same function, expanded as v4 does on
++  // sm_80, turns row 1 (group 0) and row 5 (group 2) into NaN in column 0.
++  ASSERT_OK_AND_ASSIGN(std::unique_ptr<VerifiedHloModule> ragged,
++                       ParseAndReturnVerifiedModule(kThreeGroupsRagged));
++  RaggedDotRewriter expander(
++      GpuComputeCapability(CudaComputeCapability(8, 0)));
++  ASSERT_OK_AND_ASSIGN(bool expanded, RunHloPass(&expander, ragged.get()));
++  ASSERT_TRUE(expanded);
++  std::vector<const Literal*> args = {&inputs[0], &inputs[1]};
++  ASSERT_OK_AND_ASSIGN(Literal expanded_result,
++                       HloEvaluator().Evaluate(*ragged, args));
++  EXPECT_TRUE(
++      std::isnan(static_cast<float>(expanded_result.Get<half>({1, 0}))));
++  EXPECT_TRUE(
++      std::isnan(static_cast<float>(expanded_result.Get<half>({5, 0}))));
++}
++
++// ---------------------------------------------------------------------------
++// Negative cases: the module is unchanged.
++
++TEST_F(GroupedDotRewriterTest, CostModelRefusesManyRowsInSixGroups) {
++  RunAndFilecheckHloRewrite(FrontendForm({249, 60, 556, 52, 11, 3}, 728, 1928),
++                            GroupedDotRewriter(A100()), std::nullopt);
++}
++
++TEST_F(GroupedDotRewriterTest, NoRewriteWhenDecisionForbids) {
++  RunAndFilecheckHloRewrite(kThreeGroups, GroupedDotRewriter(A100(), Never()),
++                            std::nullopt);
++}
++
++TEST_F(GroupedDotRewriterTest, NoRewriteWhenSlicesDoNotCoverA) {
++  ASSERT_OK_AND_ASSIGN(
++      std::string hlo,
++      Edit(kThreeGroups, {{"a = f16[6,8]{1,0} parameter(0)",
++                           "a = f16[7,8]{1,0} parameter(0)"}}));
++  ExpectNoRewrite(hlo);
++}
++
++TEST_F(GroupedDotRewriterTest, NoRewriteWithAGapBetweenSlices) {
++  ASSERT_OK_AND_ASSIGN(
++      std::string hlo,
++      Edit(kThreeGroups,
++           {{"a = f16[6,8]{1,0} parameter(0)", "a = f16[7,8]{1,0} parameter(0)"},
++            {"slice={[2:5], [0:8]}", "slice={[3:6], [0:8]}"},
++            {"slice={[5:6], [0:8]}", "slice={[6:7], [0:8]}"}}));
++  ExpectNoRewrite(hlo);
++}
++
++TEST_F(GroupedDotRewriterTest, NoRewriteWithOverlappingSlices) {
++  ASSERT_OK_AND_ASSIGN(
++      std::string hlo,
++      Edit(kThreeGroups,
++           {{"a = f16[6,8]{1,0} parameter(0)", "a = f16[5,8]{1,0} parameter(0)"},
++            {"slice={[2:5], [0:8]}", "slice={[1:4], [0:8]}"},
++            {"slice={[5:6], [0:8]}", "slice={[4:5], [0:8]}"}}));
++  ExpectNoRewrite(hlo);
++}
++
++TEST_F(GroupedDotRewriterTest, NoRewriteWhenFirstSliceDoesNotStartAtZero) {
++  ASSERT_OK_AND_ASSIGN(
++      std::string hlo,
++      Edit(kThreeGroups,
++           {{"a = f16[6,8]{1,0} parameter(0)", "a = f16[7,8]{1,0} parameter(0)"},
++            {"slice={[5:6], [0:8]}", "slice={[6:7], [0:8]}"},
++            {"slice={[2:5], [0:8]}", "slice={[3:6], [0:8]}"},
++            {"slice={[0:2], [0:8]}", "slice={[1:3], [0:8]}"}}));
++  ExpectNoRewrite(hlo);
++}
++
++TEST_F(GroupedDotRewriterTest, NoRewriteWhenADotHasAnotherUser) {
++  ASSERT_OK_AND_ASSIGN(
++      std::string hlo,
++      Edit(kThreeGroups,
++           {{"ROOT c = f16[6,4]{1,0} concatenate(d0, d1, d2), dimensions={0}",
++             "c = f16[6,4]{1,0} concatenate(d0, d1, d2), dimensions={0}\n"
++             "  ROOT t = (f16[6,4]{1,0}, f16[2,4]{1,0}) tuple(c, d0)"}}));
++  ExpectNoRewrite(hlo);
++}
++
++TEST_F(GroupedDotRewriterTest, NoRewriteWithDifferentPrecisionConfigs) {
++  ASSERT_OK_AND_ASSIGN(
++      std::string hlo,
++      Edit(kThreeGroups,
++           {{"dot(a1, b1), lhs_contracting_dims={1}, rhs_contracting_dims={0}, "
++             "operand_precision={highest,highest}",
++             "dot(a1, b1), lhs_contracting_dims={1}, rhs_contracting_dims={0}"}}));
++  ExpectNoRewrite(hlo);
++}
++
++TEST_F(GroupedDotRewriterTest, NoRewriteForF32) {
++  ASSERT_OK_AND_ASSIGN(std::string hlo, Edit(kThreeGroups, {{"f16", "f32"}}));
++  ExpectNoRewrite(hlo);
++}
++
++TEST_F(GroupedDotRewriterTest, NoRewriteWhenAGroupOfBIsUsedTwice) {
++  ASSERT_OK_AND_ASSIGN(
++      std::string hlo,
++      Edit(kThreeGroups, {{"slice={[2:3], [0:8], [0:4]}",
++                           "slice={[1:2], [0:8], [0:4]}"}}));
++  ExpectNoRewrite(hlo);
++}
++
++TEST_F(GroupedDotRewriterTest, NoRewriteForStridedSlices) {
++  ASSERT_OK_AND_ASSIGN(
++      std::string hlo,
++      Edit(kThreeGroups,
++           {{"slice={[0:2], [0:8]}", "slice={[0:4:2], [0:8]}"}}));
++  ExpectNoRewrite(hlo);
++}
++
++TEST_F(GroupedDotRewriterTest, NoRewriteWithControlDependency) {
++  ASSERT_OK_AND_ASSIGN(
++      std::string hlo,
++      Edit(kThreeGroups,
++           {{"dot(a0, b0), lhs_contracting_dims={1}, rhs_contracting_dims={0}, "
++             "operand_precision={highest,highest}",
++             "dot(a0, b0), lhs_contracting_dims={1}, rhs_contracting_dims={0}, "
++             "operand_precision={highest,highest}, "
++             "control-predecessors={b0s}"}}));
++  ExpectNoRewrite(hlo);
++}
++
++TEST_F(GroupedDotRewriterTest, NoRewriteWithShardedConcatenate) {
++  ASSERT_OK_AND_ASSIGN(
++      std::string hlo,
++      Edit(kThreeGroups,
++           {{"dimensions={0}", "dimensions={0}, sharding={replicated}"}}));
++  ExpectNoRewrite(hlo);
++}
++
++TEST_F(GroupedDotRewriterTest, NoRewriteWithBatchDimensions) {
++  ExpectNoRewrite(R"hlo(
++HloModule m
++
++ENTRY e {
++  a = f16[1,6,8]{2,1,0} parameter(0)
++  b = f16[2,8,4]{2,1,0} parameter(1)
++  a0 = f16[1,2,8]{2,1,0} slice(a), slice={[0:1], [0:2], [0:8]}
++  b0 = f16[1,8,4]{2,1,0} slice(b), slice={[0:1], [0:8], [0:4]}
++  d0 = f16[1,2,4]{2,1,0} dot(a0, b0), lhs_batch_dims={0}, lhs_contracting_dims={2}, rhs_batch_dims={0}, rhs_contracting_dims={1}
++  a1 = f16[1,4,8]{2,1,0} slice(a), slice={[0:1], [2:6], [0:8]}
++  b1 = f16[1,8,4]{2,1,0} slice(b), slice={[1:2], [0:8], [0:4]}
++  d1 = f16[1,4,4]{2,1,0} dot(a1, b1), lhs_batch_dims={0}, lhs_contracting_dims={2}, rhs_batch_dims={0}, rhs_contracting_dims={1}
++  ROOT c = f16[1,6,4]{2,1,0} concatenate(d0, d1), dimensions={1}
++})hlo");
++}
++
++TEST_F(GroupedDotRewriterTest, NoRewriteForConcatenateAlongColumns) {
++  ExpectNoRewrite(R"hlo(
++HloModule m
++
++ENTRY e {
++  a = f16[6,8]{1,0} parameter(0)
++  b = f16[2,8,4]{2,1,0} parameter(1)
++  b0s = f16[1,8,4]{2,1,0} slice(b), slice={[0:1], [0:8], [0:4]}
++  b0 = f16[8,4]{1,0} reshape(b0s)
++  d0 = f16[6,4]{1,0} dot(a, b0), lhs_contracting_dims={1}, rhs_contracting_dims={0}
++  b1s = f16[1,8,4]{2,1,0} slice(b), slice={[1:2], [0:8], [0:4]}
++  b1 = f16[8,4]{1,0} reshape(b1s)
++  d1 = f16[6,4]{1,0} dot(a, b1), lhs_contracting_dims={1}, rhs_contracting_dims={0}
++  ROOT c = f16[6,8]{1,0} concatenate(d0, d1), dimensions={1}
++})hlo");
++}
++
++TEST_F(GroupedDotRewriterTest, NoRewriteWhenGroupsAreNotOutermostInB) {
++  ExpectNoRewrite(R"hlo(
++HloModule m
++
++ENTRY e {
++  a = f16[5,8]{1,0} parameter(0)
++  b = f16[8,2,4]{2,1,0} parameter(1)
++  a0 = f16[2,8]{1,0} slice(a), slice={[0:2], [0:8]}
++  b0s = f16[8,1,4]{2,1,0} slice(b), slice={[0:8], [0:1], [0:4]}
++  b0 = f16[8,4]{1,0} reshape(b0s)
++  d0 = f16[2,4]{1,0} dot(a0, b0), lhs_contracting_dims={1}, rhs_contracting_dims={0}
++  a1 = f16[3,8]{1,0} slice(a), slice={[2:5], [0:8]}
++  b1s = f16[8,1,4]{2,1,0} slice(b), slice={[0:8], [1:2], [0:4]}
++  b1 = f16[8,4]{1,0} reshape(b1s)
++  d1 = f16[3,4]{1,0} dot(a1, b1), lhs_contracting_dims={1}, rhs_contracting_dims={0}
++  ROOT c = f16[5,4]{1,0} concatenate(d0, d1), dimensions={0}
++})hlo");
++}
++
++TEST_F(GroupedDotRewriterTest, NoRewriteBeforeAmpere) {
++  ExpectNoRewrite(kThreeGroups, TestGpuDeviceInfo::A100SXMDeviceInfo(
++                                    GpuComputeCapability(
++                                        CudaComputeCapability(7, 0))));
++}
++
++TEST_F(GroupedDotRewriterTest, NoRewriteOnHopper) {
++  ExpectNoRewrite(kThreeGroups, TestGpuDeviceInfo::H100SXMDeviceInfo());
++}
++
++TEST_F(GroupedDotRewriterTest, NoRewriteOnRocm) {
++  ExpectNoRewrite(kThreeGroups, TestGpuDeviceInfo::AMDMI300DeviceInfo());
++}
++
++}  // namespace
++}  // namespace xla::gpu
+diff --git a/xla/service/gpu/BUILD b/xla/service/gpu/BUILD
+index b713668..5e0bb42 100644
+--- a/xla/service/gpu/BUILD
++++ b/xla/service/gpu/BUILD
+@@ -2018,6 +2018,7 @@ cc_library(
+         "//xla/backends/gpu/transforms:gpu_cost_model_stats_collection",
+         "//xla/backends/gpu/transforms:gpu_transpose_folding",
+         "//xla/backends/gpu/transforms:group_collectives_by_key",
++        "//xla/backends/gpu/transforms:grouped_dot_rewriter",
+         "//xla/backends/gpu/transforms:horizontal_fusion",
+         "//xla/backends/gpu/transforms:layout_assignment",
+         "//xla/backends/gpu/transforms:matmul_ptable_stats_collection",
+diff --git a/xla/service/gpu/gpu_compiler.cc b/xla/service/gpu/gpu_compiler.cc
+index bd9d29c..4429616 100644
+--- a/xla/service/gpu/gpu_compiler.cc
++++ b/xla/service/gpu/gpu_compiler.cc
+@@ -136,6 +136,7 @@ limitations under the License.
+ #include "xla/backends/gpu/transforms/gpu_cost_model_stats_collection.h"
+ #include "xla/backends/gpu/transforms/gpu_transpose_folding.h"
+ #include "xla/backends/gpu/transforms/group_collectives_by_key.h"
++#include "xla/backends/gpu/transforms/grouped_dot_rewriter.h"
+ #include "xla/backends/gpu/transforms/horizontal_fusion.h"
+ #include "xla/backends/gpu/transforms/layout_assignment.h"
+ #include "xla/backends/gpu/transforms/matmul_ptable_stats_collection.h"
+@@ -1001,6 +1002,12 @@ absl::Status RunOptimizationPasses(
+   // Expand the sort op to support stable sorting if required.
+   pipeline.AddPass<StableSortExpander>();
+ 
++  // A grouped GEMM written as one dot per group and a concatenate becomes one
++  // batched dot when the cost model predicts it faster. It must run before
++  // DotStrengthReduction (in the simplification pipeline) turns one-row
++  // groups into reductions.
++  pipeline.AddPass<GroupedDotRewriter>(gpu_target_config.device_description);
++
+   // Build simplification pipeline.  The passes in here are run to a fixed
+   // point.
+   [&, &pipeline =

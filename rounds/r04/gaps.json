@@ -1,0 +1,86 @@
+[
+ {
+  "gap_id": "r04-g1",
+  "class": "backend-selection/configuration",
+  "readable": true,
+  "families": [
+   "fam04"
+  ],
+  "workloads": [
+   "fam04/1775x4322x952/normal",
+   "fam04/1775x4322x952/scaled",
+   "fam04/3277x181x51/normal"
+  ],
+  "phase": "algorithm selection for the dot (before emission): HIGHEST f32 with ALG_UNSET keeps the FP32 FMA lowering; no tensor-core algorithm is chosen",
+  "pass": "none maps PrecisionConfig HIGHEST to an algorithm; ALG_DOT_TF32_TF32_F32_X3 and ALG_DOT_BF16_BF16_F32_X6/X9 are supported on CUDA >= Ampere for f32 (xla/service/algorithm_util.cc IsSupportedDotAlgorithmOnGpu, :355-359 for BF16 X6/X9)",
+  "rung": "L2 (target-gated policy)",
+  "rule": "on CUDA >= sm_80, an f32 x f32 -> f32 dot with operand_precision {highest, highest} and ALG_UNSET gets a multi-pass tensor-core algorithm XLA already supports (TF32 x3 measured; BF16 x6 being measured), possibly gated to dots large enough to fill one wave of tensor-core tiles (decided in S5)",
+  "predicted_changed": [
+   "fam04 (every shape the gate admits)",
+   "models with f32 HIGHEST dots: L3_3, L3_29, L3_32, L3_34, L3_46, L3_10, L3_19, L3_27 (subject to the gate)"
+  ],
+  "predicted_unchanged": [
+   "fam01, fam11, fam14, fam20 (f16 dots only)",
+   "fam17 (convolutions, no dots)",
+   "models L3_6, L3_17, L3_25, L3_45 (no dots)"
+  ],
+  "experiment": "F2_x3: 1.826, 1.087, 1.307, 0.941 x over v4 (1775x4322x952, 3277x181x51, 43x2549x28, 949x25x227); 96 mma.sync tf32 and 0 fma.rn.f32 in the large shape's kernel; errors 1.5e-7 to 4.2e-7 (bound 1e-4). F1 (cuBLAS only): 1.270 at the large shape, 0.699 at 949x25x227. F3/F4/F5 queued (job 3628949)",
+  "changes_autotuning": false,
+  "source": "rounds/r04/diagnosis.md section 3; inspect/experiments/F1_cublas, F2_x3"
+ },
+ {
+  "gap_id": "r04-g2",
+  "class": "graph/fusion",
+  "readable": true,
+  "families": [
+   "fam14"
+  ],
+  "workloads": [
+   "fam14/1928x728x249x60x556x52x11x3/normal",
+   "fam14/2120x1000x1x5x1x25/normal",
+   "fam14/528x2000x1x2x8x36/normal",
+   "fam14/752x400x2x459/normal",
+   "fam14/752x400x2x459/scaled"
+  ],
+  "phase": "P2 HLO optimization: no pass recognises per-group dots over consecutive row slices plus a concatenate as one grouped GEMM (ragged-dot)",
+  "pass": "none; v4 has ragged-dot and on sm_80 expands it to one dense GEMM over a G*K contraction (RaggedDotRewriter, xla/hlo/transforms/expanders/ragged_dot_rewriter.cc); the cuDNN grouped path was not taken on sm_80 (G2 = G3)",
+  "rung": "L3 (a pass) with a target-gated cost decision",
+  "rule": "concatenate along rows of G dots whose lhs are consecutive row slices covering one operand in order and whose rhs are the G group slices of one stacked operand (or G operands of one shape), same precision and dimension numbers, static group sizes -> one ragged-dot, only when XLA's GEMM cost model predicts the expanded GEMM faster than the per-group dots on this GPU",
+  "predicted_changed": [
+   "fam14 shapes the cost decision admits (training: 2120x1000x1x5x1x25, 528x2000x1x2x8x36, 752x400x2x459)"
+  ],
+  "predicted_unchanged": [
+   "fam14/1928x728x249x60x556x52x11x3 (cost decision refuses: 6x work)",
+   "fam01, fam11, fam17, fam20 (no concatenate in any exported module)",
+   "models (to be checked by a compile-to-HLO run in S6)"
+  ],
+  "experiment": "G3_ragged_expand: 0.855, 2.286, 4.558 (reduced protocol), 1.302 x over v4 (G = 6, 2120x1000, 528x2000, 752x400); G2 identical programs; G1 horizontal fusion 1.077 and 1.131, unchanged on 2 shapes",
+  "changes_autotuning": false,
+  "source": "rounds/r04/diagnosis.md section 4; inspect/experiments/G1_hfusion, G2_ragged_cudnn, G3_ragged_expand"
+ },
+ {
+  "gap_id": "r04-g3",
+  "class": "graph/fusion",
+  "readable": true,
+  "families": [
+   "fam14"
+  ],
+  "workloads": [
+   "fam14/2120x1000x1x5x1x25/normal",
+   "fam14/528x2000x1x2x8x36/normal"
+  ],
+  "phase": "P3 fusion: priority fusion places a strength-reduced one-row dot (multiply + reduce over K) in a concatenate's input fusion, one thread per output column looping over K",
+  "pass": "DotStrengthReduction (gpu_compiler.cc:1021; dot_strength_reduction.cc:689-732) then priority fusion",
+  "rung": "L2/L3 fusion policy (not proposed this round; subsumed on fam14 by r04-g2)",
+  "rule": "do not fuse a reduction whose reduced dimension is long into a concatenate (input) fusion that would serialise it per thread",
+  "predicted_changed": [
+   "fam14 shapes with a one-row group"
+  ],
+  "predicted_unchanged": [
+   "fam14 shapes without one-row groups"
+  ],
+  "experiment": "none isolates it in v4 (no option); the ragged rewrite (G3) removes it on fam14",
+  "changes_autotuning": false,
+  "source": "rounds/r04/diagnosis.md section 5; inspect/fam14/xla.md section 3.3"
+ }
+]

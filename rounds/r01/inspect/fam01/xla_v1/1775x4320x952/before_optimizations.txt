@@ -1,0 +1,8 @@
+HloModule jit_jax_func, entry_computation_layout={(f16[1775,952]{1,0}, f16[952,4320]{1,0})->f16[1775,4320]{1,0}}
+
+ENTRY %main.1 (Arg_0.1: f16[1775,952], Arg_1.1: f16[952,4320]) -> f16[1775,4320] {
+  %Arg_0.1 = f16[1775,952]{1,0} parameter(0)
+  %Arg_1.1 = f16[952,4320]{1,0} parameter(1)
+  ROOT %dot.1 = f16[1775,4320]{1,0} dot(%Arg_0.1, %Arg_1.1), lhs_contracting_dims={1}, rhs_contracting_dims={0}, operand_precision={highest,highest}, metadata={source_file="-" source_line=3 source_end_line=3 source_column=10 source_end_column=10}
+}
+

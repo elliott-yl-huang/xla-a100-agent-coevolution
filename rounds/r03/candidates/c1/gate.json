@@ -1,0 +1,174 @@
+{
+ "candidate": "rounds/r03/candidates/c1",
+ "gate_run": 1,
+ "gate_dir": "rounds/r03/candidates/c1",
+ "freeze": {
+  "frozen_utc": "2026-11-29T11:09:48Z",
+  "round": "r03",
+  "candidate": "c1",
+  "v_r": {
+   "version": "v3",
+   "sha": "aea7e3a5cf6b3994c3c6cccbdceb89f59d0801e1"
+  },
+  "candidate_commit": "423a76d147bb8768c6bb07d40686775925f01390",
+  "branch": "r03/c1-cudnn-flash-attention",
+  "commits": [
+   "423a76d147bb8768c6bb07d40686775925f01390 [XLA:GPU] Probe cuDNN flash-attention support on a scratch module",
+   "9793e17ed0988e4859f6c8135038b103bfa7f612 [XLA:GPU] Rewrite op-by-op attention into cuDNN flash attention on sm_8x"
+  ],
+  "patch": {
+   "file": "rounds/r03/candidates/c1/c1.patch",
+   "sha256": "7e3204991dd24f50f4d4c851b7e7398565b76593db7a1bed3691539cc95c83cb",
+   "diffstat": "8 files changed, 1842 insertions(+)",
+   "format": "unified diff made with diff -u outside git, v3 to the candidate head; applied to v3 it gives the candidate commit's tree (checked at the freeze with a temporary index)",
+   "tree_of_v3_plus_patch": "86cc57a5cf0fb6ab0353c5e1de5814d11bec7685",
+   "tree_of_candidate_commit": "86cc57a5cf0fb6ab0353c5e1de5814d11bec7685",
+   "sha256_of_git_diff_v3_candidate": "8ba86ad2da297f0fef41ac1c5b36ed8ed98109dd601861859a82f20798afbdbf"
+  },
+  "changed_files": [
+   "xla/backends/gpu/transforms/BUILD",
+   "xla/backends/gpu/transforms/cudnn_flash_attention_rewriter.cc",
+   "xla/backends/gpu/transforms/cudnn_flash_attention_rewriter.h",
+   "xla/backends/gpu/transforms/cudnn_flash_attention_rewriter_test.cc",
+   "xla/backends/gpu/transforms/cudnn_flash_attention_support.cc",
+   "xla/backends/gpu/transforms/cudnn_flash_attention_support.h",
+   "xla/service/gpu/BUILD",
+   "xla/service/gpu/nvptx_compiler.cc"
+  ],
+  "changes_autotuning": false,
+  "changes_autotuning_reason": "the patch adds no autotuner backend, configuration list, search-space rule or cost-model constant; a matched program loses its autotuned fusions and cuDNN picks its plan by heuristics; unmatched programs keep identical HLO and autotune keys (dev check: 45/45 identical). Gate runs reuse v_r's autotune decisions (MEASUREMENT section 9)",
+  "development_snapshot": {
+   "name": "r03-c1-a2",
+   "plugin_sha256": "c570a581ddeafb62a8588212aee209de9965c943cf2114fff03d0974607ee276"
+  },
+  "design_review": {
+   "proposal": "rounds/r03/proposals/c1.json",
+   "proposal_sha256": "c036a0872c61b9403cd1f873967dea1da51bc336613f3b85035915a5d44b783e",
+   "review": "rounds/r03/proposals/c1.review.json",
+   "review_sha256": "da9fdada86d3784ef9fccbbaeb6a25950d9ad9e21e7bdc4ec095918abda36abd"
+  },
+  "build_fix_attempts": 1,
+  "build_fix_causes": [
+   "dev test (deviceless run, job 3622221): a refused match renamed instructions; fixed by probing on a scratch module (commit 2)"
+  ],
+  "design_revisions": 0,
+  "config_sha256": {
+   "config/experiment.json": "0abdb214cf1f8f255aed782ede1f7773a061126de006b89178d57dbe67d98d8b"
+  },
+  "inputs_sha256": {
+   "inputs/batches.json": "3c3e8771aadc96b324c6d9a5b623d784b8442fc2b6b9df27005055fd4a3bcb74",
+   "inputs/expert_corpus_a100/batches.json": "1e985de7176185c98d573206ab3637dd6a53abaf1aad69d11aaff52dca6a2a80",
+   "inputs/expert_corpus_a100/corpus.json": "ef2c6c4fa072d1f410dfcda7b2cf4d021cd3604e0af97316adb555924bb6e6eb",
+   "inputs/expert_corpus_a100/families.json": "61d0ff94908e83a022f9c678a6a124c7f6f96f790de6216e1bce13b151dfb060",
+   "inputs/expert_corpus_a100/pool_summary.json": "9ef2e323a1f6dda40993f5234a2efe2dd96b326fbca046aa9edf9239a176f02d",
+   "inputs/pairing_table.json": "5f7fdd8f6f5a9241439ec58a79f662db8fc882152ca7cec52cfea5256564c58c",
+   "config/experiment.json": "0abdb214cf1f8f255aed782ede1f7773a061126de006b89178d57dbe67d98d8b"
+  },
+  "inputs_unchanged_since_s0": true,
+  "inputs_changed_since_s0": [],
+  "s6_evidence": [
+   "s6_dev/build_and_tests",
+   "s6_dev/deviceless",
+   "s6_dev/deviceless_attempt2",
+   "s6_dev/deviceless_runs.tsv",
+   "s6_dev/deviceless_runs_a2.tsv",
+   "s6_dev/hw_checks",
+   "s6_dev/runs",
+   "s6_dev/wids_devcheck.txt"
+  ],
+  "note": "from here on the candidate does not change; a fix is a new candidate with a new round evaluation set",
+  "model_suite_sha256": "e2b45795b54324e3a8e263970f2106583deb17085a00bc22948864e9c0df0ff8"
+ },
+ "M1": {
+  "status": "NEEDS_EVIDENCE",
+  "reason": "build_and_tests/summary.json missing or empty",
+  "dev_steps": 4,
+  "dev_failed_steps": []
+ },
+ "M2": {
+  "status": "PASS",
+  "n": 56,
+  "new_failures": [],
+  "known_failures_excluded": [
+   "fam20/2x8x417x417x128/normal"
+  ],
+  "failing_at_vr_excluded": [],
+  "missing": []
+ },
+ "M3": {
+  "status": "PASS",
+  "changed_families": [
+   "fam11"
+  ],
+  "changed_eval_shapes": 6,
+  "changed_workloads": 11,
+  "unchanged_workloads": 45
+ },
+ "M4": {
+  "status": "PASS",
+  "passed_by": [
+   "speed"
+  ],
+  "speed_status": "PASS",
+  "capability": {
+   "status": "FAIL",
+   "new_passing_eval": [],
+   "required": 2
+  },
+  "n": 6,
+  "geomean": 1.9792852836889843,
+  "ci": [
+   1.80088971755228,
+   2.1939807786188714
+  ],
+  "speedup_vs_vr": {
+   "fam11/1x8x1899x1899x128/normal": 1.6774879338083202,
+   "fam11/3x32x1019x1019x128/normal": 2.1900445416894585,
+   "fam11/4x6x1023x1024x128/normal": 1.9378335949764525,
+   "fam11/4x6x1024x1024x128/normal": 1.9141451156946916,
+   "fam11/5x32x339x339x128/normal": 1.8078245516215967,
+   "fam11/8x32x594x594x128/normal": 2.4405651228015
+  },
+  "speedup_lower_bounds": [],
+  "reduced_protocol": [],
+  "no_speed_claim": {}
+ },
+ "M5": {
+  "status": "PASS",
+  "timed": 10,
+  "untimed_changed": [],
+  "reproduced": [],
+  "cleared_by_remeasure": [],
+  "pending_remeasure": [],
+  "warm_only_for_review": [],
+  "bounded_by_lower_bound_ok": [],
+  "bounded_by_lower_bound_open": [],
+  "no_usable_times": [],
+  "no_claim_failed_side": [],
+  "worst_vs_vr": {
+   "ratio": 0.5961294742250385,
+   "workload": "fam11/1x8x1899x1899x128/normal"
+  },
+  "worst_vs_v1": {
+   "ratio": 0.5961294742250385,
+   "workload": "fam11/1x8x1899x1899x128/normal"
+  }
+ },
+ "M6": {
+  "status": "PASS",
+  "reviewed_ok": [],
+  "needs_review": [],
+  "known_regressions_worsened": [],
+  "known_regressions_unmeasured": []
+ },
+ "M7": {
+  "status": "PENDING_USER"
+ },
+ "timing_conditions": {
+  "timing_backend": "ncu",
+  "ncu_clock_control": "base",
+  "records": 20
+ },
+ "timing_warnings": [],
+ "decision": "NEEDS_EVIDENCE"
+}

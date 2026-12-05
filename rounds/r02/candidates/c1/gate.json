@@ -1,0 +1,175 @@
+{
+ "candidate": "rounds/r02/candidates/c1",
+ "gate_run": 1,
+ "gate_dir": "rounds/r02/candidates/c1",
+ "freeze": {
+  "frozen_utc": "2026-11-28T08:36:53Z",
+  "round": "r02",
+  "candidate": "c1",
+  "v_r": {
+   "version": "v2",
+   "sha": "5ece36e69fb9c0ecd7afe2065d5ffdd567c113a0"
+  },
+  "candidate_commit": "b2ac9ff59786eb179c93b8db2ea3e3ce595e8404",
+  "branch": "r02/c1-conv-tf32-exact",
+  "patch": {
+   "file": "rounds/r02/candidates/c1/c1.patch",
+   "sha256": "be431b281c0311bb250bfbcb58e4f6138955c5cd119c1b21740ca02d78ca9803",
+   "diffstat": "8 files changed, 599 insertions(+)",
+   "format": "unified diff; applied to v2 with a temporary index it gives the candidate commit's tree (checked at the freeze)",
+   "tree_of_v2_plus_patch": "0d456e454917d10d7fe7f59ef55c2aa52a57a8bd",
+   "tree_of_candidate_commit": "0d456e454917d10d7fe7f59ef55c2aa52a57a8bd",
+   "sha256_of_git_diff_v2_candidate": "3c7ec65da27dd8e5b4fadcd463c34013836c35aae720818b5c697b60e68ac8a7"
+  },
+  "changed_files": [
+   "xla/backends/gpu/transforms/BUILD",
+   "xla/backends/gpu/transforms/conv_tf32_exact_precision.cc",
+   "xla/backends/gpu/transforms/conv_tf32_exact_precision.h",
+   "xla/backends/gpu/transforms/conv_tf32_exact_precision_test.cc",
+   "xla/backends/gpu/transforms/layout_assignment.cc",
+   "xla/backends/gpu/transforms/layout_assignment_test.cc",
+   "xla/service/gpu/BUILD",
+   "xla/service/gpu/nvptx_compiler.cc"
+  ],
+  "changes_autotuning": true,
+  "changes_autotuning_reason": "lowering HIGHEST to HIGH on TF32-exact convolutions lets the cuDNN autotuner consider TF32 tensor-core engines (cudnn.cc allow_tf32), and the NHWC layout changes the convolution the autotuner sees; gate runs use --fresh-autotune (MEASUREMENT section 9)",
+  "development_snapshot": {
+   "name": "r02-c1",
+   "plugin_sha256": "841663f83f337889972c33f2c05a04058f089e9cb151112d593f25567660c7e6"
+  },
+  "design_review": {
+   "proposal": "rounds/r02/proposals/c1.json",
+   "proposal_sha256": "af1d48d37d52a18c89d95c5afc5012290d583f2ac4cf220e6336dd0adb9a4eae",
+   "review": "rounds/r02/proposals/c1.review.json",
+   "review_sha256": "5c49873032692ed4a1edaf057caa671a8170468a013a26159e4bdda6e4e79652"
+  },
+  "build_fix_attempts": 0,
+  "design_revisions": 0,
+  "config_sha256": {
+   "config/experiment.json": "0abdb214cf1f8f255aed782ede1f7773a061126de006b89178d57dbe67d98d8b"
+  },
+  "inputs_sha256": {
+   "inputs/batches.json": "3c3e8771aadc96b324c6d9a5b623d784b8442fc2b6b9df27005055fd4a3bcb74",
+   "inputs/expert_corpus_a100/batches.json": "1e985de7176185c98d573206ab3637dd6a53abaf1aad69d11aaff52dca6a2a80",
+   "inputs/expert_corpus_a100/corpus.json": "ef2c6c4fa072d1f410dfcda7b2cf4d021cd3604e0af97316adb555924bb6e6eb",
+   "inputs/expert_corpus_a100/families.json": "61d0ff94908e83a022f9c678a6a124c7f6f96f790de6216e1bce13b151dfb060",
+   "inputs/expert_corpus_a100/pool_summary.json": "9ef2e323a1f6dda40993f5234a2efe2dd96b326fbca046aa9edf9239a176f02d",
+   "inputs/pairing_table.json": "5f7fdd8f6f5a9241439ec58a79f662db8fc882152ca7cec52cfea5256564c58c",
+   "config/experiment.json": "0abdb214cf1f8f255aed782ede1f7773a061126de006b89178d57dbe67d98d8b"
+  },
+  "inputs_unchanged_since_s0": true,
+  "inputs_changed_since_s0": [],
+  "s6_evidence": [
+   "s6_dev/build_and_tests",
+   "s6_dev/runs",
+   "s6_dev/wids_devcheck.txt",
+   "ledger.jsonl (test_plan_result T3, T4; dev_check)"
+  ],
+  "note": "from here on the candidate does not change; a fix is a new candidate with a new round evaluation set"
+ },
+ "M1": {
+  "status": "PASS",
+  "steps": 5,
+  "failed_steps": [],
+  "before_freeze": [],
+  "dev_steps": 5,
+  "dev_failed_steps": []
+ },
+ "M2": {
+  "status": "PASS",
+  "n": 45,
+  "new_failures": [],
+  "known_failures_excluded": [
+   "fam20/2x8x417x417x128/normal"
+  ],
+  "failing_at_vr_excluded": [],
+  "missing": []
+ },
+ "M3": {
+  "status": "PASS",
+  "changed_families": [
+   "fam01",
+   "fam17",
+   "fam20"
+  ],
+  "changed_eval_shapes": 6,
+  "changed_workloads": 27,
+  "unchanged_workloads": 18
+ },
+ "M4": {
+  "status": "PASS",
+  "passed_by": [
+   "speed"
+  ],
+  "speed_status": "PASS",
+  "capability": {
+   "status": "FAIL",
+   "new_passing_eval": [],
+   "required": 2
+  },
+  "n": 6,
+  "geomean": 2.168260727524429,
+  "ci": [
+   1.5138574482102582,
+   3.0444417672077435
+  ],
+  "speedup_vs_vr": {
+   "fam17/1x9x9x136x328x3/normal": 1.3147051858868102,
+   "fam17/2x14x14x216x40x5/normal": 3.833878218226399,
+   "fam17/3x242x242x120x104x3/normal": 2.5108143181572404,
+   "fam17/3x39x39x248x88x3/normal": 2.1308022922636103,
+   "fam17/6x197x197x96x16x3/normal": 1.1754204030175481,
+   "fam17/7x51x51x312x256x3/normal": 3.278320097065961
+  },
+  "speedup_lower_bounds": [],
+  "reduced_protocol": [],
+  "no_speed_claim": {}
+ },
+ "M5": {
+  "status": "PASS",
+  "timed": 24,
+  "untimed_changed": [],
+  "reproduced": [],
+  "cleared_by_remeasure": [],
+  "pending_remeasure": [],
+  "warm_only_for_review": [
+   "fam01/8102x184x3000/normal::warm vs vr"
+  ],
+  "bounded_by_lower_bound_ok": [],
+  "bounded_by_lower_bound_open": [],
+  "no_usable_times": [],
+  "no_claim_failed_side": [
+   "fam20/2x8x417x417x128/normal (cand failed: M2)"
+  ],
+  "worst_vs_vr": {
+   "ratio": 1.027993413314514,
+   "workload": "fam01/8102x184x3000/normal"
+  },
+  "worst_vs_v1": {
+   "ratio": 1.0030793074487276,
+   "workload": "model/L3_45/h0"
+  }
+ },
+ "M6": {
+  "status": "NEEDS_EVIDENCE",
+  "reviewed_ok": [],
+  "needs_review": [
+   "fam01/8102x184x3000/normal::warm",
+   "model/L3_10/h0::_5x_cudnn_ampere_scudnn_128x64_relu_interior_nn_v1",
+   "model/L3_19/h0::conv2d_c1_k1_nchw_hw_packed",
+   "model/L3_29/h0::void implicit_convolve_sgemm<float, float, int, 1024, 5, 5, 3, 3, 3, 1, 0, 0, 1>(int, int, int, const T1 *, int, T2 *, const T1 *, kernel_conv_params, unsigned long long, T3, float, float, int, const T2 *, const T2 *, bool, bool, int, int)"
+  ],
+  "known_regressions_worsened": [],
+  "known_regressions_unmeasured": []
+ },
+ "M7": {
+  "status": "PENDING_USER"
+ },
+ "timing_conditions": {
+  "timing_backend": "ncu",
+  "ncu_clock_control": "base",
+  "records": 46
+ },
+ "timing_warnings": [],
+ "decision": "NEEDS_EVIDENCE"
+}

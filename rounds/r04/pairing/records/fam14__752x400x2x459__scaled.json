@@ -1,0 +1,113 @@
+{
+ "wid": "fam14/752x400x2x459/scaled",
+ "family": "fam14",
+ "shape": [
+  752,
+  400,
+  2,
+  459
+ ],
+ "kind": "scaled",
+ "utc_start": "2026-11-30T19:39:33Z",
+ "xla_snapshot": "/work/11944/elliott_yl_huang/ls6/xla_a100/snapshots/v4",
+ "gpu_timing_backend": "ncu",
+ "ncu_clock_control": "base",
+ "bytes_min": 2265344,
+ "xla": {
+  "compiler_sha256": "c570a581ddeafb62a8588212aee209de9965c943cf2114fff03d0974607ee276",
+  "program_sha256": "11ca85edb68b6ffea3f58fa75cdb08b3b462deea345ace22b99ff647d4e7de7d",
+  "compile_key": "089e2c239ef13b303b580dbcc09c231d6ef1ea1fd3ea1f16be19803eebd29ea2",
+  "G3_compile": true,
+  "compile_error": null,
+  "compile_wall_s": 4.6,
+  "G4_oracle": true,
+  "check": {
+   "passed": true,
+   "per_output": [
+    {
+     "max_abs_err": 3.9453853964805603,
+     "bound": 7.89078079296112,
+     "ratio": 0.49999936634914455,
+     "finite": true,
+     "passed": true
+    }
+   ],
+   "max_ratio_to_bound": 0.49999936634914455
+  },
+  "chose": {
+   "library_calls": [],
+   "fusion_kinds": [
+    "kCustom",
+    "kLoop"
+   ],
+   "n_fusions": 3,
+   "backend_configs": [
+    "{\"device_type\":\"DEVICE_TYPE_INVALID\",\"force_earliest_schedule\":false,\"native_emitter_backend_config\":{\"type\":\"NATIVE_EMITTER_TYPE_INVALID\",\"unroll_factor\":0}",
+    "{\"sizes\":[\"32\"]}",
+    "{\"sizes\":[\"64\"]}"
+   ]
+  }
+ },
+ "not_built": [],
+ "sides": {
+  "V_cublas_loop": {
+   "kind": "vendor",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "per_output": [
+     {
+      "max_abs_err": 3.9453853964805603,
+      "bound": 7.89078079296112,
+      "ratio": 0.49999936634914455,
+      "finite": true,
+      "passed": true
+     }
+    ],
+    "max_ratio_to_bound": 0.49999936634914455
+   }
+  },
+  "V_grouped_mm": {
+   "kind": "vendor",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "per_output": [
+     {
+      "max_abs_err": 3.9453853964805603,
+      "bound": 7.89078079296112,
+      "ratio": 0.49999936634914455,
+      "finite": true,
+      "passed": true
+     }
+    ],
+    "max_ratio_to_bound": 0.49999936634914455
+   }
+  },
+  "E1_cutlass24": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "harness-instantiated template",
+   "corpus": "unit K0465 | grouped gemm, 16-bit float; examples/24_gemm_grouped (cutlass::arch::Sm80)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100/expert_builds/cutlass_pairing/libcutlass_fam14.so",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "per_output": [
+     {
+      "max_abs_err": 3.9453853964805603,
+      "bound": 7.89078079296112,
+      "ratio": 0.49999936634914455,
+      "finite": true,
+      "passed": true
+     }
+    ],
+    "max_ratio_to_bound": 0.49999936634914455
+   }
+  }
+ },
+ "timing": {},
+ "timing_skipped": "correctness-only kind (scaled adverse inputs)",
+ "utc_end": "2026-11-30T19:40:06Z"
+}

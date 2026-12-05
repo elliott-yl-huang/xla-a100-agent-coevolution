@@ -1,0 +1,818 @@
+diff -ruN a/xla/backends/gpu/transforms/BUILD b/xla/backends/gpu/transforms/BUILD
+--- a/xla/backends/gpu/transforms/BUILD	2026-11-25 08:14:45
++++ b/xla/backends/gpu/transforms/BUILD	2026-11-25 08:26:53
+@@ -2620,18 +2620,26 @@
+     deps = [
+         "//xla:debug_options_flags",
+         "//xla:shape_util",
++        "//xla:status_macros",
+         "//xla/hlo/analysis:hlo_dfs_reachability",
+         "//xla/hlo/ir:hlo",
+         "//xla/hlo/pass:hlo_pass",
++        "//xla/hlo/utils:hlo_traversal",
++        "//xla/service:compilation_environments",
+         "//xla/service:hlo_cost_analysis",
++        "//xla/service:hlo_cse",
+         "//xla/service:hlo_graph_dumper",
++        "//xla/service:hlo_module_config",
+         "//xla/service:instruction_fusion",
+         "//xla/service/gpu:alias_info",
++        "//xla/service/gpu:backend_configs_cc",
+         "//xla/service/gpu:gpu_fusible",
+         "//xla/service/gpu:hlo_fusion_analysis",
++        "//xla/service/gpu:mlir_context_pool",
+         "//xla/service/gpu:reduction_utils",
+         "//xla/service/gpu/model:fusion_analysis_cache",
+         "//xla/service/gpu/model:gpu_hlo_cost_analysis",
++        "//xla/service/gpu/model:gpu_indexing_performance_model",
+         "//xla/service/gpu/model:gpu_performance_model",
+         "//xla/service/gpu/model:gpu_performance_model_base",
+         "//xla/stream_executor:device_description",
+@@ -2639,13 +2647,16 @@
+         "//xla/tsl/platform:errors",
+         "//xla/tsl/platform:statusor",
+         "@com_google_absl//absl/algorithm:container",
++        "@com_google_absl//absl/container:flat_hash_map",
+         "@com_google_absl//absl/container:flat_hash_set",
+         "@com_google_absl//absl/log",
+         "@com_google_absl//absl/log:check",
++        "@com_google_absl//absl/status",
+         "@com_google_absl//absl/status:status_macros",
+         "@com_google_absl//absl/status:statusor",
+         "@com_google_absl//absl/strings",
+         "@com_google_absl//absl/strings:str_format",
++        "@com_google_absl//absl/time",
+         "@llvm-project//mlir:IR",
+     ],
+ )
+@@ -2661,19 +2672,24 @@
+         "//xla:shape_util",
+         "//xla:xla_data_proto_cc",
+         "//xla:xla_proto_cc",
++        "//xla/hlo/analysis:symbolic_map",
+         "//xla/hlo/ir:hlo",
+         "//xla/hlo/testlib:hlo_hardware_independent_test_base",
+         "//xla/hlo/testlib:pattern_matcher_gmock",
++        "//xla/hlo/testlib:verified_hlo_module",
+         "//xla/service:hlo_cost_analysis",
+         "//xla/service:pattern_matcher",
+         "//xla/service/gpu:alias_info",
++        "//xla/service/gpu:backend_configs_cc",
+         "//xla/service/gpu:gpu_device_info_for_tests",
+         "//xla/service/gpu:gpu_fusible",
+         "//xla/service/gpu:hlo_fusion_analysis",
+         "//xla/stream_executor:device_description",
++        "@com_google_absl//absl/algorithm:container",
+         "@com_google_absl//absl/status:status_matchers",
+         "@com_google_absl//absl/strings",
+         "@com_google_googletest//:gtest_main",
++        "@llvm-project//mlir:IR",
+     ],
+ )
+ 
+diff -ruN a/xla/backends/gpu/transforms/multi_output_fusion.cc b/xla/backends/gpu/transforms/multi_output_fusion.cc
+--- a/xla/backends/gpu/transforms/multi_output_fusion.cc	2026-11-25 08:14:45
++++ b/xla/backends/gpu/transforms/multi_output_fusion.cc	2026-11-25 08:26:53
+@@ -21,34 +21,50 @@
+ #include <functional>
+ #include <iterator>
+ #include <memory>
++#include <optional>
+ #include <utility>
++#include <variant>
+ #include <vector>
+ 
+ #include "absl/algorithm/container.h"
++#include "absl/container/flat_hash_map.h"
+ #include "absl/container/flat_hash_set.h"
+ #include "absl/log/check.h"
+ #include "absl/log/log.h"
++#include "absl/status/status.h"
+ #include "absl/status/status_macros.h"
++#include "absl/status/statusor.h"
+ #include "absl/strings/str_cat.h"
+ #include "absl/strings/str_format.h"
+ #include "absl/strings/string_view.h"
++#include "absl/time/time.h"
+ #include "xla/debug_options_flags.h"
+ #include "xla/hlo/analysis/hlo_dfs_reachability.h"
+ #include "xla/hlo/ir/hlo_casting_utils.h"
++#include "xla/hlo/ir/hlo_clone_context.h"
++#include "xla/hlo/ir/hlo_computation.h"
+ #include "xla/hlo/ir/hlo_instruction.h"
+ #include "xla/hlo/ir/hlo_instructions.h"
++#include "xla/hlo/ir/hlo_module.h"
+ #include "xla/hlo/ir/hlo_opcode.h"
++#include "xla/hlo/utils/hlo_traversal.h"
++#include "xla/service/compilation_environments.h"
+ #include "xla/service/gpu/alias_info.h"
++#include "xla/service/gpu/backend_configs.pb.h"
+ #include "xla/service/gpu/gpu_fusible.h"
+ #include "xla/service/gpu/hlo_fusion_analysis.h"
+ #include "xla/service/gpu/model/fusion_analysis_cache.h"
+ #include "xla/service/gpu/model/gpu_hlo_cost_analysis.h"
++#include "xla/service/gpu/model/gpu_indexing_performance_model.h"
+ #include "xla/service/gpu/model/gpu_performance_model.h"
+ #include "xla/service/gpu/model/gpu_performance_model_base.h"
+ #include "xla/service/gpu/reduction_utils.h"
++#include "xla/service/hlo_cse.h"
+ #include "xla/service/hlo_graph_dumper.h"
++#include "xla/service/hlo_module_config.h"
+ #include "xla/service/instruction_fusion.h"
+ #include "xla/shape_util.h"
++#include "xla/status_macros.h"
+ #include "xla/stream_executor/device_description.h"
+ #include "xla/stream_executor/launch_dim.h"
+ #include "xla/tsl/platform/errors.h"
+@@ -395,6 +411,96 @@
+   return FusionDecision::Allow();
+ }
+ 
++// Whether `instr` can take part in the sibling fusion of generic Triton
++// fusions: it is such a fusion, has a single output, and that output is used.
++bool IsTritonSiblingFusionCandidate(const HloInstruction* instr) {
++  return IsGenericTritonFusion(*instr) && !instr->shape().IsTuple() &&
++         !instr->users().empty();
++}
++
++// Whether the generic Triton fusions `sibling_1` and `sibling_2` may become one
++// multi-output fusion. The block-level emitter gives all outputs of a
++// multi-output fusion the same tiling, so the output shapes must be equal.
++FusionDecision CanFuseTritonSiblings(const HloInstruction& sibling_1,
++                                     const HloInstruction& sibling_2,
++                                     const HloDfsReachability& reachability,
++                                     FusionInfoCache* fusion_info_cache) {
++  if (!ShapeUtil::EqualIgnoringElementType(sibling_1.shape(),
++                                           sibling_2.shape())) {
++    return FusionDecision::Forbid("the outputs have different shapes");
++  }
++  if (reachability.IsConnected(&sibling_1, &sibling_2)) {
++    return FusionDecision::Forbid(absl::StrCat(
++        sibling_1.name(), " and ", sibling_2.name(), " are connected"));
++  }
++  if (ContainsScan(sibling_1, fusion_info_cache) ||
++      ContainsScan(sibling_2, fusion_info_cache)) {
++    return FusionDecision::Forbid(
++        "multi-output fusion for scan is not supported");
++  }
++  return FusionFitsInParameterLimit(sibling_1, sibling_2);
++}
++
++// Removes the instructions that a multi-output fusion of siblings holds twice
++// (the siblings often share a prefix that fusion duplicated into both) and
++// returns the cost model's best tiling of `fusion`, or a FusionDecision if it
++// cannot be tiled.
++absl::StatusOr<TiledRunTimeDataOrError> DeduplicateAndTileTritonFusion(
++    HloInstruction* fusion,
++    GpuPerformanceModelWithIndexingAnalysis* indexing_performance_model) {
++  HloCSE cse(/*is_layout_sensitive=*/true);
++  ABSL_RETURN_IF_ERROR(
++      cse.RunOnComputation(fusion->fused_instructions_computation()).status());
++  std::unique_ptr<HloFusionAdaptor> fusion_adaptor =
++      HloFusionAdaptor::ForInstruction(fusion);
++  return indexing_performance_model
++      ->TryFindBestTilingForFusionAsync(*fusion_adaptor)
++      .Await();
++}
++
++// Fuses copies of the generic Triton fusions `sibling_1` and `sibling_2` into
++// one multi-output fusion in a module of their own and returns the cost model's
++// best tiling of it, or a FusionDecision if it cannot be tiled. The module of
++// the siblings is not changed, so the caller can still decide not to fuse.
++absl::StatusOr<TiledRunTimeDataOrError> TileTritonSiblingFusion(
++    const HloInstruction& sibling_1, const HloInstruction& sibling_2,
++    GpuPerformanceModelWithIndexingAnalysis* indexing_performance_model) {
++  const HloModule* module = sibling_1.GetModule();
++  HloModuleConfig config;
++  config.set_debug_options(module->config().debug_options());
++  HloModule scratch_module(
++      "triton_sibling_fusion", std::move(config),
++      std::make_unique<CompilationEnvironments>(module->comp_envs()));
++  HloComputation::Builder builder("entry_computation");
++  HloCloneContext clone_context(&scratch_module);
++  // The operands of the siblings become parameters. An operand that both
++  // siblings read becomes one parameter.
++  absl::flat_hash_map<const HloInstruction*, HloInstruction*> parameters;
++  auto copy_sibling = [&](const HloInstruction& sibling) -> HloInstruction* {
++    std::vector<HloInstruction*> operands;
++    operands.reserve(sibling.operand_count());
++    for (const HloInstruction* operand : sibling.operands()) {
++      auto [it, inserted] = parameters.try_emplace(operand, nullptr);
++      if (inserted) {
++        it->second = builder.AddInstruction(HloInstruction::CreateParameter(
++            static_cast<int64_t>(parameters.size()) - 1, operand->shape(),
++            operand->name()));
++      }
++      operands.push_back(it->second);
++    }
++    return builder.AddInstruction(sibling.CloneWithNewOperands(
++        sibling.shape(), operands, &clone_context));
++  };
++  HloInstruction* copy_1 = copy_sibling(sibling_1);
++  HloInstruction* copy_2 = copy_sibling(sibling_2);
++  // Each copy needs a user: the root of a fusion without users does not become
++  // an output of the multi-output fusion.
++  builder.AddInstruction(HloInstruction::CreateTuple({copy_1, copy_2}));
++  scratch_module.AddEntryComputationWithLayouts(builder.Build());
++  copy_1->MergeFusionInstructionIntoMultiOutput(copy_2);
++  return DeduplicateAndTileTritonFusion(copy_1, indexing_performance_model);
++}
++
+ }  // namespace
+ 
+ void MultiOutputFusion::RecomputeReachability() {
+@@ -499,6 +605,127 @@
+   return changed;
+ }
+ 
++absl::StatusOr<bool> MultiOutputFusion::FuseTritonSiblings(
++    HloInstruction* parent,
++    const std::function<void(const HloInstruction*)>&
++        invalidate_caches_callback,
++    FusionInfoCache* fusion_info_cache,
++    GpuPerformanceModelWithIndexingAnalysis* indexing_performance_model,
++    GpuHloCostAnalysis* cost_analysis) {
++  if (!IsProfitableOperand(parent)) {
++    return false;
++  }
++  std::vector<HloInstruction*> siblings;
++  absl::c_copy_if(parent->users(), std::back_inserter(siblings),
++                  IsTritonSiblingFusionCandidate);
++  bool changed = false;
++  for (auto i = siblings.begin(); i != siblings.end(); ++i) {
++    for (auto j = i + 1; j != siblings.end(); ++j) {
++      HloInstruction* remaining = *i;
++      HloInstruction* fused = *j;
++      FusionDecision fusible = CanFuseTritonSiblings(
++          *remaining, *fused, *reachability_, fusion_info_cache);
++      if (fusible) {
++        // The fusion must have a tiling, and the cost model must not expect it
++        // to run longer than the two fusions it replaces. A status that is not
++        // OK here means that the fusion cannot be evaluated, which is a reason
++        // not to fuse, not a reason to fail the compilation.
++        absl::StatusOr<TiledRunTimeDataOrError> tiling =
++            TileTritonSiblingFusion(*remaining, *fused,
++                                    indexing_performance_model);
++        absl::StatusOr<EstimateRunTimeData> estimate_remaining =
++            indexing_performance_model->EstimateRunTimeForTriton(remaining);
++        absl::StatusOr<EstimateRunTimeData> estimate_fused =
++            indexing_performance_model->EstimateRunTimeForTriton(fused);
++        if (!tiling.ok()) {
++          fusible = FusionDecision::Forbid(absl::StrCat(
++              "the multi-output fusion cannot be tiled: ",
++              tiling.status().message()));
++        } else if (const FusionDecision* not_tiled =
++                       std::get_if<FusionDecision>(&*tiling)) {
++          fusible = FusionDecision::Forbid(
++              absl::StrCat("the multi-output fusion cannot be tiled: ",
++                           not_tiled->Explain()));
++        } else if (!estimate_remaining.ok() || !estimate_fused.ok()) {
++          fusible = FusionDecision::Forbid(
++              "the run time of the unfused fusions cannot be estimated");
++        } else {
++          const absl::Duration time_fused =
++              std::get<TiledRunTimeData>(*tiling).runtime_data.exec_time;
++          const absl::Duration time_unfused =
++              estimate_remaining->exec_time + estimate_fused->exec_time;
++          VLOG(2) << "Triton siblings " << remaining->name() << " and "
++                  << fused->name() << ": estimated run time " << time_fused
++                  << " fused, " << time_unfused << " unfused";
++          if (time_fused > time_unfused) {
++            fusible = FusionDecision::Forbid("will execute slower if fused");
++          }
++        }
++      }
++      if (!fusible) {
++        VLOG(3) << "Not fusing Triton siblings " << remaining->name() << " and "
++                << fused->name() << ": " << fusible.Explain();
++        if (parent->GetModule()
++                ->config()
++                .debug_options()
++                .xla_dump_fusion_visualization()) {
++          RegisterFusionState(
++              *parent->parent(),
++              absl::StrCat("Not fusing Triton siblings |", remaining->name(),
++                           "| and |", fused->name(),
++                           "| due to: ", fusible.Explain()),
++              /*consumer=*/*remaining, /*producer=*/parent);
++        }
++        continue;
++      }
++      if (!ConsumeFuel(name(), [&] {
++            return absl::StrFormat("Not fusing Triton siblings %s and %s.",
++                                   remaining->name(), fused->name());
++          })) {
++        continue;
++      }
++      VLOG(2) << "Fuse Triton siblings " << remaining->name() << " and "
++              << fused->name();
++      invalidate_caches_callback(remaining);
++      invalidate_caches_callback(fused);
++      ABSL_RETURN_IF_ERROR(cost_analysis->RemoveInstruction(remaining));
++      ABSL_RETURN_IF_ERROR(cost_analysis->RemoveInstruction(fused));
++      DumpFusionState(*remaining,
++                      absl::StrCat("About to fuse Triton sibling |",
++                                   fused->name(), "| into sibling |",
++                                   remaining->name(),
++                                   "| inside multi-output fusion"),
++                      /*producer=*/fused);
++      remaining->MergeFusionInstructionIntoMultiOutput(fused);
++      // The tiling found on the copies is found again here: the fusion is
++      // built in the same way from the same instructions.
++      ABSL_ASSIGN_OR_RETURN(TiledRunTimeDataOrError tiling,
++                            DeduplicateAndTileTritonFusion(
++                                remaining, indexing_performance_model));
++      TF_RET_CHECK(std::holds_alternative<TiledRunTimeData>(tiling))
++          << "The multi-output fusion " << remaining->name()
++          << " has no tiling although its copy had one.";
++      ABSL_ASSIGN_OR_RETURN(GpuBackendConfig backend_config,
++                            remaining->backend_config<GpuBackendConfig>());
++      *backend_config.mutable_fusion_backend_config()
++           ->mutable_block_level_fusion_config() =
++          std::get<TiledRunTimeData>(tiling)
++              .block_level_parameters.ToBlockLevelFusionConfig();
++      ABSL_RETURN_IF_ERROR(remaining->set_backend_config(backend_config));
++      DumpFusionState(*remaining,
++                      absl::StrCat("Fused into |", remaining->name(),
++                                   "| inside multi-output fusion"));
++      ABSL_RETURN_IF_ERROR(cost_analysis->RevisitInstruction(remaining));
++      changed = true;
++      siblings.erase(j);
++      RecomputeReachability();
++      // `remaining` has two outputs now and takes no further sibling.
++      break;
++    }
++  }
++  return changed;
++}
++
+ absl::StatusOr<bool> MultiOutputFusion::DoMultiOutputFusion() {
+   bool changed = false;
+   RecomputeReachability();
+@@ -516,6 +743,23 @@
+   HloFusionAnalysisCache fusion_analysis_cache(device_info_);
+   GpuPerformanceModel gpu_performance_model(device_info_, fusion_analysis_cache,
+                                             gpu_performance_model_cache);
++  // Tiles the multi-output fusions of generic Triton fusions. It needs an
++  // MLIRContext; without one, Triton fusions are not sibling-fused.
++  std::optional<GpuPerformanceModelWithIndexingAnalysis>
++      indexing_performance_model;
++  if (mlir_context_ != nullptr) {
++    indexing_performance_model.emplace(
++        &device_info_, &fusion_analysis_cache, shape_size_function_,
++        mlir_context_, /*enable_same_shape_multi_output_fusion=*/true,
++        mlir_context_pool_);
++  }
++  const std::function<void(const HloInstruction*)> invalidate_caches =
++      [&fusion_info_cache, &gpu_performance_model_cache,
++       &fusion_analysis_cache](const HloInstruction* instr) {
++        gpu_performance_model_cache.Invalidate(*instr);
++        fusion_analysis_cache.Invalidate(instr->unique_id());
++        fusion_info_cache.Invalidate(instr);
++      };
+   // Traverse the HLO in uses-before-defs order.
+   for (auto it = defs_before_uses.rbegin(); it != defs_before_uses.rend();
+        ++it) {
+@@ -530,16 +774,19 @@
+     // Sibling fusion does not modify the producer, so it also applies to
+     // custom fusions (e.g. Triton GEMM fusions), whose consumers would
+     // otherwise each read the producer's output separately.
+-    if (FuseSiblings(/*parent=*/producer,
+-                     [&fusion_info_cache, &gpu_performance_model_cache,
+-                      &fusion_analysis_cache](const HloInstruction* instr) {
+-                       gpu_performance_model_cache.Invalidate(*instr);
+-                       fusion_analysis_cache.Invalidate(instr->unique_id());
+-                       fusion_info_cache.Invalidate(instr);
+-                     },
+-                     &fusion_info_cache, &fusion_analysis_cache,
+-                     &cost_analysis)) {
++    if (FuseSiblings(/*parent=*/producer, invalidate_caches, &fusion_info_cache,
++                     &fusion_analysis_cache, &cost_analysis)) {
+       changed = true;
++    }
++    // Generic Triton fusions are custom fusions, which FuseSiblings leaves
++    // alone. Those with outputs of the same shape are fused here.
++    if (indexing_performance_model.has_value()) {
++      ABSL_ASSIGN_OR_RETURN(
++          bool triton_siblings_fused,
++          FuseTritonSiblings(/*parent=*/producer, invalidate_caches,
++                             &fusion_info_cache, &*indexing_performance_model,
++                             &cost_analysis));
++      changed |= triton_siblings_fused;
+     }
+     // Second, perform producer-consumer multi-output fusion. This order will
+     // ensure that all get-tuple-element ops inserted as a by-product of
+diff -ruN a/xla/backends/gpu/transforms/multi_output_fusion.h b/xla/backends/gpu/transforms/multi_output_fusion.h
+--- a/xla/backends/gpu/transforms/multi_output_fusion.h	2026-11-25 08:14:45
++++ b/xla/backends/gpu/transforms/multi_output_fusion.h	2026-11-25 08:17:18
+@@ -30,8 +30,10 @@
+ #include "xla/hlo/pass/hlo_pass_interface.h"
+ #include "xla/service/gpu/alias_info.h"
+ #include "xla/service/gpu/gpu_fusible.h"
++#include "xla/service/gpu/mlir_context_pool.h"
+ #include "xla/service/gpu/model/fusion_analysis_cache.h"
+ #include "xla/service/gpu/model/gpu_hlo_cost_analysis.h"
++#include "xla/service/gpu/model/gpu_indexing_performance_model.h"
+ #include "xla/service/hlo_cost_analysis.h"
+ #include "xla/stream_executor/device_description.h"
+ 
+@@ -95,15 +97,30 @@
+ // * Sibling fusion (1) requires at least one op to be a kFusion.
+ // * Sibling fusion (1) does not fuse kInput fusions with kLoop fusions, i.e.
+ //   the fusion kinds must match.
++//
++// Generic Triton fusions are custom fusions, which (1) and (2) leave alone.
++// Two of them that read the same operand and produce outputs of the same shape
++// are sibling-fused as well when the pass has an MLIRContext: the block-level
++// emitter tiles all outputs of such a fusion with one tiling, so the common
++// operand is read once and the instructions the two fusions share (e.g. a
++// softmax that fusion duplicated into both) are computed once. The fusion
++// happens only if the cost model finds a tiling for the multi-output fusion
++// and does not expect it to run longer than the two fusions.
+ 
+ class MultiOutputFusion : public HloModulePass {
+  public:
++  // `mlir_context` is needed to tile the multi-output fusion of generic Triton
++  // fusions; without it they are not sibling-fused.
+   explicit MultiOutputFusion(
+       const se::DeviceDescription& device_info, const GpuAliasInfo* alias_info,
+-      HloCostAnalysis::ShapeSizeFunction shape_size_function)
++      HloCostAnalysis::ShapeSizeFunction shape_size_function,
++      mlir::MLIRContext* mlir_context = nullptr,
++      MlirContextPool* mlir_context_pool = nullptr)
+       : device_info_(device_info),
+         alias_info_(alias_info),
+-        shape_size_function_(shape_size_function) {}
++        shape_size_function_(shape_size_function),
++        mlir_context_(mlir_context),
++        mlir_context_pool_(mlir_context_pool) {}
+ 
+   absl::string_view name() const override { return "multi_output_fusion"; }
+ 
+@@ -120,6 +137,17 @@
+                     HloFusionAnalysisCache* fusion_analysis_cache,
+                     GpuHloCostAnalysis* cost_analysis);
+ 
++  // Fuses users of `parent` that are generic Triton fusions with outputs of
++  // the same shape into multi-output Triton fusions. Returns whether anything
++  // was fused.
++  absl::StatusOr<bool> FuseTritonSiblings(
++      HloInstruction* parent,
++      const std::function<void(const HloInstruction*)>&
++          invalidate_caches_callback,
++      FusionInfoCache* fusion_info_cache,
++      GpuPerformanceModelWithIndexingAnalysis* indexing_performance_model,
++      GpuHloCostAnalysis* cost_analysis);
++
+   absl::StatusOr<bool> DoMultiOutputFusion();
+ 
+   // Recompute reachability for the current computation.
+@@ -137,6 +165,8 @@
+   se::DeviceDescription device_info_;
+   const GpuAliasInfo* alias_info_;
+   HloCostAnalysis::ShapeSizeFunction shape_size_function_;
++  mlir::MLIRContext* mlir_context_;
++  MlirContextPool* mlir_context_pool_;
+ };
+ 
+ }  // namespace gpu
+diff -ruN a/xla/backends/gpu/transforms/multi_output_fusion_test.cc b/xla/backends/gpu/transforms/multi_output_fusion_test.cc
+--- a/xla/backends/gpu/transforms/multi_output_fusion_test.cc	2026-11-25 08:14:45
++++ b/xla/backends/gpu/transforms/multi_output_fusion_test.cc	2026-11-25 08:25:40
+@@ -23,17 +23,22 @@
+ #include <optional>
+ #include <vector>
+ 
++#include "absl/algorithm/container.h"
+ #include "absl/status/status_matchers.h"
+ #include "absl/strings/str_cat.h"
+ #include "absl/strings/string_view.h"
+ #include "absl/strings/substitute.h"
++#include "mlir/IR/MLIRContext.h"
++#include "xla/hlo/analysis/symbolic_expr.h"
+ #include "xla/hlo/ir/hlo_computation.h"
+ #include "xla/hlo/ir/hlo_instruction.h"
+ #include "xla/hlo/ir/hlo_module.h"
+ #include "xla/hlo/ir/hlo_opcode.h"
+ #include "xla/hlo/testlib/hlo_hardware_independent_test_base.h"
+ #include "xla/hlo/testlib/pattern_matcher_gmock.h"
++#include "xla/hlo/testlib/verified_hlo_module.h"
+ #include "xla/service/gpu/alias_info.h"
++#include "xla/service/gpu/backend_configs.pb.h"
+ #include "xla/service/gpu/gpu_device_info_for_tests.h"
+ #include "xla/service/gpu/gpu_fusible.h"
+ #include "xla/service/gpu/hlo_fusion_analysis.h"
+@@ -2727,6 +2732,199 @@
+       ROOT root = (f32[100]{0}, f32[100]{0}) tuple(fusion.1, fusion.2)
+     })")));
+   ASSERT_OK_AND_ASSIGN(bool changed, mof_.Run(module.get()));
++  EXPECT_FALSE(changed);
++}
++
++// Two generic Triton fusions that read the same operand. Both subtract the row
++// maximum from that operand first, so they hold the same reduction. $0 and $1
++// are the opcodes of their roots.
++constexpr absl::string_view kTritonSiblingsHlo = R"(
++HloModule module
++
++max {
++  a = f32[] parameter(0)
++  b = f32[] parameter(1)
++  ROOT c = f32[] maximum(a, b)
++}
++
++triton_fusion_1 {
++  p = f32[128,256] parameter(0)
++  m = f32[] constant(-inf)
++  r = f32[128] reduce(p, m), dimensions={1}, to_apply=max
++  bc = f32[128,256] broadcast(r), dimensions={0}
++  s = f32[128,256] subtract(p, bc)
++  ROOT o = f32[128,256] $0(s)
++}
++
++triton_fusion_2 {
++  p = f32[128,256] parameter(0)
++  m = f32[] constant(-inf)
++  r = f32[128] reduce(p, m), dimensions={1}, to_apply=max
++  bc = f32[128,256] broadcast(r), dimensions={0}
++  s = f32[128,256] subtract(p, bc)
++  ROOT o = f32[128,256] $1(s)
++}
++
++ENTRY computation {
++  p0 = f32[128,256] parameter(0)
++  t1 = f32[128,256] fusion(p0), kind=kCustom, calls=triton_fusion_1,
++    backend_config={"fusion_backend_config":{"kind":"__triton","block_level_fusion_config":{"output_tiles":[{"sizes":["8","256"]}],"num_warps":"4","num_ctas":1,"num_stages":1}}}
++  t2 = f32[128,256] fusion(p0), kind=kCustom, calls=triton_fusion_2,
++    backend_config={"fusion_backend_config":{"kind":"__triton","block_level_fusion_config":{"output_tiles":[{"sizes":["8","256"]}],"num_warps":"4","num_ctas":1,"num_stages":1}}}
++  ROOT out = (f32[128,256], f32[128,256]) tuple(t1, t2)
++}
++)";
++
++class TritonSiblingMultiOutputFusionTest : public MultiOutputFusionTest {
++ public:
++  TritonSiblingMultiOutputFusionTest() {
++    RegisterSymbolicExprStorage(&mlir_context_);
++  }
++
++  mlir::MLIRContext mlir_context_;
++  // Unlike `mof_`, this pass can tile multi-output Triton fusions.
++  MultiOutputFusion triton_mof_{device_info_, &alias_info_,
++                                HloCostAnalysis::DefaultShapeSize,
++                                &mlir_context_};
++};
++
++// The two fusions become one fusion with two outputs. It keeps the fusion kind,
++// holds the common reduction once, and both outputs have the same tiling.
++TEST_F(TritonSiblingMultiOutputFusionTest, FusesSiblingsOfTheSameShape) {
++  ASSERT_OK_AND_ASSIGN(
++      std::unique_ptr<VerifiedHloModule> module,
++      ParseAndReturnVerifiedModule(absl::Substitute(
++          kTritonSiblingsHlo, "negate", "exponential")));
++  ASSERT_OK_AND_ASSIGN(bool changed, triton_mof_.Run(module.get()));
++  EXPECT_TRUE(changed);
++  SCOPED_TRACE(module->ToString());
++
++  const HloInstruction* root = module->entry_computation()->root_instruction();
++  ASSERT_THAT(root, GmockMatch(m::Tuple(m::GetTupleElement(m::Fusion(), 0),
++                                        m::GetTupleElement(m::Fusion(), 1))));
++  const HloInstruction* fusion = root->operand(0)->operand(0);
++  EXPECT_EQ(fusion, root->operand(1)->operand(0));
++  EXPECT_TRUE(fusion->IsMultiOutputFusion());
++  EXPECT_TRUE(IsGenericTritonFusion(*fusion));
++  EXPECT_THAT(fusion->fused_expression_root(),
++              GmockMatch(m::Tuple(m::Negate(), m::Exp())));
++  EXPECT_EQ(absl::c_count_if(
++                fusion->fused_instructions_computation()->instructions(),
++                HloPredicateIsOp<HloOpcode::kReduce>),
++            1);
++
++  ASSERT_OK_AND_ASSIGN(GpuBackendConfig backend_config,
++                       fusion->backend_config<GpuBackendConfig>());
++  const auto& output_tiles = backend_config.fusion_backend_config()
++                                 .block_level_fusion_config()
++                                 .output_tiles();
++  ASSERT_EQ(output_tiles.size(), 2);
++  EXPECT_THAT(output_tiles[0].sizes(),
++              ::testing::ElementsAreArray(output_tiles[1].sizes()));
++}
++
++// Without an MLIRContext the pass cannot tile the multi-output fusion, so it
++// leaves the Triton fusions alone, as it did before.
++TEST_F(TritonSiblingMultiOutputFusionTest, NeedsMlirContext) {
++  ASSERT_OK_AND_ASSIGN(
++      std::unique_ptr<VerifiedHloModule> module,
++      ParseAndReturnVerifiedModule(absl::Substitute(
++          kTritonSiblingsHlo, "negate", "exponential")));
++  ASSERT_OK_AND_ASSIGN(bool changed, mof_.Run(module.get()));
++  EXPECT_FALSE(changed);
++}
++
++// All outputs of a multi-output Triton fusion get the same tiling, so fusions
++// whose outputs differ in shape stay apart.
++TEST_F(TritonSiblingMultiOutputFusionTest, KeepsSiblingsOfDifferentShapes) {
++  ASSERT_OK_AND_ASSIGN(
++      std::unique_ptr<VerifiedHloModule> module,
++      ParseAndReturnVerifiedModule(R"(
++HloModule module
++
++triton_fusion_1 {
++  p = f32[128,256] parameter(0)
++  ROOT o = f32[128,256] negate(p)
++}
++
++triton_fusion_2 {
++  p = f32[128,256] parameter(0)
++  e = f32[128,256] exponential(p)
++  ROOT o = f32[128,128] slice(e), slice={[0:128], [0:128]}
++}
++
++ENTRY computation {
++  p0 = f32[128,256] parameter(0)
++  t1 = f32[128,256] fusion(p0), kind=kCustom, calls=triton_fusion_1,
++    backend_config={"fusion_backend_config":{"kind":"__triton","block_level_fusion_config":{"output_tiles":[{"sizes":["8","256"]}],"num_warps":"4","num_ctas":1,"num_stages":1}}}
++  t2 = f32[128,128] fusion(p0), kind=kCustom, calls=triton_fusion_2,
++    backend_config={"fusion_backend_config":{"kind":"__triton","block_level_fusion_config":{"output_tiles":[{"sizes":["8","128"]}],"num_warps":"4","num_ctas":1,"num_stages":1}}}
++  ROOT out = (f32[128,256], f32[128,128]) tuple(t1, t2)
++}
++)"));
++  ASSERT_OK_AND_ASSIGN(bool changed, triton_mof_.Run(module.get()));
++  EXPECT_FALSE(changed);
++}
++
++// The second fusion reads the first one's output as well as the common operand.
++// Fusing them as siblings would hide that dependency inside one kernel.
++TEST_F(TritonSiblingMultiOutputFusionTest, KeepsConnectedFusions) {
++  ASSERT_OK_AND_ASSIGN(
++      std::unique_ptr<VerifiedHloModule> module,
++      ParseAndReturnVerifiedModule(R"(
++HloModule module
++
++triton_fusion_1 {
++  p = f32[128,256] parameter(0)
++  ROOT o = f32[128,256] negate(p)
++}
++
++triton_fusion_2 {
++  p = f32[128,256] parameter(0)
++  q = f32[128,256] parameter(1)
++  ROOT o = f32[128,256] multiply(p, q)
++}
++
++ENTRY computation {
++  p0 = f32[128,256] parameter(0)
++  t1 = f32[128,256] fusion(p0), kind=kCustom, calls=triton_fusion_1,
++    backend_config={"fusion_backend_config":{"kind":"__triton","block_level_fusion_config":{"output_tiles":[{"sizes":["8","256"]}],"num_warps":"4","num_ctas":1,"num_stages":1}}}
++  t2 = f32[128,256] fusion(p0, t1), kind=kCustom, calls=triton_fusion_2,
++    backend_config={"fusion_backend_config":{"kind":"__triton","block_level_fusion_config":{"output_tiles":[{"sizes":["8","256"]}],"num_warps":"4","num_ctas":1,"num_stages":1}}}
++  ROOT out = (f32[128,256], f32[128,256]) tuple(t1, t2)
++}
++)"));
++  ASSERT_OK_AND_ASSIGN(bool changed, triton_mof_.Run(module.get()));
++  EXPECT_FALSE(changed);
++}
++
++// A generic Triton fusion and a loop fusion that read the same operand stay
++// apart: the loop fusion has not been given to the block-level emitter.
++TEST_F(TritonSiblingMultiOutputFusionTest, KeepsTritonAndLoopFusionApart) {
++  ASSERT_OK_AND_ASSIGN(
++      std::unique_ptr<VerifiedHloModule> module,
++      ParseAndReturnVerifiedModule(R"(
++HloModule module
++
++triton_fusion {
++  p = f32[128,256] parameter(0)
++  ROOT o = f32[128,256] negate(p)
++}
++
++loop_fusion {
++  p = f32[128,256] parameter(0)
++  ROOT o = f32[128,256] exponential(p)
++}
++
++ENTRY computation {
++  p0 = f32[128,256] parameter(0)
++  t = f32[128,256] fusion(p0), kind=kCustom, calls=triton_fusion,
++    backend_config={"fusion_backend_config":{"kind":"__triton","block_level_fusion_config":{"output_tiles":[{"sizes":["8","256"]}],"num_warps":"4","num_ctas":1,"num_stages":1}}}
++  l = f32[128,256] fusion(p0), kind=kLoop, calls=loop_fusion
++  ROOT out = (f32[128,256], f32[128,256]) tuple(t, l)
++}
++)"));
++  ASSERT_OK_AND_ASSIGN(bool changed, triton_mof_.Run(module.get()));
+   EXPECT_FALSE(changed);
+ }
+ 
+diff -ruN a/xla/codegen/tiling/BUILD b/xla/codegen/tiling/BUILD
+--- a/xla/codegen/tiling/BUILD	2026-11-25 08:46:13
++++ b/xla/codegen/tiling/BUILD	2026-11-25 08:46:13
+@@ -93,6 +93,7 @@
+         "//xla/hlo/analysis:symbolic_map",
+         "//xla/hlo/ir:hlo",
+         "//xla/hlo/utils:hlo_traversal",
++        "//xla/service/gpu:backend_configs_cc",
+         "@com_google_absl//absl/algorithm:container",
+         "@com_google_absl//absl/container:flat_hash_map",
+         "@com_google_absl//absl/functional:function_ref",
+diff -ruN a/xla/codegen/tiling/tiling_space.cc b/xla/codegen/tiling/tiling_space.cc
+--- a/xla/codegen/tiling/tiling_space.cc	2026-11-25 08:14:45
++++ b/xla/codegen/tiling/tiling_space.cc	2026-11-25 08:46:13
+@@ -30,6 +30,7 @@
+ #include "absl/numeric/bits.h"
+ #include "absl/status/status.h"
+ #include "absl/status/status_macros.h"
++#include "absl/status/statusor.h"
+ #include "absl/strings/str_cat.h"
+ #include "absl/strings/str_format.h"
+ #include "absl/strings/str_join.h"
+@@ -49,11 +50,13 @@
+ #include "xla/hlo/analysis/symbolic_expr.h"
+ #include "xla/hlo/analysis/symbolic_map.h"
+ #include "xla/hlo/ir/hlo_casting_utils.h"
++#include "xla/hlo/ir/hlo_computation.h"
+ #include "xla/hlo/ir/hlo_instruction.h"
+ #include "xla/hlo/ir/hlo_instructions.h"
+ #include "xla/hlo/ir/hlo_module.h"
+ #include "xla/hlo/ir/hlo_opcode.h"
+ #include "xla/hlo/utils/hlo_traversal.h"
++#include "xla/service/gpu/backend_configs.pb.h"
+ #include "xla/shape.h"
+ #include "xla/shape_util.h"
+ #include "xla/status_macros.h"
+@@ -74,6 +77,31 @@
+                         });
+ }
+ 
++// The fusion backend kind of generic Triton fusions: kTritonFusionKind of
++// xla/service/gpu/ir_emission_utils.h, which this library does not depend on.
++constexpr absl::string_view kGenericTritonFusionKind = "__triton";
++
++// Whether `roots` are the roots of a generic Triton fusion instruction, as
++// opposed to those of a loop or input fusion, of another kind of custom fusion,
++// or of instructions that are not fused yet.
++bool AreRootsOfGenericTritonFusion(
++    absl::Span<const HloInstructionAdaptor> roots) {
++  const HloComputation* computation = roots.front().instruction().parent();
++  if (computation == nullptr || !computation->IsFusionComputation()) {
++    return false;
++  }
++  const HloInstruction* fusion = computation->FusionInstruction();
++  if (fusion == nullptr ||
++      fusion->fusion_kind() != HloInstruction::FusionKind::kCustom) {
++    return false;
++  }
++  absl::StatusOr<GpuBackendConfig> backend_config =
++      fusion->backend_config<GpuBackendConfig>();
++  return backend_config.ok() &&
++         backend_config->fusion_backend_config().kind() ==
++             kGenericTritonFusionKind;
++}
++
+ }  // namespace
+ 
+ int64_t GetResultDimensionOffset(const HloInstruction& hlo,
+@@ -656,8 +684,13 @@
+     ABSL_RETURN_IF_ERROR(tiling_space->InitializeDimensions(roots));
+   } else if (
+       IsSameShapeMultiOutputFusion(roots, Shape::Equal().IgnoreElementType()) &&
+-      debug_options
+-          .xla_gpu_experimental_enable_same_shape_multi_output_fusion()) {
++      (debug_options
++           .xla_gpu_experimental_enable_same_shape_multi_output_fusion() ||
++       AreRootsOfGenericTritonFusion(roots))) {
++    // A generic Triton fusion with several outputs of the same shape was built
++    // for the block-level emitter by a fusion pass (the sibling fusion of
++    // generic Triton fusions in MultiOutputFusion), so it is tiled without the
++    // flag.
+     ABSL_RETURN_IF_ERROR(
+         tiling_space->InitializeDimensionsForSameShapeMultiOutputFusion(roots));
+   } else {
+diff -ruN a/xla/codegen/xtile/tiling_from_block_parameters.cc b/xla/codegen/xtile/tiling_from_block_parameters.cc
+--- a/xla/codegen/xtile/tiling_from_block_parameters.cc	2026-11-25 08:14:45
++++ b/xla/codegen/xtile/tiling_from_block_parameters.cc	2026-11-25 08:46:13
+@@ -71,7 +71,12 @@
+     return parallel_tile_sizes;
+   }
+ 
+-  if (!enable_same_shape_multi_output_fusion) {
++  // A tiling space with several roots and without per-output tiles is the space
++  // of a same-shape multi-output fusion: TilingSpace::Create admits no other
++  // fusion with several roots, and it admits generic Triton fusions without
++  // the flag.
++  if (!enable_same_shape_multi_output_fusion &&
++      tiling_space.tiled_roots().size() <= 1) {
+     return Unimplemented(
+         "Only single-result fusions are supported for now. Received %d "
+         "roots.",
+diff -ruN a/xla/service/gpu/fusion_pipeline.cc b/xla/service/gpu/fusion_pipeline.cc
+--- a/xla/service/gpu/fusion_pipeline.cc	2026-11-25 08:14:45
++++ b/xla/service/gpu/fusion_pipeline.cc	2026-11-25 08:23:12
+@@ -111,7 +111,8 @@
+   fusion.AddPass<ConfigAwareCSE>(mlir_context);
+   fusion.AddPass<HloDCE>();
+   fusion.AddPass<MultiOutputFusion>(gpu_device_info, alias_info,
+-                                    shape_size_bytes_function);
++                                    shape_size_bytes_function, mlir_context,
++                                    mlir_context_pool);
+   // TODO(b/538986250): Replace with HloCSE once the new generic config is
+   // available (see above).
+   fusion.AddPass<ConfigAwareCSE>(mlir_context);

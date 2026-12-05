@@ -1,0 +1,82 @@
+{
+ "steps": [
+  {
+   "name": "build",
+   "phase": "gate",
+   "command": [
+    "apptainer",
+    "exec",
+    "--bind",
+    "/work",
+    "--bind",
+    "/scratch",
+    "--bind",
+    "/tmp",
+    "/work/11944/elliott_yl_huang/ls6/xla_a100/containers/ml-build.sif",
+    "bash",
+    "/tmp/elliott_yl_huang/cand_build.sh"
+   ],
+   "exit_code": 0,
+   "log": "/work/11944/elliott_yl_huang/ls6/xla_a100/repo/rounds/r03/candidates/c1/build_and_tests/build.log",
+   "mem_cap": "200G",
+   "mem_cap_class": "build",
+   "mem_peak_bytes": 166191104,
+   "wall_s": 109.7,
+   "timed_out": false,
+   "utc": "2026-11-29T11:12:03Z"
+  },
+  {
+   "name": "test_cudnn_flash_attention_rewriter_test",
+   "phase": "gate",
+   "command": [
+    "apptainer",
+    "exec",
+    "--bind",
+    "/work",
+    "--bind",
+    "/scratch",
+    "--bind",
+    "/tmp",
+    "/work/11944/elliott_yl_huang/ls6/xla_a100/containers/ml-build.sif",
+    "bash",
+    "/tmp/elliott_yl_huang/cand_test.sh",
+    "//xla/backends/gpu/transforms:cudnn_flash_attention_rewriter_test"
+   ],
+   "exit_code": 0,
+   "log": "/work/11944/elliott_yl_huang/ls6/xla_a100/repo/rounds/r03/candidates/c1/build_and_tests/test_cudnn_flash_attention_rewriter_test.log",
+   "mem_cap": "200G",
+   "mem_cap_class": "build",
+   "mem_peak_bytes": 41684992,
+   "wall_s": 12.7,
+   "timed_out": false,
+   "utc": "2026-11-29T11:13:14Z"
+  },
+  {
+   "name": "test_nvptx_compiler_test_a100",
+   "phase": "gate",
+   "command": [
+    "apptainer",
+    "exec",
+    "--nv",
+    "--bind",
+    "/work",
+    "--bind",
+    "/scratch",
+    "--bind",
+    "/tmp",
+    "/work/11944/elliott_yl_huang/ls6/xla_a100/containers/ml-build.sif",
+    "bash",
+    "/tmp/elliott_yl_huang/cand_test.sh",
+    "//xla/service/gpu:nvptx_compiler_test_a100"
+   ],
+   "exit_code": 0,
+   "log": "/work/11944/elliott_yl_huang/ls6/xla_a100/repo/rounds/r03/candidates/c1/build_and_tests/test_nvptx_compiler_test_a100.log",
+   "mem_cap": "200G",
+   "mem_cap_class": "build",
+   "mem_peak_bytes": 167047168,
+   "wall_s": 235.3,
+   "timed_out": false,
+   "utc": "2026-11-29T18:25:36Z"
+  }
+ ]
+}

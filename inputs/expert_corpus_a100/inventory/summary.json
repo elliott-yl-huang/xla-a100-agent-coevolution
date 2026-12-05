@@ -1,0 +1,80 @@
+{
+ "CUTLASS": {
+  "commit": "e13f5cd4142c43efc37c2f6339923eb4a57afb99",
+  "units": 6050,
+  "by_class": {
+   "portable: CUDA cores or generic": 1044,
+   "sm80-native": 1660,
+   "portable: older tensor-core path (sm_70/75)": 761,
+   "blocked: sm_90a": 746,
+   "blocked: sm_100 family": 1603,
+   "blocked: sm_89 (FP8 tensor cores)": 123,
+   "blocked: sm_12x": 113
+  },
+  "by_unit": {
+   "example program": 167,
+   "unit-test config": 5883
+  },
+  "sm80_native": 1660,
+  "sm80_native_files": 282,
+  "sm80_native_by_operator": {
+   "gemm": 634,
+   "structured-sparse gemm": 249,
+   "triangular matmul": 145,
+   "symmetric matmul": 139,
+   "rank-2k update": 115,
+   "rank-k update": 93,
+   "complex gemm": 87,
+   "conv2d forward": 67,
+   "mixed-precision gemm": 51,
+   "conv2d data gradient": 28,
+   "conv2d weight gradient": 15,
+   "grouped conv2d forward": 10,
+   "conv3d data gradient": 10,
+   "conv3d forward": 9,
+   "conv3d weight gradient": 7,
+   "depthwise conv2d forward": 1
+  },
+  "sm80_native_by_layer": {
+   "device kernel": 1372,
+   "warp-level MMA": 176,
+   "example program": 48,
+   "CuTe atom or layout": 47,
+   "threadblock mainloop": 17
+  },
+  "sm80_native_by_evidence": {
+   "cutlass::arch::Sm80 in the unit's source": 1382,
+   "sm80 in the file name": 224,
+   "ampere in the file or directory name": 26,
+   "SM80_ MMA or copy atom in the unit's source": 23,
+   "Sm80 / Ampere named in the unit's source": 5
+  }
+ },
+ "FlashAttention": {
+  "commit": "cc7b69d4b67145f3822bd75344e3877eccd3c34e",
+  "units": 547,
+  "by_class": {
+   "sm80-native": 236,
+   "blocked: sm_90a": 310,
+   "blocked: sm_100 family": 1
+  },
+  "by_unit": {
+   "FA2 instantiation": 96,
+   "FA3 instantiation": 451
+  },
+  "sm80_native": 236,
+  "sm80_native_files": 236,
+  "sm80_native_by_operator": {
+   "attention forward (prefill)": 144,
+   "attention forward, split-KV (decode)": 48,
+   "attention backward": 44
+  },
+  "sm80_native_by_layer": {
+   "device kernel": 236
+  },
+  "sm80_native_by_evidence": {
+   "_sm80 in the instantiation file name": 236
+  }
+ },
+ "total_sm80_native": 1896
+}

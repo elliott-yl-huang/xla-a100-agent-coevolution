@@ -1,0 +1,40 @@
+{
+ "wid": "fam17/1x131x131x24x56x3/normal",
+ "sides": {
+  "v1": {
+   "program_sha256": "5373f907c88d11e6c0baa5dd465a039218b9720b32ee30248b83978dea70d83f",
+   "xla_sha256": "80778643bee2172db8de29bf91055f72d7fcf18788ff80eba171a311b448da40",
+   "executables": {
+    "hlo::fused_transpose": "aecafe41e7b507b928f99a0d4f925ff01a10a06848ee54de20ba95ba9d2da795",
+    "hlo::fused_transpose.1": "24632940465c87be31e7cc255c609dc29470ed63299e2d581ca920bce172e651",
+    "hlo::wrapped_transpose_computation": "c287139981d7a4845ff687278e73adbc88f48fdbde24ad55d415cbef8502ab58",
+    "hlo::ENTRY": "751cd9cb96dfb4e74ba7a8184553c978288c3cfa79136cd7317726eda6759704",
+    "ptx::wrapped_transpose": "eff38d6d4097587dd79c4a46920cd37770c6bb52e98da47674a141f84a9f7452",
+    "ptx::input_transpose_fusion": "7cac7232b1b9a404ee4c0b76d6779f5d2a54c427d866d56cba15ae01b8362b3e",
+    "ptx::loop_transpose_fusion": "b890e8a7dc85324498d307431b59f1f3b56d8c81b5368f11a6882e66e1f85a29"
+   }
+  },
+  "exp": {
+   "program_sha256": "31c9c0087baacbc9f87720e4e5a5a134548a0337da03445311e85f1dd507972b",
+   "xla_sha256": "5294a451038b199fdea5d943029c47f3b254a10ce8889a1620045345dbbdb1c5",
+   "executables": {
+    "hlo::fused_transpose": "aecafe41e7b507b928f99a0d4f925ff01a10a06848ee54de20ba95ba9d2da795",
+    "hlo::fused_transpose.1": "24632940465c87be31e7cc255c609dc29470ed63299e2d581ca920bce172e651",
+    "hlo::wrapped_transpose_computation": "c287139981d7a4845ff687278e73adbc88f48fdbde24ad55d415cbef8502ab58",
+    "hlo::ENTRY": "b35b6b712b66aa61b4f51fd08dbfa74ffc83ca41e9a880a4f8ecf7fea578939f",
+    "ptx::loop_transpose_fusion": "7c6d9e70e8a2c3d68132299d6b15e4bef78e676110300423d6868cf71ed00afb",
+    "ptx::input_transpose_fusion": "c43a5b391abe15f4db5b29962f1469eb26f80ee61d1787f0b360ee1f632c7792",
+    "ptx::wrapped_transpose": "eff38d6d4097587dd79c4a46920cd37770c6bb52e98da47674a141f84a9f7452"
+   }
+  }
+ },
+ "exp_program_identical_vs_v1": false,
+ "exp_both_failed_compile_vs_v1": false,
+ "exp_executables_identical_vs_v1": false,
+ "exp_changed_vs_v1": true,
+ "exp_changed_dispatches_vs_v1": [
+  "hlo::ENTRY",
+  "ptx::input_transpose_fusion",
+  "ptx::loop_transpose_fusion"
+ ]
+}

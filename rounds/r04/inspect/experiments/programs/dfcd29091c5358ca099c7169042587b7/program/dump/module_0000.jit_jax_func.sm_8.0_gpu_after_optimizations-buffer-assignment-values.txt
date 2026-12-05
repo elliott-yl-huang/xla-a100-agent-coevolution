@@ -1,0 +1,71 @@
+
+Total bytes used: 22122076 (21.10MiB)
+
+Used values:
+<0 lhs @0>
+ positions:
+  lhs
+ uses:
+  add.1, operand 0
+ from instruction: %lhs = f32[] parameter(0)
+<1 rhs @0>
+ positions:
+  rhs
+ uses:
+  add.1, operand 1
+ from instruction: %rhs = f32[] parameter(1)
+<2 add.1 @0>
+ positions:
+  add.1
+ uses:
+  (none)
+ from instruction: %add.1 = f32[] add(%lhs, %rhs)
+<20 Arg_1.1 @0>
+ positions:
+  Arg_1.1
+ uses:
+  wrapped_transpose, operand 0
+ from instruction: %Arg_1.1 = f16[4,2000,528]{2,1,0} parameter(1)
+<21 wrapped_transpose @0>
+ positions:
+  wrapped_transpose
+  bitcast.8.0
+ uses:
+  bitcast.8.0, operand 0
+  custom-call.1, operand 0
+ from instruction: %wrapped_transpose = f16[2000,4,528]{2,1,0} fusion(%Arg_1.1), kind=kLoop, calls=%wrapped_transpose_computation, backend_config={"operation_queue_id":"0","force_earliest_schedule":false,"reification_cost":[],"device_type":"DEVICE_TYPE_INVALID","native_emitter_backend_config":{"type":"NATIVE_EMITTER_TYPE_INVALID","unroll_factor":0}}
+<22 Arg_0.1 @0>
+ positions:
+  Arg_0.1
+  bitcast.7.0
+ uses:
+  bitcast.7.0, operand 0
+  custom-call.1, operand 1
+ from instruction: %Arg_0.1 = f16[47,2000]{1,0} parameter(0)
+<23 custom-call.1{} @0>
+ positions:
+  custom-call.1 {}
+ uses:
+  get-tuple-element, operand 0 {}
+ from instruction: %custom-call.1 = (f32[2,2112,47]{1,2,0}, s8[4194304]{0}) custom-call(%bitcast.8.0, %bitcast.7.0), custom_call_target="__cublas$lt$matmul", metadata={source_file="-" source_line=3 source_end_line=3 source_column=13 source_end_column=13}, backend_config={"operation_queue_id":"0","gemm_backend_config":{"selected_algorithm":"5","alpha_real":1,"beta":0,"dot_dimension_numbers":{"lhs_contracting_dimensions":["1"],"rhs_contracting_dimensions":["2"],"lhs_batch_dimensions":["0"],"rhs_batch_dimensions":["1"]},"alpha_imag":0,"precision_config":{"operand_precision":["HIGHEST","HIGHEST"],"algorithm":"ALG_UNSET"},"epilogue":"DEFAULT","lhs_stride":"2112000","rhs_stride":"2000","grad_x":false,"grad_y":false,"damax_output":false,"autotune_workspace_size":"4194304","scale_mode":0,"algorithm_proto":{"library_version":"120903","cublaslt":{"algo_id":31,"tile_id":15,"split_k":1,"reduction_scheme":0,"cta_swizzling":1,"custom_option":0,"stages_id":17,"inner_shape_id":0,"cluster_shape_id":0,"numerical_impl_flags":"66050"}}},"force_earliest_schedule":false,"reification_cost":[],"device_type":"DEVICE_TYPE_INVALID"}
+<24 custom-call.1{0} @0>
+ positions:
+  custom-call.1 {0}
+  get-tuple-element
+  bitcast.20
+ uses:
+  bitcast.20, operand 0
+  input_concatenate_fusion, operand 0
+ from instruction: %custom-call.1 = (f32[2,2112,47]{1,2,0}, s8[4194304]{0}) custom-call(%bitcast.8.0, %bitcast.7.0), custom_call_target="__cublas$lt$matmul", metadata={source_file="-" source_line=3 source_end_line=3 source_column=13 source_end_column=13}, backend_config={"operation_queue_id":"0","gemm_backend_config":{"selected_algorithm":"5","alpha_real":1,"beta":0,"dot_dimension_numbers":{"lhs_contracting_dimensions":["1"],"rhs_contracting_dimensions":["2"],"lhs_batch_dimensions":["0"],"rhs_batch_dimensions":["1"]},"alpha_imag":0,"precision_config":{"operand_precision":["HIGHEST","HIGHEST"],"algorithm":"ALG_UNSET"},"epilogue":"DEFAULT","lhs_stride":"2112000","rhs_stride":"2000","grad_x":false,"grad_y":false,"damax_output":false,"autotune_workspace_size":"4194304","scale_mode":0,"algorithm_proto":{"library_version":"120903","cublaslt":{"algo_id":31,"tile_id":15,"split_k":1,"reduction_scheme":0,"cta_swizzling":1,"custom_option":0,"stages_id":17,"inner_shape_id":0,"cluster_shape_id":0,"numerical_impl_flags":"66050"}}},"force_earliest_schedule":false,"reification_cost":[],"device_type":"DEVICE_TYPE_INVALID"}
+<25 custom-call.1{1} @0>
+ positions:
+  custom-call.1 {1}
+ uses:
+  (none)
+ from instruction: %custom-call.1 = (f32[2,2112,47]{1,2,0}, s8[4194304]{0}) custom-call(%bitcast.8.0, %bitcast.7.0), custom_call_target="__cublas$lt$matmul", metadata={source_file="-" source_line=3 source_end_line=3 source_column=13 source_end_column=13}, backend_config={"operation_queue_id":"0","gemm_backend_config":{"selected_algorithm":"5","alpha_real":1,"beta":0,"dot_dimension_numbers":{"lhs_contracting_dimensions":["1"],"rhs_contracting_dimensions":["2"],"lhs_batch_dimensions":["0"],"rhs_batch_dimensions":["1"]},"alpha_imag":0,"precision_config":{"operand_precision":["HIGHEST","HIGHEST"],"algorithm":"ALG_UNSET"},"epilogue":"DEFAULT","lhs_stride":"2112000","rhs_stride":"2000","grad_x":false,"grad_y":false,"damax_output":false,"autotune_workspace_size":"4194304","scale_mode":0,"algorithm_proto":{"library_version":"120903","cublaslt":{"algo_id":31,"tile_id":15,"split_k":1,"reduction_scheme":0,"cta_swizzling":1,"custom_option":0,"stages_id":17,"inner_shape_id":0,"cluster_shape_id":0,"numerical_impl_flags":"66050"}}},"force_earliest_schedule":false,"reification_cost":[],"device_type":"DEVICE_TYPE_INVALID"}
+<26 input_concatenate_fusion @0>
+ positions:
+  input_concatenate_fusion
+ uses:
+  (none)
+ from instruction: %input_concatenate_fusion = f16[47,528]{1,0} fusion(%bitcast.20), kind=kInput, calls=%fused_concatenate, metadata={source_file="-" source_line=12 source_end_line=12 source_column=12 source_end_column=12}, backend_config={"operation_queue_id":"0","force_earliest_schedule":false,"reification_cost":[],"device_type":"DEVICE_TYPE_INVALID","native_emitter_backend_config":{"type":"NATIVE_EMITTER_TYPE_INVALID","unroll_factor":0}}

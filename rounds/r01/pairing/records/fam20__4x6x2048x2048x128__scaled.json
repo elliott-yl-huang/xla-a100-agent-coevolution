@@ -1,0 +1,200 @@
+{
+ "wid": "fam20/4x6x2048x2048x128/scaled",
+ "family": "fam20",
+ "shape": [
+  4,
+  6,
+  2048,
+  2048,
+  128
+ ],
+ "kind": "scaled",
+ "utc_start": "2026-11-25T13:43:24Z",
+ "xla_snapshot": "/work/11944/elliott_yl_huang/ls6/xla_a100/snapshots/v1",
+ "gpu_timing_backend": "ncu",
+ "ncu_clock_control": "base",
+ "bytes_min": 88080384,
+ "xla": {
+  "compiler_sha256": "fdea05d68916ff779f3f6b92f80585ca8a29f1516ae8a7ee0378199ac6bc2cbb",
+  "program_sha256": "dc53a13271a8eb9df0dc5863d474b7f9b9497c2903cc70f795b4907fdce19eaf",
+  "compile_key": "5d1fbacc072e3a95c8b7f1598f95adda99bc09f6182f29ba82833061ed3bc0a0",
+  "G3_compile": true,
+  "compile_error": null,
+  "compile_wall_s": 33.9,
+  "G4_oracle": true,
+  "check": {
+   "passed": true,
+   "per_output": [
+    {
+     "max_abs_err": 0.5601411638280691,
+     "bound": 0.7246599331907929,
+     "ratio": 0.7729710698391706,
+     "finite": true,
+     "passed": true
+    },
+    {
+     "max_abs_err": 44.419481911597785,
+     "bound": 63.36940872885626,
+     "ratio": 0.7009609652767783,
+     "finite": true,
+     "passed": true
+    },
+    {
+     "max_abs_err": 0.3567438309483397,
+     "bound": 0.46685444492220224,
+     "ratio": 0.764143588710585,
+     "finite": true,
+     "passed": true
+    }
+   ],
+   "max_ratio_to_bound": 0.7729710698391706
+  },
+  "chose": {
+   "library_calls": [
+    "__cublas$lt$matmul"
+   ],
+   "fusion_kinds": [
+    "kCustom"
+   ],
+   "n_fusions": 6,
+   "backend_configs": [
+    "{\"sizes\":[\"32\"]}"
+   ]
+  }
+ },
+ "not_built": [],
+ "sides": {
+  "V_sdpa_fb_flash": {
+   "kind": "vendor",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "per_output": [
+     {
+      "max_abs_err": 0.0028131904732181523,
+      "bound": 0.7246599331907929,
+      "ratio": 0.003882083642780176,
+      "finite": true,
+      "passed": true
+     },
+     {
+      "max_abs_err": 0.27391550456951147,
+      "bound": 63.36940872885626,
+      "ratio": 0.0043225194942489616,
+      "finite": true,
+      "passed": true
+     },
+     {
+      "max_abs_err": 0.0041649824048839434,
+      "bound": 0.46685444492220224,
+      "ratio": 0.008921372496684713,
+      "finite": true,
+      "passed": true
+     }
+    ],
+    "max_ratio_to_bound": 0.008921372496684713
+   }
+  },
+  "V_sdpa_fb_efficient": {
+   "kind": "vendor",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "per_output": [
+     {
+      "max_abs_err": 0.002925543006568887,
+      "bound": 0.7246599331907929,
+      "ratio": 0.004037125377813088,
+      "finite": true,
+      "passed": true
+     },
+     {
+      "max_abs_err": 0.2829024644620688,
+      "bound": 63.36940872885626,
+      "ratio": 0.004464338079475321,
+      "finite": true,
+      "passed": true
+     },
+     {
+      "max_abs_err": 0.0041649824048839434,
+      "bound": 0.46685444492220224,
+      "ratio": 0.008921372496684713,
+      "finite": true,
+      "passed": true
+     }
+    ],
+    "max_ratio_to_bound": 0.008921372496684713
+   }
+  },
+  "V_sdpa_fb_cudnn": {
+   "kind": "vendor",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "per_output": [
+     {
+      "max_abs_err": 0.002665901463215902,
+      "bound": 0.7246599331907929,
+      "ratio": 0.0036788310504176957,
+      "finite": true,
+      "passed": true
+     },
+     {
+      "max_abs_err": 0.2829024644620688,
+      "bound": 63.36940872885626,
+      "ratio": 0.004464338079475321,
+      "finite": true,
+      "passed": true
+     },
+     {
+      "max_abs_err": 0.00441959275892323,
+      "bound": 0.46685444492220224,
+      "ratio": 0.009466746663748101,
+      "finite": true,
+      "passed": true
+     }
+    ],
+    "max_ratio_to_bound": 0.009466746663748101
+   }
+  },
+  "E1_fa2_fwdbwd": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "library entry points",
+   "corpus": "attention backward | 16-bit float; csrc/flash_attn/src/flash_fwd_hdim128_fp16_sm80.cu and flash_bwd_hdim128_fp16_sm80.cu (FlashAttention-2)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100/expert_builds/flash_attn_sm80/flash_attn_2_cuda.so",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "per_output": [
+     {
+      "max_abs_err": 0.0031514264873952064,
+      "bound": 0.7246599331907929,
+      "ratio": 0.004348835009435356,
+      "finite": true,
+      "passed": true
+     },
+     {
+      "max_abs_err": 0.2784348192430217,
+      "bound": 63.36940872885626,
+      "ratio": 0.004393836471386106,
+      "finite": true,
+      "passed": true
+     },
+     {
+      "max_abs_err": 0.0041649824048839434,
+      "bound": 0.46685444492220224,
+      "ratio": 0.008921372496684713,
+      "finite": true,
+      "passed": true
+     }
+    ],
+    "max_ratio_to_bound": 0.008921372496684713
+   }
+  }
+ },
+ "timing": {},
+ "timing_skipped": "correctness-only kind (scaled adverse inputs)",
+ "utc_end": "2026-11-25T13:45:34Z"
+}

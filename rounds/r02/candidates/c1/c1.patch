@@ -1,0 +1,682 @@
+diff -ruN --exclude=AGENTS.md a/xla/backends/gpu/transforms/BUILD b/xla/backends/gpu/transforms/BUILD
+--- a/xla/backends/gpu/transforms/BUILD	2026-11-26 22:25:55
++++ b/xla/backends/gpu/transforms/BUILD	2026-11-27 21:26:35
+@@ -178,6 +178,42 @@
+ )
+ 
+ cc_library(
++    name = "conv_tf32_exact_precision",
++    srcs = ["conv_tf32_exact_precision.cc"],
++    hdrs = ["conv_tf32_exact_precision.h"],
++    deps = [
++        "//xla:literal",
++        "//xla:shape_util",
++        "//xla:xla_data_proto_cc",
++        "//xla/hlo/ir:hlo",
++        "//xla/hlo/pass:hlo_pass",
++        "//xla/stream_executor/cuda:cuda_compute_capability",
++        "@com_google_absl//absl/algorithm:container",
++        "@com_google_absl//absl/base",
++        "@com_google_absl//absl/container:flat_hash_set",
++        "@com_google_absl//absl/log",
++        "@com_google_absl//absl/status:statusor",
++        "@com_google_absl//absl/strings:string_view",
++    ],
++)
++
++xla_cc_test(
++    name = "conv_tf32_exact_precision_test",
++    srcs = ["conv_tf32_exact_precision_test.cc"],
++    deps = [
++        ":conv_tf32_exact_precision",
++        "//xla:xla_data_proto_cc",
++        "//xla/hlo/ir:hlo",
++        "//xla/hlo/testlib:hlo_hardware_independent_test_base",
++        "//xla/stream_executor/cuda:cuda_compute_capability",
++        "@com_google_absl//absl/status:status_matchers",
++        "@com_google_absl//absl/status:statusor",
++        "@com_google_absl//absl/strings:string_view",
++        "@com_google_googletest//:gtest_main",
++    ],
++)
++
++cc_library(
+     name = "conv_canonicalizer",
+     srcs = ["conv_canonicalizer.cc"],
+     hdrs = ["conv_canonicalizer.h"],
+@@ -2493,6 +2529,7 @@
+     srcs = ["layout_assignment.cc"],
+     hdrs = ["layout_assignment.h"],
+     deps = [
++        ":conv_tf32_exact_precision",
+         "//xla:shape_layout",
+         "//xla:shape_util",
+         "//xla:util",
+diff -ruN --exclude=AGENTS.md a/xla/backends/gpu/transforms/conv_tf32_exact_precision.cc b/xla/backends/gpu/transforms/conv_tf32_exact_precision.cc
+--- a/xla/backends/gpu/transforms/conv_tf32_exact_precision.cc	1969-12-31 18:00:00
++++ b/xla/backends/gpu/transforms/conv_tf32_exact_precision.cc	2026-11-27 21:24:53
+@@ -0,0 +1,156 @@
++/* Copyright 2026 The OpenXLA Authors.
++
++Licensed under the Apache License, Version 2.0 (the "License");
++you may not use this file except in compliance with the License.
++You may obtain a copy of the License at
++
++    http://www.apache.org/licenses/LICENSE-2.0
++
++Unless required by applicable law or agreed to in writing, software
++distributed under the License is distributed on an "AS IS" BASIS,
++WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++See the License for the specific language governing permissions and
++limitations under the License.
++==============================================================================*/
++
++#include "xla/backends/gpu/transforms/conv_tf32_exact_precision.h"
++
++#include <cstdint>
++
++#include "absl/algorithm/container.h"
++#include "absl/base/casts.h"
++#include "absl/container/flat_hash_set.h"
++#include "absl/log/log.h"
++#include "absl/status/statusor.h"
++#include "absl/strings/string_view.h"
++#include "xla/hlo/ir/hlo_computation.h"
++#include "xla/hlo/ir/hlo_instruction.h"
++#include "xla/hlo/ir/hlo_module.h"
++#include "xla/hlo/ir/hlo_opcode.h"
++#include "xla/literal.h"
++#include "xla/shape.h"
++#include "xla/shape_util.h"
++#include "xla/xla_data.pb.h"
++
++namespace xla {
++namespace gpu {
++namespace {
++
++// Bounds the walk through value-preserving ops.
++constexpr int kMaxDepth = 32;
++
++// F32 has 23 stored significand bits, TF32 has 10.
++constexpr uint32_t kF32BitsBelowTf32 = (uint32_t{1} << 13) - 1;
++
++bool IsExactTf32Scalar(const HloInstruction* constant) {
++  if (!ShapeUtil::IsScalarWithElementType(constant->shape(), F32)) {
++    return false;
++  }
++  const float value = constant->literal().GetFirstElement<float>();
++  if (value == 0.0f) {
++    return true;
++  }
++  const uint32_t bits = absl::bit_cast<uint32_t>(value);
++  const uint32_t exponent = (bits >> 23) & 0xFF;
++  // Subnormal, infinite and NaN values are not accepted.
++  if (exponent == 0 || exponent == 0xFF) {
++    return false;
++  }
++  return (bits & kF32BitsBelowTf32) == 0;
++}
++
++bool IsExactInTf32Impl(const HloInstruction* instr, int depth) {
++  if (depth > kMaxDepth) {
++    return false;
++  }
++  switch (instr->opcode()) {
++    case HloOpcode::kConvert:
++      return instr->operand(0)->shape().element_type() == F16 &&
++             instr->shape().element_type() == F32;
++    case HloOpcode::kConstant:
++      return IsExactTf32Scalar(instr);
++    case HloOpcode::kTranspose:
++    case HloOpcode::kReshape:
++    case HloOpcode::kBitcast:
++    case HloOpcode::kCopy:
++    case HloOpcode::kBroadcast:
++    case HloOpcode::kSlice:
++    case HloOpcode::kReverse:
++      // These ops only move or replicate elements. A bitcast must keep the
++      // element type to preserve values.
++      return instr->shape().element_type() ==
++                 instr->operand(0)->shape().element_type() &&
++             IsExactInTf32Impl(instr->operand(0), depth + 1);
++    case HloOpcode::kPad:
++      return IsExactInTf32Impl(instr->operand(0), depth + 1) &&
++             IsExactInTf32Impl(instr->operand(1), depth + 1);
++    default:
++      return false;
++  }
++}
++
++PrimitiveType ConvResultType(const HloInstruction& conv) {
++  const Shape& shape =
++      conv.shape().IsTuple() ? conv.shape().tuple_shapes(0) : conv.shape();
++  return shape.element_type();
++}
++
++}  // namespace
++
++bool IsExactInTf32(const HloInstruction* instr) {
++  return IsExactInTf32Impl(instr, /*depth=*/0);
++}
++
++bool ConvOperandsAreExactInTf32(const HloInstruction& conv) {
++  if (conv.operand_count() < 2 || ConvResultType(conv) != F32) {
++    return false;
++  }
++  for (int i = 0; i < 2; ++i) {
++    const HloInstruction* operand = conv.operand(i);
++    if (operand->shape().element_type() != F32 || !IsExactInTf32(operand)) {
++      return false;
++    }
++  }
++  return true;
++}
++
++bool ConvPrecisionPermitsTf32(const HloInstruction& conv) {
++  return absl::c_all_of(conv.precision_config().operand_precision(),
++                        [](int precision) {
++                          return precision <= PrecisionConfig::HIGH;
++                        });
++}
++
++absl::StatusOr<bool> ConvTf32ExactPrecision::RunImpl(
++    HloModule* module,
++    const absl::flat_hash_set<absl::string_view>& execution_threads) {
++  if (!compute_capability_.IsAtLeastAmpere()) {
++    return false;
++  }
++  bool changed = false;
++  for (HloComputation* computation :
++       module->MakeNonfusionComputations(execution_threads)) {
++    for (HloInstruction* instr : computation->instructions()) {
++      if (instr->opcode() != HloOpcode::kConvolution ||
++          ConvPrecisionPermitsTf32(*instr) ||
++          instr->precision_config().algorithm() !=
++              PrecisionConfig::ALG_UNSET ||
++          !ConvOperandsAreExactInTf32(*instr)) {
++        continue;
++      }
++      PrecisionConfig* config = instr->mutable_precision_config();
++      for (int i = 0; i < config->operand_precision_size(); ++i) {
++        if (config->operand_precision(i) > PrecisionConfig::HIGH) {
++          config->set_operand_precision(i, PrecisionConfig::HIGH);
++        }
++      }
++      VLOG(2) << "Operands are exact in TF32, precision lowered to HIGH: "
++              << instr->name();
++      changed = true;
++    }
++  }
++  return changed;
++}
++
++}  // namespace gpu
++}  // namespace xla
+diff -ruN --exclude=AGENTS.md a/xla/backends/gpu/transforms/conv_tf32_exact_precision.h b/xla/backends/gpu/transforms/conv_tf32_exact_precision.h
+--- a/xla/backends/gpu/transforms/conv_tf32_exact_precision.h	1969-12-31 18:00:00
++++ b/xla/backends/gpu/transforms/conv_tf32_exact_precision.h	2026-11-27 21:24:27
+@@ -0,0 +1,78 @@
++/* Copyright 2026 The OpenXLA Authors.
++
++Licensed under the Apache License, Version 2.0 (the "License");
++you may not use this file except in compliance with the License.
++You may obtain a copy of the License at
++
++    http://www.apache.org/licenses/LICENSE-2.0
++
++Unless required by applicable law or agreed to in writing, software
++distributed under the License is distributed on an "AS IS" BASIS,
++WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++See the License for the specific language governing permissions and
++limitations under the License.
++==============================================================================*/
++
++#ifndef XLA_BACKENDS_GPU_TRANSFORMS_CONV_TF32_EXACT_PRECISION_H_
++#define XLA_BACKENDS_GPU_TRANSFORMS_CONV_TF32_EXACT_PRECISION_H_
++
++#include "absl/container/flat_hash_set.h"
++#include "absl/status/statusor.h"
++#include "absl/strings/string_view.h"
++#include "xla/hlo/ir/hlo_instruction.h"
++#include "xla/hlo/ir/hlo_module.h"
++#include "xla/hlo/pass/hlo_pass_interface.h"
++#include "xla/stream_executor/cuda/cuda_compute_capability.h"
++
++namespace xla {
++namespace gpu {
++
++// Returns true if every element of `instr` is provably exactly representable
++// as a normal TF32 number (or zero). This is a syntactic proof on the HLO: the
++// value must be a convert from F16, reached through ops that only move or
++// replicate elements (transpose, reshape, bitcast, copy, broadcast, slice,
++// reverse, and pad with an exact padding value), or a scalar constant whose
++// value is exact in TF32.
++//
++// F16 has an 11-bit significand and exponents in [-24, 15]; TF32 has an
++// 11-bit significand and F32's exponent range, so every F16 value (including
++// F16 subnormals) is a normal TF32 number.
++bool IsExactInTf32(const HloInstruction* instr);
++
++// Returns true if both operands of the convolution `conv` (an HLO convolution
++// or a cuDNN convolution custom call) are F32 and exact in TF32.
++bool ConvOperandsAreExactInTf32(const HloInstruction& conv);
++
++// Returns true if no operand precision of `conv` is above HIGH, i.e. the
++// convolution may use TF32.
++bool ConvPrecisionPermitsTf32(const HloInstruction& conv);
++
++// On CUDA devices with TF32 tensor cores (Ampere and newer), lowers the operand
++// precision of an F32 convolution from HIGHEST to HIGH when both operands are
++// exact in TF32 and no algorithm is requested. TF32 multiplication of such
++// operands forms the same products as F32 multiplication, so this lets cuDNN
++// use tensor-core algorithms without losing the precision HIGHEST asks for.
++// The pass must run before the convolutions are rewritten to cuDNN calls.
++class ConvTf32ExactPrecision : public HloModulePass {
++ public:
++  explicit ConvTf32ExactPrecision(
++      const se::CudaComputeCapability& compute_capability)
++      : compute_capability_(compute_capability) {}
++
++  absl::string_view name() const override {
++    return "conv-tf32-exact-precision";
++  }
++
++ protected:
++  absl::StatusOr<bool> RunImpl(
++      HloModule* module,
++      const absl::flat_hash_set<absl::string_view>& execution_threads) override;
++
++ private:
++  se::CudaComputeCapability compute_capability_;
++};
++
++}  // namespace gpu
++}  // namespace xla
++
++#endif  // XLA_BACKENDS_GPU_TRANSFORMS_CONV_TF32_EXACT_PRECISION_H_
+diff -ruN --exclude=AGENTS.md a/xla/backends/gpu/transforms/conv_tf32_exact_precision_test.cc b/xla/backends/gpu/transforms/conv_tf32_exact_precision_test.cc
+--- a/xla/backends/gpu/transforms/conv_tf32_exact_precision_test.cc	1969-12-31 18:00:00
++++ b/xla/backends/gpu/transforms/conv_tf32_exact_precision_test.cc	2026-11-27 21:25:44
+@@ -0,0 +1,222 @@
++/* Copyright 2026 The OpenXLA Authors.
++
++Licensed under the Apache License, Version 2.0 (the "License");
++you may not use this file except in compliance with the License.
++You may obtain a copy of the License at
++
++    http://www.apache.org/licenses/LICENSE-2.0
++
++Unless required by applicable law or agreed to in writing, software
++distributed under the License is distributed on an "AS IS" BASIS,
++WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++See the License for the specific language governing permissions and
++limitations under the License.
++==============================================================================*/
++
++#include "xla/backends/gpu/transforms/conv_tf32_exact_precision.h"
++
++#include <gmock/gmock.h>
++#include <gtest/gtest.h>
++
++#include <memory>
++
++#include "absl/status/status_matchers.h"
++#include "absl/status/statusor.h"
++#include "absl/strings/string_view.h"
++#include "xla/hlo/ir/hlo_instruction.h"
++#include "xla/hlo/ir/hlo_module.h"
++#include "xla/hlo/testlib/hlo_hardware_independent_test_base.h"
++#include "xla/stream_executor/cuda/cuda_compute_capability.h"
++#include "xla/xla_data.pb.h"
++
++namespace xla::gpu {
++namespace {
++
++using ::testing::ElementsAre;
++
++class ConvTf32ExactPrecisionTest : public HloHardwareIndependentTestBase {
++ protected:
++  // Runs the pass for compute capability `cc`.
++  absl::StatusOr<bool> RunPass(HloModule* module,
++                               const se::CudaComputeCapability& cc) {
++    return RunHloPass(ConvTf32ExactPrecision(cc), module);
++  }
++
++  static const HloInstruction* Conv(const HloModule& module) {
++    return module.entry_computation()->root_instruction();
++  }
++};
++
++// The fam17 frontend's form: transpose(f16) -> convert f32 -> conv at HIGHEST.
++constexpr absl::string_view kExactOperands = R"hlo(
++HloModule m
++ENTRY e {
++  x = f16[1,8,8,16] parameter(0)
++  w = f16[32,3,3,16] parameter(1)
++  xt = f16[1,16,8,8] transpose(x), dimensions={0,3,1,2}
++  wt = f16[32,16,3,3] transpose(w), dimensions={0,3,1,2}
++  xc = f32[1,16,8,8] convert(xt)
++  wc = f32[32,16,3,3] convert(wt)
++  ROOT conv = f32[1,32,8,8] convolution(xc, wc), window={size=3x3 pad=1_1x1_1},
++    dim_labels=bf01_oi01->bf01, operand_precision={highest,highest}
++})hlo";
++
++TEST_F(ConvTf32ExactPrecisionTest, LowersHighestToHighForExactOperands) {
++  ASSERT_OK_AND_ASSIGN(std::unique_ptr<HloModule> module,
++                       ParseAndReturnVerifiedModule(kExactOperands));
++  EXPECT_THAT(RunPass(module.get(), se::CudaComputeCapability::Ampere()),
++              absl_testing::IsOkAndHolds(true));
++  EXPECT_THAT(Conv(*module)->precision_config().operand_precision(),
++              ElementsAre(PrecisionConfig::HIGH, PrecisionConfig::HIGH));
++}
++
++TEST_F(ConvTf32ExactPrecisionTest, ConvertAfterTransposeIsExact) {
++  constexpr absl::string_view kHlo = R"hlo(
++HloModule m
++ENTRY e {
++  x = f16[1,8,8,16] parameter(0)
++  w = f16[32,3,3,16] parameter(1)
++  xc = f32[1,8,8,16] convert(x)
++  wc = f32[32,3,3,16] convert(w)
++  xt = f32[1,16,8,8] transpose(xc), dimensions={0,3,1,2}
++  wt = f32[32,16,3,3] transpose(wc), dimensions={0,3,1,2}
++  ROOT conv = f32[1,32,8,8] convolution(xt, wt), window={size=3x3 pad=1_1x1_1},
++    dim_labels=bf01_oi01->bf01, operand_precision={highest,highest}
++})hlo";
++  ASSERT_OK_AND_ASSIGN(std::unique_ptr<HloModule> module,
++                       ParseAndReturnVerifiedModule(kHlo));
++  EXPECT_THAT(RunPass(module.get(), se::CudaComputeCapability::Ampere()),
++              absl_testing::IsOkAndHolds(true));
++}
++
++TEST_F(ConvTf32ExactPrecisionTest, IgnoresF32Parameters) {
++  constexpr absl::string_view kHlo = R"hlo(
++HloModule m
++ENTRY e {
++  x = f32[1,16,8,8] parameter(0)
++  w = f32[32,16,3,3] parameter(1)
++  ROOT conv = f32[1,32,8,8] convolution(x, w), window={size=3x3 pad=1_1x1_1},
++    dim_labels=bf01_oi01->bf01, operand_precision={highest,highest}
++})hlo";
++  ASSERT_OK_AND_ASSIGN(std::unique_ptr<HloModule> module,
++                       ParseAndReturnVerifiedModule(kHlo));
++  EXPECT_THAT(RunPass(module.get(), se::CudaComputeCapability::Ampere()),
++              absl_testing::IsOkAndHolds(false));
++}
++
++TEST_F(ConvTf32ExactPrecisionTest, IgnoresNarrowingConvertFromF64) {
++  constexpr absl::string_view kHlo = R"hlo(
++HloModule m
++ENTRY e {
++  x = f64[1,16,8,8] parameter(0)
++  w = f64[32,16,3,3] parameter(1)
++  xc = f32[1,16,8,8] convert(x)
++  wc = f32[32,16,3,3] convert(w)
++  ROOT conv = f32[1,32,8,8] convolution(xc, wc), window={size=3x3 pad=1_1x1_1},
++    dim_labels=bf01_oi01->bf01, operand_precision={highest,highest}
++})hlo";
++  ASSERT_OK_AND_ASSIGN(std::unique_ptr<HloModule> module,
++                       ParseAndReturnVerifiedModule(kHlo));
++  EXPECT_THAT(RunPass(module.get(), se::CudaComputeCapability::Ampere()),
++              absl_testing::IsOkAndHolds(false));
++}
++
++TEST_F(ConvTf32ExactPrecisionTest, RequiresBothOperandsExact) {
++  constexpr absl::string_view kHlo = R"hlo(
++HloModule m
++ENTRY e {
++  x = f16[1,16,8,8] parameter(0)
++  w = f32[32,16,3,3] parameter(1)
++  xc = f32[1,16,8,8] convert(x)
++  ROOT conv = f32[1,32,8,8] convolution(xc, w), window={size=3x3 pad=1_1x1_1},
++    dim_labels=bf01_oi01->bf01, operand_precision={highest,highest}
++})hlo";
++  ASSERT_OK_AND_ASSIGN(std::unique_ptr<HloModule> module,
++                       ParseAndReturnVerifiedModule(kHlo));
++  EXPECT_THAT(RunPass(module.get(), se::CudaComputeCapability::Ampere()),
++              absl_testing::IsOkAndHolds(false));
++}
++
++TEST_F(ConvTf32ExactPrecisionTest, IgnoresBf16Sources) {
++  constexpr absl::string_view kHlo = R"hlo(
++HloModule m
++ENTRY e {
++  x = bf16[1,16,8,8] parameter(0)
++  w = bf16[32,16,3,3] parameter(1)
++  xc = f32[1,16,8,8] convert(x)
++  wc = f32[32,16,3,3] convert(w)
++  ROOT conv = f32[1,32,8,8] convolution(xc, wc), window={size=3x3 pad=1_1x1_1},
++    dim_labels=bf01_oi01->bf01, operand_precision={highest,highest}
++})hlo";
++  ASSERT_OK_AND_ASSIGN(std::unique_ptr<HloModule> module,
++                       ParseAndReturnVerifiedModule(kHlo));
++  EXPECT_THAT(RunPass(module.get(), se::CudaComputeCapability::Ampere()),
++              absl_testing::IsOkAndHolds(false));
++}
++
++TEST_F(ConvTf32ExactPrecisionTest, DoesNothingBeforeAmpere) {
++  ASSERT_OK_AND_ASSIGN(std::unique_ptr<HloModule> module,
++                       ParseAndReturnVerifiedModule(kExactOperands));
++  EXPECT_THAT(RunPass(module.get(), se::CudaComputeCapability::Volta()),
++              absl_testing::IsOkAndHolds(false));
++  EXPECT_THAT(Conv(*module)->precision_config().operand_precision(),
++              ElementsAre(PrecisionConfig::HIGHEST, PrecisionConfig::HIGHEST));
++}
++
++TEST_F(ConvTf32ExactPrecisionTest, LeavesDefaultPrecisionUnchanged) {
++  constexpr absl::string_view kHlo = R"hlo(
++HloModule m
++ENTRY e {
++  x = f16[1,16,8,8] parameter(0)
++  w = f16[32,16,3,3] parameter(1)
++  xc = f32[1,16,8,8] convert(x)
++  wc = f32[32,16,3,3] convert(w)
++  ROOT conv = f32[1,32,8,8] convolution(xc, wc), window={size=3x3 pad=1_1x1_1},
++    dim_labels=bf01_oi01->bf01
++})hlo";
++  ASSERT_OK_AND_ASSIGN(std::unique_ptr<HloModule> module,
++                       ParseAndReturnVerifiedModule(kHlo));
++  EXPECT_THAT(RunPass(module.get(), se::CudaComputeCapability::Ampere()),
++              absl_testing::IsOkAndHolds(false));
++}
++
++TEST_F(ConvTf32ExactPrecisionTest, PadWithZeroIsExact) {
++  constexpr absl::string_view kHlo = R"hlo(
++HloModule m
++ENTRY e {
++  x = f16[1,16,8,8] parameter(0)
++  w = f16[32,16,3,3] parameter(1)
++  xc = f32[1,16,8,8] convert(x)
++  zero = f32[] constant(0)
++  xp = f32[1,16,10,10] pad(xc, zero), padding=0_0x0_0x1_1x1_1
++  wc = f32[32,16,3,3] convert(w)
++  ROOT conv = f32[1,32,8,8] convolution(xp, wc), window={size=3x3},
++    dim_labels=bf01_oi01->bf01, operand_precision={highest,highest}
++})hlo";
++  ASSERT_OK_AND_ASSIGN(std::unique_ptr<HloModule> module,
++                       ParseAndReturnVerifiedModule(kHlo));
++  EXPECT_THAT(RunPass(module.get(), se::CudaComputeCapability::Ampere()),
++              absl_testing::IsOkAndHolds(true));
++}
++
++TEST_F(ConvTf32ExactPrecisionTest, PadWithInexactValueIsNotExact) {
++  constexpr absl::string_view kHlo = R"hlo(
++HloModule m
++ENTRY e {
++  x = f16[1,16,8,8] parameter(0)
++  w = f16[32,16,3,3] parameter(1)
++  xc = f32[1,16,8,8] convert(x)
++  tenth = f32[] constant(0.1)
++  xp = f32[1,16,10,10] pad(xc, tenth), padding=0_0x0_0x1_1x1_1
++  wc = f32[32,16,3,3] convert(w)
++  ROOT conv = f32[1,32,8,8] convolution(xp, wc), window={size=3x3},
++    dim_labels=bf01_oi01->bf01, operand_precision={highest,highest}
++})hlo";
++  ASSERT_OK_AND_ASSIGN(std::unique_ptr<HloModule> module,
++                       ParseAndReturnVerifiedModule(kHlo));
++  EXPECT_THAT(RunPass(module.get(), se::CudaComputeCapability::Ampere()),
++              absl_testing::IsOkAndHolds(false));
++}
++
++}  // namespace
++}  // namespace xla::gpu
+diff -ruN --exclude=AGENTS.md a/xla/backends/gpu/transforms/layout_assignment.cc b/xla/backends/gpu/transforms/layout_assignment.cc
+--- a/xla/backends/gpu/transforms/layout_assignment.cc	2026-11-24 22:23:53
++++ b/xla/backends/gpu/transforms/layout_assignment.cc	2026-11-27 21:25:55
+@@ -35,6 +35,7 @@
+ #include "absl/status/status.h"
+ #include "absl/status/status_macros.h"
+ #include "absl/types/span.h"
++#include "xla/backends/gpu/transforms/conv_tf32_exact_precision.h"
+ #include "xla/hlo/ir/hlo_casting_utils.h"
+ #include "xla/hlo/ir/hlo_computation.h"
+ #include "xla/hlo/ir/hlo_instruction.h"
+@@ -163,6 +164,18 @@
+         return kAllNCHW;
+       }
+ 
++      return kAllNHWC;
++    }
++
++    // Ampere and Ada: an F32 2D convolution that may use TF32 and whose
++    // operands are exact in TF32 runs on tensor cores (see
++    // ConvTf32ExactPrecision), and cuDNN's tensor-core kernels read NHWC. Other
++    // F32 convolutions keep NCHW, which the FP32 kernels prefer.
++    if (input_ty == F32 && conv_shape.dimensions().size() == 4 &&
++        cc->IsAtLeastAmpere() && ConvPrecisionPermitsTf32(*instr) &&
++        ConvOperandsAreExactInTf32(*instr)) {
++      VLOG(2) << "Using NHWC for TF32-exact F32 conv " << instr->ToString()
++              << " on " << cc->ToString();
+       return kAllNHWC;
+     }
+ 
+diff -ruN --exclude=AGENTS.md a/xla/backends/gpu/transforms/layout_assignment_test.cc b/xla/backends/gpu/transforms/layout_assignment_test.cc
+--- a/xla/backends/gpu/transforms/layout_assignment_test.cc	2026-11-24 22:23:53
++++ b/xla/backends/gpu/transforms/layout_assignment_test.cc	2026-11-27 21:26:16
+@@ -1014,6 +1014,91 @@
+       absl_testing::IsOkAndHolds(true));
+ }
+ 
++// An F32 cuDNN convolution of operands that are exact in TF32 (converted from
++// F16) at a precision that permits TF32 runs on tensor cores on Ampere and gets
++// NHWC, as on Hopper.
++TEST_F(LayoutAssignmentTest, Tf32ExactF32ConvolutionHasNHWCLayoutOnAmpere) {
++  const char* hlo = R"(
++ENTRY entry {
++  p0 = f16[1,64,64,16]{3,2,1,0} parameter(0)
++  p1 = f16[3,16,3,32]{3,2,1,0} parameter(1)
++  c0 = f32[1,64,64,16]{3,2,1,0} convert(p0)
++  c1 = f32[3,16,3,32]{3,2,1,0} convert(p1)
++  ROOT conv = (f32[1,64,64,32]{3,2,1,0}, u8[0]{0}) custom-call(c0, c1),
++    window={size=3x3 pad=1_1x1_1}, dim_labels=b10f_o10i->b10f,
++    operand_precision={high,high}, custom_call_target="__cudnn$convForward"
++})";
++  ASSERT_OK_AND_ASSIGN(std::unique_ptr<HloModule> hlo_module,
++                       ParseAndReturnVerifiedModule(hlo));
++  ComputationLayout computation_layout(
++      hlo_module->entry_computation()->ComputeProgramShape());
++  GpuLayoutAssignment layout_assignment(&computation_layout,
++                                        se::CudaComputeCapability::Ampere(),
++                                        default_device_description_);
++  EXPECT_THAT(layout_assignment.Run(hlo_module.get()),
++              absl_testing::IsOkAndHolds(true));
++  EXPECT_THAT(
++      RunFileCheck(hlo_module->ToString(HloPrintOptions::ShortParsable()), R"(
++// CHECK: [[CONV:[^ ]+]] = {{.*}}{3,1,2,0}, {{.*}} custom-call(
++)"),
++      absl_testing::IsOkAndHolds(true));
++}
++
++// The same convolution at HIGHEST may not use TF32 and keeps NCHW.
++TEST_F(LayoutAssignmentTest, HighestF32ConvolutionKeepsNCHWLayoutOnAmpere) {
++  const char* hlo = R"(
++ENTRY entry {
++  p0 = f16[1,64,64,16]{3,2,1,0} parameter(0)
++  p1 = f16[3,16,3,32]{3,2,1,0} parameter(1)
++  c0 = f32[1,64,64,16]{3,2,1,0} convert(p0)
++  c1 = f32[3,16,3,32]{3,2,1,0} convert(p1)
++  ROOT conv = (f32[1,64,64,32]{3,2,1,0}, u8[0]{0}) custom-call(c0, c1),
++    window={size=3x3 pad=1_1x1_1}, dim_labels=b10f_o10i->b10f,
++    operand_precision={highest,highest},
++    custom_call_target="__cudnn$convForward"
++})";
++  ASSERT_OK_AND_ASSIGN(std::unique_ptr<HloModule> hlo_module,
++                       ParseAndReturnVerifiedModule(hlo));
++  ComputationLayout computation_layout(
++      hlo_module->entry_computation()->ComputeProgramShape());
++  GpuLayoutAssignment layout_assignment(&computation_layout,
++                                        se::CudaComputeCapability::Ampere(),
++                                        default_device_description_);
++  EXPECT_THAT(layout_assignment.Run(hlo_module.get()),
++              absl_testing::IsOkAndHolds(true));
++  EXPECT_THAT(
++      RunFileCheck(hlo_module->ToString(HloPrintOptions::ShortParsable()), R"(
++// CHECK: [[CONV:[^ ]+]] = {{.*}}{1,2,3,0}, {{.*}} custom-call(
++)"),
++      absl_testing::IsOkAndHolds(true));
++}
++
++// F32 parameters are not known to be exact in TF32: NCHW, as before.
++TEST_F(LayoutAssignmentTest, F32ParameterConvolutionKeepsNCHWLayoutOnAmpere) {
++  const char* hlo = R"(
++ENTRY entry {
++  p0 = f32[1,64,64,16]{3,2,1,0} parameter(0)
++  p1 = f32[3,16,3,32]{3,2,1,0} parameter(1)
++  ROOT conv = (f32[1,64,64,32]{3,2,1,0}, u8[0]{0}) custom-call(p0, p1),
++    window={size=3x3 pad=1_1x1_1}, dim_labels=b10f_o10i->b10f,
++    operand_precision={high,high}, custom_call_target="__cudnn$convForward"
++})";
++  ASSERT_OK_AND_ASSIGN(std::unique_ptr<HloModule> hlo_module,
++                       ParseAndReturnVerifiedModule(hlo));
++  ComputationLayout computation_layout(
++      hlo_module->entry_computation()->ComputeProgramShape());
++  GpuLayoutAssignment layout_assignment(&computation_layout,
++                                        se::CudaComputeCapability::Ampere(),
++                                        default_device_description_);
++  EXPECT_THAT(layout_assignment.Run(hlo_module.get()),
++              absl_testing::IsOkAndHolds(true));
++  EXPECT_THAT(
++      RunFileCheck(hlo_module->ToString(HloPrintOptions::ShortParsable()), R"(
++// CHECK: [[CONV:[^ ]+]] = {{.*}}{1,2,3,0}, {{.*}} custom-call(
++)"),
++      absl_testing::IsOkAndHolds(true));
++}
++
+ TEST_F(LayoutAssignmentTest, ReduceOperandLayout) {
+   const char* module_str = R"(
+ scalar_add_computation {
+diff -ruN --exclude=AGENTS.md a/xla/service/gpu/BUILD b/xla/service/gpu/BUILD
+--- a/xla/service/gpu/BUILD	2026-11-24 22:24:00
++++ b/xla/service/gpu/BUILD	2026-11-27 21:26:35
+@@ -2617,6 +2617,7 @@
+         "//xla/backends/gpu/transforms:conv_kind_assignment",
+         "//xla/backends/gpu/transforms:conv_padding_legalization",
+         "//xla/backends/gpu/transforms:conv_rewriter",
++        "//xla/backends/gpu/transforms:conv_tf32_exact_precision",
+         "//xla/backends/gpu/transforms:cudnn_custom_call_compiler",
+         "//xla/backends/gpu/transforms:cudnn_fused_conv_rewriter",
+         "//xla/backends/gpu/transforms:cudnn_fusion_compiler",
+diff -ruN --exclude=AGENTS.md a/xla/service/gpu/nvptx_compiler.cc b/xla/service/gpu/nvptx_compiler.cc
+--- a/xla/service/gpu/nvptx_compiler.cc	2026-11-24 22:24:00
++++ b/xla/service/gpu/nvptx_compiler.cc	2026-11-27 21:26:35
+@@ -55,6 +55,7 @@
+ #include "xla/backends/gpu/transforms/conv_kind_assignment.h"
+ #include "xla/backends/gpu/transforms/conv_padding_legalization.h"
+ #include "xla/backends/gpu/transforms/conv_rewriter.h"
++#include "xla/backends/gpu/transforms/conv_tf32_exact_precision.h"
+ #include "xla/backends/gpu/transforms/cudnn_custom_call_compiler.h"
+ #include "xla/backends/gpu/transforms/cudnn_fused_conv_rewriter.h"
+ #include "xla/backends/gpu/transforms/cudnn_fusion_compiler.h"
+@@ -191,6 +192,12 @@
+   // Convert unsupported bf16 matmuls to f32.
+   MatmulBfloat16Support matmul_bf16_support(*cuda_compute_capability);
+   pipeline.AddPass<FloatNormalization>(&matmul_bf16_support);
++
++  // Let F32 convolutions whose operands are exact in TF32 use TF32 tensor
++  // cores. Must run before the convolutions become cuDNN calls.
++  if (cuda_compute_capability->IsAtLeastAmpere()) {
++    pipeline.AddPass<ConvTf32ExactPrecision>(*cuda_compute_capability);
++  }
+ 
+   if (!hlo_module->config()
+            .debug_options()

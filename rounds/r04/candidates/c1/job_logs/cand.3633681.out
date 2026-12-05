@@ -1,0 +1,81 @@
+
+######## node [23:08:37]
+c302-005.ls6.tacc.utexas.edu
+cores 128
+Mem:            250           5         241           0           3         238
+/dev/mapper/rootvg01-tmp  288G  2.4G  286G   1% /tmp
+
+######## candidate [23:08:39]
+fa3eb73b40736deaf6d2b3d9032a1073d7330426 [XLA:GPU] GroupedDotRewriter test: do not name an instruction s8
+changed against v1:
+ .../gpu/transforms/layout_assignment_test.cc       |  85 ++
+ xla/backends/gpu/transforms/multi_output_fusion.cc | 265 ++++++-
+ xla/backends/gpu/transforms/multi_output_fusion.h  |  34 +-
+ .../gpu/transforms/multi_output_fusion_test.cc     | 198 +++++
+ xla/codegen/tiling/BUILD                           |   1 +
+ xla/codegen/tiling/tiling_space.cc                 |  37 +-
+ xla/codegen/xtile/tiling_from_block_parameters.cc  |   7 +-
+ xla/service/gpu/BUILD                              |   4 +
+ xla/service/gpu/fusion_pipeline.cc                 |   3 +-
+ xla/service/gpu/gpu_compiler.cc                    |   7 +
+ xla/service/gpu/nvptx_compiler.cc                  |  24 +
+ 24 files changed, 4409 insertions(+), 15 deletions(-)
+
+######## build (gate step build) [23:08:39]
+{"name": "build", "phase": "gate", "command": ["apptainer", "exec", "--bind", "/work", "--bind", "/scratch", "--bind", "/tmp", "/work/11944/elliott_yl_huang/ls6/xla_a100/containers/ml-build.sif", "bash", "/tmp/elliott_yl_huang/cand_build.sh"], "exit_code": 0, "log": "/work/11944/elliott_yl_huang/ls6/xla_a100/repo/rounds/r04/candidates/c1/build_and_tests/build.log", "mem_cap": "200G", "mem_cap_class": "build", "mem_peak_bytes": 165642240, "wall_s": 115.3, "timed_out": false, "utc": "2026-12-02T23:10:35Z"}
+BAZEL_BUILD rc=0
+
+######## snapshot r04-c1-gate [23:10:35]
+ldd not-found lines: 0
+{"dest": "/work/11944/elliott_yl_huang/ls6/xla_a100/snapshots/r04-c1-gate", "kind": "bazel", "commit": "fa3eb73b40736deaf6d2b3d9032a1073d7330426", "source_dirty": false, "files": ["bin/hlo-opt", "bin/hlo_runner_main", "bin/run_hlo_module", "lib/xla_cuda_plugin.so"]}
+5d2ccadea2321e5b49983f72078bd31f570a8fc6e4628365c2197a939850385b  bin/hlo-opt
+e2d4d54822a26c7e1df381a206e25a1d0a3ef05b5bac37a4e5322f9a3d8ec30f  bin/hlo_runner_main
+02fff6d699e11d0e8fd7224416fd69d0efd3e9d9d6fcd23dac56004640c10f38  bin/run_hlo_module
+81603906327b6b4afb0b94f654791d5f365207e052e0d06ec0711a905a43a6bd  lib/xla_cuda_plugin.so
+plugin identical to snapshot r04-c1-r1 (81603906327b6b4afb0b94f654791d5f365207e052e0d06ec0711a905a43a6bd)
+
+######## tests [23:10:39]
+--- //xla/backends/gpu/transforms:grouped_dot_rewriter_test (gate step test_grouped_dot_rewriter_test)
+MemAvailable before: 234.3 GiB
+file cache dropped for 2449 of 2449 files
+MemAvailable after:  234.5 GiB
+{"name": "test_grouped_dot_rewriter_test", "phase": "gate", "command": ["apptainer", "exec", "--bind", "/work", "--bind", "/scratch", "--bind", "/tmp", "/work/11944/elliott_yl_huang/ls6/xla_a100/containers/ml-build.sif", "bash", "/tmp/elliott_yl_huang/cand_test.sh", "//xla/backends/gpu/transforms:grouped_dot_rewriter_test"], "exit_code": 0, "log": "/work/11944/elliott_yl_huang/ls6/xla_a100/repo/ro
+exit code: 0
+//xla/backends/gpu/transforms:grouped_dot_rewriter_test                  PASSED in 0.4s
+BAZEL_TEST rc=0
+--- //xla/hlo/transforms/expanders:ragged_dot_rewriter_test (gate step test_ragged_dot_rewriter_test)
+MemAvailable before: 234.3 GiB
+file cache dropped for 2451 of 2451 files
+MemAvailable after:  234.5 GiB
+{"name": "test_ragged_dot_rewriter_test", "phase": "gate", "command": ["apptainer", "exec", "--bind", "/work", "--bind", "/scratch", "--bind", "/tmp", "/work/11944/elliott_yl_huang/ls6/xla_a100/containers/ml-build.sif", "bash", "/tmp/elliott_yl_huang/cand_test.sh", "//xla/hlo/transforms/expanders:ragged_dot_rewriter_test"], "exit_code": 0, "log": "/work/11944/elliott_yl_huang/ls6/xla_a100/repo/rou
+exit code: 0
+//xla/hlo/transforms/expanders:ragged_dot_rewriter_test                  PASSED in 0.1s
+BAZEL_TEST rc=0
+--- //xla/service/gpu/model:gpu_dot_fusion_cost_model_test (gate step test_gpu_dot_fusion_cost_model_test)
+MemAvailable before: 234.3 GiB
+file cache dropped for 2452 of 2452 files
+MemAvailable after:  234.5 GiB
+{"name": "test_gpu_dot_fusion_cost_model_test", "phase": "gate", "command": ["apptainer", "exec", "--bind", "/work", "--bind", "/scratch", "--bind", "/tmp", "/work/11944/elliott_yl_huang/ls6/xla_a100/containers/ml-build.sif", "bash", "/tmp/elliott_yl_huang/cand_test.sh", "//xla/service/gpu/model:gpu_dot_fusion_cost_model_test"], "exit_code": 0, "log": "/work/11944/elliott_yl_huang/ls6/xla_a100/rep
+exit code: 0
+//xla/service/gpu/model:gpu_dot_fusion_cost_model_test                   PASSED in 0.1s
+BAZEL_TEST rc=0
+--- //xla/backends/gpu/autotuner/triton:triton_configs_test (gate step test_triton_configs_test)
+MemAvailable before: 234.3 GiB
+file cache dropped for 2453 of 2453 files
+MemAvailable after:  234.5 GiB
+{"name": "test_triton_configs_test", "phase": "gate", "command": ["apptainer", "exec", "--bind", "/work", "--bind", "/scratch", "--bind", "/tmp", "/work/11944/elliott_yl_huang/ls6/xla_a100/containers/ml-build.sif", "bash", "/tmp/elliott_yl_huang/cand_test.sh", "//xla/backends/gpu/autotuner/triton:triton_configs_test"], "exit_code": 0, "log": "/work/11944/elliott_yl_huang/ls6/xla_a100/repo/rounds/r
+exit code: 0
+//xla/backends/gpu/autotuner/triton:triton_configs_test                  PASSED in 0.1s
+BAZEL_TEST rc=0
+
+######## steps recorded [23:16:32]
+{'name': 'build', 'exit_code': 0, 'wall_s': 115.3, 'mem_peak_bytes': 165642240}
+{'name': 'test_grouped_dot_rewriter_test', 'exit_code': 0, 'wall_s': 15.6, 'mem_peak_bytes': 43155456}
+{'name': 'test_ragged_dot_rewriter_test', 'exit_code': 0, 'wall_s': 14.2, 'mem_peak_bytes': 43589632}
+{'name': 'test_gpu_dot_fusion_cost_model_test', 'exit_code': 0, 'wall_s': 14.9, 'mem_peak_bytes': 41459712}
+{'name': 'test_triton_configs_test', 'exit_code': 0, 'wall_s': 14.2, 'mem_peak_bytes': 44638208}
+
+######## SU usage of this job so far [23:16:32]
+3633681        00:07:57               billing=128,cpu=128,node=1 
+3633681.bat+   00:07:57                     cpu=128,mem=0,node=1 
+CAND_S6_DONE build_rc=0

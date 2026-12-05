@@ -1,0 +1,227 @@
+{
+ "utc": "2026-11-29T18:44:53Z",
+ "source": "hw_checks_eval/nsys_{cand,vr}/*.sqlite (job 3622864, c301-001, nsys 2024.6.2 --trace=cuda, one call per process, GPU clocks not locked) and timing/*__cold.json (the gate's ncu kernel medians at base clock)",
+ "note": "reported, not gated (MERGE_GATE section 9). One traced call per side and shape: indicative, not an ABBA measurement.",
+ "workloads": {
+  "fam11__1x8x1899x1899x128__normal": {
+   "cand": {
+    "kernels": 1,
+    "kernel_us": 277.5,
+    "memsets": 5,
+    "memset_us": 20.9,
+    "memset_bytes": [
+     20736,
+     4,
+     20736,
+     4,
+     3889152
+    ],
+    "memset_us_each": [
+     4.2,
+     1.9,
+     4.5,
+     2.0,
+     8.3
+    ],
+    "inputs_done_to_first_kernel_ms": 67.17
+   },
+   "vr": {
+    "kernels": 3,
+    "kernel_us": 474.3,
+    "memsets": 0,
+    "memset_us": 0.0,
+    "memset_bytes": [],
+    "memset_us_each": [],
+    "inputs_done_to_first_kernel_ms": 0.41
+   },
+   "memset_share_of_cand_kernel_same_trace": 0.075,
+   "speedup_gate_kernel_time": 1.677,
+   "speedup_with_memsets_trace_only": 1.589,
+   "speedup_with_memsets_gate_kernel_plus_traced_memsets": 1.56
+  },
+  "fam11__3x32x1019x1019x128__normal": {
+   "cand": {
+    "kernels": 1,
+    "kernel_us": 617.7,
+    "memsets": 5,
+    "memset_us": 39.7,
+    "memset_bytes": [
+     20736,
+     4,
+     20736,
+     4,
+     25042944
+    ],
+    "memset_us_each": [
+     4.2,
+     1.9,
+     4.6,
+     2.0,
+     27.2
+    ],
+    "inputs_done_to_first_kernel_ms": 72.39
+   },
+   "vr": {
+    "kernels": 3,
+    "kernel_us": 1363.5,
+    "memsets": 0,
+    "memset_us": 0.0,
+    "memset_bytes": [],
+    "memset_us_each": [],
+    "inputs_done_to_first_kernel_ms": 0.36
+   },
+   "memset_share_of_cand_kernel_same_trace": 0.064,
+   "speedup_gate_kernel_time": 2.19,
+   "speedup_with_memsets_trace_only": 2.074,
+   "speedup_with_memsets_gate_kernel_plus_traced_memsets": 2.057
+  },
+  "fam11__4x6x1023x1024x128__normal": {
+   "cand": {
+    "kernels": 1,
+    "kernel_us": 151.9,
+    "memsets": 5,
+    "memset_us": 23.3,
+    "memset_bytes": [
+     20736,
+     4,
+     20736,
+     4,
+     6285312
+    ],
+    "memset_us_each": [
+     4.3,
+     1.9,
+     4.6,
+     2.0,
+     10.6
+    ],
+    "inputs_done_to_first_kernel_ms": 68.86
+   },
+   "vr": {
+    "kernels": 3,
+    "kernel_us": 305.7,
+    "memsets": 0,
+    "memset_us": 0.0,
+    "memset_bytes": [],
+    "memset_us_each": [],
+    "inputs_done_to_first_kernel_ms": 0.42
+   },
+   "memset_share_of_cand_kernel_same_trace": 0.153,
+   "speedup_gate_kernel_time": 1.938,
+   "speedup_with_memsets_trace_only": 1.745,
+   "speedup_with_memsets_gate_kernel_plus_traced_memsets": 1.682
+  },
+  "fam11__4x6x1024x1024x128__normal": {
+   "cand": {
+    "kernels": 1,
+    "kernel_us": 152.4,
+    "memsets": 5,
+    "memset_us": 23.3,
+    "memset_bytes": [
+     20736,
+     4,
+     20736,
+     4,
+     6291456
+    ],
+    "memset_us_each": [
+     4.2,
+     1.9,
+     4.5,
+     2.0,
+     10.7
+    ],
+    "inputs_done_to_first_kernel_ms": 12800.35
+   },
+   "vr": {
+    "kernels": 3,
+    "kernel_us": 302.5,
+    "memsets": 0,
+    "memset_us": 0.0,
+    "memset_bytes": [],
+    "memset_us_each": [],
+    "inputs_done_to_first_kernel_ms": 27.21
+   },
+   "memset_share_of_cand_kernel_same_trace": 0.153,
+   "speedup_gate_kernel_time": 1.914,
+   "speedup_with_memsets_trace_only": 1.722,
+   "speedup_with_memsets_gate_kernel_plus_traced_memsets": 1.661
+  },
+  "fam11__5x32x339x339x128__normal": {
+   "cand": {
+    "kernels": 1,
+    "kernel_us": 174.5,
+    "memsets": 5,
+    "memset_us": 29.5,
+    "memset_bytes": [
+     20736,
+     4,
+     20736,
+     4,
+     13885440
+    ],
+    "memset_us_each": [
+     4.2,
+     1.9,
+     4.5,
+     2.0,
+     16.9
+    ],
+    "inputs_done_to_first_kernel_ms": 67.62
+   },
+   "vr": {
+    "kernels": 3,
+    "kernel_us": 326.1,
+    "memsets": 0,
+    "memset_us": 0.0,
+    "memset_bytes": [],
+    "memset_us_each": [],
+    "inputs_done_to_first_kernel_ms": 0.42
+   },
+   "memset_share_of_cand_kernel_same_trace": 0.169,
+   "speedup_gate_kernel_time": 1.808,
+   "speedup_with_memsets_trace_only": 1.599,
+   "speedup_with_memsets_gate_kernel_plus_traced_memsets": 1.543
+  },
+  "fam11__8x32x594x594x128__normal": {
+   "cand": {
+    "kernels": 1,
+    "kernel_us": 613.6,
+    "memsets": 5,
+    "memset_us": 51.8,
+    "memset_bytes": [
+     20736,
+     4,
+     20736,
+     4,
+     38928384
+    ],
+    "memset_us_each": [
+     4.3,
+     1.9,
+     4.5,
+     2.0,
+     39.1
+    ],
+    "inputs_done_to_first_kernel_ms": 68.16
+   },
+   "vr": {
+    "kernels": 3,
+    "kernel_us": 1512.2,
+    "memsets": 0,
+    "memset_us": 0.0,
+    "memset_bytes": [],
+    "memset_us_each": [],
+    "inputs_done_to_first_kernel_ms": 0.4
+   },
+   "memset_share_of_cand_kernel_same_trace": 0.084,
+   "speedup_gate_kernel_time": 2.441,
+   "speedup_with_memsets_trace_only": 2.273,
+   "speedup_with_memsets_gate_kernel_plus_traced_memsets": 2.25
+  }
+ },
+ "geomean_with_memsets_trace_only": 1.817,
+ "geomean_with_memsets_gate_kernel_plus_traced_memsets": 1.774,
+ "geomean_gate_kernel_time": 1.979,
+ "training_T6": "s6_dev/hw_checks/nsys_cand: 28.6 us at S = 2048 (5.2% of the kernel), 96.7 us at 2871 (1.7%)"
+}

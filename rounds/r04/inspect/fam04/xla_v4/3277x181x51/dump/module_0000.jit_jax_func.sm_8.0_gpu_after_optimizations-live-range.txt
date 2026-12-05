@@ -1,0 +1,25 @@
+HloLiveRange (max 4):
+  InstructionSequence:
+    0:Arg_1.1
+    1:Arg_0.1
+    2:custom-call.1
+    3:get-tuple-element
+  BufferLiveRange:
+    Arg_0.1{}:0-4
+    Arg_1.1{}:0-4
+    custom-call.1{}:2-3
+    custom-call.1{0}:2-4
+    custom-call.1{1}:2-2
+  Live ranges at 2 (peak):
+    custom-call.1{1}: 4194304 bytes (cumulative: 4194304 bytes)
+    custom-call.1{0}: 2372548 bytes (cumulative: 6566852 bytes)
+    Arg_0.1{}: 668508 bytes (cumulative: 7235360 bytes)
+    Arg_1.1{}: 36924 bytes (cumulative: 7272284 bytes)
+    custom-call.1{}: 16 bytes (cumulative: 7272300 bytes)
+  Stack trace breakdown for peak usage: 7 272 300 bytes
+    main.1 (100.0%, total: 7 272 300 bytes, current: 0 bytes, remaining: 7 272 300 bytes)
+      ├── custom-call.1{1} (57.7%, total: 4 194 304 bytes, current: 4 194 304 bytes, remaining: 3 077 996 bytes)
+      ├── custom-call.1{0} (32.6%, total: 2 372 548 bytes, current: 2 372 548 bytes, remaining: 705 448 bytes)
+      ├── Arg_0.1 (9.2%, total: 668 508 bytes, current: 668 508 bytes, remaining: 36 940 bytes)
+      ├── Arg_1.1 (0.5%, total: 36 924 bytes, current: 36 924 bytes, remaining: 16 bytes)
+      └── custom-call.1 (0.0%, total: 16 bytes, current: 16 bytes, remaining: 0 bytes)

@@ -1,0 +1,33 @@
+HloLiveRange (max 8):
+  InstructionSequence:
+    0:Arg_1.1
+    1:Arg_0.1
+    2:wrapped_transpose
+    3:bitcast.9
+    4:custom-call.1
+    5:get-tuple-element
+    6:bitcast.10
+    7:input_concatenate_fusion
+  BufferLiveRange:
+    Arg_1.1{}:0-8
+    wrapped_transpose{}:2-4
+    Arg_0.1{}:0-8
+    custom-call.1{}:4-5
+    custom-call.1{0}:4-7
+    custom-call.1{1}:4-4
+    input_concatenate_fusion{}:7-8
+  Live ranges at 4 (peak):
+    Arg_1.1{}: 16960000 bytes (cumulative: 16960000 bytes)
+    wrapped_transpose{}: 16960000 bytes (cumulative: 33920000 bytes)
+    custom-call.1{1}: 4194304 bytes (cumulative: 38114304 bytes)
+    custom-call.1{0}: 542720 bytes (cumulative: 38657024 bytes)
+    Arg_0.1{}: 64000 bytes (cumulative: 38721024 bytes)
+    custom-call.1{}: 16 bytes (cumulative: 38721040 bytes)
+  Stack trace breakdown for peak usage: 38 721 040 bytes
+    main.1 (100.0%, total: 38 721 040 bytes, current: 0 bytes, remaining: 38 721 040 bytes)
+      ├── Arg_1.1 (43.8%, total: 16 960 000 bytes, current: 16 960 000 bytes, remaining: 21 761 040 bytes)
+      ├── wrapped_transpose (43.8%, total: 16 960 000 bytes, current: 16 960 000 bytes, remaining: 4 801 040 bytes)
+      ├── custom-call.1{1} (10.8%, total: 4 194 304 bytes, current: 4 194 304 bytes, remaining: 606 736 bytes)
+      ├── custom-call.1{0} (1.4%, total: 542 720 bytes, current: 542 720 bytes, remaining: 64 016 bytes)
+      ├── Arg_0.1 (0.2%, total: 64 000 bytes, current: 64 000 bytes, remaining: 16 bytes)
+      └── custom-call.1 (0.0%, total: 16 bytes, current: 16 bytes, remaining: 0 bytes)

@@ -1,0 +1,10 @@
+CAPPED start utc=2026-12-02T16:10:00Z cap=32G cmd=/opt/apps/cuda/12.8/bin/ncu --cache-control all --clock-control base --section LaunchStats --section Occupancy --section SpeedOfLight --section MemoryWorkloadAnalysis --section ComputeWorkloadAnalysis --section SchedulerStats --section WarpStateStats -o /work/11944/elliott_yl_huang/ls6/xla_a100/repo/rounds/r04/candidates/c1/s6_dev/hwchk/ncu/cand_752x400x2x459 /work/11944/elliott_yl_huang/ls6/xla_a100/venvs/xla/bin/python -I /work/11944/elliott_yl_huang/ls6/xla_a100/repo/tools/harness/xla_side.py bench /work/11944/elliott_yl_huang/ls6/xla_a100/repo/artifacts/compile/6525b5ad6207c9bfc11e527f956fd1d4/program /work/11944/elliott_yl_huang/ls6/xla_a100/repo/artifacts/cases/fam14__752x400x2x459__normal --iters 1
+==PROF== Connected to process 510604 (/work/11944/elliott_yl_huang/ls6/xla_a100/python/cpython-3.12.16-linux-x86_64-gnu/bin/python3.12)
+==PROF== Profiling "gemm_fusion_dot" - 0: 0%
+==WARNING== Backing up device memory in system memory. Kernel replay might be slow. Consider using "--replay-mode application" to avoid memory save-and-restore.
+....50%....100% - 14 passes
+==PROF== Profiling "input_concatenate_fusion" - 1: 0%....50%....100% - 14 passes
+{"iters": 1}
+==PROF== Disconnected from process 510604
+==PROF== Report: /work/11944/elliott_yl_huang/ls6/xla_a100/repo/rounds/r04/candidates/c1/s6_dev/hwchk/ncu/cand_752x400x2x459.ncu-rep
+CAPPED cap=32G enforced=no exit_code=0 mem_peak_bytes=25080864768 wall_s=71.5

@@ -1,0 +1,7 @@
+# r02 triage experiments, fam17 (exp side = v2 with the change; the "v1" side of these runs is v_r = v2)
+X1_force_nhwc	xla_gpu_force_conv_nhwc=true	-
+X2_f16_operands	-	rounds/r02/inspect/experiments/modules/fam17_{shape}_f16op.mlir
+X3_f16_operands_nhwc	-	rounds/r02/inspect/experiments/modules/fam17_{shape}_nhwc.mlir
+X4_tf32	-	rounds/r02/inspect/experiments/modules/fam17_{shape}_tf32.mlir
+X5_tf32_nhwc	xla_gpu_force_conv_nhwc=true	rounds/r02/inspect/experiments/modules/fam17_{shape}_tf32.mlir
+X4b_tf32_repeat	xla_gpu_autotune_level=4	rounds/r02/inspect/experiments/modules/fam17_{shape}_tf32.mlir

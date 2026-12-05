@@ -1,0 +1,37 @@
+
+######## node [07:35:09]
+v330-005.ls6.tacc.utexas.edu
+NVIDIA A100-PCIE-40GB, 8.0, 570.195.03
+xla_cuda_plugin.so
+
+######## G1: expert wrappers for sm_80 [07:35:09]
+CAPPED cap=32G enforced=no exit_code=0 mem_peak_bytes=856702976 wall_s=18.6
+exit=0 seconds=18
+    128 HMMA.16816.F32
+-rwx------ 1 elliott_yl_huang G-829341 1201344 Nov 25 01:35 /work/11944/elliott_yl_huang/ls6/xla_a100/expert_builds/cutlass_pairing/libcutlass_fam01.so
+CAPPED cap=32G enforced=no exit_code=0 mem_peak_bytes=603361280 wall_s=10.9
+exit=0 seconds=10
+    128 HMMA.16816.F32
+-rwx------ 1 elliott_yl_huang G-829341 1126072 Nov 25 01:35 /work/11944/elliott_yl_huang/ls6/xla_a100/expert_builds/cutlass_pairing/libcutlass_fam17.so
+
+######## G2-G5: every training shape of the families [07:35:39]
+--- fam01/43x2552x24/normal
+{"wid": "fam01/43x2552x24/normal", "xla": {"G3": true, "G4": true, "chose": {"library_calls": [], "fusion_kinds": ["kCustom"], "n_fusions": 1, "backend_configs": ["{\"sizes\":[\"32\"]}"]}}, "sides": {"V_cublas": true, "E1_cutlass47_cfg0": true, "E1_cutlass47_cfg1": true, "E1_cutlass47_cfg2": true, "E1_cutlass47_cfg3": true}, "not_built": [], "t_us": {"xla": 7.39, "E1_cutlass47_cfg0": 13.14, "E1_cutlass47_cfg1": 12.21, "E1_cutlass47_cfg2": 19.98, "E1_cutlass47_cfg3": 27.04, "V_cublas": 8.26}, "r_fast": 0.8953488372093024, "r_expert": 0.6055045871559633, "label": "parity", "timing_skipped": null}
+--- fam01/1775x4320x952/normal
+{"wid": "fam01/1775x4320x952/normal", "xla": {"G3": true, "G4": true, "chose": {"library_calls": ["__cublas$lt$matmul"], "fusion_kinds": ["kLoop"], "n_fusions": 2, "backend_configs": []}}, "sides": {"V_cublas": true, "E1_cutlass47_cfg0": true, "E1_cutlass47_cfg1": true, "E1_cutlass47_cfg2": true, "E1_cutlass47_cfg3": true}, "not_built": [], "t_us": {"xla": 150.19, "E1_cutlass47_cfg0": 153.89, "E1_cutlass47_cfg1": 145.36, "E1_cutlass47_cfg2": 164.86, "E1_cutlass47_cfg3": 210.43, "V_cublas": 138.5}, "r_fast": 1.0844500924214417, "r_expert": 1.033241607044579, "label": "parity", "timing_skipped": null}
+--- fam01/2048x2048x2048/normal
+{"wid": "fam01/2048x2048x2048/normal", "xla": {"G3": true, "G4": true, "chose": {"library_calls": ["__cublas$lt$matmul"], "fusion_kinds": [], "n_fusions": 0, "backend_configs": []}}, "sides": {"V_cublas": true, "E1_cutlass47_cfg0": true, "E1_cutlass47_cfg1": true, "E1_cutlass47_cfg2": true, "E1_cutlass47_cfg3": false}, "not_built": [], "t_us": {"xla": 130.75, "E1_cutlass47_cfg0": 136.59, "E1_cutlass47_cfg1": 153.81, "E1_cutlass47_cfg2": 147.42, "V_cublas": 129.09}, "r_fast": 1.012890431333664, "r_expert": 0.9572449338175003, "label": "parity", "timing_skipped": null}
+--- fam01/2048x2048x2048/scaled
+{"wid": "fam01/2048x2048x2048/scaled", "xla": {"G3": true, "G4": true, "chose": {"library_calls": ["__cublas$lt$matmul"], "fusion_kinds": [], "n_fusions": 0, "backend_configs": []}}, "sides": {"V_cublas": true, "E1_cutlass47_cfg0": true, "E1_cutlass47_cfg1": true, "E1_cutlass47_cfg2": true, "E1_cutlass47_cfg3": false}, "not_built": [], "t_us": {}, "r_fast": null, "r_expert": null, "label": null, "timing_skipped": "correctness-only kind (scaled adverse inputs)"}
+--- fam01/3277x184x56/normal
+{"wid": "fam01/3277x184x56/normal", "xla": {"G3": true, "G4": true, "chose": {"library_calls": [], "fusion_kinds": ["kCustom"], "n_fusions": 1, "backend_configs": ["{\"sizes\":[\"64\"]}"]}}, "sides": {"V_cublas": true, "E1_cutlass47_cfg0": true, "E1_cutlass47_cfg1": true, "E1_cutlass47_cfg2": true, "E1_cutlass47_cfg3": true}, "not_built": [], "t_us": {"xla": 8.59, "E1_cutlass47_cfg0": 14.62, "E1_cutlass47_cfg1": 13.62, "E1_cutlass47_cfg2": 23.33, "E1_cutlass47_cfg3": 40.77, "V_cublas": 11.98}, "r_fast": 0.7169559412550067, "r_expert": 0.6310223266745006, "label": "XLA fastest", "timing_skipped": null}
+--- fam17/1x32x32x32x32x3/normal
+{"wid": "fam17/1x32x32x32x32x3/normal", "xla": {"G3": true, "G4": true, "chose": {"library_calls": ["__cudnn$convForward"], "fusion_kinds": ["kCustom", "kInput"], "n_fusions": 3, "backend_configs": ["{\"cudnn_conv_backend_config\":{\"activation_mode\":\"kNone\",\"algorithm\":{\"algo_id\":\"12\",\"is_cudnn_frontend\":false,\"math_type\":\"DEFAULT_MATH\",\"tuning_knobs\":{\"10\":\"0\",\"5\":\"1\",\"6\":\"0\",\"7\":\"1\"}", "{\"device_type\":\"DEVICE_TYPE_INVALID\",\"force_earliest_schedule\":false,\"native_emitter_backend_config\":{\"type\":\"NATIVE_EMITTER_TYPE_INVALID\",\"unroll_factor\":0}"]}}, "sides": {"V_cudnn": true, "E1_cutlass16": true}, "not_built": [], "t_us": {"xla": 44.22, "E1_cutlass16": 28.4, "V_cudnn": 48.61}, "r_fast": 1.5571830985915496, "r_expert": 1.5571830985915496, "label": "gap, readable", "timing_skipped": null}
+--- fam17/1x32x32x32x32x3/scaled
+{"wid": "fam17/1x32x32x32x32x3/scaled", "xla": {"G3": true, "G4": true, "chose": {"library_calls": ["__cudnn$convForward"], "fusion_kinds": ["kCustom", "kInput"], "n_fusions": 3, "backend_configs": ["{\"cudnn_conv_backend_config\":{\"activation_mode\":\"kNone\",\"algorithm\":{\"algo_id\":\"12\",\"is_cudnn_frontend\":false,\"math_type\":\"DEFAULT_MATH\",\"tuning_knobs\":{\"10\":\"0\",\"5\":\"1\",\"6\":\"0\",\"7\":\"1\"}", "{\"device_type\":\"DEVICE_TYPE_INVALID\",\"force_earliest_schedule\":false,\"native_emitter_backend_config\":{\"type\":\"NATIVE_EMITTER_TYPE_INVALID\",\"unroll_factor\":0}"]}}, "sides": {"V_cudnn": true, "E1_cutlass16": true}, "not_built": [], "t_us": {}, "r_fast": null, "r_expert": null, "label": null, "timing_skipped": "correctness-only kind (scaled adverse inputs)"}
+--- fam17/1x131x131x24x56x3/normal
+{"wid": "fam17/1x131x131x24x56x3/normal", "xla": {"G3": true, "G4": true, "chose": {"library_calls": ["__cudnn$convForward"], "fusion_kinds": ["kCustom", "kInput"], "n_fusions": 3, "backend_configs": ["{\"cudnn_conv_backend_config\":{\"activation_mode\":\"kNone\",\"algorithm\":{\"algo_id\":\"12\",\"is_cudnn_frontend\":false,\"math_type\":\"DEFAULT_MATH\",\"tuning_knobs\":{\"10\":\"1\",\"5\":\"1\",\"6\":\"0\",\"7\":\"1\"}", "{\"device_type\":\"DEVICE_TYPE_INVALID\",\"force_earliest_schedule\":false,\"native_emitter_backend_config\":{\"type\":\"NATIVE_EMITTER_TYPE_INVALID\",\"unroll_factor\":0}"]}}, "sides": {"V_cudnn": true, "E1_cutlass16": true}, "not_built": [], "t_us": {"xla": 75.94, "E1_cutlass16": 49.12, "V_cudnn": 84.42}, "r_fast": 1.545928338762215, "r_expert": 1.545928338762215, "label": "gap, readable", "timing_skipped": null}
+--- fam17/1x154x154x40x16x5/normal
+{"wid": "fam17/1x154x154x40x16x5/normal", "xla": {"G3": true, "G4": true, "chose": {"library_calls": ["__cudnn$convForward"], "fusion_kinds": ["kInput"], "n_fusions": 3, "backend_configs": ["{\"cudnn_conv_backend_config\":{\"activation_mode\":\"kNone\",\"algorithm\":{\"algo_id\":\"28\",\"is_cudnn_frontend\":false,\"math_type\":\"DEFAULT_MATH\",\"tuning_knobs\":{\"2\":\"3\",\"3\":\"0\"}", "{\"device_type\":\"DEVICE_TYPE_INVALID\",\"force_earliest_schedule\":false,\"native_emitter_backend_config\":{\"type\":\"NATIVE_EMITTER_TYPE_INVALID\",\"unroll_factor\":0}"]}}, "sides": {"V_cudnn": true, "E1_cutlass16": true}, "not_built": [], "t_us": {"xla": 325.1, "E1_cutlass16": 107.84, "V_cudnn": 1562.27}, "r_fast": 3.0146884272997037, "r_expert": 3.0146884272997037, "label": "gap, readable", "timing_skipped": null}
+--- fam17/30x11x11x120x168x5/normal
+slurmstepd: error: *** JOB 3613247 ON v330-005 CANCELLED AT 2026-11-25T03:05:18 DUE TO TIME LIMIT ***

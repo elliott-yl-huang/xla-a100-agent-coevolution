@@ -1,0 +1,20 @@
+HloModule jit_jax_func, entry_computation_layout={(f16[461,400]{1,0}, f16[2,400,752]{2,1,0})->f16[461,752]{1,0}}
+
+ENTRY %main.1 (Arg_0.1: f16[461,400], Arg_1.1: f16[2,400,752]) -> f16[461,752] {
+  %Arg_0.1 = f16[461,400]{1,0} parameter(0)
+  %slice.4 = f16[2,400]{1,0} slice(%Arg_0.1), slice={[0:2], [0:400]}, metadata={source_file="-" source_line=4 source_end_line=4 source_column=11 source_end_column=11}
+  %constant.1 = f16[] constant(0)
+  %pad.1 = f16[459,400]{1,0} pad(%slice.4, %constant.1), padding=0_457x0_0, metadata={source_file="-" source_line=5 source_end_line=5 source_column=11 source_end_column=11}
+  %reshape.4 = f16[1,459,400]{2,1,0} reshape(%pad.1), metadata={source_file="-" source_line=6 source_end_line=6 source_column=11 source_end_column=11}
+  %slice.5 = f16[459,400]{1,0} slice(%Arg_0.1), slice={[2:461], [0:400]}, metadata={source_file="-" source_line=7 source_end_line=7 source_column=11 source_end_column=11}
+  %reshape.5 = f16[1,459,400]{2,1,0} reshape(%slice.5), metadata={source_file="-" source_line=9 source_end_line=9 source_column=11 source_end_column=11}
+  %concatenate.2 = f16[2,459,400]{2,1,0} concatenate(%reshape.4, %reshape.5), dimensions={0}, metadata={source_file="-" source_line=10 source_end_line=10 source_column=11 source_end_column=11}
+  %Arg_1.1 = f16[2,400,752]{2,1,0} parameter(1)
+  %dot.1 = f16[2,459,752]{2,1,0} dot(%concatenate.2, %Arg_1.1), lhs_batch_dims={0}, lhs_contracting_dims={2}, rhs_batch_dims={0}, rhs_contracting_dims={1}, operand_precision={highest,highest}, metadata={source_file="-" source_line=11 source_end_line=11 source_column=13 source_end_column=13}
+  %slice.6 = f16[1,2,752]{2,1,0} slice(%dot.1), slice={[0:1], [0:2], [0:752]}, metadata={source_file="-" source_line=12 source_end_line=12 source_column=11 source_end_column=11}
+  %reshape.6 = f16[2,752]{1,0} reshape(%slice.6), metadata={source_file="-" source_line=13 source_end_line=13 source_column=11 source_end_column=11}
+  %slice.7 = f16[1,459,752]{2,1,0} slice(%dot.1), slice={[1:2], [0:459], [0:752]}, metadata={source_file="-" source_line=14 source_end_line=14 source_column=11 source_end_column=11}
+  %reshape.7 = f16[459,752]{1,0} reshape(%slice.7), metadata={source_file="-" source_line=15 source_end_line=15 source_column=11 source_end_column=11}
+  ROOT %concatenate.3 = f16[461,752]{1,0} concatenate(%reshape.6, %reshape.7), dimensions={0}, metadata={source_file="-" source_line=16 source_end_line=16 source_column=12 source_end_column=12}
+}
+

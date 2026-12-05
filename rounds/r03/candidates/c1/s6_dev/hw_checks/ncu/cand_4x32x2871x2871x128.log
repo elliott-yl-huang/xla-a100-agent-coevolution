@@ -1,0 +1,9 @@
+CAPPED start utc=2026-11-29T11:04:27Z cap=32G cmd=/opt/apps/cuda/12.8/bin/ncu --cache-control all --clock-control base --section LaunchStats --section Occupancy --section SpeedOfLight --section MemoryWorkloadAnalysis --section ComputeWorkloadAnalysis --section SchedulerStats --section WarpStateStats -o /work/11944/elliott_yl_huang/ls6/xla_a100/repo/rounds/r03/candidates/c1/s6_dev/hw_checks/ncu/cand_4x32x2871x2871x128 /work/11944/elliott_yl_huang/ls6/xla_a100/venvs/xla/bin/python -I /work/11944/elliott_yl_huang/ls6/xla_a100/repo/tools/harness/xla_side.py bench /work/11944/elliott_yl_huang/ls6/xla_a100/repo/artifacts/compile/77c082c9a8058a5f798efb2a865e73be/program /work/11944/elliott_yl_huang/ls6/xla_a100/repo/artifacts/cases/fam11__4x32x2871x2871x128__normal --iters 1
+==PROF== Connected to process 4044778 (/work/11944/elliott_yl_huang/ls6/xla_a100/python/cpython-3.12.16-linux-x86_64-gnu/bin/python3.12)
+==PROF== Profiling "cudnn_generated_fort_native_s..." - 0: 0%
+==WARNING== Backing up device memory in system memory. Kernel replay might be slow. Consider using "--replay-mode application" to avoid memory save-and-restore.
+....50%....100% - 14 passes
+{"iters": 1}
+==PROF== Disconnected from process 4044778
+==PROF== Report: /work/11944/elliott_yl_huang/ls6/xla_a100/repo/rounds/r03/candidates/c1/s6_dev/hw_checks/ncu/cand_4x32x2871x2871x128.ncu-rep
+CAPPED cap=32G enforced=no exit_code=0 mem_peak_bytes=26668797952 wall_s=38.9

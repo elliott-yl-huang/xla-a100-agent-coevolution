@@ -1,0 +1,9 @@
+CAPPED start utc=2026-11-29T10:25:45Z cap=32G cmd=/work/11944/elliott_yl_huang/ls6/xla_a100/snapshots/r03-c1-a2/bin/hlo-opt --platform=gpu --stage=hlo --xla_gpu_target_config_filename=/work/11944/elliott_yl_huang/ls6/xla_a100/repo/rounds/r01/inspect/a100_gpu_target_config.pbtxt --xla_gpu_autotune_level=0 --xla_gpu_cuda_data_dir=/work/11944/elliott_yl_huang/ls6/xla_a100/venvs/xla/lib/python3.12/site-packages/nvidia/cuda_nvcc --xla_gpu_cudnn_deviceless_compilation_mode=CUDNN_DEVICELESS_COMPILATION_AUTO --o=/work/11944/elliott_yl_huang/ls6/xla_a100/repo/rounds/r03/candidates/c1/s6_dev/deviceless_attempt2/c1a2auto_fam11_3x8x233x233x128.hlo.txt /work/11944/elliott_yl_huang/ls6/xla_a100/repo/rounds/r03/inspect/fam11/xla_v3/3x8x233x233x128/dump/module_0000.jit_jax_func.before_optimizations.txt
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+E0000 00:00:1795947945.722805  210858 cuda_platform.cc:57] failed call to cuInit: INTERNAL: CUDA error: Failed call to cuInit: UNKNOWN ERROR (303)
+=== Source Location Trace: ===
+xla/stream_executor/cuda/cuda_status.cc:50
+
+I0000 00:00:1795947945.738484  210858 cudnn_flash_attention_rewriter.cc:792] Not rewriting attention ending at dot.3 in this form: cuDNN cannot compile the flash-attention call: Deviceless cuDNN compilation requires cuDNN >= 9.15.0 (loaded 0.0.0).
+I0000 00:00:1795947945.738658  210858 cudnn_flash_attention_rewriter.cc:792] Not rewriting attention ending at dot.3 in this form: cuDNN cannot compile the flash-attention call: Deviceless cuDNN compilation requires cuDNN >= 9.15.0 (loaded 0.0.0).
+CAPPED cap=32G enforced=no exit_code=0 mem_peak_bytes=100929536 wall_s=0.5

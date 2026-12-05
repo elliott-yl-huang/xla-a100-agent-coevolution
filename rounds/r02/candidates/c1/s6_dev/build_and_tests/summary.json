@@ -1,0 +1,133 @@
+{
+ "steps": [
+  {
+   "name": "build",
+   "phase": "dev",
+   "command": [
+    "apptainer",
+    "exec",
+    "--bind",
+    "/work",
+    "--bind",
+    "/scratch",
+    "--bind",
+    "/tmp",
+    "/work/11944/elliott_yl_huang/ls6/xla_a100/containers/ml-build.sif",
+    "bash",
+    "/tmp/elliott_yl_huang/cand_build.sh"
+   ],
+   "exit_code": 0,
+   "log": "/work/11944/elliott_yl_huang/ls6/xla_a100/repo/rounds/r02/candidates/c1/s6_dev/build_and_tests/build.log",
+   "mem_cap": "200G",
+   "mem_cap_class": "build",
+   "mem_peak_bytes": 165507072,
+   "wall_s": 296.4,
+   "timed_out": false,
+   "utc": "2026-11-28T03:32:55Z"
+  },
+  {
+   "name": "test_conv_tf32_exact_precision_test_rerun1",
+   "phase": "dev",
+   "command": [
+    "apptainer",
+    "exec",
+    "--bind",
+    "/work",
+    "--bind",
+    "/scratch",
+    "--bind",
+    "/tmp",
+    "/work/11944/elliott_yl_huang/ls6/xla_a100/containers/ml-build.sif",
+    "bash",
+    "/tmp/elliott_yl_huang/cand_test.sh",
+    "//xla/backends/gpu/transforms:conv_tf32_exact_precision_test"
+   ],
+   "exit_code": 0,
+   "log": "/work/11944/elliott_yl_huang/ls6/xla_a100/repo/rounds/r02/candidates/c1/s6_dev/build_and_tests/test_conv_tf32_exact_precision_test_rerun1.log",
+   "mem_cap": "200G",
+   "mem_cap_class": "build",
+   "mem_peak_bytes": 167145472,
+   "wall_s": 134.9,
+   "timed_out": false,
+   "utc": "2026-11-28T03:41:06Z"
+  },
+  {
+   "name": "test_layout_assignment_test_rerun2",
+   "phase": "dev",
+   "command": [
+    "apptainer",
+    "exec",
+    "--bind",
+    "/work",
+    "--bind",
+    "/scratch",
+    "--bind",
+    "/tmp",
+    "/work/11944/elliott_yl_huang/ls6/xla_a100/containers/ml-build.sif",
+    "bash",
+    "/tmp/elliott_yl_huang/cand_test.sh",
+    "//xla/backends/gpu/transforms:layout_assignment_test"
+   ],
+   "exit_code": 0,
+   "log": "/work/11944/elliott_yl_huang/ls6/xla_a100/repo/rounds/r02/candidates/c1/s6_dev/build_and_tests/test_layout_assignment_test_rerun2.log",
+   "mem_cap": "200G",
+   "mem_cap_class": "build",
+   "mem_peak_bytes": 166940672,
+   "wall_s": 114.8,
+   "timed_out": false,
+   "utc": "2026-11-28T08:27:59Z"
+  },
+  {
+   "name": "test_conv_rewriter_test_rerun3",
+   "phase": "dev",
+   "command": [
+    "apptainer",
+    "exec",
+    "--bind",
+    "/work",
+    "--bind",
+    "/scratch",
+    "--bind",
+    "/tmp",
+    "/work/11944/elliott_yl_huang/ls6/xla_a100/containers/ml-build.sif",
+    "bash",
+    "/tmp/elliott_yl_huang/cand_test.sh",
+    "//xla/backends/gpu/transforms:conv_rewriter_test"
+   ],
+   "exit_code": 0,
+   "log": "/work/11944/elliott_yl_huang/ls6/xla_a100/repo/rounds/r02/candidates/c1/s6_dev/build_and_tests/test_conv_rewriter_test_rerun3.log",
+   "mem_cap": "200G",
+   "mem_cap_class": "build",
+   "mem_peak_bytes": 167133184,
+   "wall_s": 104.3,
+   "timed_out": false,
+   "utc": "2026-11-28T08:32:03Z"
+  },
+  {
+   "name": "test_conv_canonicalizer_test_rerun3",
+   "phase": "dev",
+   "command": [
+    "apptainer",
+    "exec",
+    "--bind",
+    "/work",
+    "--bind",
+    "/scratch",
+    "--bind",
+    "/tmp",
+    "/work/11944/elliott_yl_huang/ls6/xla_a100/containers/ml-build.sif",
+    "bash",
+    "/tmp/elliott_yl_huang/cand_test.sh",
+    "//xla/backends/gpu/transforms:conv_canonicalizer_test"
+   ],
+   "exit_code": 0,
+   "log": "/work/11944/elliott_yl_huang/ls6/xla_a100/repo/rounds/r02/candidates/c1/s6_dev/build_and_tests/test_conv_canonicalizer_test_rerun3.log",
+   "mem_cap": "200G",
+   "mem_cap_class": "build",
+   "mem_peak_bytes": 166887424,
+   "wall_s": 100.9,
+   "timed_out": false,
+   "utc": "2026-11-28T08:35:02Z"
+  }
+ ]
+}

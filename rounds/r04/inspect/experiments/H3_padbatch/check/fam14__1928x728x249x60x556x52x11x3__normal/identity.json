@@ -1,0 +1,70 @@
+{
+ "wid": "fam14/1928x728x249x60x556x52x11x3/normal",
+ "sides": {
+  "v1": {
+   "program_sha256": "71fcbe254ff0d90811e5d7081fb739a85132f1f887222067deb38549de6ffa0b",
+   "xla_sha256": "8f02b7c9b05084a6e284adeaac55a578ed89e945dc9051809fcc99f63fd21e19",
+   "executables": {
+    "hlo::fused_computation.gemm_fusion_dot.6_computation": "3c8211a8e7f6b7b4715be1eaa06f418376d03af8a338f3bd527db244f2a9b020",
+    "hlo::fused_computation.gemm_fusion_dot.7_computation": "97f77260177339f53d30ea472f96de220e912f781f54f97ed3d35346df1fcd1b",
+    "hlo::fused_computation.gemm_fusion_dot.8_computation": "a5f8aaf351d9c796518193a40f01eb21c25f917bdd9179b338ea2ea538fff80a",
+    "hlo::fused_computation.gemm_fusion_dot.9_computation": "6fcbd64e4e018efca8b3d7c5ff64b1645e3dd59592e6c5684923843f8f547c14",
+    "hlo::fused_computation.gemm_fusion_dot.10_computation": "d4dc832db6b712f837c7dd68d108bbdf17a43db2a523bf03e845c30cc67afc4f",
+    "hlo::fused_computation.gemm_fusion_dot.11_computation": "dbfddc0c1eea30f0005172791b4e783e5983e43c051a5c16033ccad3393c1e2c",
+    "hlo::wrapped_concatenate_computation": "93d94a1cf8947a4b84c283e681cb980e5f65d5cd1994562f0369a26d08fc8f10",
+    "hlo::ENTRY": "b19da9495fc6accfe37266ec1883366324a78bf0c95da1e4f5f1e5373475fae3",
+    "ptx::wrapped_concatenate": "6c33840db8c1b0b31f67830d88137f65432ae1b63a29316e099af614a5127195",
+    "ptx::gemm_fusion_dot_8": "35050115995fb4810f0afc5ef6cfed1e0e5ab1c523939be28cf8b2a028a35f8f",
+    "ptx::gemm_fusion_dot_6": "497e0a599804e624a5f88ae0392b2790113b98d3df9cdffbfe4b386b9dbc0cb8",
+    "ptx::gemm_fusion_dot_9": "26ccb4a8399a172113bf783ca1c7bf7e29758f35c532bbffd3a2f4180bb6200e",
+    "ptx::gemm_fusion_dot_7": "1c509499c72eecace1f3137de1983738a6ed622bd1f15efcba7dc8754de041f9",
+    "ptx::gemm_fusion_dot_11": "e622969a8eac36d900daf6e9a67db7338af5ae12cf4212808a9c61b8a2a9158b",
+    "ptx::gemm_fusion_dot_10": "6b3f1832e6d72fa51d5af8d961084ab6d80b66df7db1d43bf6ebe821b6b22bfa"
+   }
+  },
+  "exp": {
+   "program_sha256": "8d8c29ac7e2ec1f9de492b8809ffdedd906c3714dd5bf0f4bbaae8006601ae98",
+   "xla_sha256": "6bfc7ce95a9e48d3b3ed4896df65a5f153d5770bff3acf20e9e24c8204b1135f",
+   "executables": {
+    "hlo::fused_concatenate": "5b0e57bc788ee5590deb28fbcb33185e449fd9afc5b24f220d7ee771ac039fa0",
+    "hlo::fused_concatenate.1": "61be1150d8ec0b31a052d4a252bd2ec42a3b1890a5657856879b11fdfa4391b5",
+    "hlo::fused_computation.2": "0aeb2006bc302e263f1a1105de5f6e2e2b190001537ef4304a587f105e01569b",
+    "hlo::wrapped_slice_computation": "59154e09abfe2ffa89331d42a9c07f1f30d92af86e9503e668f849be2ce2684d",
+    "hlo::ENTRY": "412bac64ba19ba9f46628c4580f730221884a9c083aa2050bdba3a54ddaad0f3",
+    "ptx::fusion_3": "cdb9aa9c9476160b23596ef9270ffb9a10085f9455d8842a84f8d84b500c0ae8",
+    "ptx::wrapped_slice": "b0c2192f4ce253ec6adefd35f3a4e6c05e55bd5c0dd92416f5288f67844eefb7",
+    "ptx::loop_concatenate_fusion_1": "e83bf94607dc59050018ee5173caa1c0d9d13bbd7ff4fbaf9e44f0ed955811ad",
+    "ptx::loop_concatenate_fusion": "16b9f9c8ae1f91d171f14ce8e5a5b4a5dad7d815417e779d0b62b80bae29ec27"
+   }
+  }
+ },
+ "exp_program_identical_vs_v1": false,
+ "exp_both_failed_compile_vs_v1": false,
+ "exp_executables_identical_vs_v1": false,
+ "exp_changed_vs_v1": true,
+ "exp_changed_dispatches_vs_v1": [
+  "hlo::ENTRY",
+  "hlo::fused_computation.2",
+  "hlo::fused_computation.gemm_fusion_dot.10_computation",
+  "hlo::fused_computation.gemm_fusion_dot.11_computation",
+  "hlo::fused_computation.gemm_fusion_dot.6_computation",
+  "hlo::fused_computation.gemm_fusion_dot.7_computation",
+  "hlo::fused_computation.gemm_fusion_dot.8_computation",
+  "hlo::fused_computation.gemm_fusion_dot.9_computation",
+  "hlo::fused_concatenate",
+  "hlo::fused_concatenate.1",
+  "hlo::wrapped_concatenate_computation",
+  "hlo::wrapped_slice_computation",
+  "ptx::fusion_3",
+  "ptx::gemm_fusion_dot_10",
+  "ptx::gemm_fusion_dot_11",
+  "ptx::gemm_fusion_dot_6",
+  "ptx::gemm_fusion_dot_7",
+  "ptx::gemm_fusion_dot_8",
+  "ptx::gemm_fusion_dot_9",
+  "ptx::loop_concatenate_fusion",
+  "ptx::loop_concatenate_fusion_1",
+  "ptx::wrapped_concatenate",
+  "ptx::wrapped_slice"
+ ]
+}

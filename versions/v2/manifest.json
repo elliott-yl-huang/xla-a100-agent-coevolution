@@ -1,0 +1,27 @@
+{
+ "version": "v2",
+ "registered_utc": "2026-11-27T18:48:36Z",
+ "xla_source_commit": "5ece36e69fb9c0ecd7afe2065d5ffdd567c113a0",
+ "build_dir": "/work/11944/elliott_yl_huang/ls6/xla_a100/snapshots/v2",
+ "binaries_sha256": {
+  "lib/xla_cuda_plugin.so": "ef227f210580f7a1f417214086f96e2661ee89e839484e4a4598116abef91aa4",
+  "bin/hlo-opt": "c2128ec1f5faef969b5e856e474640aa6928d016d7d3704ebb73dfba3b9c052e",
+  "bin/hlo_runner_main": "3fc433c3a8a23c5d36d5179ab5b9c1f2fb1e837ba164574d92782e26c599b694",
+  "bin/run_hlo_module": "9c69333362fc8451f61bc98ba22f9450e7923b371069c06aa495cbdd4c3e2392"
+ },
+ "snapshot_kind": "bazel",
+ "bazel_config": "pjrt_x86_release + cuda_clang, CUDA 12.9.1, sm_80",
+ "bazel_flags": [
+  "--config=pjrt_x86_release",
+  "--config=cuda_clang",
+  "--config=cuda_libraries_from_stubs",
+  "--repo_env=HERMETIC_CUDA_VERSION=12.9.1",
+  "--repo_env=HERMETIC_CUDNN_VERSION=9.10.2",
+  "--repo_env=HERMETIC_NVSHMEM_VERSION=3.3.9",
+  "--repo_env=HERMETIC_NCCL_VERSION=2.30.7",
+  "--repo_env=HERMETIC_CUDA_COMPUTE_CAPABILITIES=sm_80",
+  "--copt=--no-cuda-version-check"
+ ],
+ "wheel_versions": null,
+ "note": null
+}

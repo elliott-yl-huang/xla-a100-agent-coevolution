@@ -1,0 +1,1855 @@
+--- a/xla/backends/gpu/transforms/BUILD
++++ b/xla/backends/gpu/transforms/BUILD
+@@ -1534,9 +1534,83 @@
+         "@com_google_absl//absl/log:check",
+         "@com_google_absl//absl/status",
+         "@com_google_absl//absl/status:status_macros",
++        "@com_google_absl//absl/status:statusor",
++        "@com_google_absl//absl/strings:string_view",
++    ],
++)
++
++cc_library(
++    name = "cudnn_flash_attention_rewriter",
++    srcs = ["cudnn_flash_attention_rewriter.cc"],
++    hdrs = ["cudnn_flash_attention_rewriter.h"],
++    deps = [
++        "//xla:literal",
++        "//xla:shape_util",
++        "//xla:xla_data_proto_cc",
++        "//xla:xla_proto_cc",
++        "//xla/hlo/ir:hlo",
++        "//xla/hlo/pass:hlo_pass",
++        "//xla/service:decision",
++        "//xla/service/gpu:backend_configs_cc",
++        "//xla/service/gpu:cublas_cudnn",
++        "//xla/stream_executor:semantic_version",
++        "//xla/stream_executor/cuda:cuda_compute_capability",
++        "@com_google_absl//absl/algorithm:container",
++        "@com_google_absl//absl/container:flat_hash_set",
++        "@com_google_absl//absl/functional:any_invocable",
++        "@com_google_absl//absl/log",
++        "@com_google_absl//absl/status",
++        "@com_google_absl//absl/status:status_macros",
++        "@com_google_absl//absl/status:statusor",
++        "@com_google_absl//absl/strings:string_view",
++        "@com_google_absl//absl/types:span",
++    ],
++)
++
++xla_cc_test(
++    name = "cudnn_flash_attention_rewriter_test",
++    srcs = ["cudnn_flash_attention_rewriter_test.cc"],
++    deps = [
++        ":cudnn_flash_attention_rewriter",
++        "//xla:xla_data_proto_cc",
++        "//xla:xla_proto_cc",
++        "//xla/hlo/ir:hlo",
++        "//xla/hlo/testlib:hlo_hardware_independent_test_base",
++        "//xla/hlo/testlib:pattern_matcher_gmock",
++        "//xla/service:decision",
++        "//xla/service:pattern_matcher",
++        "//xla/service/gpu:backend_configs_cc",
++        "//xla/service/gpu:cublas_cudnn",
++        "//xla/stream_executor:semantic_version",
++        "//xla/stream_executor/cuda:cuda_compute_capability",
++        "@com_google_absl//absl/status:status_matchers",
+         "@com_google_absl//absl/status:statusor",
++        "@com_google_absl//absl/strings",
+         "@com_google_absl//absl/strings:string_view",
++        "@com_google_googletest//:gtest_main",
++    ],
++)
++
++cc_library(
++    name = "cudnn_flash_attention_support",
++    srcs = ["cudnn_flash_attention_support.cc"],
++    hdrs = ["cudnn_flash_attention_support.h"],
++    tags = [
++        "cuda-only",
++        "gpu",
+     ],
++    deps = [
++        ":cudnn_custom_call_compiler",
++        "//xla/hlo/ir:hlo",
++        "//xla/service:decision",
++        "//xla/service/gpu:ir_emission_utils",
++        "//xla/stream_executor:device_description",
++        "//xla/stream_executor:stream_executor_h",
++        "//xla/tools:hlo_decomposer_lib",
++        "@com_google_absl//absl/base:nullability",
++        "@com_google_absl//absl/log",
++        "@com_google_absl//absl/status:statusor",
++    ],
+ )
+ 
+ cc_library(
+--- /dev/null
++++ b/xla/backends/gpu/transforms/cudnn_flash_attention_rewriter.cc
+@@ -0,0 +1,855 @@
++/* Copyright 2026 The OpenXLA Authors.
++
++Licensed under the Apache License, Version 2.0 (the "License");
++you may not use this file except in compliance with the License.
++You may obtain a copy of the License at
++
++    http://www.apache.org/licenses/LICENSE-2.0
++
++Unless required by applicable law or agreed to in writing, software
++distributed under the License is distributed on an "AS IS" BASIS,
++WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++See the License for the specific language governing permissions and
++limitations under the License.
++==============================================================================*/
++
++#include "xla/backends/gpu/transforms/cudnn_flash_attention_rewriter.h"
++
++#include <cmath>
++#include <cstdint>
++#include <optional>
++#include <utility>
++#include <vector>
++
++#include "absl/algorithm/container.h"
++#include "absl/container/flat_hash_set.h"
++#include "absl/log/log.h"
++#include "absl/status/status.h"
++#include "absl/status/status_macros.h"
++#include "absl/status/statusor.h"
++#include "absl/strings/string_view.h"
++#include "absl/types/span.h"
++#include "xla/hlo/ir/hlo_casting_utils.h"
++#include "xla/hlo/ir/hlo_computation.h"
++#include "xla/hlo/ir/hlo_instruction.h"
++#include "xla/hlo/ir/hlo_instructions.h"
++#include "xla/hlo/ir/hlo_module.h"
++#include "xla/hlo/ir/hlo_opcode.h"
++#include "xla/literal.h"
++#include "xla/service/decision.h"
++#include "xla/service/gpu/backend_configs.pb.h"
++#include "xla/service/gpu/cublas_cudnn.h"
++#include "xla/shape.h"
++#include "xla/shape_util.h"
++#include "xla/stream_executor/semantic_version.h"
++#include "xla/xla.pb.h"
++#include "xla/xla_data.pb.h"
++
++namespace xla {
++namespace gpu {
++namespace {
++
++// cuDNN's flash-attention forward on compute capability 8.x takes head
++// dimensions up to 128 that are multiples of 8.
++constexpr int64_t kMaxHeadDim = 128;
++constexpr int64_t kHeadDimMultiple = 8;
++
++// cuDNN's attention graph takes (batch, heads, sequence, head dim) tensors.
++constexpr int64_t kCudnnRank = 4;
++constexpr int64_t kCudnnBatchDims = 2;
++
++// Bounds the walks through shape-only ops between the parts of the pattern.
++constexpr int kMaxChainLength = 8;
++
++std::vector<int64_t> Iota(int64_t n) {
++  std::vector<int64_t> values(n);
++  for (int64_t i = 0; i < n; ++i) {
++    values[i] = i;
++  }
++  return values;
++}
++
++int64_t LastDim(const HloInstruction* instr) {
++  return instr->shape().dimensions().back();
++}
++
++// A reshape, or a bitcast that is a reshape under the current layouts. Both
++// relabel the row-major index without moving values.
++bool IsReshapeLike(const HloInstruction* instr) {
++  if (instr->opcode() == HloOpcode::kReshape) {
++    return true;
++  }
++  if (instr->opcode() != HloOpcode::kBitcast) {
++    return false;
++  }
++  const Shape& in = instr->operand(0)->shape();
++  const Shape& out = instr->shape();
++  return in.IsArray() && out.IsArray() &&
++         in.element_type() == out.element_type() && in.has_layout() &&
++         out.has_layout() && ShapeUtil::ReshapeIsBitcast(in, out);
++}
++
++bool IsFloatConvert(const HloInstruction* instr) {
++  auto is_supported_float = [](PrimitiveType type) {
++    return type == F16 || type == BF16 || type == F32;
++  };
++  return instr->opcode() == HloOpcode::kConvert &&
++         is_supported_float(instr->shape().element_type()) &&
++         is_supported_float(instr->operand(0)->shape().element_type());
++}
++
++// The value of a scalar constant, or of a broadcast of one.
++std::optional<double> ScalarConstantValue(const HloInstruction* instr) {
++  if (instr->opcode() == HloOpcode::kBroadcast) {
++    instr = instr->operand(0);
++  }
++  if (instr->opcode() != HloOpcode::kConstant ||
++      !ShapeUtil::IsEffectiveScalar(instr->shape())) {
++    return std::nullopt;
++  }
++  return instr->literal().GetAsDouble(
++      std::vector<int64_t>(instr->shape().dimensions().size(), 0));
++}
++
++bool IsNegativeInfinity(const HloInstruction* instr) {
++  std::optional<double> value = ScalarConstantValue(instr);
++  return value.has_value() && std::isinf(*value) && *value < 0;
++}
++
++struct ScaledValue {
++  HloInstruction* unscaled;
++  double factor;
++};
++
++// Matches `x * c`, `c * x` or `x / c` for a broadcast scalar constant c that is
++// finite and non-zero.
++std::optional<ScaledValue> MatchScalarScale(HloInstruction* instr) {
++  auto usable = [](std::optional<double> c) {
++    return c.has_value() && std::isfinite(*c) && *c != 0.0;
++  };
++  if (instr->opcode() == HloOpcode::kMultiply) {
++    for (int64_t i = 0; i < 2; ++i) {
++      std::optional<double> c = ScalarConstantValue(instr->operand(1 - i));
++      if (usable(c)) {
++        return ScaledValue{instr->mutable_operand(i), *c};
++      }
++    }
++  }
++  if (instr->opcode() == HloOpcode::kDivide) {
++    std::optional<double> c = ScalarConstantValue(instr->operand(1));
++    if (usable(c)) {
++      return ScaledValue{instr->mutable_operand(0), 1.0 / *c};
++    }
++  }
++  return std::nullopt;
++}
++
++// True if the users of `instr` are exactly the instructions in `users`.
++bool UsersAreExactly(const HloInstruction* instr,
++                     absl::Span<const HloInstruction* const> users) {
++  if (instr->user_count() != users.size()) {
++    return false;
++  }
++  return absl::c_all_of(users, [&](const HloInstruction* user) {
++    return absl::c_linear_search(instr->users(), user);
++  });
++}
++
++bool IsBinaryComputation(const HloComputation* computation, HloOpcode opcode) {
++  if (computation->num_parameters() != 2 ||
++      computation->instruction_count() != 3) {
++    return false;
++  }
++  const HloInstruction* root = computation->root_instruction();
++  const HloInstruction* p0 = computation->parameter_instruction(0);
++  const HloInstruction* p1 = computation->parameter_instruction(1);
++  return root->opcode() == opcode &&
++         ((root->operand(0) == p0 && root->operand(1) == p1) ||
++          (root->operand(0) == p1 && root->operand(1) == p0));
++}
++
++// A view of a tensor through reshape-like ops, each with a single user.
++struct View {
++  HloInstruction* root;       // the viewed tensor
++  HloInstruction* root_user;  // the user of `root` on the way to the view
++};
++
++// Walks up from `instr`, the operand of `consumer`, through single-user
++// reshape-like ops.
++std::optional<View> WalkReshapes(HloInstruction* instr,
++                                 HloInstruction* consumer) {
++  View view{instr, consumer};
++  for (int i = 0; i < kMaxChainLength && IsReshapeLike(view.root); ++i) {
++    if (view.root->user_count() != 1) {
++      return std::nullopt;
++    }
++    view.root_user = view.root;
++    view.root = view.root->mutable_operand(0);
++  }
++  return view;
++}
++
++struct RowReduce {
++  HloInstruction* reduce;
++  View input;  // what the reduce reads, as a view of a tensor
++};
++
++// Matches broadcast(chain(reduce(view))) where the reduce is a max
++// (`reduce_opcode` kMaximum, init -inf) or a sum (kAdd, init 0) over the last
++// dim of its input, and the broadcast spreads the result along the last dim of
++// `target` (the other operand of the subtract or divide).
++//
++// The rows line up because every tensor involved is a row-major relabelling of
++// the same (rows x keys) index space with the key dim last: a reshape keeps
++// the column j and the row r of the linear index r * keys + j. So the chain
++// between the reduce and the broadcast may hold any reshape-like ops,
++// broadcasts to the same shape, and (for the max) a maximum with -inf.
++std::optional<RowReduce> MatchRowBroadcastOfReduce(HloInstruction* broadcast,
++                                                   const HloInstruction* target,
++                                                   HloOpcode reduce_opcode) {
++  const int64_t rank = target->shape().dimensions().size();
++  if (rank < 1 || broadcast->opcode() != HloOpcode::kBroadcast ||
++      broadcast->user_count() != 1 ||
++      !ShapeUtil::SameDimensions(broadcast->shape(), target->shape()) ||
++      !absl::c_equal(broadcast->dimensions(), Iota(rank - 1))) {
++    return std::nullopt;
++  }
++  HloInstruction* cur = broadcast->mutable_operand(0);
++  for (int i = 0; i < kMaxChainLength && cur->opcode() != HloOpcode::kReduce;
++       ++i) {
++    if (cur->user_count() != 1) {
++      return std::nullopt;
++    }
++    if (IsReshapeLike(cur)) {
++      cur = cur->mutable_operand(0);
++    } else if (cur->opcode() == HloOpcode::kBroadcast &&
++               ShapeUtil::SameDimensions(cur->shape(),
++                                         cur->operand(0)->shape()) &&
++               absl::c_equal(cur->dimensions(),
++                             Iota(cur->shape().dimensions().size()))) {
++      cur = cur->mutable_operand(0);
++    } else if (reduce_opcode == HloOpcode::kMaximum &&
++               cur->opcode() == HloOpcode::kMaximum &&
++               IsNegativeInfinity(cur->operand(1))) {
++      cur = cur->mutable_operand(0);
++    } else if (reduce_opcode == HloOpcode::kMaximum &&
++               cur->opcode() == HloOpcode::kMaximum &&
++               IsNegativeInfinity(cur->operand(0))) {
++      cur = cur->mutable_operand(1);
++    } else {
++      return std::nullopt;
++    }
++  }
++  HloInstruction* reduce = cur;
++  if (reduce->opcode() != HloOpcode::kReduce || reduce->operand_count() != 2 ||
++      reduce->user_count() != 1 ||
++      !IsBinaryComputation(reduce->to_apply(), reduce_opcode)) {
++    return std::nullopt;
++  }
++  const HloInstruction* input = reduce->operand(0);
++  const int64_t input_rank = input->shape().dimensions().size();
++  if (input_rank < 1 ||
++      !absl::c_equal(reduce->dimensions(),
++                     std::vector<int64_t>{input_rank - 1}) ||
++      LastDim(input) != LastDim(target) ||
++      reduce->shape().element_type() != input->shape().element_type()) {
++    return std::nullopt;
++  }
++  const bool init_is_identity =
++      reduce_opcode == HloOpcode::kMaximum
++          ? IsNegativeInfinity(reduce->operand(1))
++          : ScalarConstantValue(reduce->operand(1)) == 0.0;
++  if (!init_is_identity) {
++    return std::nullopt;
++  }
++  std::optional<View> view = WalkReshapes(reduce->mutable_operand(0), reduce);
++  if (!view.has_value()) {
++    return std::nullopt;
++  }
++  return RowReduce{reduce, *view};
++}
++
++// Matches the softmax exp(x - max(x)) / sum(exp(x - max(x))) over the last
++// dim, ending at `divide`. Returns the scores tensor that x views.
++HloInstruction* MatchSoftmax(HloInstruction* divide) {
++  if (divide->opcode() != HloOpcode::kDivide) {
++    return nullptr;
++  }
++  HloInstruction* exp = divide->mutable_operand(0);
++  if (exp->opcode() != HloOpcode::kExp) {
++    return nullptr;
++  }
++  std::optional<RowReduce> sum = MatchRowBroadcastOfReduce(
++      divide->mutable_operand(1), exp, HloOpcode::kAdd);
++  if (!sum.has_value() || sum->input.root != exp ||
++      !UsersAreExactly(exp, {divide, sum->input.root_user})) {
++    return nullptr;
++  }
++  HloInstruction* subtract = exp->mutable_operand(0);
++  if (subtract->opcode() != HloOpcode::kSubtract ||
++      subtract->user_count() != 1) {
++    return nullptr;
++  }
++  std::optional<View> x = WalkReshapes(subtract->mutable_operand(0), subtract);
++  if (!x.has_value() || LastDim(x->root) != LastDim(subtract)) {
++    return nullptr;
++  }
++  std::optional<RowReduce> max = MatchRowBroadcastOfReduce(
++      subtract->mutable_operand(1), subtract->operand(0), HloOpcode::kMaximum);
++  if (!max.has_value() || max->input.root != x->root ||
++      !UsersAreExactly(x->root, {x->root_user, max->input.root_user})) {
++    return nullptr;
++  }
++  return x->root;
++}
++
++// A dot with one contracting dim per side, at most two batch dims, and exactly
++// one non-contracting dim per operand, on static non-empty operands of
++// `io_type`.
++bool IsAttentionDot(const HloInstruction* dot, PrimitiveType io_type) {
++  if (dot->opcode() != HloOpcode::kDot || dot->operand_count() != 2) {
++    return false;
++  }
++  const DotDimensionNumbers& dnums = dot->dot_dimension_numbers();
++  const int64_t num_batch = dnums.lhs_batch_dimensions_size();
++  if (num_batch > kCudnnBatchDims ||
++      dnums.rhs_batch_dimensions_size() != num_batch ||
++      dnums.lhs_contracting_dimensions_size() != 1 ||
++      dnums.rhs_contracting_dimensions_size() != 1) {
++    return false;
++  }
++  for (const HloInstruction* operand : dot->operands()) {
++    if (operand->shape().element_type() != io_type ||
++        operand->shape().dimensions().size() != num_batch + 2 ||
++        !operand->shape().is_static() ||
++        ShapeUtil::IsZeroElementArray(operand->shape())) {
++      return false;
++    }
++  }
++  const PrecisionConfig::Algorithm algorithm =
++      dot->precision_config().algorithm();
++  const PrecisionConfig::Algorithm io_algorithm =
++      io_type == F16 ? PrecisionConfig::ALG_DOT_F16_F16_F32
++                     : PrecisionConfig::ALG_DOT_BF16_BF16_F32;
++  return algorithm == PrecisionConfig::ALG_UNSET || algorithm == io_algorithm;
++}
++
++// The operand dim that is neither batch nor contracting.
++int64_t NonContractingDim(int64_t rank, absl::Span<const int64_t> batch_dims,
++                          int64_t contracting_dim) {
++  for (int64_t d = 0; d < rank; ++d) {
++    if (d != contracting_dim && !absl::c_linear_search(batch_dims, d)) {
++      return d;
++    }
++  }
++  return -1;
++}
++
++bool IsSupportedHeadDim(int64_t size) {
++  return size > 0 && size <= kMaxHeadDim && size % kHeadDimMultiple == 0;
++}
++
++// For a reshape from `in` to `out` that only merges consecutive dims (dims of
++// size 1 aside), returns for each dim of `out` the dims of `in` of size > 1
++// that it merges, in row-major order.
++std::optional<std::vector<std::vector<int64_t>>> MergedDims(const Shape& in,
++                                                            const Shape& out) {
++  const int64_t in_rank = in.dimensions().size();
++  std::vector<std::vector<int64_t>> groups(out.dimensions().size());
++  int64_t i = 0;
++  auto skip_unit_dims = [&] {
++    while (i < in_rank && in.dimensions(i) == 1) {
++      ++i;
++    }
++  };
++  for (int64_t j = 0; j < out.dimensions().size(); ++j) {
++    const int64_t size = out.dimensions(j);
++    int64_t product = 1;
++    while (product < size) {
++      skip_unit_dims();
++      if (i >= in_rank) {
++        return std::nullopt;
++      }
++      product *= in.dimensions(i);
++      groups[j].push_back(i);
++      ++i;
++    }
++    if (product != size) {
++      return std::nullopt;
++    }
++  }
++  skip_unit_dims();
++  if (i != in_rank) {
++    return std::nullopt;
++  }
++  return groups;
++}
++
++// A dot operand followed back through transposes, merging reshapes and (when
++// allowed) one scalar scale to the tensor it was derived from. `groups[d]`
++// lists, in row-major order, the dims of `source` of size > 1 that operand
++// dim d is made of.
++struct TracedOperand {
++  HloInstruction* source;
++  std::vector<std::vector<int64_t>> groups;
++  double scale = 1.0;
++};
++
++TracedOperand TraceOperand(HloInstruction* operand, bool allow_scale) {
++  TracedOperand traced{operand, {}, 1.0};
++  const int64_t rank = operand->shape().dimensions().size();
++  traced.groups.resize(rank);
++  for (int64_t d = 0; d < rank; ++d) {
++    if (operand->shape().dimensions(d) != 1) {
++      traced.groups[d] = {d};
++    }
++  }
++  bool may_fold_scale = allow_scale;
++  for (int step = 0; step < kMaxChainLength; ++step) {
++    HloInstruction* cur = traced.source;
++    if (IsReshapeLike(cur)) {
++      std::optional<std::vector<std::vector<int64_t>>> merged =
++          MergedDims(cur->operand(0)->shape(), cur->shape());
++      if (!merged.has_value()) {
++        break;
++      }
++      for (std::vector<int64_t>& group : traced.groups) {
++        std::vector<int64_t> mapped;
++        for (int64_t d : group) {
++          mapped.insert(mapped.end(), (*merged)[d].begin(), (*merged)[d].end());
++        }
++        group = std::move(mapped);
++      }
++      traced.source = cur->mutable_operand(0);
++    } else if (cur->opcode() == HloOpcode::kTranspose) {
++      // Output dim d of a transpose is operand dim dimensions()[d].
++      for (std::vector<int64_t>& group : traced.groups) {
++        for (int64_t& d : group) {
++          d = cur->dimensions(d);
++        }
++      }
++      traced.source = cur->mutable_operand(0);
++    } else if (std::optional<ScaledValue> scaled = MatchScalarScale(cur);
++               may_fold_scale && scaled.has_value()) {
++      // An elementwise scale keeps the dims.
++      traced.scale *= scaled->factor;
++      traced.source = scaled->unscaled;
++      may_fold_scale = false;
++    } else {
++      break;
++    }
++  }
++  return traced;
++}
++
++// An operand as cuDNN reads it: `source` in its own layout, with two batch
++// dims (batch, heads) and one contracting dim.
++struct CudnnOperand {
++  HloInstruction* source;
++  std::vector<int64_t> batch_dims;
++  int64_t contracting_dim;
++  int64_t non_contracting_dim;
++  double scale = 1.0;
++};
++
++// The direct form of a dot operand: the rank-4 tensor it was traced to, read
++// in place. Its two dims besides the contracting and non-contracting ones
++// become cuDNN's (batch, heads), in their order. The operand's batch dims must
++// be exactly those, merged in row-major order.
++std::optional<CudnnOperand> DirectOperand(const TracedOperand& traced,
++                                          absl::Span<const int64_t> batch_dims,
++                                          int64_t contracting_dim,
++                                          int64_t non_contracting_dim) {
++  const Shape& shape = traced.source->shape();
++  const std::vector<int64_t>& contracting = traced.groups[contracting_dim];
++  const std::vector<int64_t>& non_contracting =
++      traced.groups[non_contracting_dim];
++  if (shape.dimensions().size() != kCudnnRank || !shape.has_layout() ||
++      contracting.size() != 1 || non_contracting.size() != 1) {
++    return std::nullopt;
++  }
++  CudnnOperand result{traced.source, {}, contracting[0], non_contracting[0],
++                      traced.scale};
++  std::vector<int64_t> non_unit_batch;
++  for (int64_t d = 0; d < kCudnnRank; ++d) {
++    if (d == result.contracting_dim || d == result.non_contracting_dim) {
++      continue;
++    }
++    result.batch_dims.push_back(d);
++    if (shape.dimensions(d) != 1) {
++      non_unit_batch.push_back(d);
++    }
++  }
++  std::vector<int64_t> merged_batch;
++  for (int64_t d : batch_dims) {
++    merged_batch.insert(merged_batch.end(), traced.groups[d].begin(),
++                        traced.groups[d].end());
++  }
++  if (merged_batch != non_unit_batch) {
++    return std::nullopt;
++  }
++  return result;
++}
++
++// `shape` with `count` unit dims prepended as its most major dims, so that a
++// bitcast to it keeps the physical order.
++Shape PrependUnitDims(const Shape& shape, int64_t count) {
++  std::vector<int64_t> dims(count, 1);
++  dims.insert(dims.end(), shape.dimensions().begin(), shape.dimensions().end());
++  std::vector<int64_t> minor_to_major;
++  if (shape.has_layout()) {
++    for (int64_t d : shape.layout().minor_to_major()) {
++      minor_to_major.push_back(d + count);
++    }
++  } else {
++    for (int64_t d = shape.dimensions().size() - 1; d >= 0; --d) {
++      minor_to_major.push_back(d + count);
++    }
++  }
++  for (int64_t d = count - 1; d >= 0; --d) {
++    minor_to_major.push_back(d);
++  }
++  return ShapeUtil::MakeShapeWithDenseLayout(shape.element_type(), dims,
++                                             minor_to_major);
++}
++
++// The prepended form of a dot operand: the operand itself, with unit batch dims
++// prepended up to two. Always available; it reads whatever the operand
++// computes, transposes and scales included.
++CudnnOperand PrependedOperand(HloInstruction* operand,
++                              absl::Span<const int64_t> batch_dims,
++                              int64_t contracting_dim,
++                              int64_t non_contracting_dim) {
++  const int64_t pad = kCudnnBatchDims - batch_dims.size();
++  CudnnOperand result{operand, Iota(pad), contracting_dim + pad,
++                      non_contracting_dim + pad};
++  for (int64_t d : batch_dims) {
++    result.batch_dims.push_back(d + pad);
++  }
++  return result;
++}
++
++struct AttentionMatch {
++  HloInstruction* scores_dot;  // q x k
++  HloInstruction* output_dot;  // p x v
++  double scores_scale = 1.0;   // scales between the first dot and the softmax
++  std::optional<CudnnOperand> direct[3];  // q, k, v read in place
++  CudnnOperand prepended[3];              // q, k, v as the dots read them
++};
++
++std::optional<AttentionMatch> MatchAttention(HloInstruction* output_dot) {
++  const PrimitiveType io_type = output_dot->shape().element_type();
++  if ((io_type != F16 && io_type != BF16) ||
++      !IsAttentionDot(output_dot, io_type) || output_dot->has_sharding()) {
++    return std::nullopt;
++  }
++  const DotDimensionNumbers& out_dnums = output_dot->dot_dimension_numbers();
++  const int64_t num_batch = out_dnums.lhs_batch_dimensions_size();
++  if (!absl::c_equal(out_dnums.lhs_batch_dimensions(), Iota(num_batch)) ||
++      out_dnums.lhs_contracting_dimensions(0) != num_batch + 1) {
++    return std::nullopt;
++  }
++  std::vector<const HloInstruction*> matched = {output_dot};
++
++  // From the second dot's lhs up to the softmax's divide: shape-only ops and
++  // converts, each with a single user.
++  HloInstruction* probs = output_dot->mutable_operand(0);
++  if (probs->user_count() != 1) {
++    return std::nullopt;
++  }
++  HloInstruction* cur = probs;
++  for (int i = 0; i < kMaxChainLength && cur->opcode() != HloOpcode::kDivide;
++       ++i) {
++    if (!IsReshapeLike(cur) && !IsFloatConvert(cur)) {
++      return std::nullopt;
++    }
++    matched.push_back(cur);
++    cur = cur->mutable_operand(0);
++    if (cur->user_count() != 1) {
++      return std::nullopt;
++    }
++  }
++  HloInstruction* divide = cur;
++  HloInstruction* scores = MatchSoftmax(divide);
++  if (scores == nullptr) {
++    return std::nullopt;
++  }
++  const PrimitiveType softmax_type = divide->shape().element_type();
++  if (softmax_type != F32 && softmax_type != io_type) {
++    return std::nullopt;
++  }
++  matched.push_back(divide);
++
++  // From the scores up to the first dot: scalar scales, converts and shape-only
++  // ops, each with a single user except the scores themselves.
++  double scores_scale = 1.0;
++  cur = scores;
++  for (int i = 0; i < kMaxChainLength && cur->opcode() != HloOpcode::kDot;
++       ++i) {
++    HloInstruction* next = nullptr;
++    if (std::optional<ScaledValue> scaled = MatchScalarScale(cur)) {
++      scores_scale *= scaled->factor;
++      next = scaled->unscaled;
++    } else if (IsFloatConvert(cur) || IsReshapeLike(cur)) {
++      next = cur->mutable_operand(0);
++    } else {
++      return std::nullopt;
++    }
++    matched.push_back(cur);
++    if (next->user_count() != 1) {
++      return std::nullopt;
++    }
++    cur = next;
++  }
++  HloInstruction* scores_dot = cur;
++  if (!IsAttentionDot(scores_dot, io_type) || scores_dot->has_sharding()) {
++    return std::nullopt;
++  }
++  const PrimitiveType scores_type = scores_dot->shape().element_type();
++  const DotDimensionNumbers& s_dnums = scores_dot->dot_dimension_numbers();
++  if ((scores_type != F32 && scores_type != io_type) ||
++      s_dnums.lhs_batch_dimensions_size() != num_batch) {
++    return std::nullopt;
++  }
++  // The reshapes between the dots compose to the identity, and the softmax
++  // runs over the key dim, the last dim of the first dot's result.
++  if (!ShapeUtil::SameDimensions(scores_dot->shape(), probs->shape()) ||
++      LastDim(scores) != LastDim(scores_dot) ||
++      LastDim(divide) != LastDim(scores_dot)) {
++    return std::nullopt;
++  }
++  matched.push_back(scores_dot);
++  if (absl::c_any_of(matched, [](const HloInstruction* instr) {
++        return instr->HasControlDependencies();
++      })) {
++    return std::nullopt;
++  }
++
++  // The three operands, each with its batch, contracting and non-contracting
++  // dims.
++  const int64_t rank = num_batch + 2;
++  struct Role {
++    HloInstruction* operand;
++    std::vector<int64_t> batch_dims;
++    int64_t contracting_dim;
++    bool allow_scale;
++  };
++  const Role roles[3] = {
++      {scores_dot->mutable_operand(0),
++       {s_dnums.lhs_batch_dimensions().begin(),
++        s_dnums.lhs_batch_dimensions().end()},
++       s_dnums.lhs_contracting_dimensions(0), true},
++      {scores_dot->mutable_operand(1),
++       {s_dnums.rhs_batch_dimensions().begin(),
++        s_dnums.rhs_batch_dimensions().end()},
++       s_dnums.rhs_contracting_dimensions(0), true},
++      {output_dot->mutable_operand(1),
++       {out_dnums.rhs_batch_dimensions().begin(),
++        out_dnums.rhs_batch_dimensions().end()},
++       out_dnums.rhs_contracting_dimensions(0), false},
++  };
++  AttentionMatch match;
++  match.scores_dot = scores_dot;
++  match.output_dot = output_dot;
++  match.scores_scale = scores_scale;
++  for (int i = 0; i < 3; ++i) {
++    const int64_t non_contracting =
++        NonContractingDim(rank, roles[i].batch_dims, roles[i].contracting_dim);
++    match.prepended[i] =
++        PrependedOperand(roles[i].operand, roles[i].batch_dims,
++                         roles[i].contracting_dim, non_contracting);
++    match.direct[i] = DirectOperand(
++        TraceOperand(roles[i].operand, roles[i].allow_scale),
++        roles[i].batch_dims, roles[i].contracting_dim, non_contracting);
++  }
++  // Head dims: q's contracting dim and v's non-contracting dim.
++  const int64_t head_dim =
++      roles[0].operand->shape().dimensions(roles[0].contracting_dim);
++  const int64_t value_head_dim = roles[2].operand->shape().dimensions(
++      NonContractingDim(rank, roles[2].batch_dims, roles[2].contracting_dim));
++  if (!IsSupportedHeadDim(head_dim) || !IsSupportedHeadDim(value_head_dim)) {
++    return std::nullopt;
++  }
++  // The direct form needs q, k and v to agree on (batch, heads).
++  auto batch_sizes = [](const CudnnOperand& operand) {
++    std::vector<int64_t> sizes;
++    for (int64_t d : operand.batch_dims) {
++      sizes.push_back(operand.source->shape().dimensions(d));
++    }
++    return sizes;
++  };
++  const bool direct = match.direct[0].has_value() &&
++                      match.direct[1].has_value() &&
++                      match.direct[2].has_value() &&
++                      batch_sizes(*match.direct[0]) ==
++                          batch_sizes(*match.direct[1]) &&
++                      batch_sizes(*match.direct[0]) ==
++                          batch_sizes(*match.direct[2]);
++  if (!direct) {
++    for (std::optional<CudnnOperand>& operand : match.direct) {
++      operand.reset();
++    }
++  }
++  return match;
++}
++
++absl::StatusOr<bool> TryRewrite(
++    const AttentionMatch& match, absl::Span<const CudnnOperand> operands,
++    HloComputation* computation,
++    CudnnFlashAttentionRewriter::SupportCheck& is_supported) {
++  HloInstruction* output_dot = match.output_dot;
++  const PrimitiveType io_type = output_dot->shape().element_type();
++
++  // Each operand, as a rank-4 view of its source.
++  std::vector<HloInstruction*> inputs;
++  for (const CudnnOperand& operand : operands) {
++    const Shape& shape = operand.source->shape();
++    const int64_t pad = kCudnnRank - shape.dimensions().size();
++    HloInstruction* input = operand.source;
++    if (pad > 0) {
++      input = computation->AddInstruction(HloInstruction::CreateBitcast(
++          PrependUnitDims(shape, pad), input));
++    }
++    inputs.push_back(input);
++  }
++  const CudnnOperand& q = operands[0];
++  const CudnnOperand& k = operands[1];
++  const CudnnOperand& v = operands[2];
++  const Shape& q_shape = inputs[0]->shape();
++  const Shape& k_shape = inputs[1]->shape();
++  const Shape& v_shape = inputs[2]->shape();
++  const int64_t batch = q_shape.dimensions(q.batch_dims[0]);
++  const int64_t heads = q_shape.dimensions(q.batch_dims[1]);
++  const int64_t queries = q_shape.dimensions(q.non_contracting_dim);
++  const int64_t keys = k_shape.dimensions(k.non_contracting_dim);
++  const int64_t value_dim = v_shape.dimensions(v.non_contracting_dim);
++
++  const Shape output_shape = ShapeUtil::MakeShapeWithDescendingLayout(
++      io_type, {batch, heads, queries, value_dim});
++  if (!ShapeUtil::ReshapeIsBitcast(output_shape, output_dot->shape())) {
++    for (HloInstruction* input : inputs) {
++      if (input->user_count() == 0 &&
++          input->opcode() == HloOpcode::kBitcast) {
++        ABSL_RETURN_IF_ERROR(computation->RemoveInstruction(input));
++      }
++    }
++    return false;
++  }
++  const Shape call_shape = ShapeUtil::MakeTupleShape(
++      {output_shape, ShapeUtil::MakeShapeWithDescendingLayout(U8, {0})});
++  HloInstruction* fmha =
++      computation->AddInstruction(HloInstruction::CreateCustomCall(
++          call_shape, inputs, kCudnnfMHASoftmaxCallTarget));
++
++  GpuBackendConfig gpu_config;
++  CudnnfMHABackendConfig& config =
++      *gpu_config.mutable_cudnn_fmha_backend_config();
++  config.set_fmha_scale(match.scores_scale * q.scale * k.scale);
++  config.set_dropout_rate(0.0);
++  config.set_is_flash_attention(true);
++  config.set_mask_type(CudnnfMHABackendConfig::NO_MASK);
++  DotDimensionNumbers& bmm1 = *config.mutable_bmm1_dot_dimension_numbers();
++  for (int64_t d : q.batch_dims) {
++    bmm1.add_lhs_batch_dimensions(d);
++  }
++  bmm1.add_lhs_contracting_dimensions(q.contracting_dim);
++  for (int64_t d : k.batch_dims) {
++    bmm1.add_rhs_batch_dimensions(d);
++  }
++  bmm1.add_rhs_contracting_dimensions(k.contracting_dim);
++  // The second product's lhs is the (batch, heads, queries, keys)
++  // intermediate.
++  DotDimensionNumbers& bmm2 = *config.mutable_bmm2_dot_dimension_numbers();
++  for (int64_t d = 0; d < kCudnnBatchDims; ++d) {
++    bmm2.add_lhs_batch_dimensions(d);
++  }
++  bmm2.add_lhs_contracting_dimensions(kCudnnBatchDims + 1);
++  for (int64_t d : v.batch_dims) {
++    bmm2.add_rhs_batch_dimensions(d);
++  }
++  bmm2.add_rhs_contracting_dimensions(v.contracting_dim);
++  *config.mutable_intermediate_tensor_shape() =
++      ShapeUtil::MakeShapeWithDescendingLayout(io_type,
++                                               {batch, heads, queries, keys})
++          .ToProto();
++  ABSL_RETURN_IF_ERROR(fmha->set_backend_config(gpu_config));
++  fmha->set_metadata(output_dot->metadata());
++  ABSL_RETURN_IF_ERROR(SetFMHAInstructionName(computation->parent(), fmha));
++
++  Decision supported = is_supported(*Cast<HloCustomCallInstruction>(fmha));
++  if (supported.IsForbidden()) {
++    VLOG(1) << "Not rewriting attention ending at " << output_dot->name()
++            << " in this form: " << supported.Explain();
++    ABSL_RETURN_IF_ERROR(computation->RemoveInstructionAndUnusedOperands(fmha));
++    return false;
++  }
++
++  HloInstruction* output = computation->AddInstruction(
++      HloInstruction::CreateGetTupleElement(fmha, 0));
++  if (!ShapeUtil::Equal(output->shape(), output_dot->shape())) {
++    output = computation->AddInstruction(
++        HloInstruction::CreateBitcast(output_dot->shape(), output));
++  }
++  output->set_metadata(output_dot->metadata());
++  VLOG(2) << "Rewrote attention ending at " << output_dot->name() << " into "
++          << fmha->name() << " with fmha_scale " << config.fmha_scale();
++  ABSL_RETURN_IF_ERROR(computation->ReplaceInstruction(output_dot, output));
++  return true;
++}
++
++absl::StatusOr<bool> RewriteAttention(
++    const AttentionMatch& match, HloComputation* computation,
++    CudnnFlashAttentionRewriter::SupportCheck& is_supported) {
++  // First the direct form, which reads q, k and v in place, then the form that
++  // reads what the dots read.
++  if (match.direct[0].has_value()) {
++    const CudnnOperand direct[3] = {*match.direct[0], *match.direct[1],
++                                    *match.direct[2]};
++    ABSL_ASSIGN_OR_RETURN(
++        bool rewritten, TryRewrite(match, direct, computation, is_supported));
++    if (rewritten) {
++      return true;
++    }
++  }
++  return TryRewrite(match, match.prepended, computation, is_supported);
++}
++
++}  // namespace
++
++absl::StatusOr<bool> CudnnFlashAttentionRewriter::RunImpl(
++    HloModule* module,
++    const absl::flat_hash_set<absl::string_view>& execution_threads) {
++  if (!compute_capability_.IsAtLeastAmpere() ||
++      compute_capability_.IsAtLeastHopper() ||
++      cudnn_version_ < se::SemanticVersion(9, 0, 0)) {
++    return false;
++  }
++  const DebugOptions& debug_options = module->config().debug_options();
++  if (!debug_options.xla_allow_excess_precision() ||
++      debug_options.xla_gpu_deterministic_ops() ||
++      debug_options.xla_gpu_exclude_nondeterministic_ops()) {
++    return false;
++  }
++  bool changed = false;
++  for (HloComputation* computation :
++       module->MakeNonfusionComputations(execution_threads)) {
++    // A rewrite removes only the matched dot and its operands, which precede
++    // it in post order, so the rest of the order stays valid.
++    for (HloInstruction* instr : computation->MakeInstructionPostOrder()) {
++      if (instr->opcode() != HloOpcode::kDot) {
++        continue;
++      }
++      std::optional<AttentionMatch> match = MatchAttention(instr);
++      if (!match.has_value()) {
++        continue;
++      }
++      ABSL_ASSIGN_OR_RETURN(
++          bool rewritten, RewriteAttention(*match, computation, is_supported_));
++      changed |= rewritten;
++    }
++  }
++  return changed;
++}
++
++}  // namespace gpu
++}  // namespace xla
+--- /dev/null
++++ b/xla/backends/gpu/transforms/cudnn_flash_attention_rewriter.h
+@@ -0,0 +1,88 @@
++/* Copyright 2026 The OpenXLA Authors.
++
++Licensed under the Apache License, Version 2.0 (the "License");
++you may not use this file except in compliance with the License.
++You may obtain a copy of the License at
++
++    http://www.apache.org/licenses/LICENSE-2.0
++
++Unless required by applicable law or agreed to in writing, software
++distributed under the License is distributed on an "AS IS" BASIS,
++WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++See the License for the specific language governing permissions and
++limitations under the License.
++==============================================================================*/
++
++#ifndef XLA_BACKENDS_GPU_TRANSFORMS_CUDNN_FLASH_ATTENTION_REWRITER_H_
++#define XLA_BACKENDS_GPU_TRANSFORMS_CUDNN_FLASH_ATTENTION_REWRITER_H_
++
++#include <utility>
++
++#include "absl/container/flat_hash_set.h"
++#include "absl/functional/any_invocable.h"
++#include "absl/status/statusor.h"
++#include "absl/strings/string_view.h"
++#include "xla/hlo/ir/hlo_instructions.h"
++#include "xla/hlo/ir/hlo_module.h"
++#include "xla/hlo/pass/hlo_pass_interface.h"
++#include "xla/service/decision.h"
++#include "xla/stream_executor/cuda/cuda_compute_capability.h"
++#include "xla/stream_executor/semantic_version.h"
++
++namespace xla {
++namespace gpu {
++
++// Rewrites attention that the frontend wrote op by op,
++//
++//   s = dot(q, k)                      contracting the head dimension
++//   x = [scale] [convert to F32] [reshape] s
++//   p = convert(exp(x - max(x)) / sum(exp(x - max(x))))   over the last dim
++//   o = dot([reshape] p, v)            contracting the key dimension
++//
++// into one cuDNN flash-attention custom call (`__cudnn$fmhaSoftmax`), which
++// computes the same function in one kernel without materializing s or p.
++// Scalar constant scales of q, k or x are folded into `fmha_scale`.
++//
++// The pass runs after layout assignment, so the call reads its operands in
++// their final layouts. It fires only on compute capability 8.x with cuDNN 9 or
++// newer, for F16 or BF16 inputs and outputs, head dimensions that are
++// multiples of 8 and at most 128, a softmax over the last dimension whose
++// intermediate values have no users outside the pattern, no mask, bias or
++// dropout, and only when the module allows excess precision and does not ask
++// for deterministic ops: the call keeps the scores in F32 and normalizes after
++// the second product, so it rounds differently from the HLO.
++//
++// `is_supported` is asked about every call before any use is rewired. It must
++// return Forbid when cuDNN cannot compile the call; the pass then removes the
++// call and leaves the module unchanged.
++class CudnnFlashAttentionRewriter : public HloModulePass {
++ public:
++  using SupportCheck =
++      absl::AnyInvocable<Decision(const HloCustomCallInstruction& fmha)>;
++
++  CudnnFlashAttentionRewriter(se::CudaComputeCapability compute_capability,
++                              se::SemanticVersion cudnn_version,
++                              SupportCheck is_supported)
++      : compute_capability_(compute_capability),
++        cudnn_version_(cudnn_version),
++        is_supported_(std::move(is_supported)) {}
++
++  absl::string_view name() const override {
++    return "cudnn-flash-attention-rewriter";
++  }
++
++ protected:
++  absl::StatusOr<bool> RunImpl(
++      HloModule* module,
++      const absl::flat_hash_set<absl::string_view>& execution_threads) override;
++
++ private:
++  se::CudaComputeCapability compute_capability_;
++  se::SemanticVersion cudnn_version_;
++  SupportCheck is_supported_;
++};
++
++}  // namespace gpu
++}  // namespace xla
++
++#endif  // XLA_BACKENDS_GPU_TRANSFORMS_CUDNN_FLASH_ATTENTION_REWRITER_H_
+--- /dev/null
++++ b/xla/backends/gpu/transforms/cudnn_flash_attention_rewriter_test.cc
+@@ -0,0 +1,656 @@
++/* Copyright 2026 The OpenXLA Authors.
++
++Licensed under the Apache License, Version 2.0 (the "License");
++you may not use this file except in compliance with the License.
++You may obtain a copy of the License at
++
++    http://www.apache.org/licenses/LICENSE-2.0
++
++Unless required by applicable law or agreed to in writing, software
++distributed under the License is distributed on an "AS IS" BASIS,
++WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++See the License for the specific language governing permissions and
++limitations under the License.
++==============================================================================*/
++
++#include "xla/backends/gpu/transforms/cudnn_flash_attention_rewriter.h"
++
++#include <gmock/gmock.h>
++#include <gtest/gtest.h>
++
++#include <algorithm>
++#include <cstddef>
++#include <memory>
++#include <string>
++#include <vector>
++
++#include "absl/status/status_matchers.h"
++#include "absl/status/statusor.h"
++#include "absl/strings/str_cat.h"
++#include "absl/strings/str_replace.h"
++#include "absl/strings/string_view.h"
++#include "xla/hlo/ir/hlo_instruction.h"
++#include "xla/hlo/ir/hlo_instructions.h"
++#include "xla/hlo/ir/hlo_module.h"
++#include "xla/hlo/ir/hlo_opcode.h"
++#include "xla/hlo/testlib/hlo_hardware_independent_test_base.h"
++#include "xla/hlo/testlib/pattern_matcher_gmock.h"
++#include "xla/service/decision.h"
++#include "xla/service/gpu/backend_configs.pb.h"
++#include "xla/service/gpu/cublas_cudnn.h"
++#include "xla/service/pattern_matcher.h"
++#include "xla/stream_executor/cuda/cuda_compute_capability.h"
++#include "xla/stream_executor/semantic_version.h"
++#include "xla/xla.pb.h"
++#include "xla/xla_data.pb.h"
++
++namespace xla::gpu {
++namespace {
++
++namespace m = ::xla::match;
++using ::testing::ElementsAre;
++using ::testing::HasSubstr;
++
++class CudnnFlashAttentionRewriterTest : public HloHardwareIndependentTestBase {
++ protected:
++  CudnnFlashAttentionRewriterTest()
++      : HloHardwareIndependentTestBase(
++            /*verifier_layout_sensitive=*/true,
++            /*allow_mixed_precision_in_hlo_verifier=*/true) {}
++
++  // Runs the pass on `module` for compute capability `cc`, with a support
++  // check that gives the answers in `decisions` in turn (the last one
++  // repeated) and records what it was asked.
++  absl::StatusOr<bool> RunPass(
++      HloModule* module,
++      se::CudaComputeCapability cc = se::CudaComputeCapability::Ampere(),
++      std::vector<Decision> decisions = {Decision::Allow()}) {
++    CudnnFlashAttentionRewriter pass(
++        cc, se::SemanticVersion(9, 28, 1),
++        [this, decisions](const HloCustomCallInstruction& fmha) {
++          const size_t index =
++              std::min<size_t>(support_checks_, decisions.size() - 1);
++          ++support_checks_;
++          last_checked_target_ = std::string(fmha.custom_call_target());
++          return decisions[index];
++        });
++    return RunHloPass(&pass, module);
++  }
++
++  static const HloInstruction* FindFmha(const HloModule& module) {
++    for (const HloInstruction* instr :
++         module.entry_computation()->instructions()) {
++      if (instr->opcode() == HloOpcode::kCustomCall &&
++          instr->custom_call_target() == kCudnnfMHASoftmaxCallTarget) {
++        return instr;
++      }
++    }
++    return nullptr;
++  }
++
++  static absl::StatusOr<CudnnfMHABackendConfig> FmhaConfig(
++      const HloInstruction& fmha) {
++    absl::StatusOr<GpuBackendConfig> gpu_config =
++        fmha.backend_config<GpuBackendConfig>();
++    if (!gpu_config.ok()) {
++      return gpu_config.status();
++    }
++    return gpu_config->cudnn_fmha_backend_config();
++  }
++
++  int support_checks_ = 0;
++  std::string last_checked_target_;
++};
++
++// Two reduction computations shared by every module below.
++constexpr absl::string_view kReductions = R"hlo(
++HloModule m
++
++max_f32 {
++  a = f32[] parameter(0)
++  b = f32[] parameter(1)
++  ROOT r = f32[] maximum(a, b)
++}
++
++add_f32 {
++  a = f32[] parameter(0)
++  b = f32[] parameter(1)
++  ROOT r = f32[] add(a, b)
++}
++)hlo";
++
++// Rank-4 attention (batch and heads as two batch dims), F16 scores converted
++// to F32, q scaled by a multiply. $D is the head dim; $QS is the first dot's
++// lhs (q or qs); $ROOT is the module's result.
++constexpr absl::string_view kRank4Template = R"hlo(
++ENTRY e {
++  q = f16[2,4,256,$D]{3,2,1,0} parameter(0)
++  k = f16[2,4,256,$D]{3,2,1,0} parameter(1)
++  v = f16[2,4,256,$D]{3,2,1,0} parameter(2)
++  c = f16[] constant(0.125)
++  cb = f16[2,4,256,$D]{3,2,1,0} broadcast(c), dimensions={}
++  qs = f16[2,4,256,$D]{3,2,1,0} multiply(q, cb)
++  s = f16[2,4,256,256]{3,2,1,0} dot($QS, k), lhs_batch_dims={0,1},
++    lhs_contracting_dims={3}, rhs_batch_dims={0,1}, rhs_contracting_dims={3}
++  x = f32[2,4,256,256]{3,2,1,0} convert(s)
++  ninf = f32[] constant(-inf)
++  mx = f32[2,4,256]{2,1,0} reduce(x, ninf), dimensions={3}, to_apply=max_f32
++  mxb = f32[2,4,256,256]{3,2,1,0} broadcast(mx), dimensions={0,1,2}
++  sub = f32[2,4,256,256]{3,2,1,0} subtract(x, mxb)
++  ex = f32[2,4,256,256]{3,2,1,0} exponential(sub)
++  zero = f32[] constant(0)
++  sm = f32[2,4,256]{2,1,0} reduce(ex, zero), dimensions={3}, to_apply=add_f32
++  smb = f32[2,4,256,256]{3,2,1,0} broadcast(sm), dimensions={0,1,2}
++  pd = f32[2,4,256,256]{3,2,1,0} divide(ex, smb)
++  p = f16[2,4,256,256]{3,2,1,0} convert(pd)
++  o = f16[2,4,256,$D]{3,2,1,0} dot(p, v), lhs_batch_dims={0,1},
++    lhs_contracting_dims={3}, rhs_batch_dims={0,1}, rhs_contracting_dims={2}
++  ROOT $ROOT
++}
++)hlo";
++
++std::string Rank4(absl::string_view head_dim, absl::string_view qs,
++                  absl::string_view root) {
++  return absl::StrCat(kReductions,
++                      absl::StrReplaceAll(kRank4Template, {{"$D", head_dim},
++                                                           {"$QS", qs},
++                                                           {"$ROOT", root}}));
++}
++
++constexpr absl::string_view kRootIsOutput =
++    "r = f16[2,4,256,128]{3,2,1,0} copy(o)";
++
++TEST_F(CudnnFlashAttentionRewriterTest, RewritesRank4AttentionAndFoldsScale) {
++  ASSERT_OK_AND_ASSIGN(std::unique_ptr<HloModule> module,
++                       ParseAndReturnVerifiedModule(
++                           Rank4("128", "qs", kRootIsOutput)));
++  EXPECT_THAT(RunPass(module.get()), absl_testing::IsOkAndHolds(true));
++  EXPECT_EQ(support_checks_, 1);
++  EXPECT_EQ(last_checked_target_, kCudnnfMHASoftmaxCallTarget);
++  EXPECT_THAT(module->entry_computation()->root_instruction(),
++              GmockMatch(m::Copy(m::GetTupleElement(
++                  m::CustomCall({kCudnnfMHASoftmaxCallTarget}, m::Parameter(0),
++                                m::Parameter(1), m::Parameter(2)),
++                  0))));
++  const HloInstruction* fmha = FindFmha(*module);
++  ASSERT_NE(fmha, nullptr);
++  ASSERT_OK_AND_ASSIGN(CudnnfMHABackendConfig config, FmhaConfig(*fmha));
++  EXPECT_DOUBLE_EQ(config.fmha_scale(), 0.125);
++  EXPECT_TRUE(config.is_flash_attention());
++  EXPECT_EQ(config.mask_type(), CudnnfMHABackendConfig::NO_MASK);
++  EXPECT_EQ(config.dropout_rate(), 0.0);
++  EXPECT_THAT(config.bmm1_dot_dimension_numbers().lhs_batch_dimensions(),
++              ElementsAre(0, 1));
++  EXPECT_THAT(config.bmm1_dot_dimension_numbers().lhs_contracting_dimensions(),
++              ElementsAre(3));
++  EXPECT_THAT(config.bmm1_dot_dimension_numbers().rhs_contracting_dimensions(),
++              ElementsAre(3));
++  EXPECT_THAT(config.bmm2_dot_dimension_numbers().lhs_batch_dimensions(),
++              ElementsAre(0, 1));
++  EXPECT_THAT(config.bmm2_dot_dimension_numbers().lhs_contracting_dimensions(),
++              ElementsAre(3));
++  EXPECT_THAT(config.bmm2_dot_dimension_numbers().rhs_batch_dimensions(),
++              ElementsAre(0, 1));
++  EXPECT_THAT(config.bmm2_dot_dimension_numbers().rhs_contracting_dimensions(),
++              ElementsAre(2));
++  EXPECT_TRUE(FindInstructions(module.get(), HloOpcode::kDot).empty());
++  EXPECT_TRUE(FindInstructions(module.get(), HloOpcode::kReduce).empty());
++  EXPECT_TRUE(FindInstructions(module.get(), HloOpcode::kExp).empty());
++  EXPECT_THAT(verifier().Run(module.get()), absl_testing::IsOk());
++}
++
++TEST_F(CudnnFlashAttentionRewriterTest, NoScaleGivesUnitFmhaScale) {
++  ASSERT_OK_AND_ASSIGN(std::unique_ptr<HloModule> module,
++                       ParseAndReturnVerifiedModule(
++                           Rank4("128", "q", kRootIsOutput)));
++  EXPECT_THAT(RunPass(module.get()), absl_testing::IsOkAndHolds(true));
++  const HloInstruction* fmha = FindFmha(*module);
++  ASSERT_NE(fmha, nullptr);
++  ASSERT_OK_AND_ASSIGN(CudnnfMHABackendConfig config, FmhaConfig(*fmha));
++  EXPECT_DOUBLE_EQ(config.fmha_scale(), 1.0);
++}
++
++// Reading q unscaled and scaling the scores is correct whatever else uses the
++// scaled q; the multiply stays for its other user.
++TEST_F(CudnnFlashAttentionRewriterTest, FoldsScaleThatHasAnotherUser) {
++  ASSERT_OK_AND_ASSIGN(
++      std::unique_ptr<HloModule> module,
++      ParseAndReturnVerifiedModule(Rank4(
++          "128", "qs",
++          "t = (f16[2,4,256,128]{3,2,1,0}, f16[2,4,256,128]{3,2,1,0}) "
++          "tuple(o, qs)")));
++  EXPECT_THAT(RunPass(module.get()), absl_testing::IsOkAndHolds(true));
++  const HloInstruction* fmha = FindFmha(*module);
++  ASSERT_NE(fmha, nullptr);
++  EXPECT_THAT(fmha, GmockMatch(m::CustomCall({kCudnnfMHASoftmaxCallTarget},
++                                             m::Parameter(0), m::Parameter(1),
++                                             m::Parameter(2))));
++  ASSERT_OK_AND_ASSIGN(CudnnfMHABackendConfig config, FmhaConfig(*fmha));
++  EXPECT_DOUBLE_EQ(config.fmha_scale(), 0.125);
++  EXPECT_EQ(FindInstructions(module.get(), HloOpcode::kMultiply).size(), 1u);
++}
++
++// Cross attention with one (merged) batch dim, BF16, a first dot with an F32
++// result, and the scale applied to the scores by a divide.
++TEST_F(CudnnFlashAttentionRewriterTest, RewritesRank3Bf16WithScoreScale) {
++  const std::string hlo = absl::StrCat(kReductions, R"hlo(
++ENTRY e {
++  q = bf16[8,128,64]{2,1,0} parameter(0)
++  k = bf16[8,96,64]{2,1,0} parameter(1)
++  v = bf16[8,96,64]{2,1,0} parameter(2)
++  s = f32[8,128,96]{2,1,0} dot(q, k), lhs_batch_dims={0},
++    lhs_contracting_dims={2}, rhs_batch_dims={0}, rhs_contracting_dims={2}
++  c = f32[] constant(8)
++  cb = f32[8,128,96]{2,1,0} broadcast(c), dimensions={}
++  x = f32[8,128,96]{2,1,0} divide(s, cb)
++  ninf = f32[] constant(-inf)
++  mx = f32[8,128]{1,0} reduce(x, ninf), dimensions={2}, to_apply=max_f32
++  mxb = f32[8,128,96]{2,1,0} broadcast(mx), dimensions={0,1}
++  sub = f32[8,128,96]{2,1,0} subtract(x, mxb)
++  ex = f32[8,128,96]{2,1,0} exponential(sub)
++  zero = f32[] constant(0)
++  sm = f32[8,128]{1,0} reduce(ex, zero), dimensions={2}, to_apply=add_f32
++  smb = f32[8,128,96]{2,1,0} broadcast(sm), dimensions={0,1}
++  pd = f32[8,128,96]{2,1,0} divide(ex, smb)
++  p = bf16[8,128,96]{2,1,0} convert(pd)
++  ROOT o = bf16[8,128,64]{2,1,0} dot(p, v), lhs_batch_dims={0},
++    lhs_contracting_dims={2}, rhs_batch_dims={0}, rhs_contracting_dims={1}
++})hlo");
++  ASSERT_OK_AND_ASSIGN(std::unique_ptr<HloModule> module,
++                       ParseAndReturnVerifiedModule(hlo));
++  EXPECT_THAT(RunPass(module.get()), absl_testing::IsOkAndHolds(true));
++  EXPECT_THAT(module->entry_computation()->root_instruction(),
++              GmockMatch(m::Bitcast(m::GetTupleElement(
++                  m::CustomCall({kCudnnfMHASoftmaxCallTarget},
++                                m::Bitcast(m::Parameter(0)),
++                                m::Bitcast(m::Parameter(1)),
++                                m::Bitcast(m::Parameter(2))),
++                  0))));
++  const HloInstruction* fmha = FindFmha(*module);
++  ASSERT_NE(fmha, nullptr);
++  EXPECT_THAT(fmha->operand(0)->shape().dimensions(), ElementsAre(1, 8, 128, 64));
++  EXPECT_THAT(fmha->shape().tuple_shapes(0).dimensions(),
++              ElementsAre(1, 8, 128, 64));
++  ASSERT_OK_AND_ASSIGN(CudnnfMHABackendConfig config, FmhaConfig(*fmha));
++  EXPECT_DOUBLE_EQ(config.fmha_scale(), 0.125);
++  EXPECT_THAT(config.bmm1_dot_dimension_numbers().lhs_batch_dimensions(),
++              ElementsAre(0, 1));
++  EXPECT_THAT(config.bmm1_dot_dimension_numbers().lhs_contracting_dimensions(),
++              ElementsAre(3));
++  EXPECT_THAT(config.bmm1_dot_dimension_numbers().rhs_contracting_dimensions(),
++              ElementsAre(3));
++  EXPECT_THAT(config.bmm2_dot_dimension_numbers().rhs_batch_dimensions(),
++              ElementsAre(0, 1));
++  EXPECT_THAT(config.bmm2_dot_dimension_numbers().rhs_contracting_dimensions(),
++              ElementsAre(2));
++  EXPECT_THAT(config.intermediate_tensor_shape().dimensions(),
++              ElementsAre(1, 8, 128, 96));
++  EXPECT_THAT(verifier().Run(module.get()), absl_testing::IsOk());
++}
++
++// fam11 at S = 2048 as it reaches the pass (compile dump of v3 after layout
++// normalization, metadata removed): batch and heads merged by bitcasts, k
++// behind a transpose, q scaled by 1/sqrt(128), and the max reading a rank-3
++// view of the scores that the subtract reads as rank 4.
++constexpr absl::string_view kFam11S2048 = R"hlo(
++HloModule jit_jax_func, entry_computation_layout={(f16[4,6,2048,128]{3,2,1,0}, f16[4,6,2048,128]{3,2,1,0}, f16[4,6,2048,128]{3,2,1,0})->f16[4,6,2048,128]{3,2,1,0}}
++
++%region_0.1 (Arg_0.2: f32[], Arg_1.2: f32[]) -> f32[] {
++  %Arg_0.2 = f32[] parameter(0)
++  %Arg_1.2 = f32[] parameter(1)
++  ROOT %maximum.1 = f32[] maximum(%Arg_0.2, %Arg_1.2)
++}
++
++%region_1.2 (Arg_0.4: f32[], Arg_1.4: f32[]) -> f32[] {
++  %Arg_0.4 = f32[] parameter(0)
++  %Arg_1.4 = f32[] parameter(1)
++  ROOT %add.1 = f32[] add(%Arg_0.4, %Arg_1.4)
++}
++
++ENTRY %main.3 (Arg_0.5: f16[4,6,2048,128], Arg_1.5: f16[4,6,2048,128], Arg_2.1: f16[4,6,2048,128]) -> f16[4,6,2048,128] {
++  %Arg_0.5 = f16[4,6,2048,128]{3,2,1,0} parameter(0)
++  %constant = f16[] constant(0.088379)
++  %broadcast = f16[4,6,2048,128]{3,2,1,0} broadcast(%constant), dimensions={}
++  %multiply = f16[4,6,2048,128]{3,2,1,0} multiply(%Arg_0.5, %broadcast)
++  %bitcast = f16[24,2048,128]{2,1,0} bitcast(%multiply)
++  %Arg_1.5 = f16[4,6,2048,128]{3,2,1,0} parameter(1)
++  %transpose = f16[4,6,128,2048]{3,2,1,0} transpose(%Arg_1.5), dimensions={0,1,3,2}
++  %bitcast.1 = f16[24,128,2048]{2,1,0} bitcast(%transpose)
++  %dot.2 = f16[24,2048,2048]{2,1,0} dot(%bitcast, %bitcast.1), lhs_batch_dims={0}, lhs_contracting_dims={2}, rhs_batch_dims={0}, rhs_contracting_dims={1}, operand_precision={highest,highest}
++  %convert.0 = f32[24,2048,2048]{2,1,0} convert(%dot.2)
++  %bitcast.2 = f32[4,6,2048,2048]{3,2,1,0} bitcast(%convert.0)
++  %constant.6 = f32[] constant(-inf)
++  %reduce = f32[24,2048]{1,0} reduce(%convert.0, %constant.6), dimensions={2}, to_apply=%region_0.1
++  %bitcast.3 = f32[4,6,2048]{2,1,0} bitcast(%reduce)
++  %broadcast.9 = f32[4,6,2048,2048]{3,2,1,0} broadcast(%bitcast.3), dimensions={0,1,2}
++  %subtract.1 = f32[4,6,2048,2048]{3,2,1,0} subtract(%bitcast.2, %broadcast.9)
++  %exponential.1 = f32[4,6,2048,2048]{3,2,1,0} exponential(%subtract.1)
++  %constant.5 = f32[] constant(0)
++  %reduce.3 = f32[4,6,2048]{2,1,0} reduce(%exponential.1, %constant.5), dimensions={3}, to_apply=%region_1.2
++  %broadcast.11 = f32[4,6,2048,2048]{3,2,1,0} broadcast(%reduce.3), dimensions={0,1,2}
++  %divide.3 = f32[4,6,2048,2048]{3,2,1,0} divide(%exponential.1, %broadcast.11)
++  %convert.3 = f16[4,6,2048,2048]{3,2,1,0} convert(%divide.3)
++  %bitcast.4 = f16[24,2048,2048]{2,1,0} bitcast(%convert.3)
++  %Arg_2.1 = f16[4,6,2048,128]{3,2,1,0} parameter(2)
++  %bitcast.5 = f16[24,2048,128]{2,1,0} bitcast(%Arg_2.1)
++  %dot.3 = f16[24,2048,128]{2,1,0} dot(%bitcast.4, %bitcast.5), lhs_batch_dims={0}, lhs_contracting_dims={2}, rhs_batch_dims={0}, rhs_contracting_dims={1}, operand_precision={highest,highest}
++  ROOT %bitcast.6 = f16[4,6,2048,128]{3,2,1,0} bitcast(%dot.3)
++})hlo";
++
++// fam11 at S = 2463 (B = 1) as it reaches the pass: all rank 3.
++constexpr absl::string_view kFam11S2463 = R"hlo(
++HloModule jit_jax_func, entry_computation_layout={(f16[1,32,2463,128]{3,2,1,0}, f16[1,32,2463,128]{3,2,1,0}, f16[1,32,2463,128]{3,2,1,0})->f16[1,32,2463,128]{3,2,1,0}}
++
++%region_0.1 (Arg_0.2: f32[], Arg_1.2: f32[]) -> f32[] {
++  %Arg_0.2 = f32[] parameter(0)
++  %Arg_1.2 = f32[] parameter(1)
++  ROOT %maximum.1 = f32[] maximum(%Arg_0.2, %Arg_1.2)
++}
++
++%region_1.2 (Arg_0.4: f32[], Arg_1.4: f32[]) -> f32[] {
++  %Arg_0.4 = f32[] parameter(0)
++  %Arg_1.4 = f32[] parameter(1)
++  ROOT %add.1 = f32[] add(%Arg_0.4, %Arg_1.4)
++}
++
++ENTRY %main.3 (Arg_0.5: f16[1,32,2463,128], Arg_1.5: f16[1,32,2463,128], Arg_2.1: f16[1,32,2463,128]) -> f16[1,32,2463,128] {
++  %Arg_0.5 = f16[1,32,2463,128]{3,2,1,0} parameter(0)
++  %constant = f16[] constant(0.088379)
++  %broadcast = f16[1,32,2463,128]{3,2,1,0} broadcast(%constant), dimensions={}
++  %multiply = f16[1,32,2463,128]{3,2,1,0} multiply(%Arg_0.5, %broadcast)
++  %bitcast = f16[32,2463,128]{2,1,0} bitcast(%multiply)
++  %Arg_1.5 = f16[1,32,2463,128]{3,2,1,0} parameter(1)
++  %transpose.1 = f16[1,32,128,2463]{3,2,1,0} transpose(%Arg_1.5), dimensions={0,1,3,2}
++  %bitcast.1 = f16[32,128,2463]{2,1,0} bitcast(%transpose.1)
++  %dot.2 = f16[32,2463,2463]{2,1,0} dot(%bitcast, %bitcast.1), lhs_batch_dims={0}, lhs_contracting_dims={2}, rhs_batch_dims={0}, rhs_contracting_dims={1}, operand_precision={highest,highest}
++  %convert.0 = f32[32,2463,2463]{2,1,0} convert(%dot.2)
++  %constant.6 = f32[] constant(-inf)
++  %reduce = f32[32,2463]{1,0} reduce(%convert.0, %constant.6), dimensions={2}, to_apply=%region_0.1
++  %broadcast.3 = f32[32,2463,2463]{2,1,0} broadcast(%reduce), dimensions={0,1}
++  %subtract.0 = f32[32,2463,2463]{2,1,0} subtract(%convert.0, %broadcast.3)
++  %exponential.0 = f32[32,2463,2463]{2,1,0} exponential(%subtract.0)
++  %constant.5 = f32[] constant(0)
++  %reduce.1 = f32[32,2463]{1,0} reduce(%exponential.0, %constant.5), dimensions={2}, to_apply=%region_1.2
++  %broadcast.4 = f32[32,2463,2463]{2,1,0} broadcast(%reduce.1), dimensions={0,1}
++  %divide.0 = f32[32,2463,2463]{2,1,0} divide(%exponential.0, %broadcast.4)
++  %convert.1 = f16[32,2463,2463]{2,1,0} convert(%divide.0)
++  %Arg_2.1 = f16[1,32,2463,128]{3,2,1,0} parameter(2)
++  %bitcast.2 = f16[32,2463,128]{2,1,0} bitcast(%Arg_2.1)
++  %dot.3 = f16[32,2463,128]{2,1,0} dot(%convert.1, %bitcast.2), lhs_batch_dims={0}, lhs_contracting_dims={2}, rhs_batch_dims={0}, rhs_contracting_dims={1}, operand_precision={highest,highest}
++  ROOT %bitcast.3 = f16[1,32,2463,128]{3,2,1,0} bitcast(%dot.3)
++})hlo";
++
++// The fp16 value of the constant 0.088379 (1/11.3125 rounded to fp16).
++constexpr double kFam11Scale = 0.08837890625;
++
++TEST_F(CudnnFlashAttentionRewriterTest, RewritesFam11AtS2048ReadingQkvInPlace) {
++  ASSERT_OK_AND_ASSIGN(std::unique_ptr<HloModule> module,
++                       ParseAndReturnVerifiedModule(kFam11S2048));
++  EXPECT_THAT(RunPass(module.get()), absl_testing::IsOkAndHolds(true));
++  EXPECT_EQ(support_checks_, 1);
++  EXPECT_THAT(module->entry_computation()->root_instruction(),
++              GmockMatch(m::Bitcast(m::Bitcast(m::GetTupleElement(
++                  m::CustomCall({kCudnnfMHASoftmaxCallTarget}, m::Parameter(0),
++                                m::Parameter(1), m::Parameter(2)),
++                  0)))));
++  const HloInstruction* fmha = FindFmha(*module);
++  ASSERT_NE(fmha, nullptr);
++  EXPECT_THAT(fmha->shape().tuple_shapes(0).dimensions(),
++              ElementsAre(4, 6, 2048, 128));
++  ASSERT_OK_AND_ASSIGN(CudnnfMHABackendConfig config, FmhaConfig(*fmha));
++  EXPECT_DOUBLE_EQ(config.fmha_scale(), kFam11Scale);
++  // The same dimension numbers as a frontend's call on (B, H, S, D) tensors.
++  EXPECT_THAT(config.bmm1_dot_dimension_numbers().lhs_batch_dimensions(),
++              ElementsAre(0, 1));
++  EXPECT_THAT(config.bmm1_dot_dimension_numbers().lhs_contracting_dimensions(),
++              ElementsAre(3));
++  EXPECT_THAT(config.bmm1_dot_dimension_numbers().rhs_batch_dimensions(),
++              ElementsAre(0, 1));
++  EXPECT_THAT(config.bmm1_dot_dimension_numbers().rhs_contracting_dimensions(),
++              ElementsAre(3));
++  EXPECT_THAT(config.bmm2_dot_dimension_numbers().rhs_batch_dimensions(),
++              ElementsAre(0, 1));
++  EXPECT_THAT(config.bmm2_dot_dimension_numbers().rhs_contracting_dimensions(),
++              ElementsAre(2));
++  EXPECT_TRUE(FindInstructions(module.get(), HloOpcode::kDot).empty());
++  EXPECT_TRUE(FindInstructions(module.get(), HloOpcode::kTranspose).empty());
++  EXPECT_TRUE(FindInstructions(module.get(), HloOpcode::kMultiply).empty());
++  EXPECT_TRUE(FindInstructions(module.get(), HloOpcode::kReduce).empty());
++  EXPECT_THAT(verifier().Run(module.get()), absl_testing::IsOk());
++}
++
++TEST_F(CudnnFlashAttentionRewriterTest, RewritesFam11AtS2463WithUnitBatch) {
++  ASSERT_OK_AND_ASSIGN(std::unique_ptr<HloModule> module,
++                       ParseAndReturnVerifiedModule(kFam11S2463));
++  EXPECT_THAT(RunPass(module.get()), absl_testing::IsOkAndHolds(true));
++  EXPECT_THAT(module->entry_computation()->root_instruction(),
++              GmockMatch(m::Bitcast(m::Bitcast(m::GetTupleElement(
++                  m::CustomCall({kCudnnfMHASoftmaxCallTarget}, m::Parameter(0),
++                                m::Parameter(1), m::Parameter(2)),
++                  0)))));
++  const HloInstruction* fmha = FindFmha(*module);
++  ASSERT_NE(fmha, nullptr);
++  EXPECT_THAT(fmha->shape().tuple_shapes(0).dimensions(),
++              ElementsAre(1, 32, 2463, 128));
++  ASSERT_OK_AND_ASSIGN(CudnnfMHABackendConfig config, FmhaConfig(*fmha));
++  EXPECT_DOUBLE_EQ(config.fmha_scale(), kFam11Scale);
++  EXPECT_THAT(config.bmm1_dot_dimension_numbers().rhs_contracting_dimensions(),
++              ElementsAre(3));
++  EXPECT_THAT(config.intermediate_tensor_shape().dimensions(),
++              ElementsAre(1, 32, 2463, 2463));
++  EXPECT_THAT(verifier().Run(module.get()), absl_testing::IsOk());
++}
++
++// If cuDNN refuses to read q, k and v in place, the call reads what the dots
++// read: the scaled q and the transposed k, with a unit batch dim prepended.
++TEST_F(CudnnFlashAttentionRewriterTest, FallsBackToTheDotOperands) {
++  ASSERT_OK_AND_ASSIGN(std::unique_ptr<HloModule> module,
++                       ParseAndReturnVerifiedModule(kFam11S2048));
++  EXPECT_THAT(RunPass(module.get(), se::CudaComputeCapability::Ampere(),
++                      {Decision::Forbid("strides"), Decision::Allow()}),
++              absl_testing::IsOkAndHolds(true));
++  EXPECT_EQ(support_checks_, 2);
++  const HloInstruction* fmha = FindFmha(*module);
++  ASSERT_NE(fmha, nullptr);
++  EXPECT_THAT(fmha, GmockMatch(m::CustomCall(
++                        {kCudnnfMHASoftmaxCallTarget},
++                        m::Bitcast(m::Bitcast(m::Multiply())),
++                        m::Bitcast(m::Bitcast(m::Transpose())),
++                        m::Bitcast(m::Bitcast(m::Parameter(2))))));
++  EXPECT_THAT(fmha->shape().tuple_shapes(0).dimensions(),
++              ElementsAre(1, 24, 2048, 128));
++  ASSERT_OK_AND_ASSIGN(CudnnfMHABackendConfig config, FmhaConfig(*fmha));
++  EXPECT_DOUBLE_EQ(config.fmha_scale(), 1.0);
++  EXPECT_THAT(config.bmm1_dot_dimension_numbers().rhs_contracting_dimensions(),
++              ElementsAre(2));
++  EXPECT_THAT(verifier().Run(module.get()), absl_testing::IsOk());
++}
++
++// The softmax output is also returned, as an attention backward keeps it.
++TEST_F(CudnnFlashAttentionRewriterTest, IgnoresSoftmaxWithSecondUser) {
++  ASSERT_OK_AND_ASSIGN(
++      std::unique_ptr<HloModule> module,
++      ParseAndReturnVerifiedModule(Rank4(
++          "128", "qs",
++          "t = (f16[2,4,256,128]{3,2,1,0}, f16[2,4,256,256]{3,2,1,0}) "
++          "tuple(o, p)")));
++  EXPECT_THAT(RunPass(module.get()), absl_testing::IsOkAndHolds(false));
++  EXPECT_EQ(support_checks_, 0);
++}
++
++TEST_F(CudnnFlashAttentionRewriterTest, IgnoresMaskedScores) {
++  const std::string hlo = absl::StrCat(kReductions, R"hlo(
++ENTRY e {
++  q = f16[2,4,256,128]{3,2,1,0} parameter(0)
++  k = f16[2,4,256,128]{3,2,1,0} parameter(1)
++  v = f16[2,4,256,128]{3,2,1,0} parameter(2)
++  mask = f32[2,4,256,256]{3,2,1,0} parameter(3)
++  s = f16[2,4,256,256]{3,2,1,0} dot(q, k), lhs_batch_dims={0,1},
++    lhs_contracting_dims={3}, rhs_batch_dims={0,1}, rhs_contracting_dims={3}
++  x0 = f32[2,4,256,256]{3,2,1,0} convert(s)
++  x = f32[2,4,256,256]{3,2,1,0} add(x0, mask)
++  ninf = f32[] constant(-inf)
++  mx = f32[2,4,256]{2,1,0} reduce(x, ninf), dimensions={3}, to_apply=max_f32
++  mxb = f32[2,4,256,256]{3,2,1,0} broadcast(mx), dimensions={0,1,2}
++  sub = f32[2,4,256,256]{3,2,1,0} subtract(x, mxb)
++  ex = f32[2,4,256,256]{3,2,1,0} exponential(sub)
++  zero = f32[] constant(0)
++  sm = f32[2,4,256]{2,1,0} reduce(ex, zero), dimensions={3}, to_apply=add_f32
++  smb = f32[2,4,256,256]{3,2,1,0} broadcast(sm), dimensions={0,1,2}
++  pd = f32[2,4,256,256]{3,2,1,0} divide(ex, smb)
++  p = f16[2,4,256,256]{3,2,1,0} convert(pd)
++  ROOT o = f16[2,4,256,128]{3,2,1,0} dot(p, v), lhs_batch_dims={0,1},
++    lhs_contracting_dims={3}, rhs_batch_dims={0,1}, rhs_contracting_dims={2}
++})hlo");
++  ASSERT_OK_AND_ASSIGN(std::unique_ptr<HloModule> module,
++                       ParseAndReturnVerifiedModule(hlo));
++  EXPECT_THAT(RunPass(module.get()), absl_testing::IsOkAndHolds(false));
++}
++
++TEST_F(CudnnFlashAttentionRewriterTest, IgnoresF32Attention) {
++  const std::string hlo = absl::StrCat(kReductions, R"hlo(
++ENTRY e {
++  q = f32[2,4,256,128]{3,2,1,0} parameter(0)
++  k = f32[2,4,256,128]{3,2,1,0} parameter(1)
++  v = f32[2,4,256,128]{3,2,1,0} parameter(2)
++  x = f32[2,4,256,256]{3,2,1,0} dot(q, k), lhs_batch_dims={0,1},
++    lhs_contracting_dims={3}, rhs_batch_dims={0,1}, rhs_contracting_dims={3}
++  ninf = f32[] constant(-inf)
++  mx = f32[2,4,256]{2,1,0} reduce(x, ninf), dimensions={3}, to_apply=max_f32
++  mxb = f32[2,4,256,256]{3,2,1,0} broadcast(mx), dimensions={0,1,2}
++  sub = f32[2,4,256,256]{3,2,1,0} subtract(x, mxb)
++  ex = f32[2,4,256,256]{3,2,1,0} exponential(sub)
++  zero = f32[] constant(0)
++  sm = f32[2,4,256]{2,1,0} reduce(ex, zero), dimensions={3}, to_apply=add_f32
++  smb = f32[2,4,256,256]{3,2,1,0} broadcast(sm), dimensions={0,1,2}
++  p = f32[2,4,256,256]{3,2,1,0} divide(ex, smb)
++  ROOT o = f32[2,4,256,128]{3,2,1,0} dot(p, v), lhs_batch_dims={0,1},
++    lhs_contracting_dims={3}, rhs_batch_dims={0,1}, rhs_contracting_dims={2}
++})hlo");
++  ASSERT_OK_AND_ASSIGN(std::unique_ptr<HloModule> module,
++                       ParseAndReturnVerifiedModule(hlo));
++  EXPECT_THAT(RunPass(module.get()), absl_testing::IsOkAndHolds(false));
++}
++
++TEST_F(CudnnFlashAttentionRewriterTest, IgnoresHeadDimAbove128) {
++  ASSERT_OK_AND_ASSIGN(
++      std::unique_ptr<HloModule> module,
++      ParseAndReturnVerifiedModule(
++          Rank4("256", "qs", "r = f16[2,4,256,256]{3,2,1,0} copy(o)")));
++  EXPECT_THAT(RunPass(module.get()), absl_testing::IsOkAndHolds(false));
++}
++
++TEST_F(CudnnFlashAttentionRewriterTest, IgnoresHeadDimNotMultipleOf8) {
++  ASSERT_OK_AND_ASSIGN(
++      std::unique_ptr<HloModule> module,
++      ParseAndReturnVerifiedModule(
++          Rank4("100", "qs", "r = f16[2,4,256,100]{3,2,1,0} copy(o)")));
++  EXPECT_THAT(RunPass(module.get()), absl_testing::IsOkAndHolds(false));
++}
++
++// Max and sum over the query dim instead of the key dim.
++TEST_F(CudnnFlashAttentionRewriterTest, IgnoresReductionOverNonLastDim) {
++  const std::string hlo = absl::StrCat(kReductions, R"hlo(
++ENTRY e {
++  q = f16[2,4,256,128]{3,2,1,0} parameter(0)
++  k = f16[2,4,256,128]{3,2,1,0} parameter(1)
++  v = f16[2,4,256,128]{3,2,1,0} parameter(2)
++  s = f16[2,4,256,256]{3,2,1,0} dot(q, k), lhs_batch_dims={0,1},
++    lhs_contracting_dims={3}, rhs_batch_dims={0,1}, rhs_contracting_dims={3}
++  x = f32[2,4,256,256]{3,2,1,0} convert(s)
++  ninf = f32[] constant(-inf)
++  mx = f32[2,4,256]{2,1,0} reduce(x, ninf), dimensions={2}, to_apply=max_f32
++  mxb = f32[2,4,256,256]{3,2,1,0} broadcast(mx), dimensions={0,1,3}
++  sub = f32[2,4,256,256]{3,2,1,0} subtract(x, mxb)
++  ex = f32[2,4,256,256]{3,2,1,0} exponential(sub)
++  zero = f32[] constant(0)
++  sm = f32[2,4,256]{2,1,0} reduce(ex, zero), dimensions={2}, to_apply=add_f32
++  smb = f32[2,4,256,256]{3,2,1,0} broadcast(sm), dimensions={0,1,3}
++  pd = f32[2,4,256,256]{3,2,1,0} divide(ex, smb)
++  p = f16[2,4,256,256]{3,2,1,0} convert(pd)
++  ROOT o = f16[2,4,256,128]{3,2,1,0} dot(p, v), lhs_batch_dims={0,1},
++    lhs_contracting_dims={3}, rhs_batch_dims={0,1}, rhs_contracting_dims={2}
++})hlo");
++  ASSERT_OK_AND_ASSIGN(std::unique_ptr<HloModule> module,
++                       ParseAndReturnVerifiedModule(hlo));
++  EXPECT_THAT(RunPass(module.get()), absl_testing::IsOkAndHolds(false));
++}
++
++// The divisor sums x instead of exp(x - max).
++TEST_F(CudnnFlashAttentionRewriterTest, IgnoresDivisorThatIsNotTheExpSum) {
++  const std::string hlo = absl::StrCat(kReductions, R"hlo(
++ENTRY e {
++  q = f16[2,4,256,128]{3,2,1,0} parameter(0)
++  k = f16[2,4,256,128]{3,2,1,0} parameter(1)
++  v = f16[2,4,256,128]{3,2,1,0} parameter(2)
++  s = f16[2,4,256,256]{3,2,1,0} dot(q, k), lhs_batch_dims={0,1},
++    lhs_contracting_dims={3}, rhs_batch_dims={0,1}, rhs_contracting_dims={3}
++  x = f32[2,4,256,256]{3,2,1,0} convert(s)
++  ninf = f32[] constant(-inf)
++  mx = f32[2,4,256]{2,1,0} reduce(x, ninf), dimensions={3}, to_apply=max_f32
++  mxb = f32[2,4,256,256]{3,2,1,0} broadcast(mx), dimensions={0,1,2}
++  sub = f32[2,4,256,256]{3,2,1,0} subtract(x, mxb)
++  ex = f32[2,4,256,256]{3,2,1,0} exponential(sub)
++  zero = f32[] constant(0)
++  sm = f32[2,4,256]{2,1,0} reduce(x, zero), dimensions={3}, to_apply=add_f32
++  smb = f32[2,4,256,256]{3,2,1,0} broadcast(sm), dimensions={0,1,2}
++  pd = f32[2,4,256,256]{3,2,1,0} divide(ex, smb)
++  p = f16[2,4,256,256]{3,2,1,0} convert(pd)
++  ROOT o = f16[2,4,256,128]{3,2,1,0} dot(p, v), lhs_batch_dims={0,1},
++    lhs_contracting_dims={3}, rhs_batch_dims={0,1}, rhs_contracting_dims={2}
++})hlo");
++  ASSERT_OK_AND_ASSIGN(std::unique_ptr<HloModule> module,
++                       ParseAndReturnVerifiedModule(hlo));
++  EXPECT_THAT(RunPass(module.get()), absl_testing::IsOkAndHolds(false));
++}
++
++TEST_F(CudnnFlashAttentionRewriterTest, IgnoresVoltaAndHopper) {
++  for (const se::CudaComputeCapability& cc :
++       {se::CudaComputeCapability::Volta(),
++        se::CudaComputeCapability::Hopper()}) {
++    ASSERT_OK_AND_ASSIGN(std::unique_ptr<HloModule> module,
++                         ParseAndReturnVerifiedModule(
++                             Rank4("128", "qs", kRootIsOutput)));
++    EXPECT_THAT(RunPass(module.get(), cc), absl_testing::IsOkAndHolds(false));
++  }
++  EXPECT_EQ(support_checks_, 0);
++}
++
++TEST_F(CudnnFlashAttentionRewriterTest, IgnoresModulesWithoutExcessPrecision) {
++  ASSERT_OK_AND_ASSIGN(std::unique_ptr<HloModule> module,
++                       ParseAndReturnVerifiedModule(
++                           Rank4("128", "qs", kRootIsOutput)));
++  module->mutable_config().mutable_debug_options().set_xla_allow_excess_precision(
++      false);
++  EXPECT_THAT(RunPass(module.get()), absl_testing::IsOkAndHolds(false));
++}
++
++TEST_F(CudnnFlashAttentionRewriterTest, IgnoresModulesAskingForDeterminism) {
++  ASSERT_OK_AND_ASSIGN(std::unique_ptr<HloModule> module,
++                       ParseAndReturnVerifiedModule(
++                           Rank4("128", "qs", kRootIsOutput)));
++  module->mutable_config()
++      .mutable_debug_options()
++      .set_xla_gpu_exclude_nondeterministic_ops(true);
++  EXPECT_THAT(RunPass(module.get()), absl_testing::IsOkAndHolds(false));
++}
++
++TEST_F(CudnnFlashAttentionRewriterTest, LeavesModuleUnchangedWhenCudnnRefuses) {
++  ASSERT_OK_AND_ASSIGN(std::unique_ptr<HloModule> module,
++                       ParseAndReturnVerifiedModule(
++                           Rank4("128", "qs", kRootIsOutput)));
++  const std::string before = module->ToString();
++  const Decision refused = Decision::Forbid("no engine for this graph");
++  EXPECT_THAT(refused.Explain(), HasSubstr("no engine"));
++  EXPECT_THAT(RunPass(module.get(), se::CudaComputeCapability::Ampere(),
++                      {refused}),
++              absl_testing::IsOkAndHolds(false));
++  // The direct form and the prepended form were both offered.
++  EXPECT_EQ(support_checks_, 2);
++  EXPECT_EQ(module->ToString(), before);
++  EXPECT_EQ(FindFmha(*module), nullptr);
++  EXPECT_TRUE(FindInstructions(module.get(), HloOpcode::kBitcast).empty());
++}
++
++}  // namespace
++}  // namespace xla::gpu
+--- /dev/null
++++ b/xla/backends/gpu/transforms/cudnn_flash_attention_support.cc
+@@ -0,0 +1,63 @@
++/* Copyright 2026 The OpenXLA Authors.
++
++Licensed under the Apache License, Version 2.0 (the "License");
++you may not use this file except in compliance with the License.
++You may obtain a copy of the License at
++
++    http://www.apache.org/licenses/LICENSE-2.0
++
++Unless required by applicable law or agreed to in writing, software
++distributed under the License is distributed on an "AS IS" BASIS,
++WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++See the License for the specific language governing permissions and
++limitations under the License.
++==============================================================================*/
++
++#include "xla/backends/gpu/transforms/cudnn_flash_attention_support.h"
++
++#include <memory>
++
++#include "absl/base/nullability.h"
++#include "absl/log/log.h"
++#include "absl/status/statusor.h"
++#include "xla/backends/gpu/transforms/cudnn_custom_call_compiler.h"
++#include "xla/hlo/ir/hlo_instructions.h"
++#include "xla/hlo/ir/hlo_module.h"
++#include "xla/service/decision.h"
++#include "xla/service/gpu/ir_emission_utils.h"
++#include "xla/stream_executor/device_description.h"
++#include "xla/stream_executor/stream_executor.h"
++#include "xla/tools/hlo_decomposer.h"
++
++namespace xla {
++namespace gpu {
++
++Decision IsFlashAttentionSupportedByCuDnn(
++    const HloCustomCallInstruction& fmha,
++    const stream_executor::DeviceDescription& device_description,
++    stream_executor::StreamExecutor* absl_nullable stream_exec) {
++  // ExtractInstructionIntoNewModule() uses a default module config; carry over
++  // the debug options, which decide how cuDNN is resolved (for example
++  // xla_gpu_cudnn_deviceless_compilation_mode).
++  std::unique_ptr<HloModule> probe_module =
++      ExtractInstructionIntoNewModule(fmha);
++  probe_module->mutable_config().set_debug_options(
++      fmha.GetModule()->config().debug_options());
++
++  // The scratch module's compiled graph is discarded; the real pipeline
++  // compiles the call again.
++  BinaryMap compiled_graphs;
++  CuDnnCustomCallCompiler compiler(stream_exec, device_description,
++                                   compiled_graphs);
++  absl::StatusOr<bool> compiled = compiler.Run(probe_module.get());
++  if (!compiled.ok()) {
++    VLOG(1) << "cuDNN flash-attention probe failed for " << fmha.name() << ": "
++            << compiled.status();
++    return Decision::Forbid("cuDNN cannot compile the flash-attention call: ")
++           << compiled.status().message();
++  }
++  return Decision::Allow();
++}
++
++}  // namespace gpu
++}  // namespace xla
+--- /dev/null
++++ b/xla/backends/gpu/transforms/cudnn_flash_attention_support.h
+@@ -0,0 +1,41 @@
++/* Copyright 2026 The OpenXLA Authors.
++
++Licensed under the Apache License, Version 2.0 (the "License");
++you may not use this file except in compliance with the License.
++You may obtain a copy of the License at
++
++    http://www.apache.org/licenses/LICENSE-2.0
++
++Unless required by applicable law or agreed to in writing, software
++distributed under the License is distributed on an "AS IS" BASIS,
++WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++See the License for the specific language governing permissions and
++limitations under the License.
++==============================================================================*/
++
++#ifndef XLA_BACKENDS_GPU_TRANSFORMS_CUDNN_FLASH_ATTENTION_SUPPORT_H_
++#define XLA_BACKENDS_GPU_TRANSFORMS_CUDNN_FLASH_ATTENTION_SUPPORT_H_
++
++#include "absl/base/nullability.h"
++#include "xla/hlo/ir/hlo_instructions.h"
++#include "xla/service/decision.h"
++#include "xla/stream_executor/device_description.h"
++#include "xla/stream_executor/stream_executor.h"
++
++namespace xla {
++namespace gpu {
++
++// Returns whether cuDNN can compile the forward flash-attention custom call
++// `fmha`. The call is extracted into a scratch module and compiled there by
++// CuDnnCustomCallCompiler, the pass that compiles it in the real pipeline, so
++// the answer is the one the real compile would give. A null `stream_exec`
++// means deviceless compilation, which cuDNN supports from version 9.8.
++Decision IsFlashAttentionSupportedByCuDnn(
++    const HloCustomCallInstruction& fmha,
++    const stream_executor::DeviceDescription& device_description,
++    stream_executor::StreamExecutor* absl_nullable stream_exec);
++
++}  // namespace gpu
++}  // namespace xla
++
++#endif  // XLA_BACKENDS_GPU_TRANSFORMS_CUDNN_FLASH_ATTENTION_SUPPORT_H_
+--- a/xla/service/gpu/BUILD
++++ b/xla/service/gpu/BUILD
+@@ -2619,6 +2619,8 @@
+         "//xla/backends/gpu/transforms:conv_rewriter",
+         "//xla/backends/gpu/transforms:conv_tf32_exact_precision",
+         "//xla/backends/gpu/transforms:cudnn_custom_call_compiler",
++        "//xla/backends/gpu/transforms:cudnn_flash_attention_rewriter",
++        "//xla/backends/gpu/transforms:cudnn_flash_attention_support",
+         "//xla/backends/gpu/transforms:cudnn_fused_conv_rewriter",
+         "//xla/backends/gpu/transforms:cudnn_fusion_compiler",
+         "//xla/backends/gpu/transforms:cudnn_norm_rewriter",
+--- a/xla/service/gpu/nvptx_compiler.cc
++++ b/xla/service/gpu/nvptx_compiler.cc
+@@ -57,6 +57,8 @@
+ #include "xla/backends/gpu/transforms/conv_rewriter.h"
+ #include "xla/backends/gpu/transforms/conv_tf32_exact_precision.h"
+ #include "xla/backends/gpu/transforms/cudnn_custom_call_compiler.h"
++#include "xla/backends/gpu/transforms/cudnn_flash_attention_rewriter.h"
++#include "xla/backends/gpu/transforms/cudnn_flash_attention_support.h"
+ #include "xla/backends/gpu/transforms/cudnn_fused_conv_rewriter.h"
+ #include "xla/backends/gpu/transforms/cudnn_fusion_compiler.h"
+ #include "xla/backends/gpu/transforms/cudnn_norm_rewriter.h"
+@@ -67,6 +69,7 @@
+ #include "xla/hlo/analysis/alias_info.h"
+ #include "xla/hlo/ir/hlo_computation.h"
+ #include "xla/hlo/ir/hlo_instruction.h"
++#include "xla/hlo/ir/hlo_instructions.h"
+ #include "xla/hlo/ir/hlo_opcode.h"
+ #include "xla/hlo/pass/hlo_pass_fix.h"
+ #include "xla/hlo/pass/hlo_pass_pipeline.h"
+@@ -310,6 +313,20 @@
+     // Rewrite normalization patterns into cuDNN Custom Calls.
+     pre_pipeline.AddPass<CudnnNormRewriter>(*cuda_compute_capability);
+   }
++  if (!hlo_module->config()
++           .debug_options()
++           .xla_gpu_experimental_disable_binary_libraries()) {
++    // Rewrite attention written op by op into cuDNN flash-attention custom
++    // calls, where cuDNN can compile them.
++    pre_pipeline.AddPass<CudnnFlashAttentionRewriter>(
++        *cuda_compute_capability,
++        gpu_target_config.device_description.dnn_version(),
++        [&gpu_target_config,
++         stream_exec](const HloCustomCallInstruction& fmha) {
++          return IsFlashAttentionSupportedByCuDnn(
++              fmha, gpu_target_config.device_description, stream_exec);
++        });
++  }
+ 
+   pre_pipeline.AddPass<BlockScalingRewriter>(
+       cuda_compute_capability->IsAtLeastBlackwell()

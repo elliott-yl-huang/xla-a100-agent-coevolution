@@ -1,0 +1,18 @@
+HloLiveRange (max 3):
+  InstructionSequence:
+    0:Arg_1.1
+    1:Arg_0.1
+    2:gemm_fusion_dot.1
+  BufferLiveRange:
+    Arg_0.1{}:0-3
+    Arg_1.1{}:0-3
+    gemm_fusion_dot.1{}:2-3
+  Live ranges at 2 (peak):
+    Arg_0.1{}: 861692 bytes (cumulative: 861692 bytes)
+    gemm_fusion_dot.1{}: 94900 bytes (cumulative: 956592 bytes)
+    Arg_1.1{}: 22700 bytes (cumulative: 979292 bytes)
+  Stack trace breakdown for peak usage: 979 292 bytes
+    main.1 (100.0%, total: 979 292 bytes, current: 0 bytes, remaining: 979 292 bytes)
+      ├── Arg_0.1 (88.0%, total: 861 692 bytes, current: 861 692 bytes, remaining: 117 600 bytes)
+      ├── gemm_fusion_dot.1 (9.7%, total: 94 900 bytes, current: 94 900 bytes, remaining: 22 700 bytes)
+      └── Arg_1.1 (2.3%, total: 22 700 bytes, current: 22 700 bytes, remaining: 0 bytes)

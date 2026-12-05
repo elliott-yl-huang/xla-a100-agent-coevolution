@@ -1,0 +1,58 @@
+HloModule jit_jax_func, is_scheduled=true, entry_computation_layout={(f16[1,32,2463,128]{3,2,1,0}, f16[1,32,2463,128]{3,2,1,0}, f16[1,32,2463,128]{3,2,1,0})->f16[1,32,2463,128]{3,2,1,0}}, frontend_attributes={fingerprint_before_lhs="fd2a00e843b3c340e5e473631851463a"}
+
+%fused_computation.gemm_fusion_dot.2_computation (param_0.2: f16[32,2463,128], param_1.3: f16[32,2463,128]) -> f16[32,2463,2463] {
+  %param_0.2 = f16[32,2463,128]{2,1,0} parameter(0)
+  %constant_2 = f16[] constant(0.088379)
+  %broadcast.13 = f16[32,2463,128]{2,1,0} broadcast(%constant_2), dimensions={}
+  %multiply.2 = f16[32,2463,128]{2,1,0} multiply(%param_0.2, %broadcast.13)
+  %param_1.3 = f16[32,2463,128]{2,1,0} parameter(1)
+  %transpose.2 = f16[32,128,2463]{2,1,0} transpose(%param_1.3), dimensions={0,2,1}
+  ROOT %dot.0 = f16[32,2463,2463]{2,1,0} dot(%multiply.2, %transpose.2), lhs_batch_dims={0}, lhs_contracting_dims={2}, rhs_batch_dims={0}, rhs_contracting_dims={1}, operand_precision={highest,highest}, metadata={source_file="-" source_line=9 source_end_line=9 source_column=10 source_end_column=10}, backend_config={"sizes":["32"]}
+}
+
+%fused_computation.gemm_fusion_dot.3_computation (param_0: f16[32,2463,2463], param_1: f16[32,2463,128]) -> f16[32,2463,128] {
+  %param_0 = f16[32,2463,2463]{2,1,0} parameter(0)
+  %param_1 = f16[32,2463,128]{2,1,0} parameter(1)
+  ROOT %dot.1 = f16[32,2463,128]{2,1,0} dot(%param_0, %param_1), lhs_batch_dims={0}, lhs_contracting_dims={2}, rhs_batch_dims={0}, rhs_contracting_dims={1}, operand_precision={highest,highest}, metadata={source_file="-" source_line=29 source_end_line=29 source_column=11 source_end_column=11}, backend_config={"sizes":["32"]}
+}
+
+%region_1.2 (Arg_0.4: f32[], Arg_1.4: f32[]) -> f32[] {
+  %Arg_1.4 = f32[] parameter(1)
+  %Arg_0.4 = f32[] parameter(0)
+  ROOT %add.1.0 = f32[] add(%Arg_0.4, %Arg_1.4), metadata={source_file="-" source_line=22 source_end_line=22 source_column=27 source_end_column=27}
+}
+
+%region_0.1 (Arg_0.2: f32[], Arg_1.2: f32[]) -> f32[] {
+  %Arg_1.2 = f32[] parameter(1)
+  %Arg_0.2 = f32[] parameter(0)
+  ROOT %maximum.1.0 = f32[] maximum(%Arg_0.2, %Arg_1.2), metadata={source_file="-" source_line=13 source_end_line=13 source_column=26 source_end_column=26}
+}
+
+%fused_computation (param_0.12: f16[32,2463,2463]) -> f16[32,2463,2463] {
+  %param_0.12 = f16[32,2463,2463]{2,1,0} parameter(0)
+  %convert.0.5 = f32[32,2463,2463]{2,1,0} convert(%param_0.12), metadata={source_file="-" source_line=11 source_end_line=11 source_column=10 source_end_column=10}
+  %constant_18 = f32[] constant(-inf)
+  %reduce.13 = f32[32,2463]{1,0} reduce(%convert.0.5, %constant_18), dimensions={2}, to_apply=%region_0.1, metadata={source_file="-" source_line=13 source_end_line=13 source_column=26 source_end_column=26}
+  %broadcast.23 = f32[32,2463,2463]{2,1,0} broadcast(%reduce.13), dimensions={0,1}
+  %subtract.7 = f32[32,2463,2463]{2,1,0} subtract(%convert.0.5, %broadcast.23), metadata={source_file="-" source_line=19 source_end_line=19 source_column=11 source_end_column=11}
+  %exponential.0.3 = f32[32,2463,2463]{2,1,0} exponential(%subtract.7), metadata={source_file="-" source_line=20 source_end_line=20 source_column=11 source_end_column=11}
+  %constant_12 = f32[] constant(0)
+  %reduce.9 = f32[32,2463]{1,0} reduce(%exponential.0.3, %constant_12), dimensions={2}, to_apply=%region_1.2, metadata={source_file="-" source_line=22 source_end_line=22 source_column=27 source_end_column=27}
+  %broadcast.19 = f32[32,2463,2463]{2,1,0} broadcast(%reduce.9), dimensions={0,1}
+  %divide.6 = f32[32,2463,2463]{2,1,0} divide(%exponential.0.3, %broadcast.19), metadata={source_file="-" source_line=25 source_end_line=25 source_column=11 source_end_column=11}
+  ROOT %convert.1.1 = f16[32,2463,2463]{2,1,0} convert(%divide.6), metadata={source_file="-" source_line=26 source_end_line=26 source_column=11 source_end_column=11}
+}
+
+ENTRY %main.3 (Arg_0.5: f16[1,32,2463,128], Arg_1.5: f16[1,32,2463,128], Arg_2.1: f16[1,32,2463,128]) -> f16[1,32,2463,128] {
+  %Arg_2.1 = f16[1,32,2463,128]{3,2,1,0} parameter(2)
+  %bitcast.7.0 = f16[32,2463,128]{2,1,0} bitcast(%Arg_2.1)
+  %Arg_1.5 = f16[1,32,2463,128]{3,2,1,0} parameter(1)
+  %bitcast.6.0 = f16[32,2463,128]{2,1,0} bitcast(%Arg_1.5)
+  %Arg_0.5 = f16[1,32,2463,128]{3,2,1,0} parameter(0)
+  %bitcast.5.0 = f16[32,2463,128]{2,1,0} bitcast(%Arg_0.5)
+  %gemm_fusion_dot.2 = f16[32,2463,2463]{2,1,0} fusion(%bitcast.5.0, %bitcast.6.0), kind=kCustom, calls=%fused_computation.gemm_fusion_dot.2_computation, metadata={source_file="-" source_line=9 source_end_line=9 source_column=10 source_end_column=10}, backend_config={"device_type":"DEVICE_TYPE_INVALID","force_earliest_schedule":false,"fusion_backend_config":{"block_level_fusion_config":{"group_size":0,"is_tma_allowed":false,"is_warp_specialization_allowed":false,"mfma_size":0,"num_ctas":1,"num_stages":4,"num_tiles_per_pid":0,"num_warps":"4","output_tiles":[{"sizes":["1","128","128"]}],"sequential_tile_sizes":[],"waves_per_eu":0},"kind":"__triton_nested_gemm_fusion"},"operation_queue_id":"0","reification_cost":[]}
+  %fusion.6 = f16[32,2463,2463]{2,1,0} fusion(%gemm_fusion_dot.2), kind=kCustom, calls=%fused_computation, metadata={source_file="-" source_line=26 source_end_line=26 source_column=11 source_end_column=11}, backend_config={"device_type":"DEVICE_TYPE_INVALID","force_earliest_schedule":false,"fusion_backend_config":{"block_level_fusion_config":{"group_size":0,"is_tma_allowed":false,"is_warp_specialization_allowed":false,"mfma_size":0,"num_ctas":1,"num_stages":1,"num_tiles_per_pid":0,"num_warps":"4","output_tiles":[{"sizes":["1","1","4096"]}],"sequential_tile_sizes":[],"waves_per_eu":0},"kind":"__triton"},"operation_queue_id":"0","reification_cost":[]}
+  %gemm_fusion_dot.3 = f16[32,2463,128]{2,1,0} fusion(%fusion.6, %bitcast.7.0), kind=kCustom, calls=%fused_computation.gemm_fusion_dot.3_computation, metadata={source_file="-" source_line=29 source_end_line=29 source_column=11 source_end_column=11}, backend_config={"device_type":"DEVICE_TYPE_INVALID","force_earliest_schedule":false,"fusion_backend_config":{"block_level_fusion_config":{"group_size":0,"is_tma_allowed":false,"is_warp_specialization_allowed":false,"mfma_size":0,"num_ctas":1,"num_stages":4,"num_tiles_per_pid":0,"num_warps":"4","output_tiles":[{"sizes":["1","128","128"]}],"sequential_tile_sizes":[],"waves_per_eu":0},"kind":"__triton_nested_gemm_fusion"},"operation_queue_id":"0","reification_cost":[]}
+  ROOT %bitcast.3.0 = f16[1,32,2463,128]{3,2,1,0} bitcast(%gemm_fusion_dot.3), metadata={source_file="-" source_line=29 source_end_line=29 source_column=11 source_end_column=11}
+}
+

@@ -1,0 +1,62 @@
+{
+ "wid": "fam17/6x197x197x96x16x3/normal",
+ "sides": {
+  "v1": {
+   "program_sha256": "1a4c72d6b04c5f3786a3cc54ba1e412123b3d6a10744fd932b795f3cd5da24da",
+   "xla_sha256": "032b1764f41c866fa8b426777b2449024bbaff6566f896cd49d1e75a7baf8b9f",
+   "executables": {
+    "hlo::fused_transpose": "876769627e5dea35363ae12a360506958c52fe9fa81a15777a586093d284988f",
+    "hlo::fused_transpose.1": "d625e9653af73123b19ca34e9f7a3edce1b17504834d9a9c7efa932c5c52bcb8",
+    "hlo::wrapped_transpose_computation": "7e80ce44fc2c32c282a1665e36a4bdd6bd1a29a32dcf6ebae6008fdf9da6e956",
+    "hlo::ENTRY": "12b6864f1b12283cbdb7fbe99198e047dd2697d85ba979014a3f9e8c9e385182",
+    "ptx::loop_transpose_fusion": "fe3ef9efea75e802f02ba97fb3efaf9899b0f5a5a9ac3b681fec7c9c841ef309",
+    "ptx::wrapped_transpose": "174fe4b8e7b4e279c3ef38165bbd142ec347a950ad7c973ebddfdf9054518cfd",
+    "ptx::input_transpose_fusion": "2340bd03e63d700d8fab769c68f29a13d03c54d2c91154ee5985b70dac9a515e"
+   }
+  },
+  "vr": {
+   "program_sha256": "b7841983acbc3d7c3b860bbb0bc6ec32909d10188ece237724a0ce3379555935",
+   "xla_sha256": "e924975c70efdd9cf5a08a633730d2b19d7fab19e9d22b3501f697d2f7791092",
+   "executables": {
+    "hlo::wrapped_convert_computation": "83ecc6c7f67eb85f22b8381a8211551b3d07cd2ef7d44112c49b520acd34df23",
+    "hlo::wrapped_convert_computation.1": "5a6811f4822b8d76b7856cf640fa352f06d286132dd5eb45912d30cdda3cab1a",
+    "hlo::ENTRY": "d1ee8edb205589308a86fdc8b7ebe36763c723da884c3a33209edb460aed1098",
+    "ptx::wrapped_convert_1": "85fd9484d89e6854154bf7e0e78932c8636abc99eeda45fbd6d795abe528560e",
+    "ptx::wrapped_convert": "2a63af8f3cda526cb2b2e295e98899c6b40632d79bf4d57a8ecc8e5de40dea6b"
+   }
+  },
+  "cand": {
+   "program_sha256": "b7841983acbc3d7c3b860bbb0bc6ec32909d10188ece237724a0ce3379555935",
+   "xla_sha256": "9c52708f31d44e081c2c43218ad510f81876a9f479742d68bf2c2de15932ed3b",
+   "executables": {
+    "hlo::wrapped_convert_computation": "83ecc6c7f67eb85f22b8381a8211551b3d07cd2ef7d44112c49b520acd34df23",
+    "hlo::wrapped_convert_computation.1": "5a6811f4822b8d76b7856cf640fa352f06d286132dd5eb45912d30cdda3cab1a",
+    "hlo::ENTRY": "d1ee8edb205589308a86fdc8b7ebe36763c723da884c3a33209edb460aed1098",
+    "ptx::wrapped_convert_1": "85fd9484d89e6854154bf7e0e78932c8636abc99eeda45fbd6d795abe528560e",
+    "ptx::wrapped_convert": "2a63af8f3cda526cb2b2e295e98899c6b40632d79bf4d57a8ecc8e5de40dea6b"
+   }
+  }
+ },
+ "program_identical_vs_vr": true,
+ "both_failed_compile_vs_vr": false,
+ "executables_identical_vs_vr": true,
+ "changed_vs_vr": false,
+ "changed_dispatches_vs_vr": [],
+ "program_identical_vs_v1": false,
+ "both_failed_compile_vs_v1": false,
+ "executables_identical_vs_v1": false,
+ "changed_vs_v1": true,
+ "changed_dispatches_vs_v1": [
+  "hlo::ENTRY",
+  "hlo::fused_transpose",
+  "hlo::fused_transpose.1",
+  "hlo::wrapped_convert_computation",
+  "hlo::wrapped_convert_computation.1",
+  "hlo::wrapped_transpose_computation",
+  "ptx::input_transpose_fusion",
+  "ptx::loop_transpose_fusion",
+  "ptx::wrapped_convert",
+  "ptx::wrapped_convert_1",
+  "ptx::wrapped_transpose"
+ ]
+}

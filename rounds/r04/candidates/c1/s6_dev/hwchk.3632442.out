@@ -1,0 +1,70 @@
+
+######## node [16:06:06]
+v330-020.ls6.tacc.utexas.edu
+NVIDIA A100-PCIE-40GB, 8.0, 570.195.03
+Version 2025.1.0.0 (build 35351055) (public-release)
+NVIDIA Nsight Systems version 2024.6.2.225-246235244400v0
+
+######## 1. repeatability [16:06:07]
+{"wid": "fam14/528x2000x1x2x8x36/normal", "all_ran": true, "bit_identical": true, "first_output_sha256": ["79b14bc09f97", "79b14bc09f97", "79b14bc09f97"]}
+{"wid": "fam14/752x400x2x459/normal", "all_ran": true, "bit_identical": true, "first_output_sha256": ["30dec60a98a9", "30dec60a98a9", "30dec60a98a9"]}
+{"wid": "fam14/2120x1000x1x5x1x25/normal", "all_ran": true, "bit_identical": true, "first_output_sha256": ["d9b6eda8a510", "d9b6eda8a510", "d9b6eda8a510"]}
+rc=0
+
+######## 2. ncu profile [16:08:44]
+{"label": "cand_2120x1000x1x5x1x25", "rc": 0, "wall_s": 73.2, "kernels": 2, "metric_columns": 660}
+   {"name": "gemm_fusion_dot_2", "block": "(128,1,1)", "grid": "(136,1,1)", "time_us": 38.528, "registers_per_thread": 80.0, "smem_dynamic_bytes": 36.864, "occupancy_theoretical_pct": 25.0, "occupancy_achieved_pct": 8.207208, "memory_throughput_pct": 34.887794, "dram_throughput_pct": 28.961304, "compute_throughput_pct": 11.303289, "dram_read_bytes": null, "dram_write_bytes": null, "l2_hit_pct": 52.961189, "tensor_pipe_pct": 0.0}
+   {"name": "input_concatenate_fusion", "block": "(128,1,1)", "grid": "(415,1,1)", "time_us": 6.304, "registers_per_thread": 16.0, "smem_dynamic_bytes": 0.0, "occupancy_theoretical_pct": 100.0, "occupancy_achieved_pct": 20.103491, "memory_throughput_pct": 3.400793, "dram_throughput_pct": 1.427893, "compute_throughput_pct": 3.022538, "dram_read_bytes": null, "dram_write_bytes": null, "l2_hit_pct": 72.24252, "tensor_pipe_pct": 0.0}
+{"label": "cand_752x400x2x459", "rc": 0, "wall_s": 71.5, "kernels": 2, "metric_columns": 660}
+   {"name": "gemm_fusion_dot", "block": "(128,1,1)", "grid": "(192,1,1)", "time_us": 22.08, "registers_per_thread": 116.0, "smem_dynamic_bytes": 24.576, "occupancy_theoretical_pct": 25.0, "occupancy_achieved_pct": 11.03051, "memory_throughput_pct": 47.657317, "dram_throughput_pct": 4.626049, "compute_throughput_pct": 18.867728, "dram_read_bytes": null, "dram_write_bytes": null, "l2_hit_pct": 88.075067, "tensor_pipe_pct": 0.0}
+   {"name": "input_concatenate_fusion", "block": "(128,1,1)", "grid": "(2697,1,1)", "time_us": 8.928, "registers_per_thread": 16.0, "smem_dynamic_bytes": 0.0, "occupancy_theoretical_pct": 100.0, "occupancy_achieved_pct": 40.66906, "memory_throughput_pct": 9.404013, "dram_throughput_pct": 5.063692, "compute_throughput_pct": 7.232199, "dram_read_bytes": null, "dram_write_bytes": null, "l2_hit_pct": 66.825208, "tensor_pipe_pct": 0.0}
+{"label": "cand_528x2000x1x2x8x36", "rc": 0, "wall_s": 76.6, "kernels": 2, "metric_columns": 660}
+   {"name": "gemm_fusion_dot_2", "block": "(128,1,1)", "grid": "(72,1,1)", "time_us": 30.848, "registers_per_thread": 110.0, "smem_dynamic_bytes": 49.152, "occupancy_theoretical_pct": 18.75, "occupancy_achieved_pct": 6.24188, "memory_throughput_pct": 33.623493, "dram_throughput_pct": 18.060725, "compute_throughput_pct": 11.647145, "dram_read_bytes": null, "dram_write_bytes": null, "l2_hit_pct": 52.672975, "tensor_pipe_pct": 0.0}
+   {"name": "input_concatenate_fusion", "block": "(128,1,1)", "grid": "(149,1,1)", "time_us": 6.144, "registers_per_thread": 16.0, "smem_dynamic_bytes": 0.0, "occupancy_theoretical_pct": 100.0, "occupancy_achieved_pct": 8.068844, "memory_throughput_pct": 2.272936, "dram_throughput_pct": 2.140299, "compute_throughput_pct": 1.660278, "dram_read_bytes": null, "dram_write_bytes": null, "l2_hit_pct": 45.858459, "tensor_pipe_pct": 0.0}
+rc=0
+
+######## 3. compute-sanitizer memcheck, side cand [16:12:32]
+{"wid": "fam14/752x400x2x459/normal", "rc": 0, "timed_out": false, "wall_s": 6.5}
+{"wid": "fam14/528x2000x1x2x8x36/normal", "rc": 0, "timed_out": false, "wall_s": 6.1}
+========= ERROR SUMMARY: 0 errors
+========= ERROR SUMMARY: 0 errors
+
+######## 3. compute-sanitizer memcheck, side vr [16:12:45]
+{"wid": "fam14/752x400x2x459/normal", "rc": 0, "timed_out": false, "wall_s": 16.1}
+{"wid": "fam14/528x2000x1x2x8x36/normal", "rc": 0, "timed_out": false, "wall_s": 6.0}
+========= ERROR SUMMARY: 0 errors
+========= ERROR SUMMARY: 0 errors
+
+######## 3. compute-sanitizer racecheck, side cand [16:13:08]
+{"wid": "fam14/752x400x2x459/normal", "rc": 0, "timed_out": false, "wall_s": 6.7}
+{"wid": "fam14/528x2000x1x2x8x36/normal", "rc": 0, "timed_out": false, "wall_s": 6.9}
+========= RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)
+========= RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)
+
+######## 3. compute-sanitizer racecheck, side vr [16:13:23]
+{"wid": "fam14/752x400x2x459/normal", "rc": 0, "timed_out": false, "wall_s": 6.7}
+{"wid": "fam14/528x2000x1x2x8x36/normal", "rc": 0, "timed_out": false, "wall_s": 7.0}
+========= RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)
+========= RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)
+
+######## 4. nsys CUDA trace, side cand [16:13:37]
+{"wid": "fam14/528x2000x1x2x8x36/normal", "rc": 0, "timed_out": false, "wall_s": 8.0}
+{"wid": "fam14/752x400x2x459/normal", "rc": 0, "timed_out": false, "wall_s": 7.5}
+--- fam14/528x2000x1x2x8x36/normal
+98.7,462914,2,231457.0,231457.0,15552,447362,305335.8,[CUDA memcpy Host-to-Device]
+1.3,5984,1,5984.0,5984.0,5984,5984,0.0,[CUDA memcpy Device-to-Host]
+--- fam14/752x400x2x459/normal
+66.0,90048,2,45024.0,45024.0,23904,66144,29868.2,[CUDA memcpy Host-to-Device]
+34.0,46432,1,46432.0,46432.0,46432,46432,0.0,[CUDA memcpy Device-to-Host]
+
+######## 4. nsys CUDA trace, side vr [16:13:54]
+{"wid": "fam14/528x2000x1x2x8x36/normal", "rc": 0, "timed_out": false, "wall_s": 8.1}
+{"wid": "fam14/752x400x2x459/normal", "rc": 0, "timed_out": false, "wall_s": 7.5}
+--- fam14/528x2000x1x2x8x36/normal
+98.7,462754,2,231377.0,231377.0,15552,447202,305222.6,[CUDA memcpy Host-to-Device]
+1.3,6016,1,6016.0,6016.0,6016,6016,0.0,[CUDA memcpy Device-to-Host]
+--- fam14/752x400x2x459/normal
+66.6,92576,2,46288.0,46288.0,24128,68448,31339.0,[CUDA memcpy Host-to-Device]
+33.4,46400,1,46400.0,46400.0,46400,46400,0.0,[CUDA memcpy Device-to-Host]
+
+######## done [16:14:11]

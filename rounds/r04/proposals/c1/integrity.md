@@ -1,0 +1,21 @@
+# r04-c1 integrity
+
+- **Evidence used:**
+  - round r04's training workloads: fam14 (5) and fam04 (5);
+  - their pairing;
+  - experiment jobs 3626753 and 3628949 (G1–G3, F1–F5) and the design experiment job 3629905 (H1–H3), all on training workloads;
+  - the XLA source at v4, read file by file with `git show v4:<file>`;
+  - the exported modules of the 12 suite models and of the suite's kernel families, read as text only, to check reach (`diagnosis.md` §8); none was compiled or timed for this.
+- **Sealed and unread:**
+  - The round evaluation set (r04, seed 20265124) is sealed; `rounds/r04/eval_sets/` does not exist yet.
+  - The hidden held-out split was never read.
+  - A directory listing on the cluster showed family directory names outside this round and the suite. None was opened (ledger `note`, S5).
+  - The rule names no shape. Every condition is:
+    - a structural property of the HLO;
+    - an element type;
+    - a device capability;
+    - or the cost model's comparison, computed from the device description and the program's own sizes.
+- **No checks touched:**
+  - No harness, oracle, input or existing test is changed.
+  - The pass removes no verifier or numerics check. The cost decision can only prevent a rewrite.
+- **IREE part:** nothing from it was read in this round.

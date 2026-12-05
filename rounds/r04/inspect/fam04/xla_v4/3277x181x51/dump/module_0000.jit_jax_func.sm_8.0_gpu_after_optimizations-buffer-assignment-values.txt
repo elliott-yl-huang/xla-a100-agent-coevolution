@@ -1,0 +1,35 @@
+
+Total bytes used: 7272540 (6.94MiB)
+
+Used values:
+<0 Arg_0.1 @0>
+ positions:
+  Arg_0.1
+ uses:
+  custom-call.1, operand 0
+ from instruction: %Arg_0.1 = f32[3277,51]{1,0} parameter(0)
+<1 Arg_1.1 @0>
+ positions:
+  Arg_1.1
+ uses:
+  custom-call.1, operand 1
+ from instruction: %Arg_1.1 = f32[51,181]{1,0} parameter(1)
+<2 custom-call.1{} @0>
+ positions:
+  custom-call.1 {}
+ uses:
+  get-tuple-element, operand 0 {}
+ from instruction: %custom-call.1 = (f32[3277,181]{1,0}, s8[4194304]{0}) custom-call(%Arg_0.1, %Arg_1.1), custom_call_target="__cublas$lt$matmul", metadata={source_file="-" source_line=3 source_end_line=3 source_column=10 source_end_column=10}, backend_config={"operation_queue_id":"0","gemm_backend_config":{"selected_algorithm":"1","alpha_real":1,"beta":0,"dot_dimension_numbers":{"lhs_contracting_dimensions":["1"],"rhs_contracting_dimensions":["0"],"lhs_batch_dimensions":[],"rhs_batch_dimensions":[]},"alpha_imag":0,"precision_config":{"operand_precision":["HIGHEST","HIGHEST"],"algorithm":"ALG_UNSET"},"epilogue":"DEFAULT","lhs_stride":"167127","rhs_stride":"9231","grad_x":false,"grad_y":false,"damax_output":false,"autotune_workspace_size":"4194304","scale_mode":0,"algorithm_proto":{"library_version":"120903","cublaslt":{"algo_id":0,"tile_id":16,"split_k":1,"reduction_scheme":0,"cta_swizzling":1,"custom_option":0,"stages_id":0,"inner_shape_id":0,"cluster_shape_id":0,"numerical_impl_flags":"524801"}}},"force_earliest_schedule":false,"reification_cost":[],"device_type":"DEVICE_TYPE_INVALID"}
+<3 custom-call.1{0} @0>
+ positions:
+  custom-call.1 {0}
+  get-tuple-element
+ uses:
+  get-tuple-element, operand 0 {0}
+ from instruction: %custom-call.1 = (f32[3277,181]{1,0}, s8[4194304]{0}) custom-call(%Arg_0.1, %Arg_1.1), custom_call_target="__cublas$lt$matmul", metadata={source_file="-" source_line=3 source_end_line=3 source_column=10 source_end_column=10}, backend_config={"operation_queue_id":"0","gemm_backend_config":{"selected_algorithm":"1","alpha_real":1,"beta":0,"dot_dimension_numbers":{"lhs_contracting_dimensions":["1"],"rhs_contracting_dimensions":["0"],"lhs_batch_dimensions":[],"rhs_batch_dimensions":[]},"alpha_imag":0,"precision_config":{"operand_precision":["HIGHEST","HIGHEST"],"algorithm":"ALG_UNSET"},"epilogue":"DEFAULT","lhs_stride":"167127","rhs_stride":"9231","grad_x":false,"grad_y":false,"damax_output":false,"autotune_workspace_size":"4194304","scale_mode":0,"algorithm_proto":{"library_version":"120903","cublaslt":{"algo_id":0,"tile_id":16,"split_k":1,"reduction_scheme":0,"cta_swizzling":1,"custom_option":0,"stages_id":0,"inner_shape_id":0,"cluster_shape_id":0,"numerical_impl_flags":"524801"}}},"force_earliest_schedule":false,"reification_cost":[],"device_type":"DEVICE_TYPE_INVALID"}
+<4 custom-call.1{1} @0>
+ positions:
+  custom-call.1 {1}
+ uses:
+  (none)
+ from instruction: %custom-call.1 = (f32[3277,181]{1,0}, s8[4194304]{0}) custom-call(%Arg_0.1, %Arg_1.1), custom_call_target="__cublas$lt$matmul", metadata={source_file="-" source_line=3 source_end_line=3 source_column=10 source_end_column=10}, backend_config={"operation_queue_id":"0","gemm_backend_config":{"selected_algorithm":"1","alpha_real":1,"beta":0,"dot_dimension_numbers":{"lhs_contracting_dimensions":["1"],"rhs_contracting_dimensions":["0"],"lhs_batch_dimensions":[],"rhs_batch_dimensions":[]},"alpha_imag":0,"precision_config":{"operand_precision":["HIGHEST","HIGHEST"],"algorithm":"ALG_UNSET"},"epilogue":"DEFAULT","lhs_stride":"167127","rhs_stride":"9231","grad_x":false,"grad_y":false,"damax_output":false,"autotune_workspace_size":"4194304","scale_mode":0,"algorithm_proto":{"library_version":"120903","cublaslt":{"algo_id":0,"tile_id":16,"split_k":1,"reduction_scheme":0,"cta_swizzling":1,"custom_option":0,"stages_id":0,"inner_shape_id":0,"cluster_shape_id":0,"numerical_impl_flags":"524801"}}},"force_earliest_schedule":false,"reification_cost":[],"device_type":"DEVICE_TYPE_INVALID"}

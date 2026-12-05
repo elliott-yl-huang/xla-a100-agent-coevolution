@@ -1,0 +1,384 @@
+{
+ "written_by": "tools/pair.py table",
+ "round": "r03",
+ "utc": "2026-11-29T05:51:53Z",
+ "gpu": "NVIDIA A100",
+ "definitions": "references/EXPERT_EVIDENCE.md section 3",
+ "families": [
+  {
+   "family": "fam11",
+   "status": "paired",
+   "outcome": "gap, readable",
+   "status_note": null,
+   "experts_G2_shapes": {
+    "E1_fa2_fwd": 4
+   },
+   "not_built": [],
+   "geomean_r_fast_cold": 2.5082374744403877,
+   "geomean_r_expert_cold": 2.0481397461431534,
+   "label_depends_on_cache_state": false,
+   "shapes": [
+    {
+     "wid": "fam11/1x32x2463x2463x128/normal",
+     "shape": [
+      1,
+      32,
+      2463,
+      2463,
+      128
+     ],
+     "kind": "normal",
+     "G3_xla_compile": true,
+     "G4_xla_oracle": true,
+     "xla_chose": {
+      "library_calls": [],
+      "fusion_kinds": [
+       "kCustom"
+      ],
+      "n_fusions": 3,
+      "backend_configs": [
+       "{\"sizes\":[\"32\"]}"
+      ]
+     },
+     "refs_oracle": {
+      "V_sdpa_flash": true,
+      "V_sdpa_efficient": true,
+      "V_sdpa_cudnn": true,
+      "E1_fa2_fwd": true
+     },
+     "kernels_per_call": {
+      "xla": 3,
+      "E1_fa2_fwd": 1,
+      "V_sdpa_cudnn": 1,
+      "V_sdpa_efficient": 3,
+      "V_sdpa_flash": 1
+     },
+     "ratios_cold": {
+      "t_us": {
+       "xla": 2438.4800000000005,
+       "E1_fa2_fwd": 954.56,
+       "V_sdpa_cudnn": 1021.888,
+       "V_sdpa_efficient": 1829.168,
+       "V_sdpa_flash": 975.44
+      },
+      "t_fast_ref": "E1_fa2_fwd",
+      "t_fast_us": 954.56,
+      "r_fast_cold": 2.554559168622193,
+      "r_fast_cold_halves": [
+       2.553801287208367,
+       2.5550284948038886
+      ],
+      "t_expert_best_ref": "E1_fa2_fwd",
+      "t_expert_best_us": 954.56,
+      "r_expert_cold": 2.554559168622193,
+      "expert_weak": false,
+      "xla_beats_expert": false,
+      "gap": true,
+      "label": "gap, readable"
+     },
+     "ratios_warm": {
+      "t_us": {
+       "xla": 2455.04,
+       "E1_fa2_fwd": 954.3679999999999,
+       "V_sdpa_cudnn": 1020.816,
+       "V_sdpa_efficient": 1827.504,
+       "V_sdpa_flash": 974.72
+      },
+      "t_fast_ref": "E1_fa2_fwd",
+      "t_fast_us": 954.3679999999999,
+      "r_fast_cold": 2.5724248927038627,
+      "r_fast_cold_halves": [
+       2.570149704112253,
+       2.574662910042262
+      ],
+      "t_expert_best_ref": "E1_fa2_fwd",
+      "t_expert_best_us": 954.3679999999999,
+      "r_expert_cold": 2.5724248927038627,
+      "expert_weak": false,
+      "xla_beats_expert": false,
+      "gap": true,
+      "label": "gap, readable"
+     }
+    },
+    {
+     "wid": "fam11/3x8x233x233x128/normal",
+     "shape": [
+      3,
+      8,
+      233,
+      233,
+      128
+     ],
+     "kind": "normal",
+     "G3_xla_compile": true,
+     "G4_xla_oracle": true,
+     "xla_chose": {
+      "library_calls": [],
+      "fusion_kinds": [
+       "kCustom"
+      ],
+      "n_fusions": 3,
+      "backend_configs": [
+       "{\"sizes\":[\"32\"]}",
+       "{\"sizes\":[\"64\"]}"
+      ]
+     },
+     "refs_oracle": {
+      "V_sdpa_flash": true,
+      "V_sdpa_efficient": true,
+      "V_sdpa_cudnn": true,
+      "E1_fa2_fwd": true
+     },
+     "kernels_per_call": {
+      "xla": 3,
+      "E1_fa2_fwd": 2,
+      "V_sdpa_cudnn": 1,
+      "V_sdpa_efficient": 3,
+      "V_sdpa_flash": 2
+     },
+     "ratios_cold": {
+      "t_us": {
+       "xla": 49.808,
+       "E1_fa2_fwd": 47.504000000000005,
+       "V_sdpa_cudnn": 21.12,
+       "V_sdpa_efficient": 37.952,
+       "V_sdpa_flash": 48.896
+      },
+      "t_fast_ref": "V_sdpa_cudnn",
+      "t_fast_us": 21.12,
+      "r_fast_cold": 2.3583333333333334,
+      "r_fast_cold_halves": [
+       2.3610900832702497,
+       2.35530303030303
+      ],
+      "t_expert_best_ref": "E1_fa2_fwd",
+      "t_expert_best_us": 47.504000000000005,
+      "r_expert_cold": 1.048501178848097,
+      "expert_weak": true,
+      "xla_beats_expert": false,
+      "gap": true,
+      "label": "gap, unreadable"
+     },
+     "ratios_warm": {
+      "t_us": {
+       "xla": 46.608000000000004,
+       "E1_fa2_fwd": 44.096000000000004,
+       "V_sdpa_cudnn": 19.68,
+       "V_sdpa_efficient": 35.392,
+       "V_sdpa_flash": 45.056
+      },
+      "t_fast_ref": "V_sdpa_cudnn",
+      "t_fast_us": 19.68,
+      "r_fast_cold": 2.3682926829268296,
+      "r_fast_cold_halves": [
+       2.367479674796748,
+       2.3682926829268296
+      ],
+      "t_expert_best_ref": "E1_fa2_fwd",
+      "t_expert_best_us": 44.096000000000004,
+      "r_expert_cold": 1.056966618287373,
+      "expert_weak": true,
+      "xla_beats_expert": false,
+      "gap": true,
+      "label": "gap, unreadable"
+     }
+    },
+    {
+     "wid": "fam11/4x32x2871x2871x128/normal",
+     "shape": [
+      4,
+      32,
+      2871,
+      2871,
+      128
+     ],
+     "kind": "normal",
+     "G3_xla_compile": true,
+     "G4_xla_oracle": true,
+     "xla_chose": {
+      "library_calls": [],
+      "fusion_kinds": [
+       "kCustom"
+      ],
+      "n_fusions": 3,
+      "backend_configs": [
+       "{\"sizes\":[\"32\"]}",
+       "{\"sizes\":[\"64\"]}"
+      ]
+     },
+     "refs_oracle": {
+      "V_sdpa_flash": true,
+      "V_sdpa_efficient": true,
+      "V_sdpa_cudnn": true,
+      "E1_fa2_fwd": true
+     },
+     "kernels_per_call": {
+      "xla": 3,
+      "E1_fa2_fwd": 1,
+      "V_sdpa_cudnn": 1,
+      "V_sdpa_efficient": 3,
+      "V_sdpa_flash": 1
+     },
+     "ratios_cold": {
+      "t_us": {
+       "xla": 14260.192,
+       "E1_fa2_fwd": 4968.144,
+       "V_sdpa_cudnn": 5191.456,
+       "V_sdpa_efficient": 9167.44,
+       "V_sdpa_flash": 5082.0
+      },
+      "t_fast_ref": "E1_fa2_fwd",
+      "t_fast_us": 4968.144,
+      "r_fast_cold": 2.870325819863514,
+      "r_fast_cold_halves": [
+       2.86990906514851,
+       2.8706124105411654
+      ],
+      "t_expert_best_ref": "E1_fa2_fwd",
+      "t_expert_best_us": 4968.144,
+      "r_expert_cold": 2.870325819863514,
+      "expert_weak": false,
+      "xla_beats_expert": false,
+      "gap": true,
+      "label": "gap, readable"
+     },
+     "ratios_warm": {
+      "t_us": {
+       "xla": 14265.632000000001,
+       "E1_fa2_fwd": 4967.936,
+       "V_sdpa_cudnn": 5190.768,
+       "V_sdpa_efficient": 9166.832,
+       "V_sdpa_flash": 5081.984
+      },
+      "t_fast_ref": "E1_fa2_fwd",
+      "t_fast_us": 4967.936,
+      "r_fast_cold": 2.8715410182417815,
+      "r_fast_cold_halves": [
+       2.8718405447453272,
+       2.871731036792745
+      ],
+      "t_expert_best_ref": "E1_fa2_fwd",
+      "t_expert_best_us": 4967.936,
+      "r_expert_cold": 2.8715410182417815,
+      "expert_weak": false,
+      "xla_beats_expert": false,
+      "gap": true,
+      "label": "gap, readable"
+     }
+    },
+    {
+     "wid": "fam11/4x6x2048x2048x128/normal",
+     "shape": [
+      4,
+      6,
+      2048,
+      2048,
+      128
+     ],
+     "kind": "normal",
+     "G3_xla_compile": true,
+     "G4_xla_oracle": true,
+     "xla_chose": {
+      "library_calls": [],
+      "fusion_kinds": [
+       "kCustom"
+      ],
+      "n_fusions": 3,
+      "backend_configs": [
+       "{\"sizes\":[\"32\"]}"
+      ]
+     },
+     "refs_oracle": {
+      "V_sdpa_flash": true,
+      "V_sdpa_efficient": true,
+      "V_sdpa_cudnn": true,
+      "E1_fa2_fwd": true
+     },
+     "kernels_per_call": {
+      "xla": 3,
+      "E1_fa2_fwd": 1,
+      "V_sdpa_cudnn": 1,
+      "V_sdpa_efficient": 3,
+      "V_sdpa_flash": 1
+     },
+     "ratios_cold": {
+      "t_us": {
+       "xla": 1131.8400000000001,
+       "E1_fa2_fwd": 494.496,
+       "V_sdpa_cudnn": 541.28,
+       "V_sdpa_efficient": 1004.816,
+       "V_sdpa_flash": 526.016
+      },
+      "t_fast_ref": "E1_fa2_fwd",
+      "t_fast_us": 494.496,
+      "r_fast_cold": 2.288875946418172,
+      "r_fast_cold_halves": [
+       2.288256227758007,
+       2.2902724742735097
+      ],
+      "t_expert_best_ref": "E1_fa2_fwd",
+      "t_expert_best_us": 494.496,
+      "r_expert_cold": 2.288875946418172,
+      "expert_weak": false,
+      "xla_beats_expert": false,
+      "gap": true,
+      "label": "gap, readable"
+     },
+     "ratios_warm": {
+      "t_us": {
+       "xla": 1140.9279999999999,
+       "E1_fa2_fwd": 494.432,
+       "V_sdpa_cudnn": 540.16,
+       "V_sdpa_efficient": 1003.44,
+       "V_sdpa_flash": 525.7919999999999
+      },
+      "t_fast_ref": "E1_fa2_fwd",
+      "t_fast_us": 494.432,
+      "r_fast_cold": 2.3075529091968154,
+      "r_fast_cold_halves": [
+       2.3069380622613425,
+       2.308080644639332
+      ],
+      "t_expert_best_ref": "E1_fa2_fwd",
+      "t_expert_best_us": 494.432,
+      "r_expert_cold": 2.3075529091968154,
+      "expert_weak": false,
+      "xla_beats_expert": false,
+      "gap": true,
+      "label": "gap, readable"
+     }
+    },
+    {
+     "wid": "fam11/4x6x2048x2048x128/scaled",
+     "shape": [
+      4,
+      6,
+      2048,
+      2048,
+      128
+     ],
+     "kind": "scaled",
+     "G3_xla_compile": true,
+     "G4_xla_oracle": true,
+     "xla_chose": {
+      "library_calls": [],
+      "fusion_kinds": [
+       "kCustom"
+      ],
+      "n_fusions": 3,
+      "backend_configs": [
+       "{\"sizes\":[\"32\"]}"
+      ]
+     },
+     "refs_oracle": {
+      "V_sdpa_flash": true,
+      "V_sdpa_efficient": true,
+      "V_sdpa_cudnn": true,
+      "E1_fa2_fwd": true
+     },
+     "kernels_per_call": null
+    }
+   ]
+  }
+ ]
+}

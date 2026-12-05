@@ -1,0 +1,189 @@
+{
+ "candidate": "rounds/r04/candidates/c1",
+ "gate_run": 1,
+ "gate_dir": "rounds/r04/candidates/c1",
+ "freeze": {
+  "frozen_utc": "2026-12-02T16:19:23Z",
+  "round": "r04",
+  "candidate": "c1",
+  "v_r": {
+   "version": "v4",
+   "sha": "f3d13caa018f870eee885ab8284d1e8a0fd6ca87"
+  },
+  "candidate_commit": "fa3eb73b40736deaf6d2b3d9032a1073d7330426",
+  "branch": "r04/c1-grouped-dot-rewriter",
+  "commits": [
+   "fa3eb73b40736deaf6d2b3d9032a1073d7330426 [XLA:GPU] GroupedDotRewriter test: do not name an instruction s8",
+   "64590ba988e8c21f4fa3a53aa409fbd20bd91e0e [XLA:GPU] GroupedDotRewriter: match one-row groups in their simplified form",
+   "bb9ac1a1c180a57bc210dc7edf2763a33895e271 [XLA:GPU] Run a grouped GEMM written as per-group dots as one batched dot on sm_8x"
+  ],
+  "patch": {
+   "file": "rounds/r04/candidates/c1/c1.patch",
+   "sha256": "be452c732db88721b217d169d32a35ce3dfa1416a4280d15028bbb33fe2ed943",
+   "diffstat": "6 files changed, 1422 insertions(+)",
+   "format": "git diff v4 fa3eb73 (its sha256 recomputed on the cluster at the freeze equals the file's); applied to v4 in a temporary index it gives the candidate commit's tree",
+   "tree_of_v4_plus_patch": "5d925ab92dae35214e1d99a122c6fcbcbe1a53ee",
+   "tree_of_candidate_commit": "5d925ab92dae35214e1d99a122c6fcbcbe1a53ee"
+  },
+  "changed_files": [
+   "xla/backends/gpu/transforms/BUILD",
+   "xla/backends/gpu/transforms/grouped_dot_rewriter.cc",
+   "xla/backends/gpu/transforms/grouped_dot_rewriter.h",
+   "xla/backends/gpu/transforms/grouped_dot_rewriter_test.cc",
+   "xla/service/gpu/BUILD",
+   "xla/service/gpu/gpu_compiler.cc"
+  ],
+  "changes_autotuning": false,
+  "changes_autotuning_reason": "from rounds/r04/proposals/c1_rev1.json: a matched program has one GEMM fusion instead of G, autotuned like any dot over the same backends and search space; the cost model decides the rewrite, it does not rank configurations; unmatched programs keep identical HLO and autotune keys (dev check: 62/62 identical). Gate runs reuse v_r's autotune decisions (MEASUREMENT section 9)",
+  "gap_ids": [
+   "r04-g2"
+  ],
+  "development_snapshot": {
+   "name": "r04-c1-r1",
+   "built_from": "64590ba988e8c21f4fa3a53aa409fbd20bd91e0e (fa3eb73 changes only grouped_dot_rewriter_test.cc)",
+   "plugin_sha256": "81603906327b6b4afb0b94f654791d5f365207e052e0d06ec0711a905a43a6bd"
+  },
+  "design_review": {
+   "proposal": "rounds/r04/proposals/c1_rev1.json",
+   "proposal_sha256": "99ce69164d4bfaa221df4d7ae4f89093ee6d2460c6de1e3380ad2f470581f03f",
+   "review": "rounds/r04/proposals/c1_rev1.review.json",
+   "review_sha256": "b8190e021b59d61fe3b31aa472d11dd371756b61049a28c38dac9f595b8a70ea",
+   "original": "rounds/r04/proposals/c1.json (sha256 3483fbc291e002267996aaf80fc4a9a3fe5996251cfb6cae0a4a5d0b235a20e6), review c1.review.json (sha256 138f292eb9dd6aa090ce68c9d9aadf498f22e4da2fb2ae47df591a6ae356a68d)"
+  },
+  "build_fix_attempts": 1,
+  "build_fix_causes": [
+   "dev test (job 3631566): grouped_dot_rewriter_test case RewritesOneRowGroupsInSimplifiedForm did not parse (an instruction named s8); test-only fix, commit fa3eb73"
+  ],
+  "design_revisions": 1,
+  "design_revision_causes": [
+   "dev pass dump (job 3631553): the pre-SPMD algebraic simplifier turns one-row group dots into reshape(dot[N](reshape(slice), rhs)), so 2 of 4 fam14 training shapes did not match; revision 1 (commit 64590ba, proposal c1_rev1.json) matches that form"
+  ],
+  "config_sha256": {
+   "config/experiment.json": "0abdb214cf1f8f255aed782ede1f7773a061126de006b89178d57dbe67d98d8b"
+  },
+  "inputs_sha256": {
+   "inputs/batches.json": "3c3e8771aadc96b324c6d9a5b623d784b8442fc2b6b9df27005055fd4a3bcb74",
+   "inputs/expert_corpus_a100/batches.json": "1e985de7176185c98d573206ab3637dd6a53abaf1aad69d11aaff52dca6a2a80",
+   "inputs/expert_corpus_a100/corpus.json": "ef2c6c4fa072d1f410dfcda7b2cf4d021cd3604e0af97316adb555924bb6e6eb",
+   "inputs/expert_corpus_a100/families.json": "61d0ff94908e83a022f9c678a6a124c7f6f96f790de6216e1bce13b151dfb060",
+   "inputs/expert_corpus_a100/pool_summary.json": "9ef2e323a1f6dda40993f5234a2efe2dd96b326fbca046aa9edf9239a176f02d",
+   "inputs/pairing_table.json": "5f7fdd8f6f5a9241439ec58a79f662db8fc882152ca7cec52cfea5256564c58c",
+   "config/experiment.json": "0abdb214cf1f8f255aed782ede1f7773a061126de006b89178d57dbe67d98d8b"
+  },
+  "inputs_unchanged_since_s0": true,
+  "inputs_changed_since_s0": [],
+  "model_suite_sha256": "e2b45795b54324e3a8e263970f2106583deb17085a00bc22948864e9c0df0ff8",
+  "s6_evidence": [
+   "s6_dev/build_and_tests",
+   "s6_dev/deviceless_runs.tsv",
+   "s6_dev/deviceless_runs_rev1.tsv",
+   "s6_dev/passdump_runs.tsv",
+   "s6_dev/runs",
+   "s6_dev/run.3631581.out",
+   "s6_dev/timing",
+   "s6_dev/run.3632440.out",
+   "s6_dev/hwchk",
+   "s6_dev/hwchk.3632442.out",
+   "s6_dev/job_logs/cand.3632520.out",
+   "s6_dev/wids_devcheck.txt",
+   "s6_dev/wids_devtiming.txt"
+  ],
+  "note": "from here on the candidate does not change; a fix is a new candidate with a new round evaluation set"
+ },
+ "M1": {
+  "status": "PASS",
+  "steps": 5,
+  "failed_steps": [],
+  "before_freeze": [],
+  "dev_steps": 12,
+  "dev_failed_steps": [
+   "test_grouped_dot_rewriter_test_rev1"
+  ]
+ },
+ "M2": {
+  "status": "PASS",
+  "n": 78,
+  "new_failures": [],
+  "known_failures_excluded": [
+   "fam20/2x8x417x417x128/normal"
+  ],
+  "failing_at_vr_excluded": [],
+  "missing": []
+ },
+ "M3": {
+  "status": "PASS",
+  "changed_families": [
+   "fam14"
+  ],
+  "changed_eval_shapes": 5,
+  "changed_workloads": 9,
+  "unchanged_workloads": 69
+ },
+ "M4": {
+  "status": "FAIL",
+  "passed_by": [],
+  "speed_status": "FAIL",
+  "capability": {
+   "status": "FAIL",
+   "new_passing_eval": [],
+   "required": 2
+  },
+  "n": 5,
+  "geomean": 1.2178187396286773,
+  "ci": [
+   0.8204290117501327,
+   1.6546810246091155
+  ],
+  "speedup_vs_vr": {
+   "fam14/1208x280x18x313x5x666x8/normal": 1.0004375410194708,
+   "fam14/264x224x3x69x538/normal": 1.6316666666666664,
+   "fam14/264x232x556x7x2x496x17x6x156/normal": 1.729952830188679,
+   "fam14/520x5320x1x179x89x154x51x381x4/normal": 0.6092808850645359,
+   "fam14/7192x360x1x3/normal": 1.5568258238063215
+  },
+  "speedup_lower_bounds": [],
+  "reduced_protocol": [],
+  "no_speed_claim": {}
+ },
+ "M5": {
+  "status": "NEEDS_EVIDENCE",
+  "timed": 8,
+  "untimed_changed": [],
+  "reproduced": [],
+  "cleared_by_remeasure": [],
+  "pending_remeasure": [
+   "fam14/520x5320x1x179x89x154x51x381x4/normal vs vr",
+   "fam14/520x5320x1x179x89x154x51x381x4/normal vs v1"
+  ],
+  "warm_only_for_review": [],
+  "bounded_by_lower_bound_ok": [],
+  "bounded_by_lower_bound_open": [],
+  "no_usable_times": [],
+  "no_claim_failed_side": [],
+  "worst_vs_vr": {
+   "ratio": 1.6412791284172301,
+   "workload": "fam14/520x5320x1x179x89x154x51x381x4/normal"
+  },
+  "worst_vs_v1": {
+   "ratio": 1.6412791284172301,
+   "workload": "fam14/520x5320x1x179x89x154x51x381x4/normal"
+  }
+ },
+ "M6": {
+  "status": "PASS",
+  "reviewed_ok": [],
+  "needs_review": [],
+  "known_regressions_worsened": [],
+  "known_regressions_unmeasured": []
+ },
+ "M7": {
+  "status": "PENDING_USER"
+ },
+ "timing_conditions": {
+  "timing_backend": "ncu",
+  "ncu_clock_control": "base",
+  "records": 16
+ },
+ "timing_warnings": [],
+ "decision": "REJECT"
+}

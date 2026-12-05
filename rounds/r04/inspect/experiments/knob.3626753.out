@@ -1,0 +1,97 @@
+
+######## node [09:49:21]
+c301-002.ls6.tacc.utexas.edu
+NVIDIA A100-PCIE-40GB, 8.0, 570.195.03
+NVIDIA A100-PCIE-40GB, 8.0, 570.195.03
+NVIDIA A100-PCIE-40GB, 8.0, 570.195.03
+snapshot: /work/11944/elliott_yl_huang/ls6/xla_a100/snapshots/v4 | exp snapshot: /work/11944/elliott_yl_huang/ls6/xla_a100/snapshots/v4 | experiments: /work/11944/elliott_yl_huang/ls6/xla_a100/repo/rounds/r04/inspect/experiments/experiments.tsv | only: all | out: /work/11944/elliott_yl_huang/ls6/xla_a100/repo/rounds/r04/inspect/experiments
+
+######## experiments [09:49:22]
+=== F1_cublas | flags: xla_gpu_enable_triton_gemm=false | module: rounds/r04/inspect/experiments/modules/fam04_{shape}_orig.mlir
+--- fam04/1775x4322x952/normal: program changed, exp passed its check: 1 1
+--- fam04/1775x4322x952/scaled: program changed, exp passed its check: 1 1
+--- fam04/3277x181x51/normal: program changed, exp passed its check: 1 1
+--- fam04/43x2549x28/normal: program changed, exp passed its check: 1 1
+--- fam04/949x25x227/normal: program changed, exp passed its check: 1 1
+--- fam14/1928x728x249x60x556x52x11x3/normal: no input module rounds/r04/inspect/experiments/modules/fam04_1928x728x249x60x556x52x11x3_orig.mlir
+--- fam14/2120x1000x1x5x1x25/normal: no input module rounds/r04/inspect/experiments/modules/fam04_2120x1000x1x5x1x25_orig.mlir
+--- fam14/528x2000x1x2x8x36/normal: no input module rounds/r04/inspect/experiments/modules/fam04_528x2000x1x2x8x36_orig.mlir
+--- fam14/752x400x2x459/normal: no input module rounds/r04/inspect/experiments/modules/fam04_752x400x2x459_orig.mlir
+--- fam14/752x400x2x459/scaled: no input module rounds/r04/inspect/experiments/modules/fam04_752x400x2x459_orig.mlir
+=== F2_x3 | flags: - | module: rounds/r04/inspect/experiments/modules/fam04_{shape}_x3.mlir
+--- fam04/1775x4322x952/normal: program changed, exp passed its check: 1 1
+--- fam04/1775x4322x952/scaled: program changed, exp passed its check: 1 1
+--- fam04/3277x181x51/normal: program changed, exp passed its check: 1 1
+--- fam04/43x2549x28/normal: program changed, exp passed its check: 1 1
+--- fam04/949x25x227/normal: program changed, exp passed its check: 1 1
+--- fam14/1928x728x249x60x556x52x11x3/normal: no input module rounds/r04/inspect/experiments/modules/fam04_1928x728x249x60x556x52x11x3_x3.mlir
+--- fam14/2120x1000x1x5x1x25/normal: no input module rounds/r04/inspect/experiments/modules/fam04_2120x1000x1x5x1x25_x3.mlir
+--- fam14/528x2000x1x2x8x36/normal: no input module rounds/r04/inspect/experiments/modules/fam04_528x2000x1x2x8x36_x3.mlir
+--- fam14/752x400x2x459/normal: no input module rounds/r04/inspect/experiments/modules/fam04_752x400x2x459_x3.mlir
+--- fam14/752x400x2x459/scaled: no input module rounds/r04/inspect/experiments/modules/fam04_752x400x2x459_x3.mlir
+=== G1_hfusion | flags: xla_gpu_experimental_enable_horizontal_fusion=true | module: rounds/r04/inspect/experiments/modules/fam14_{shape}_orig.mlir
+--- fam04/1775x4322x952/normal: no input module rounds/r04/inspect/experiments/modules/fam14_1775x4322x952_orig.mlir
+--- fam04/1775x4322x952/scaled: no input module rounds/r04/inspect/experiments/modules/fam14_1775x4322x952_orig.mlir
+--- fam04/3277x181x51/normal: no input module rounds/r04/inspect/experiments/modules/fam14_3277x181x51_orig.mlir
+--- fam04/43x2549x28/normal: no input module rounds/r04/inspect/experiments/modules/fam14_43x2549x28_orig.mlir
+--- fam04/949x25x227/normal: no input module rounds/r04/inspect/experiments/modules/fam14_949x25x227_orig.mlir
+--- fam14/1928x728x249x60x556x52x11x3/normal: program changed, exp passed its check: 1 1
+--- fam14/2120x1000x1x5x1x25/normal: program changed, exp passed its check: 0 1
+--- fam14/528x2000x1x2x8x36/normal: program changed, exp passed its check: 1 1
+--- fam14/752x400x2x459/normal: program changed, exp passed its check: 0 1
+--- fam14/752x400x2x459/scaled: program changed, exp passed its check: 0 1
+=== G2_ragged_cudnn | flags: xla_gpu_experimental_use_ragged_dot_fusion=true | module: rounds/r04/inspect/experiments/modules/fam14_{shape}_ragged.mlir
+--- fam04/1775x4322x952/normal: no input module rounds/r04/inspect/experiments/modules/fam14_1775x4322x952_ragged.mlir
+--- fam04/1775x4322x952/scaled: no input module rounds/r04/inspect/experiments/modules/fam14_1775x4322x952_ragged.mlir
+--- fam04/3277x181x51/normal: no input module rounds/r04/inspect/experiments/modules/fam14_3277x181x51_ragged.mlir
+--- fam04/43x2549x28/normal: no input module rounds/r04/inspect/experiments/modules/fam14_43x2549x28_ragged.mlir
+--- fam04/949x25x227/normal: no input module rounds/r04/inspect/experiments/modules/fam14_949x25x227_ragged.mlir
+--- fam14/1928x728x249x60x556x52x11x3/normal: program changed, exp passed its check: 1 1
+--- fam14/2120x1000x1x5x1x25/normal: program changed, exp passed its check: 1 1
+--- fam14/528x2000x1x2x8x36/normal: program changed, exp passed its check: 1 1
+--- fam14/752x400x2x459/normal: program changed, exp passed its check: 1 1
+--- fam14/752x400x2x459/scaled: program changed, exp passed its check: 1 1
+=== G3_ragged_expand | flags: - | module: rounds/r04/inspect/experiments/modules/fam14_{shape}_ragged.mlir
+--- fam04/1775x4322x952/normal: no input module rounds/r04/inspect/experiments/modules/fam14_1775x4322x952_ragged.mlir
+--- fam04/1775x4322x952/scaled: no input module rounds/r04/inspect/experiments/modules/fam14_1775x4322x952_ragged.mlir
+--- fam04/3277x181x51/normal: no input module rounds/r04/inspect/experiments/modules/fam14_3277x181x51_ragged.mlir
+--- fam04/43x2549x28/normal: no input module rounds/r04/inspect/experiments/modules/fam14_43x2549x28_ragged.mlir
+--- fam04/949x25x227/normal: no input module rounds/r04/inspect/experiments/modules/fam14_949x25x227_ragged.mlir
+--- fam14/1928x728x249x60x556x52x11x3/normal: program changed, exp passed its check: 1 1
+--- fam14/2120x1000x1x5x1x25/normal: program changed, exp passed its check: 1 1
+--- fam14/528x2000x1x2x8x36/normal: program changed, exp passed its check: 1 1
+--- fam14/752x400x2x459/normal: program changed, exp passed its check: 1 1
+--- fam14/752x400x2x459/scaled: program changed, exp passed its check: 1 1
+
+######## summary [10:51:36]
+{"experiment": "F1_cublas", "wid": "fam04/1775x4322x952/normal", "exp_compiled": true, "exp_compile_s": 94.2, "exp_passed": true, "ratio_to_bound": null, "changed": true, "changed_units": ["h:ENTRY", "h:fused_computation.gemm_fusion_dot.1_co", "p:gemm_fusion_dot_1"], "cold_us": {"v1": 1878.7, "exp": 1478.8}, "speedup_v1_over_exp": 1.2704, "speedup_halves": [1.2705, 1.2702], "k": {"v1": 1, "exp": 1}, "clock": "base"}
+{"experiment": "F1_cublas", "wid": "fam04/1775x4322x952/scaled", "exp_compiled": true, "exp_compile_s": 94.2, "exp_passed": true, "ratio_to_bound": null, "changed": true, "changed_units": ["h:ENTRY", "h:fused_computation.gemm_fusion_dot.1_co", "p:gemm_fusion_dot_1"]}
+{"experiment": "F1_cublas", "wid": "fam04/3277x181x51/normal", "exp_compiled": true, "exp_compile_s": 3.6, "exp_passed": true, "ratio_to_bound": null, "changed": true, "changed_units": ["h:ENTRY"], "cold_us": {"v1": 19.9, "exp": 20.0}, "speedup_v1_over_exp": 0.995, "speedup_halves": [1.0, 0.9984], "k": {"v1": 1, "exp": 1}, "clock": "base"}
+{"experiment": "F1_cublas", "wid": "fam04/43x2549x28/normal", "exp_compiled": true, "exp_compile_s": 3.5, "exp_passed": true, "ratio_to_bound": null, "changed": true, "changed_units": ["h:ENTRY", "h:fused_computation.gemm_fusion_dot.1_co", "p:gemm_fusion_dot_1"], "cold_us": {"v1": 11.5, "exp": 11.5}, "speedup_v1_over_exp": 1.0, "speedup_halves": [1.0, 0.9972], "k": {"v1": 1, "exp": 1}, "clock": "base"}
+{"experiment": "F1_cublas", "wid": "fam04/949x25x227/normal", "exp_compiled": true, "exp_compile_s": 3.8, "exp_passed": true, "ratio_to_bound": null, "changed": true, "changed_units": ["h:ENTRY", "h:fused_computation.gemm_fusion_dot.1_co", "p:gemm_fusion_dot_1"], "cold_us": {"v1": 14.4, "exp": 20.6}, "speedup_v1_over_exp": 0.699, "speedup_halves": [0.6984, 0.6988], "k": {"v1": 1, "exp": 2}, "clock": "base"}
+{"experiment": "F2_x3", "wid": "fam04/1775x4322x952/normal", "exp_compiled": true, "exp_compile_s": 12.4, "exp_passed": true, "ratio_to_bound": null, "changed": true, "changed_units": ["h:ENTRY", "h:fused_computation.gemm_fusion_dot.1_co", "p:gemm_fusion_dot_1"], "cold_us": {"v1": 1878.1, "exp": 1028.3}, "speedup_v1_over_exp": 1.8264, "speedup_halves": [1.827, 1.8261], "k": {"v1": 1, "exp": 1}, "clock": "base"}
+{"experiment": "F2_x3", "wid": "fam04/1775x4322x952/scaled", "exp_compiled": true, "exp_compile_s": 12.4, "exp_passed": true, "ratio_to_bound": null, "changed": true, "changed_units": ["h:ENTRY", "h:fused_computation.gemm_fusion_dot.1_co", "p:gemm_fusion_dot_1"]}
+{"experiment": "F2_x3", "wid": "fam04/3277x181x51/normal", "exp_compiled": true, "exp_compile_s": 4.4, "exp_passed": true, "ratio_to_bound": null, "changed": true, "changed_units": ["h:ENTRY", "h:fused_computation.gemm_fusion_dot.1_co", "p:gemm_fusion_dot_1"], "cold_us": {"v1": 20.0, "exp": 18.4}, "speedup_v1_over_exp": 1.087, "speedup_halves": [1.0862, 1.0816], "k": {"v1": 1, "exp": 1}, "clock": "base"}
+{"experiment": "F2_x3", "wid": "fam04/43x2549x28/normal", "exp_compiled": true, "exp_compile_s": 4.1, "exp_passed": true, "ratio_to_bound": null, "changed": true, "changed_units": ["h:ENTRY", "h:fused_computation.gemm_fusion_dot.1_co", "p:gemm_fusion_dot_1"], "cold_us": {"v1": 11.5, "exp": 8.8}, "speedup_v1_over_exp": 1.3068, "speedup_halves": [1.2984, 1.296], "k": {"v1": 1, "exp": 1}, "clock": "base"}
+{"experiment": "F2_x3", "wid": "fam04/949x25x227/normal", "exp_compiled": true, "exp_compile_s": 4.8, "exp_passed": true, "ratio_to_bound": null, "changed": true, "changed_units": ["h:fused_computation.gemm_fusion_dot.1_co", "p:gemm_fusion_dot_1"], "cold_us": {"v1": 14.4, "exp": 15.3}, "speedup_v1_over_exp": 0.9412, "speedup_halves": [0.9426, 0.9467], "k": {"v1": 1, "exp": 1}, "clock": "base"}
+{"experiment": "G1_hfusion", "wid": "fam14/1928x728x249x60x556x52x11x3/normal", "exp_compiled": true, "exp_compile_s": 9.7, "exp_passed": true, "ratio_to_bound": [0.5], "changed": true, "changed_units": ["h:ENTRY", "h:fused_computation.gemm_fusion_dot.10_c", "h:fused_computation.gemm_fusion_dot.10_c", "h:fused_computation.gemm_fusion_dot.11_c", "h:fused_computation.gemm_fusion_dot.11_c", "h:horizontal_fusion_computation", "p:gemm_fusion_dot_10", "p:gemm_fusion_dot_11", "p:gemm_fusion_dot_6", "p:gemm_fusion_dot_7", "p:gemm_fusion_dot_8", "p:gemm_fusion_dot_9", "p:horizontal_fusion", "p:wrapped_concatenate"], "cold_us": {"v1": 168.7, "exp": 156.7}, "speedup_v1_over_exp": 1.0766, "speedup_halves": [1.0769, 1.0772], "k": {"v1": 7, "exp": 6}, "clock": "base"}
+{"experiment": "G1_hfusion", "wid": "fam14/2120x1000x1x5x1x25/normal", "exp_compiled": true, "exp_compile_s": 4.7, "exp_passed": true, "ratio_to_bound": [0.5], "changed": false, "changed_units": []}
+{"experiment": "G1_hfusion", "wid": "fam14/528x2000x1x2x8x36/normal", "exp_compiled": true, "exp_compile_s": 5.8, "exp_passed": true, "ratio_to_bound": [0.5], "changed": true, "changed_units": ["h:ENTRY", "h:fused_computation.gemm_fusion_dot.1_co", "h:fused_computation.gemm_fusion_dot.1_co", "h:fused_computation.gemm_fusion_dot.5_co", "h:fused_computation.gemm_fusion_dot.5_co", "h:horizontal_fusion_computation", "p:gemm_fusion_dot_1", "p:gemm_fusion_dot_5", "p:horizontal_fusion"]}
+{"experiment": "G1_hfusion", "wid": "fam14/752x400x2x459/normal", "exp_compiled": true, "exp_compile_s": 4.5, "exp_passed": true, "ratio_to_bound": [0.5], "changed": false, "changed_units": []}
+{"experiment": "G1_hfusion", "wid": "fam14/752x400x2x459/scaled", "exp_compiled": true, "exp_compile_s": 4.5, "exp_passed": true, "ratio_to_bound": [0.5], "changed": false, "changed_units": []}
+{"experiment": "G2_ragged_cudnn", "wid": "fam14/1928x728x249x60x556x52x11x3/normal", "exp_compiled": true, "exp_compile_s": 20.2, "exp_passed": true, "ratio_to_bound": [0.5], "changed": true, "changed_units": ["h:ENTRY", "h:fused_computation.4", "h:fused_computation.gemm_fusion_dot.10_c", "h:fused_computation.gemm_fusion_dot.11_c", "h:fused_computation.gemm_fusion_dot.6_co", "h:fused_computation.gemm_fusion_dot.7_co", "h:fused_computation.gemm_fusion_dot.8_co", "h:fused_computation.gemm_fusion_dot.9_co", "h:fused_transpose", "h:wrapped_concatenate_computation", "h:wrapped_slice_computation", "p:fusion_5", "p:gemm_fusion_dot_10", "p:gemm_fusion_dot_11", "p:gemm_fusion_dot_6", "p:gemm_fusion_dot_7", "p:gemm_fusion_dot_8", "p:gemm_fusion_dot_9", "p:loop_transpose_fusion", "p:module_0000.jit_jax_func.1.ptx", "p:wrapped_concatenate"], "cold_us": {"v1": 168.8, "exp": 197.4}, "speedup_v1_over_exp": 0.8551, "speedup_halves": [0.8553, 0.8557], "k": {"v1": 7, "exp": 3}, "clock": "base"}
+{"experiment": "G2_ragged_cudnn", "wid": "fam14/2120x1000x1x5x1x25/normal", "exp_compiled": true, "exp_compile_s": 4.2, "exp_passed": true, "ratio_to_bound": [0.5], "changed": true, "changed_units": ["h:ENTRY", "h:dot.2.reduce_sub_computation", "h:fused_computation.gemm_fusion_dot.2_co", "h:fused_computation.gemm_fusion_dot.5_co", "h:fused_computation.gemm_fusion_dot.7_co", "h:fused_concatenate", "h:fused_reduce", "h:fused_select", "h:scalar_add_computation", "h:scalar_add_computation.clone", "p:gemm_fusion_dot_2", "p:gemm_fusion_dot_5", "p:gemm_fusion_dot_7", "p:input_concatenate_fusion", "p:input_reduce_fusion", "p:loop_reduce_fusion", "p:loop_select_fusion", "p:module_0000.jit_jax_func.1.ptx"], "cold_us": {"v1": 101.7, "exp": 44.3}, "speedup_v1_over_exp": 2.2957, "speedup_halves": [2.2929, 2.2847], "k": {"v1": 4, "exp": 3}, "clock": "base"}
+{"experiment": "G2_ragged_cudnn", "wid": "fam14/528x2000x1x2x8x36/normal", "exp_compiled": true, "exp_compile_s": 4.0, "exp_passed": true, "ratio_to_bound": [0.5], "changed": true, "changed_units": ["h:ENTRY", "h:dot.1.reduce_sub_computation", "h:dot.2.reduce_sub_computation", "h:fused_computation.gemm_fusion_dot.1_co", "h:fused_computation.gemm_fusion_dot.2_co", "h:fused_computation.gemm_fusion_dot.5_co", "h:fused_concatenate", "h:fused_reduce", "h:fused_transpose", "h:scalar_add_computation", "p:gemm_fusion_dot_1", "p:gemm_fusion_dot_2", "p:gemm_fusion_dot_5", "p:input_concatenate_fusion", "p:loop_reduce_fusion", "p:loop_transpose_fusion", "p:module_0000.jit_jax_func.1.ptx"]}
+{"experiment": "G2_ragged_cudnn", "wid": "fam14/752x400x2x459/normal", "exp_compiled": true, "exp_compile_s": 4.3, "exp_passed": true, "ratio_to_bound": [0.5], "changed": true, "changed_units": ["h:ENTRY", "h:fused_computation.gemm_fusion_dot.2_co", "h:fused_computation.gemm_fusion_dot.3_co", "h:fused_computation.gemm_fusion_dot_comp", "h:fused_transpose", "h:wrapped_concatenate_computation", "p:gemm_fusion_dot", "p:gemm_fusion_dot_2", "p:gemm_fusion_dot_3", "p:loop_transpose_fusion", "p:module_0000.jit_jax_func.1.ptx", "p:wrapped_concatenate"], "cold_us": {"v1": 34.9, "exp": 26.7}, "speedup_v1_over_exp": 1.3071, "speedup_halves": [1.3062, 1.3115], "k": {"v1": 3, "exp": 2}, "clock": "base"}
+{"experiment": "G2_ragged_cudnn", "wid": "fam14/752x400x2x459/scaled", "exp_compiled": true, "exp_compile_s": 4.3, "exp_passed": true, "ratio_to_bound": [0.5], "changed": true, "changed_units": ["h:ENTRY", "h:fused_computation.gemm_fusion_dot.2_co", "h:fused_computation.gemm_fusion_dot.3_co", "h:fused_computation.gemm_fusion_dot_comp", "h:fused_transpose", "h:wrapped_concatenate_computation", "p:gemm_fusion_dot", "p:gemm_fusion_dot_2", "p:gemm_fusion_dot_3", "p:loop_transpose_fusion", "p:module_0000.jit_jax_func.1.ptx", "p:wrapped_concatenate"]}
+{"experiment": "G3_ragged_expand", "wid": "fam14/1928x728x249x60x556x52x11x3/normal", "exp_compiled": true, "exp_compile_s": 4.2, "exp_passed": true, "ratio_to_bound": [0.5], "changed": true, "changed_units": ["h:ENTRY", "h:fused_computation.4", "h:fused_computation.gemm_fusion_dot.10_c", "h:fused_computation.gemm_fusion_dot.11_c", "h:fused_computation.gemm_fusion_dot.6_co", "h:fused_computation.gemm_fusion_dot.7_co", "h:fused_computation.gemm_fusion_dot.8_co", "h:fused_computation.gemm_fusion_dot.9_co", "h:fused_transpose", "h:wrapped_concatenate_computation", "h:wrapped_slice_computation", "p:fusion_5", "p:gemm_fusion_dot_10", "p:gemm_fusion_dot_11", "p:gemm_fusion_dot_6", "p:gemm_fusion_dot_7", "p:gemm_fusion_dot_8", "p:gemm_fusion_dot_9", "p:loop_transpose_fusion", "p:module_0000.jit_jax_func.1.ptx", "p:wrapped_concatenate"], "cold_us": {"v1": 168.9, "exp": 197.5}, "speedup_v1_over_exp": 0.8552, "speedup_halves": [0.8556, 0.8554], "k": {"v1": 7, "exp": 3}, "clock": "base"}
+{"experiment": "G3_ragged_expand", "wid": "fam14/2120x1000x1x5x1x25/normal", "exp_compiled": true, "exp_compile_s": 4.1, "exp_passed": true, "ratio_to_bound": [0.5], "changed": true, "changed_units": ["h:ENTRY", "h:dot.2.reduce_sub_computation", "h:fused_computation.gemm_fusion_dot.2_co", "h:fused_computation.gemm_fusion_dot.5_co", "h:fused_computation.gemm_fusion_dot.7_co", "h:fused_concatenate", "h:fused_reduce", "h:fused_select", "h:scalar_add_computation", "h:scalar_add_computation.clone", "p:gemm_fusion_dot_2", "p:gemm_fusion_dot_5", "p:gemm_fusion_dot_7", "p:input_concatenate_fusion", "p:input_reduce_fusion", "p:loop_reduce_fusion", "p:loop_select_fusion", "p:module_0000.jit_jax_func.1.ptx"], "cold_us": {"v1": 101.5, "exp": 44.4}, "speedup_v1_over_exp": 2.286, "speedup_halves": [2.2855, 2.2901], "k": {"v1": 4, "exp": 3}, "clock": "base"}
+{"experiment": "G3_ragged_expand", "wid": "fam14/528x2000x1x2x8x36/normal", "exp_compiled": true, "exp_compile_s": 4.0, "exp_passed": true, "ratio_to_bound": [0.5], "changed": true, "changed_units": ["h:ENTRY", "h:dot.1.reduce_sub_computation", "h:dot.2.reduce_sub_computation", "h:fused_computation.gemm_fusion_dot.1_co", "h:fused_computation.gemm_fusion_dot.2_co", "h:fused_computation.gemm_fusion_dot.5_co", "h:fused_concatenate", "h:fused_reduce", "h:fused_transpose", "h:scalar_add_computation", "p:gemm_fusion_dot_1", "p:gemm_fusion_dot_2", "p:gemm_fusion_dot_5", "p:input_concatenate_fusion", "p:loop_reduce_fusion", "p:loop_transpose_fusion", "p:module_0000.jit_jax_func.1.ptx"]}
+{"experiment": "G3_ragged_expand", "wid": "fam14/752x400x2x459/normal", "exp_compiled": true, "exp_compile_s": 4.3, "exp_passed": true, "ratio_to_bound": [0.5], "changed": true, "changed_units": ["h:ENTRY", "h:fused_computation.gemm_fusion_dot.2_co", "h:fused_computation.gemm_fusion_dot.3_co", "h:fused_computation.gemm_fusion_dot_comp", "h:fused_transpose", "h:wrapped_concatenate_computation", "p:gemm_fusion_dot", "p:gemm_fusion_dot_2", "p:gemm_fusion_dot_3", "p:loop_transpose_fusion", "p:module_0000.jit_jax_func.1.ptx", "p:wrapped_concatenate"], "cold_us": {"v1": 34.9, "exp": 26.8}, "speedup_v1_over_exp": 1.3022, "speedup_halves": [1.3042, 1.2993], "k": {"v1": 3, "exp": 2}, "clock": "base"}
+{"experiment": "G3_ragged_expand", "wid": "fam14/752x400x2x459/scaled", "exp_compiled": true, "exp_compile_s": 4.3, "exp_passed": true, "ratio_to_bound": [0.5], "changed": true, "changed_units": ["h:ENTRY", "h:fused_computation.gemm_fusion_dot.2_co", "h:fused_computation.gemm_fusion_dot.3_co", "h:fused_computation.gemm_fusion_dot_comp", "h:fused_transpose", "h:wrapped_concatenate_computation", "p:gemm_fusion_dot", "p:gemm_fusion_dot_2", "p:gemm_fusion_dot_3", "p:loop_transpose_fusion", "p:module_0000.jit_jax_func.1.ptx", "p:wrapped_concatenate"]}
+
+######## SU usage of this job so far [10:51:36]
+3626753        01:02:16               billing=128,cpu=128,node=1 
+3626753.bat+   01:02:16                     cpu=128,mem=0,node=1 
+
+######## done [10:51:36]

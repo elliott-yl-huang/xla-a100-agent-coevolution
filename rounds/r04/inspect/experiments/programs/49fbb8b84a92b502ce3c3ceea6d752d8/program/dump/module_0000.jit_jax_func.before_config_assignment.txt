@@ -1,0 +1,56 @@
+HloModule jit_jax_func, entry_computation_layout={(f16[47,2000]{1,0}, f16[4,2000,528]{2,1,0})->f16[47,528]{1,0}}
+
+%fused_computation.gemm_fusion_dot_computation (param_0.1: f16[4,2,1000,528], param_1.1: f16[47,2,1000]) -> f32[4,2,47,528] {
+  %param_0.1 = f16[4,2,1000,528]{3,2,1,0} parameter(0)
+  %param_1.1 = f16[47,2,1000]{2,1,0} parameter(1)
+  %broadcast.2 = f16[4,47,2,1000]{3,2,1,0} broadcast(%param_1.1), dimensions={1,2,3}
+  %dot.3 = f32[4,2,528,47]{2,3,0,1} dot(%param_0.1, %broadcast.2), lhs_batch_dims={0,1}, lhs_contracting_dims={2}, rhs_batch_dims={0,2}, rhs_contracting_dims={3}, operand_precision={highest,highest}, metadata={source_file="-" source_line=4 source_end_line=4 source_column=13 source_end_column=13}
+  ROOT %bitcast.6 = f32[4,2,47,528]{3,2,0,1} bitcast(%dot.3), metadata={source_file="-" source_line=4 source_end_line=4 source_column=13 source_end_column=13}
+}
+
+%dot.reduce_sub_computation (lhs: f32[], rhs: f32[]) -> f32[] {
+  %lhs = f32[] parameter(0)
+  %rhs = f32[] parameter(1)
+  ROOT %add.1 = f32[] add(%lhs, %rhs)
+}
+
+%fused_concatenate (param_0.51: f32[4,2,47,528]) -> f16[47,528] {
+  %param_0.51 = f32[4,2,47,528]{3,2,0,1} parameter(0)
+  %bitcast.18.28 = f32[2,4,47,528]{3,2,1,0} bitcast(%param_0.51)
+  %slice.8.7 = f32[2,1,1,528]{3,2,1,0} slice(%bitcast.18.28), slice={[0:2], [0:1], [0:1], [0:528]}, metadata={source_file="-" source_line=5 source_end_line=5 source_column=11 source_end_column=11}
+  %bitcast.10.5 = f32[2,528]{1,0} bitcast(%slice.8.7)
+  %constant.14 = f32[] constant(0)
+  %reduce.5.5 = f32[528]{0} reduce(%bitcast.10.5, %constant.14), dimensions={0}, to_apply=%dot.reduce_sub_computation, metadata={source_file="-" source_line=4 source_end_line=4 source_column=13 source_end_column=13}
+  %bitcast.11.3 = f32[1,1,528]{2,1,0} bitcast(%reduce.5.5)
+  %convert.1.3 = f16[1,1,528]{2,1,0} convert(%bitcast.11.3)
+  %bitcast.38 = f16[1,528]{1,0} bitcast(%convert.1.3), metadata={source_file="-" source_line=5 source_end_line=5 source_column=11 source_end_column=11}
+  %slice.9.7 = f32[2,1,2,528]{3,2,1,0} slice(%bitcast.18.28), slice={[0:2], [1:2], [1:3], [0:528]}, metadata={source_file="-" source_line=7 source_end_line=7 source_column=11 source_end_column=11}
+  %bitcast.12.5 = f32[2,2,528]{2,1,0} bitcast(%slice.9.7)
+  %reduce.6.5 = f32[2,528]{1,0} reduce(%bitcast.12.5, %constant.14), dimensions={0}, to_apply=%dot.reduce_sub_computation, metadata={source_file="-" source_line=4 source_end_line=4 source_column=13 source_end_column=13}
+  %bitcast.13.3 = f32[1,2,528]{2,1,0} bitcast(%reduce.6.5)
+  %convert.2.3 = f16[1,2,528]{2,1,0} convert(%bitcast.13.3)
+  %bitcast.1.1 = f16[2,528]{1,0} bitcast(%convert.2.3), metadata={source_file="-" source_line=7 source_end_line=7 source_column=11 source_end_column=11}
+  %slice.10.7 = f32[2,1,8,528]{3,2,1,0} slice(%bitcast.18.28), slice={[0:2], [2:3], [3:11], [0:528]}, metadata={source_file="-" source_line=9 source_end_line=9 source_column=11 source_end_column=11}
+  %bitcast.14.5 = f32[2,8,528]{2,1,0} bitcast(%slice.10.7)
+  %reduce.7.5 = f32[8,528]{1,0} reduce(%bitcast.14.5, %constant.14), dimensions={0}, to_apply=%dot.reduce_sub_computation, metadata={source_file="-" source_line=4 source_end_line=4 source_column=13 source_end_column=13}
+  %bitcast.15.3 = f32[1,8,528]{2,1,0} bitcast(%reduce.7.5)
+  %convert.3.3 = f16[1,8,528]{2,1,0} convert(%bitcast.15.3)
+  %bitcast.2.1 = f16[8,528]{1,0} bitcast(%convert.3.3), metadata={source_file="-" source_line=9 source_end_line=9 source_column=11 source_end_column=11}
+  %slice.11.7 = f32[2,1,36,528]{3,2,1,0} slice(%bitcast.18.28), slice={[0:2], [3:4], [11:47], [0:528]}, metadata={source_file="-" source_line=11 source_end_line=11 source_column=11 source_end_column=11}
+  %bitcast.16.5 = f32[2,36,528]{2,1,0} bitcast(%slice.11.7)
+  %reduce.8.5 = f32[36,528]{1,0} reduce(%bitcast.16.5, %constant.14), dimensions={0}, to_apply=%dot.reduce_sub_computation, metadata={source_file="-" source_line=4 source_end_line=4 source_column=13 source_end_column=13}
+  %bitcast.17.3 = f32[1,36,528]{2,1,0} bitcast(%reduce.8.5)
+  %convert.4.3 = f16[1,36,528]{2,1,0} convert(%bitcast.17.3)
+  %bitcast.3.1 = f16[36,528]{1,0} bitcast(%convert.4.3), metadata={source_file="-" source_line=11 source_end_line=11 source_column=11 source_end_column=11}
+  ROOT %concatenate.1.1 = f16[47,528]{1,0} concatenate(%bitcast.38, %bitcast.1.1, %bitcast.2.1, %bitcast.3.1), dimensions={0}, metadata={source_file="-" source_line=13 source_end_line=13 source_column=12 source_end_column=12}
+}
+
+ENTRY %main.1 (Arg_0.1: f16[47,2000], Arg_1.1: f16[4,2000,528]) -> f16[47,528] {
+  %Arg_1.1 = f16[4,2000,528]{2,1,0} parameter(1)
+  %bitcast.4.0 = f16[4,2,1000,528]{3,2,1,0} bitcast(%Arg_1.1)
+  %Arg_0.1 = f16[47,2000]{1,0} parameter(0)
+  %bitcast.5.0 = f16[47,2,1000]{2,1,0} bitcast(%Arg_0.1)
+  %gemm_fusion_dot = f32[4,2,47,528]{3,2,0,1} fusion(%bitcast.4.0, %bitcast.5.0), kind=kCustom, calls=%fused_computation.gemm_fusion_dot_computation, metadata={source_file="-" source_line=4 source_end_line=4 source_column=13 source_end_column=13}, backend_config={"device_type":"DEVICE_TYPE_INVALID","force_earliest_schedule":false,"fusion_backend_config":{"kind":"__triton_gemm"},"operation_queue_id":"0","reification_cost":[]}
+  ROOT %input_concatenate_fusion = f16[47,528]{1,0} fusion(%gemm_fusion_dot), kind=kInput, calls=%fused_concatenate, metadata={source_file="-" source_line=13 source_end_line=13 source_column=12 source_end_column=12}
+}
+

@@ -1,0 +1,25 @@
+[XLA:GPU] Rewrite op-by-op attention into cuDNN flash attention on sm_8x
+
+Attention written op by op (dot, softmax over the last dim, dot) runs as
+three kernels that write the S x S scores and probabilities to memory. XLA
+already compiles and runs cuDNN's flash-attention forward behind the
+__cudnn$fmhaSoftmax custom call, but only a frontend that emits the call
+reaches it.
+
+CudnnFlashAttentionRewriter (new pass, after layout assignment, next to
+CudnnNormRewriter) rewrites such attention into that call when the inputs and
+output are F16 or BF16, head dims are multiples of 8 and at most 128, the
+softmax's intermediates have no other users, and there is no mask, bias or
+dropout. Scalar scales of q, k or the scores fold into fmha_scale. q, k and v
+are traced back through transposes and merging bitcasts so that cuDNN reads
+them in place.
+
+The call keeps the scores in F32 and normalizes after the second product, so
+the pass runs only when the module allows excess precision and does not ask
+for deterministic ops. Each call is first compiled in a scratch module by
+CuDnnCustomCallCompiler (as the ragged-dot cuDNN probe does); if cuDNN
+refuses it, the module is left unchanged. Compute capability 8.x only.
+
+Round r03 candidate c1 (gap r03-g1).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

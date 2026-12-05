@@ -1,0 +1,31 @@
+######## 7 three copies of one compiler as v1, vr, cand: identity must say unchanged, programs timed once [07:54:34]
+{"wid": "fam04/43x2549x28/normal", "checks": {"v1": true, "vr": true, "cand": true}, "changed_vs_vr": false, "timing": {"done": true, "modes": ["cold", "warm"], "aliases": [["v1", "vr", "cand"]], "records": {"cold": "/work/11944/elliott_yl_huang/ls6/xla_a100/validation/3613260/runs3/timing/fam04__43x2549x28__normal__cold.json", "warm": "/work/11944/elliott_yl_huang/ls6/xla_a100/validation/3613260/runs3/timing/fam04__43x2549x28__normal__warm.json"}, "reduced": [], "lower_bounds": [], "untimed": {}}}
+{'changed_vs_vr': False, 'changed_vs_v1': False, 'program_identical_vs_vr': True, 'changed_dispatches_vs_vr': []}
+aliases [['v1', 'vr', 'cand']]
+autotune {'v1': {'autotune_seeded_files': 0, 'autotune_cache_files': 1, 'autotune_tuned_here': 1, 'autotune_kept_entries': 0}, 'vr': {'autotune_seeded_files': 1, 'autotune_cache_files': 1, 'autotune_tuned_here': 0, 'autotune_kept_entries': 1}, 'cand': {'autotune_seeded_files': 1, 'autotune_cache_files': 1, 'autotune_tuned_here': 0, 'autotune_kept_entries': 1}}
+seeding_ok True
+
+######## 8 autotune noise: the same module compiled 3 times from empty caches (same compiler) [08:01:55]
+{"ok": true, "compile_wall_s": 4.18}
+{"ok": true, "compile_wall_s": 2.171}
+{"ok": true, "compile_wall_s": 2.203}
+program hashes: ['cdde73203ddb', 'cdde73203ddb', 'cdde73203ddb'] | identical: True
+units differing between compile 1 and compile 2: []
+units differing between compile 1 and compile 3: []
+1 ['__cublas$lt$matmul'] []
+2 ['__cublas$lt$matmul'] []
+3 ['__cublas$lt$matmul'] []
+--- and each compiled once more, seeded with its own autotune cache: the seed must decide the program
+{"ok": true, "compile_wall_s": 0.238}
+{"ok": true, "compile_wall_s": 0.243}
+{"ok": true, "compile_wall_s": 0.249}
+1 fresh cdde73203ddb seeded cdde73203ddb {'autotune_seeded_files': 1, 'autotune_tuned_here': 0, 'autotune_cache_files': 1} reproduced
+2 fresh cdde73203ddb seeded cdde73203ddb {'autotune_seeded_files': 1, 'autotune_tuned_here': 0, 'autotune_cache_files': 1} reproduced
+3 fresh cdde73203ddb seeded cdde73203ddb {'autotune_seeded_files': 1, 'autotune_tuned_here': 0, 'autotune_cache_files': 1} reproduced
+seeded compiles reproduce their seeds: True
+
+######## 11 SU usage of this job so far [08:02:39]
+3613260        00:08:08                 billing=32,cpu=32,node=1 
+3613260.bat+   00:08:08                      cpu=32,mem=0,node=1 
+
+######## done [08:02:39]

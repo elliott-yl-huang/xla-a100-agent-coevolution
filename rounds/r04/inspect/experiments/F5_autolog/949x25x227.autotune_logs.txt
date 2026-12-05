@@ -1,0 +1,515 @@
+device: "4882ef514d13f9de"
+codegen_version: "b3424a351987bcd4"
+codegen_options_fingerprint: "7d3cd3390c1ae153"
+per_backend_versions {
+  key: "BLOCK_LEVEL_EMITTER"
+  value: "f8cddb947b471d6902a39f62d0894d1e552e5e75"
+}
+per_backend_versions {
+  key: "CUBLASLT"
+  value: "12.9.0"
+}
+per_backend_versions {
+  key: "CUBLASLT_FISSION"
+  value: "12.9.0"
+}
+per_backend_versions {
+  key: "CUDNN"
+  value: "9.28.1"
+}
+per_backend_versions {
+  key: "CUDNN_FISSION"
+  value: "9.28.1"
+}
+per_backend_versions {
+  key: "NATIVE_EMITTER"
+  value: "v1"
+}
+per_backend_versions {
+  key: "TRITON"
+  value: "f8cddb947b471d6902a39f62d0894d1e552e5e75"
+}
+instruction_profiles {
+  hlo_fingerprint: "d2fdddc179430a3e2c4717de30a81aa7"
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 16
+          block_n: 8
+          block_k: 128
+          num_stages: 1
+          num_warps: 2
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 21504
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 16
+          block_n: 32
+          block_k: 64
+          num_stages: 3
+          num_warps: 2
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 50176
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 64
+          block_n: 32
+          block_k: 16
+          num_stages: 1
+          num_warps: 2
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 57685
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 64
+          block_n: 32
+          block_k: 16
+          num_stages: 3
+          num_warps: 2
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 67925
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 64
+          block_n: 32
+          block_k: 32
+          num_stages: 1
+          num_warps: 2
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 50176
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 64
+          block_n: 32
+          block_k: 32
+          num_stages: 1
+          num_warps: 4
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 37205
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 64
+          block_n: 32
+          block_k: 32
+          num_stages: 3
+          num_warps: 4
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 100010
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 128
+          block_n: 8
+          block_k: 32
+          num_stages: 4
+          num_warps: 2
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 140629
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 128
+          block_n: 32
+          block_k: 16
+          num_stages: 1
+          num_warps: 2
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 83968
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 128
+          block_n: 32
+          block_k: 16
+          num_stages: 3
+          num_warps: 2
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 122880
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 128
+          block_n: 32
+          block_k: 16
+          num_stages: 1
+          num_warps: 4
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 60757
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 128
+          block_n: 32
+          block_k: 16
+          num_stages: 4
+          num_warps: 4
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 107861
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 128
+          block_n: 32
+          block_k: 32
+          num_stages: 4
+          num_warps: 4
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 169301
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 128
+          block_n: 32
+          block_k: 16
+          num_stages: 4
+          num_warps: 8
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 109226
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 128
+          block_n: 32
+          block_k: 32
+          num_stages: 4
+          num_warps: 8
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 169301
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 256
+          block_n: 8
+          block_k: 16
+          num_stages: 1
+          num_warps: 2
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 85674
+    }
+  }
+  config_profiles {
+    config {
+      backend: CUBLASLT_FISSION
+      backend_config {
+        gemm {
+          autotune_workspace_size: 4194304
+          algorithm_proto {
+            library_version: 120903
+            cublaslt {
+              algo_id: 1
+              tile_id: 11
+              split_k: 3
+              reduction_scheme: 2
+              numerical_impl_flags: 524801
+            }
+          }
+        }
+      }
+    }
+    run_time {
+      nanos: 26965
+    }
+    scratch_bytes: 4194304
+  }
+  config_profiles {
+    config {
+      backend: CUBLASLT_FISSION
+      backend_config {
+        gemm {
+          algorithm: 1
+          autotune_workspace_size: 4194304
+          algorithm_proto {
+            library_version: 120903
+            cublaslt {
+              algo_id: 1
+              tile_id: 11
+              split_k: 3
+              reduction_scheme: 2
+              cta_swizzling: 1
+              numerical_impl_flags: 524801
+            }
+          }
+        }
+      }
+    }
+    run_time {
+      nanos: 27989
+    }
+    scratch_bytes: 4194304
+  }
+  failed_configs {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 64
+          block_n: 32
+          block_k: 64
+          num_stages: 1
+          num_warps: 4
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    kind: COMPILATION_FAILED
+    message: "RESOURCE_EXHAUSTED: Discarding compilation due to register spilling."
+  }
+  failed_configs {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 64
+          block_n: 32
+          block_k: 64
+          num_stages: 3
+          num_warps: 4
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    kind: COMPILATION_FAILED
+    message: "RESOURCE_EXHAUSTED: Discarding compilation due to register spilling."
+  }
+  failed_configs {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 64
+          block_n: 32
+          block_k: 128
+          num_stages: 1
+          num_warps: 4
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    kind: COMPILATION_FAILED
+    message: "RESOURCE_EXHAUSTED: Discarding compilation due to register spilling."
+  }
+  failed_configs {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 128
+          block_n: 16
+          block_k: 64
+          num_stages: 4
+          num_warps: 4
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    kind: COMPILATION_FAILED
+    message: "RESOURCE_EXHAUSTED: Discarding compilation due to register spilling."
+  }
+  failed_configs {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 128
+          block_n: 32
+          block_k: 64
+          num_stages: 3
+          num_warps: 4
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    kind: COMPILATION_FAILED
+    message: "RESOURCE_EXHAUSTED: Discarding compilation due to register spilling."
+  }
+  failed_configs {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 128
+          block_n: 32
+          block_k: 64
+          num_stages: 3
+          num_warps: 8
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    kind: COMPILATION_FAILED
+    message: "RESOURCE_EXHAUSTED: Discarding compilation due to register spilling."
+  }
+  failed_configs {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 128
+          block_n: 32
+          block_k: 64
+          num_stages: 4
+          num_warps: 8
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    kind: COMPILATION_FAILED
+    message: "RESOURCE_EXHAUSTED: Discarding compilation due to register spilling."
+  }
+  hlo_text: "%gemm_fusion_dot.1 = f32[949,25]{1,0} fusion(%Arg_0.1, %Arg_1.1), kind=kCustom, calls=%fused_computation.gemm_fusion_dot.1_computation, metadata={source_file=\"-\" source_line=3 source_end_line=3 source_column=10 source_end_column=10}, backend_config={\"operation_queue_id\":\"0\",\"fusion_backend_config\":{\"kind\":\"__triton_gemm\"},\"force_earliest_schedule\":false,\"reification_cost\":[],\"device_type\":\"DEVICE_TYPE_INVALID\"}"
+}

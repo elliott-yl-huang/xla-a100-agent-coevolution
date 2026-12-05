@@ -1,0 +1,167 @@
+{
+ "wid": "fam04/1775x4322x952/scaled",
+ "family": "fam04",
+ "shape": [
+  1775,
+  4322,
+  952
+ ],
+ "kind": "scaled",
+ "utc_start": "2026-11-30T15:24:01Z",
+ "xla_snapshot": "/work/11944/elliott_yl_huang/ls6/xla_a100/snapshots/v4",
+ "gpu_timing_backend": "ncu",
+ "ncu_clock_control": "base",
+ "bytes_min": 53903576,
+ "xla": {
+  "compiler_sha256": "c570a581ddeafb62a8588212aee209de9965c943cf2114fff03d0974607ee276",
+  "program_sha256": "643264119537a00a2df5b7c606b50e6b4401fa53aa27d6cd7e985ee5e9350602",
+  "compile_key": "b2711d2034f997fe3fc3c9b8b1e4d9bd1e05ca87659434ffcaa1cd2d2ccf5151",
+  "G3_compile": true,
+  "compile_error": null,
+  "compile_wall_s": 7.6,
+  "G4_oracle": true,
+  "check": {
+   "passed": true,
+   "finite": true,
+   "rel_frobenius": 5.521177646060612e-07,
+   "tol": 0.0001,
+   "max_abs_err": 0.023922641788885812
+  },
+  "chose": {
+   "library_calls": [],
+   "fusion_kinds": [
+    "kCustom"
+   ],
+   "n_fusions": 1,
+   "backend_configs": [
+    "{\"sizes\":[\"32\"]}"
+   ]
+  }
+ },
+ "not_built": [],
+ "sides": {
+  "V_cublas": {
+   "kind": "vendor",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "finite": true,
+    "rel_frobenius": 5.521177646060612e-07,
+    "tol": 0.0001,
+    "max_abs_err": 0.023922641788885812
+   }
+  },
+  "E1_K0434_simt128x128": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "harness-instantiated template",
+   "corpus": "unit K0434 | gemm, f32; test/unit/gemm/device/simt_sgemm_tn_sm80.cu:111 (cutlass::arch::Sm80)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100/expert_builds/cutlass_pairing/libcutlass_fam04.so",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "finite": true,
+    "rel_frobenius": 5.521177646060612e-07,
+    "tol": 0.0001,
+    "max_abs_err": 0.023922641788885812
+   }
+  },
+  "E1_K0449_simt128x256": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "harness-instantiated template",
+   "corpus": "unit K0449 | gemm, f32; test/unit/gemm/device/simt_sgemm_tn_sm80.cu:263 (cutlass::arch::Sm80)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100/expert_builds/cutlass_pairing/libcutlass_fam04.so",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "finite": true,
+    "rel_frobenius": 5.521177646060612e-07,
+    "tol": 0.0001,
+    "max_abs_err": 0.023922641788885812
+   }
+  },
+  "E1_K0445_simt64x64": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "harness-instantiated template",
+   "corpus": "unit K0445 | gemm, f32; test/unit/gemm/device/simt_sgemm_tn_sm80.cu:82 (cutlass::arch::Sm80)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100/expert_builds/cutlass_pairing/libcutlass_fam04.so",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "finite": true,
+    "rel_frobenius": 5.521177646060612e-07,
+    "tol": 0.0001,
+    "max_abs_err": 0.023922641788885812
+   }
+  },
+  "E1_K0440_simt32x64": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "harness-instantiated template",
+   "corpus": "unit K0440 | gemm, f32; test/unit/gemm/device/simt_sgemm_tn_sm80.cu:53 (cutlass::arch::Sm80)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100/expert_builds/cutlass_pairing/libcutlass_fam04.so",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "finite": true,
+    "rel_frobenius": 5.521177646060612e-07,
+    "tol": 0.0001,
+    "max_abs_err": 0.023922641788885812
+   }
+  },
+  "E1_K0810_3xtf32": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "harness-instantiated template",
+   "corpus": "unit K0810 | gemm, f32; examples/27_ampere_3xtf32_fast_accurate_tensorop_gemm (cutlass::arch::Sm80)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100/expert_builds/cutlass_pairing/libcutlass_fam04.so",
+   "oracle_passed": false,
+   "check": {
+    "passed": false,
+    "error": "side failed rc=1: RuntimeError: fam04_gemm cfg 4 returned 1 (1: the kernel refuses this shape)"
+   }
+  },
+  "E1_K0810_3xtf32_align1": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "harness-instantiated template",
+   "corpus": "unit K0810 | gemm, f32; examples/27_ampere_3xtf32_fast_accurate_tensorop_gemm (cutlass::arch::Sm80)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100/expert_builds/cutlass_pairing/libcutlass_fam04.so",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "finite": true,
+    "rel_frobenius": 3.0804000662230787e-07,
+    "tol": 0.0001,
+    "max_abs_err": 0.008259456953965127
+   }
+  },
+  "E1_K0447_cute_simt": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "harness-instantiated template",
+   "corpus": "unit K0447 | gemm, f32; test/unit/gemm/device/sm80_gemm_f32_f32_f32_simt.cu:54 (cutlass::arch::Sm80)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100/expert_builds/cutlass_pairing/libcutlass_fam04.so",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "finite": true,
+    "rel_frobenius": 5.521177646060612e-07,
+    "tol": 0.0001,
+    "max_abs_err": 0.023922641788885812
+   }
+  }
+ },
+ "timing": {},
+ "timing_skipped": "correctness-only kind (scaled adverse inputs)",
+ "utc_end": "2026-11-30T15:25:09Z"
+}

@@ -1,0 +1,25 @@
+[XLA:GPU] Run a grouped GEMM written as per-group dots as one batched dot on sm_8x
+
+A grouped GEMM that a frontend writes as one dot per group (consecutive row
+slices of one lhs against the groups of one stacked rhs) and a concatenate
+runs as G small GEMM launches, each filling part of the GPU, plus a copy into
+the result. A group of one row is strength-reduced and can end up as a
+serial per-thread loop inside the concatenate's fusion.
+
+GroupedDotRewriter (new pass, before the simplification pipeline) replaces
+such a concatenate by one batched dot of broadcast(lhs) [G, rows, K] against
+the stacked rhs [G, K, N], followed by a concatenate of each group's own row
+block. Every output element is still its own row times its own group's rhs:
+the other groups' blocks are computed and never read, so an inf or NaN in one
+group cannot reach another group's rows. (The expansion of a ragged dot on
+sm_8x does not have that property, so the pass does not emit one.)
+
+The single launch costs G times the arithmetic. The pass rewrites only when
+the GEMM cost model (best over the default Triton configurations, estimated
+on scratch copies of the dots) predicts the batched dot faster than the G
+dots both at the device's SM clock and at half of it. F16 and BF16 only;
+compute capability 8.x only; otherwise the module is unchanged.
+
+Round r04 candidate c1 (gap r04-g2).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

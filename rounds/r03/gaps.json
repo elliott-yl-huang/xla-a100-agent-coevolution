@@ -1,0 +1,182 @@
+[
+ {
+  "gap_id": "r03-g1",
+  "class": "graph/fusion",
+  "readable": true,
+  "families": [
+   "fam11"
+  ],
+  "related_gaps": [
+   "r01-g3 (fam20, same structure in the attention backward)"
+  ],
+  "workloads": [
+   "fam11/1x32x2463x2463x128/normal",
+   "fam11/3x8x233x233x128/normal",
+   "fam11/4x6x2048x2048x128/normal",
+   "fam11/4x6x2048x2048x128/scaled",
+   "fam11/4x32x2871x2871x128/normal"
+  ],
+  "corpus_units": [
+   "K0301",
+   "K0302",
+   "K0303",
+   "K0304",
+   "K0305",
+   "K0306",
+   "K0307",
+   "K0308",
+   "K0309",
+   "K0310",
+   "K0311",
+   "K0312",
+   "K0313",
+   "K0314",
+   "K0315",
+   "K0316",
+   "K0317",
+   "K0318",
+   "K0319",
+   "K0320",
+   "K0321",
+   "K0322",
+   "K0323",
+   "K0324",
+   "K0325",
+   "K0326",
+   "K0327",
+   "K0328",
+   "K0329",
+   "K0330",
+   "K0331",
+   "K0332",
+   "K0333"
+  ],
+  "phase": "P2 HLO optimization (no rewrite of dot-softmax-dot to the fused backend) and P3 fusion (no fusion kind holds dot, row reduction and dot)",
+  "pass": "none recognises the subgraph; XLA's cuDNN flash-attention custom call __cudnn$fmhaSoftmax (xla/service/gpu/cublas_cudnn.h:221-222; cudnn_custom_call_compiler.cc:106-207) is reached only from a frontend that emits it; the former rewriter's option is reserved (xla/xla.proto:2114)",
+  "rung": "L3 (strategy A: a pass rewriting matched attention into the existing cuDNN custom call, like CudnnNormRewriter) or L4/L5 (strategy B: a fused-attention Triton emitter); the user's choice",
+  "rule": "on sm_80+, dot -> convert f32 -> row softmax over the last dim (reduce-max, subtract, exp, reduce-add, divide) -> convert fp16/bf16 with a single user, a second dot contracting that dim with the sequence dim of a third operand; fp16/bf16 operands, head dim <= 128 and a multiple of 8, no mask/bias/dropout -> __cudnn$fmhaSoftmax, a scalar scale of q folded into fmha_scale",
+  "predicted_changed": [
+   "fam11/1x32x2463x2463x128/normal",
+   "fam11/3x8x233x233x128/normal",
+   "fam11/4x6x2048x2048x128/normal",
+   "fam11/4x6x2048x2048x128/scaled",
+   "fam11/4x32x2871x2871x128/normal"
+  ],
+  "predicted_unchanged": [
+   "fam01 (11)",
+   "fam17 (11)",
+   "fam20 (11: p has two users)",
+   "the 12 models (all f32)"
+  ],
+  "experiment": "X1_cudnn_fmha: 2.229, 1.360, 1.958, 2.476 x over v3 at S = 2463, 233, 2048, 2871 (geomean 1.96; 2.11 derived with the scale folded); oracle 0.17-0.33 of the bound; buffers 60 against 432 MiB at 2048. X2_defer_norm (negative, 0.83): an algebraic rewrite alone does not keep p out of memory",
+  "changes_autotuning": false,
+  "source": "rounds/r03/diagnosis.md section 5, r03-g1; inspect/experiments/X1_cudnn_fmha, X2_defer_norm"
+ },
+ {
+  "gap_id": "r03-g2",
+  "class": "codegen/emitter",
+  "readable": true,
+  "families": [
+   "fam11"
+  ],
+  "workloads": [
+   "fam11/1x32x2463x2463x128/normal",
+   "fam11/3x8x233x233x128/normal",
+   "fam11/4x32x2871x2871x128/normal"
+  ],
+  "corpus_units": [
+   "K0301",
+   "K0302",
+   "K0303",
+   "K0304",
+   "K0305",
+   "K0306",
+   "K0307",
+   "K0308",
+   "K0309",
+   "K0310",
+   "K0311",
+   "K0312",
+   "K0313",
+   "K0314",
+   "K0315",
+   "K0316",
+   "K0317",
+   "K0318",
+   "K0319",
+   "K0320",
+   "K0321",
+   "K0322",
+   "K0323",
+   "K0324",
+   "K0325",
+   "K0326",
+   "K0327",
+   "K0328",
+   "K0329",
+   "K0330",
+   "K0331",
+   "K0332",
+   "K0333"
+  ],
+  "phase": "P5 code generation",
+  "pass": "Triton GEMM and softmax emitters: an S x S row of S*2 bytes not a multiple of 16 gives 2-byte global accesses (no st.global.v4, no cp.async for p)",
+  "rung": "none proposed (removed for attention by r03-g1's strategy A; a general fix would pad the contiguous dimension)",
+  "rule": "none proposed",
+  "predicted_changed": [],
+  "predicted_unchanged": [],
+  "experiment": "none; PTX counts and GEMM o's rate (57-62 against 120 TFLOP/s at S = 2048), inspect/fam11/xla.md sections 4-5",
+  "changes_autotuning": null,
+  "source": "rounds/r03/diagnosis.md section 5, r03-g2"
+ },
+ {
+  "gap_id": "r03-g3",
+  "class": "backend-selection/configuration",
+  "readable": false,
+  "families": [
+   "fam11"
+  ],
+  "related_gaps": [
+   "r01-g2",
+   "r01-g4"
+  ],
+  "workloads": [
+   "fam11/1x32x2463x2463x128/normal",
+   "fam11/3x8x233x233x128/normal",
+   "fam11/4x6x2048x2048x128/normal",
+   "fam11/4x6x2048x2048x128/scaled",
+   "fam11/4x32x2871x2871x128/normal"
+  ],
+  "corpus_units": [],
+  "phase": "P4 backend and configuration",
+  "pass": "the softmax fusion's tile is the cost model's first choice; xla_gpu_fusion_autotune_top_k_configs defaults to 1",
+  "rung": "L0: an existing option (tuning opportunity T1), recorded, no patch",
+  "rule": "none proposed",
+  "predicted_changed": [],
+  "predicted_unchanged": [],
+  "experiment": "X3_topk8: 0.994, 1.048, 1.257, 1.110 (geomean 1.10), all in the softmax kernel",
+  "changes_autotuning": true,
+  "source": "rounds/r03/tuning_opportunities.md T1; diagnosis.md section 5, r03-g3"
+ },
+ {
+  "gap_id": "r03-u1",
+  "class": "unexplained",
+  "readable": false,
+  "families": [
+   "fam11"
+  ],
+  "workloads": [
+   "fam11/3x8x233x233x128/normal"
+  ],
+  "corpus_units": [],
+  "phase": "not attributed",
+  "pass": "only cuDNN is fast (21.1 us); FA2 47.5, XLA 49.8",
+  "rung": "none: unreadable, no mechanism claim",
+  "rule": "none proposed",
+  "predicted_changed": [],
+  "predicted_unchanged": [],
+  "experiment": "X1 reaches 36.7 us with XLA's cuDNN choice",
+  "changes_autotuning": null,
+  "source": "rounds/r03/diagnosis.md section 5, Unreadable"
+ }
+]

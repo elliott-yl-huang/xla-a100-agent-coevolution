@@ -1,0 +1,70 @@
+{
+ "runs": "/work/11944/elliott_yl_huang/ls6/xla_a100/repo/rounds/r03/candidates/c1/runs",
+ "side": "vr",
+ "tag": "nsys_vr",
+ "wrap": "/opt/apps/cuda/12.8/bin/nsys profile --trace=cuda --sample=none --cpuctxsw=none --force-overwrite=true -o {stem}",
+ "post": "/opt/apps/cuda/12.8/bin/nsys stats --report cuda_gpu_mem_time_sum,cuda_gpu_kern_sum --format csv --force-export=true {stem}.nsys-rep",
+ "utc": "2026-11-29T18:40:52Z",
+ "workloads": [
+  {
+   "wid": "fam11/4x6x1024x1024x128/normal",
+   "program": "/work/11944/elliott_yl_huang/ls6/xla_a100/repo/artifacts/compile/eb55d6327482127ffd926c199b5bac26/program",
+   "xla_sha256": "b09d03883b82c001a7a503b4da7ef43d75d40d7a8ede6f6847fe61399919f906",
+   "rc": 0,
+   "timed_out": false,
+   "wall_s": 16.4,
+   "log": "/work/11944/elliott_yl_huang/ls6/xla_a100/repo/rounds/r03/candidates/c1/hw_checks_eval/nsys_vr/fam11__4x6x1024x1024x128__normal.log",
+   "post_rc": 0
+  },
+  {
+   "wid": "fam11/3x32x1019x1019x128/normal",
+   "program": "/work/11944/elliott_yl_huang/ls6/xla_a100/repo/artifacts/compile/501689da26eb6610fd79333011276745/program",
+   "xla_sha256": "84de66d41f44e1f14106e0ae250321c68e84268cbf499212e61076ce7587e7c7",
+   "rc": 0,
+   "timed_out": false,
+   "wall_s": 5.8,
+   "log": "/work/11944/elliott_yl_huang/ls6/xla_a100/repo/rounds/r03/candidates/c1/hw_checks_eval/nsys_vr/fam11__3x32x1019x1019x128__normal.log",
+   "post_rc": 0
+  },
+  {
+   "wid": "fam11/5x32x339x339x128/normal",
+   "program": "/work/11944/elliott_yl_huang/ls6/xla_a100/repo/artifacts/compile/b11cd98b5e7a9235491c26c4d84da2d7/program",
+   "xla_sha256": "e349517af6a324daf91d597be0d65ef445303e0d0059b984a731ade60d97490b",
+   "rc": 0,
+   "timed_out": false,
+   "wall_s": 5.9,
+   "log": "/work/11944/elliott_yl_huang/ls6/xla_a100/repo/rounds/r03/candidates/c1/hw_checks_eval/nsys_vr/fam11__5x32x339x339x128__normal.log",
+   "post_rc": 0
+  },
+  {
+   "wid": "fam11/1x8x1899x1899x128/normal",
+   "program": "/work/11944/elliott_yl_huang/ls6/xla_a100/repo/artifacts/compile/a0d461c63bc702cc5d3da856ab169924/program",
+   "xla_sha256": "7718e06ce3634859553fab9497b3a5b0dd602b2ab347adfcb9ba713bd22ec2d8",
+   "rc": 0,
+   "timed_out": false,
+   "wall_s": 5.6,
+   "log": "/work/11944/elliott_yl_huang/ls6/xla_a100/repo/rounds/r03/candidates/c1/hw_checks_eval/nsys_vr/fam11__1x8x1899x1899x128__normal.log",
+   "post_rc": 0
+  },
+  {
+   "wid": "fam11/4x6x1023x1024x128/normal",
+   "program": "/work/11944/elliott_yl_huang/ls6/xla_a100/repo/artifacts/compile/bb13ba271c5fa87bae68567d2c83174e/program",
+   "xla_sha256": "ead03661e0be342b25f94f43d0a513c8a18bae913ab747fa3bd0e69aa554f248",
+   "rc": 0,
+   "timed_out": false,
+   "wall_s": 5.8,
+   "log": "/work/11944/elliott_yl_huang/ls6/xla_a100/repo/rounds/r03/candidates/c1/hw_checks_eval/nsys_vr/fam11__4x6x1023x1024x128__normal.log",
+   "post_rc": 0
+  },
+  {
+   "wid": "fam11/8x32x594x594x128/normal",
+   "program": "/work/11944/elliott_yl_huang/ls6/xla_a100/repo/artifacts/compile/a0d338461dae758981c1faeaf56d163d/program",
+   "xla_sha256": "bc7e32f1f1159c2585b93c001a857a24fb29d0a04598ec3d6ab0a341f19480d8",
+   "rc": 0,
+   "timed_out": false,
+   "wall_s": 6.2,
+   "log": "/work/11944/elliott_yl_huang/ls6/xla_a100/repo/rounds/r03/candidates/c1/hw_checks_eval/nsys_vr/fam11__8x32x594x594x128__normal.log",
+   "post_rc": 0
+  }
+ ]
+}

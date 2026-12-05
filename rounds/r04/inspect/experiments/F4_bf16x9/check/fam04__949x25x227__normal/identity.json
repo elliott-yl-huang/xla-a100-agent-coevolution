@@ -1,0 +1,48 @@
+{
+ "wid": "fam04/949x25x227/normal",
+ "sides": {
+  "v1": {
+   "program_sha256": "7f9d8214ff7381961050aeaf74dbd1fe3107abedb48678c5e9d78888fc26a8b3",
+   "xla_sha256": "60de45a5c8cda394834ad7c92049aa692b0ca108a93aded45276dd380acc04b6",
+   "executables": {
+    "hlo::fused_computation.gemm_fusion_dot.1_computation": "a00164af329163b9ac8739cc5bed390b7d989decc55ce1bcb49ca664a03c4184",
+    "hlo::ENTRY": "d9114594c95f01288cf9ea41ff298a868b088258c688a02f478f3b99b93e2bf3",
+    "ptx::gemm_fusion_dot_1": "1f33b5c7d82baadd34ce9bf3ea55de601ae6254b0a5d2c68e7de452d8a94bf8b"
+   }
+  },
+  "exp": {
+   "program_sha256": "a5cf49f7cf2ba59150a986c6218feb293f82536d68ebb7d471c15bdb350784d4",
+   "xla_sha256": "021a5e0165782dc38d767de4fecd125c927a005ce95b3b3cfd78d3563134dded",
+   "executables": {
+    "hlo::fused_computation.gemm_fusion_dot_computation": "d9c140a143a00d73b0f977c49de630d024f0ddd7f633b6a5d0a02fbd3600502e",
+    "hlo::fused_pad": "3c68753499bcc0c834fa8260d6f95feb2f88b71c9ec0d7defa1d324bd38a3bf0",
+    "hlo::fused_pad.1": "75378dfcfa2e8d50492c2b901deed92fa1ca0308e161b063785e8be5b2e2fcda",
+    "hlo::dot.reduce_sub_computation": "cf78321bc31631cb3e2d42874411a1ff46f27618b1684aca5144dcde655b80b9",
+    "hlo::fused_reduce": "6f26be4ad5b552aa34a5d9c59db1ffa7994346179b5b1a6e63354e9e44217778",
+    "hlo::ENTRY": "786d4fd57fab3733e84e9d9bc4b025dabdd92d3a907d17bc12314a4c07f3b077",
+    "ptx::loop_pad_fusion_1": "07af2e4902b8c8df6e7f621a91c7f23355e0d9d45eff037cd14a081373f6dac2",
+    "ptx::loop_pad_fusion": "2fba2f2a2358518ce502780b935bc1f3b4c49b9a35a23305bdc374a73671ecde",
+    "ptx::loop_reduce_fusion": "294a6be693a1f2a4259e4dfafeebdcce5bb23d0ac5e27a65468fb015439bee78",
+    "ptx::gemm_fusion_dot": "7b313ba107e62968060d07c4ac7427238108aa85ffbf937ab535a5e3cf5218eb"
+   }
+  }
+ },
+ "exp_program_identical_vs_v1": false,
+ "exp_both_failed_compile_vs_v1": false,
+ "exp_executables_identical_vs_v1": false,
+ "exp_changed_vs_v1": true,
+ "exp_changed_dispatches_vs_v1": [
+  "hlo::ENTRY",
+  "hlo::dot.reduce_sub_computation",
+  "hlo::fused_computation.gemm_fusion_dot.1_computation",
+  "hlo::fused_computation.gemm_fusion_dot_computation",
+  "hlo::fused_pad",
+  "hlo::fused_pad.1",
+  "hlo::fused_reduce",
+  "ptx::gemm_fusion_dot",
+  "ptx::gemm_fusion_dot_1",
+  "ptx::loop_pad_fusion",
+  "ptx::loop_pad_fusion_1",
+  "ptx::loop_reduce_fusion"
+ ]
+}

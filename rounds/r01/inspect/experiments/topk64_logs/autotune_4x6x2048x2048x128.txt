@@ -1,0 +1,5538 @@
+device: "4882ef514d13f9de"
+codegen_version: "b3424a351987bcd4"
+codegen_options_fingerprint: "1e5b31c79b5141aa"
+per_backend_versions {
+  key: "BLOCK_LEVEL_EMITTER"
+  value: "f8cddb947b471d6902a39f62d0894d1e552e5e75"
+}
+per_backend_versions {
+  key: "CUBLASLT"
+  value: "12.9.0"
+}
+per_backend_versions {
+  key: "CUBLASLT_FISSION"
+  value: "12.9.0"
+}
+per_backend_versions {
+  key: "CUDNN"
+  value: "9.28.1"
+}
+per_backend_versions {
+  key: "CUDNN_FISSION"
+  value: "9.28.1"
+}
+per_backend_versions {
+  key: "NATIVE_EMITTER"
+  value: "v1"
+}
+per_backend_versions {
+  key: "TRITON"
+  value: "f8cddb947b471d6902a39f62d0894d1e552e5e75"
+}
+instruction_profiles {
+  hlo_fingerprint: "0596e9020adbb76c258454849406f8a3"
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 16
+          block_n: 8
+          block_k: 128
+          num_stages: 1
+          num_warps: 2
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 3533482
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 16
+          block_n: 32
+          block_k: 64
+          num_stages: 3
+          num_warps: 2
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 914432
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 64
+          block_n: 64
+          block_k: 16
+          num_stages: 1
+          num_warps: 2
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 615765
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 64
+          block_n: 64
+          block_k: 32
+          num_stages: 1
+          num_warps: 2
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 519168
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 64
+          block_n: 64
+          block_k: 32
+          num_stages: 1
+          num_warps: 4
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 511658
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 64
+          block_n: 64
+          block_k: 32
+          num_stages: 3
+          num_warps: 4
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 340309
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 64
+          block_n: 128
+          block_k: 16
+          num_stages: 1
+          num_warps: 2
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 475477
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 64
+          block_n: 128
+          block_k: 16
+          num_stages: 3
+          num_warps: 2
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 329728
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 64
+          block_n: 128
+          block_k: 64
+          num_stages: 1
+          num_warps: 4
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 382976
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 64
+          block_n: 128
+          block_k: 64
+          num_stages: 3
+          num_warps: 4
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 289792
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 64
+          block_n: 128
+          block_k: 128
+          num_stages: 1
+          num_warps: 4
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 424277
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 128
+          block_n: 64
+          block_k: 16
+          num_stages: 1
+          num_warps: 2
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 548864
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 128
+          block_n: 64
+          block_k: 16
+          num_stages: 3
+          num_warps: 2
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 382293
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 128
+          block_n: 64
+          block_k: 128
+          num_stages: 3
+          num_warps: 4
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 314709
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 128
+          block_n: 128
+          block_k: 16
+          num_stages: 4
+          num_warps: 4
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 312661
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 128
+          block_n: 128
+          block_k: 32
+          num_stages: 4
+          num_warps: 4
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 231765
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 128
+          block_n: 128
+          block_k: 16
+          num_stages: 4
+          num_warps: 8
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 377856
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 128
+          block_n: 128
+          block_k: 32
+          num_stages: 4
+          num_warps: 8
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 276138
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 128
+          block_n: 128
+          block_k: 64
+          num_stages: 3
+          num_warps: 8
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 259413
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 128
+          block_n: 128
+          block_k: 64
+          num_stages: 4
+          num_warps: 8
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 254976
+    }
+  }
+  config_profiles {
+    config {
+      backend: CUBLASLT_FISSION
+      backend_config {
+        gemm {
+          autotune_workspace_size: 4194304
+          algorithm_proto {
+            library_version: 120903
+            cublaslt {
+              algo_id: 6
+              tile_id: 20
+              split_k: 1
+              stages_id: 11
+              numerical_impl_flags: 66050
+            }
+          }
+        }
+      }
+    }
+    run_time {
+      nanos: 238592
+    }
+    scratch_bytes: 4194304
+  }
+  config_profiles {
+    config {
+      backend: CUBLASLT_FISSION
+      backend_config {
+        gemm {
+          algorithm: 1
+          autotune_workspace_size: 4194304
+          algorithm_proto {
+            library_version: 120903
+            cublaslt {
+              algo_id: 6
+              tile_id: 23
+              split_k: 1
+              cta_swizzling: 1
+              stages_id: 15
+              numerical_impl_flags: 66050
+            }
+          }
+        }
+      }
+    }
+    run_time {
+      nanos: 229034
+    }
+    scratch_bytes: 4194304
+  }
+  config_profiles {
+    config {
+      backend: CUBLASLT_FISSION
+      backend_config {
+        gemm {
+          algorithm: 2
+          autotune_workspace_size: 4194304
+          algorithm_proto {
+            library_version: 120903
+            cublaslt {
+              algo_id: 6
+              tile_id: 18
+              split_k: 1
+              cta_swizzling: 1
+              stages_id: 12
+              numerical_impl_flags: 66050
+            }
+          }
+        }
+      }
+    }
+    run_time {
+      nanos: 279893
+    }
+    scratch_bytes: 4194304
+  }
+  config_profiles {
+    config {
+      backend: CUBLASLT_FISSION
+      backend_config {
+        gemm {
+          algorithm: 3
+          autotune_workspace_size: 4194304
+          algorithm_proto {
+            library_version: 120903
+            cublaslt {
+              algo_id: 6
+              tile_id: 20
+              split_k: 1
+              cta_swizzling: 1
+              stages_id: 11
+              numerical_impl_flags: 66050
+            }
+          }
+        }
+      }
+    }
+    run_time {
+      nanos: 238592
+    }
+    scratch_bytes: 4194304
+  }
+  config_profiles {
+    config {
+      backend: CUBLASLT_FISSION
+      backend_config {
+        gemm {
+          algorithm: 4
+          autotune_workspace_size: 4194304
+          algorithm_proto {
+            library_version: 120903
+            cublaslt {
+              algo_id: 6
+              tile_id: 18
+              split_k: 1
+              stages_id: 15
+              numerical_impl_flags: 66050
+            }
+          }
+        }
+      }
+    }
+    run_time {
+      nanos: 293888
+    }
+    scratch_bytes: 4194304
+  }
+  config_profiles {
+    config {
+      backend: CUBLASLT_FISSION
+      backend_config {
+        gemm {
+          algorithm: 5
+          autotune_workspace_size: 4194304
+          algorithm_proto {
+            library_version: 120903
+            cublaslt {
+              algo_id: 6
+              tile_id: 20
+              split_k: 1
+              cta_swizzling: 1
+              stages_id: 15
+              numerical_impl_flags: 66050
+            }
+          }
+        }
+      }
+    }
+    run_time {
+      nanos: 252245
+    }
+    scratch_bytes: 4194304
+  }
+  config_profiles {
+    config {
+      backend: CUBLASLT_FISSION
+      backend_config {
+        gemm {
+          algorithm: 6
+          autotune_workspace_size: 4194304
+          algorithm_proto {
+            library_version: 120903
+            cublaslt {
+              algo_id: 31
+              tile_id: 15
+              split_k: 1
+              cta_swizzling: 1
+              stages_id: 17
+              numerical_impl_flags: 66050
+            }
+          }
+        }
+      }
+    }
+    run_time {
+      nanos: 367957
+    }
+    scratch_bytes: 4194304
+  }
+  hlo_text: "%gemm_fusion_dot.8 = f16[24,2048,128]{2,1,0} fusion(%bitcast.22.0, %bitcast.19.0), kind=kCustom, calls=%fused_computation.1.gemm_fusion_dot.8_computation, metadata={source_file=\"-\" source_line=51 source_end_line=51 source_column=11 source_end_column=11}, backend_config={\"operation_queue_id\":\"0\",\"fusion_backend_config\":{\"kind\":\"__triton_gemm\"},\"force_earliest_schedule\":false,\"reification_cost\":[],\"device_type\":\"DEVICE_TYPE_INVALID\"}"
+}
+instruction_profiles {
+  hlo_fingerprint: "0fd9fea293cdfbd1781af33aa13867e7"
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 16
+          block_n: 8
+          block_k: 128
+          num_stages: 1
+          num_warps: 2
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 2543957
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 64
+          block_n: 64
+          block_k: 16
+          num_stages: 1
+          num_warps: 2
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 753322
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 64
+          block_n: 64
+          block_k: 32
+          num_stages: 1
+          num_warps: 2
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 556373
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 64
+          block_n: 64
+          block_k: 32
+          num_stages: 1
+          num_warps: 4
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 617813
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 64
+          block_n: 64
+          block_k: 32
+          num_stages: 3
+          num_warps: 4
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 494592
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 64
+          block_n: 128
+          block_k: 16
+          num_stages: 1
+          num_warps: 2
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 619861
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 64
+          block_n: 128
+          block_k: 16
+          num_stages: 3
+          num_warps: 2
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 536234
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 64
+          block_n: 128
+          block_k: 64
+          num_stages: 1
+          num_warps: 4
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 436224
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 64
+          block_n: 128
+          block_k: 128
+          num_stages: 1
+          num_warps: 4
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 431104
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 128
+          block_n: 64
+          block_k: 16
+          num_stages: 1
+          num_warps: 2
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 634197
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 128
+          block_n: 64
+          block_k: 16
+          num_stages: 3
+          num_warps: 2
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 543402
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 128
+          block_n: 128
+          block_k: 16
+          num_stages: 4
+          num_warps: 4
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 518485
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 128
+          block_n: 128
+          block_k: 32
+          num_stages: 4
+          num_warps: 4
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 362154
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 128
+          block_n: 128
+          block_k: 32
+          num_stages: 4
+          num_warps: 8
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 547840
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 128
+          block_n: 256
+          block_k: 16
+          num_stages: 4
+          num_warps: 8
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 592213
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 128
+          block_n: 256
+          block_k: 32
+          num_stages: 4
+          num_warps: 8
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 464213
+    }
+  }
+  config_profiles {
+    config {
+      backend: CUBLASLT_FISSION
+      backend_config {
+        gemm {
+          autotune_workspace_size: 4194304
+          algorithm_proto {
+            library_version: 120903
+            cublaslt {
+              algo_id: 5
+              tile_id: 24
+              split_k: 1
+              cta_swizzling: 1
+              stages_id: 7
+              numerical_impl_flags: 66050
+            }
+          }
+        }
+      }
+    }
+    run_time {
+      nanos: 516096
+    }
+    scratch_bytes: 4194304
+  }
+  config_profiles {
+    config {
+      backend: CUBLASLT_FISSION
+      backend_config {
+        gemm {
+          algorithm: 1
+          autotune_workspace_size: 4194304
+          algorithm_proto {
+            library_version: 120903
+            cublaslt {
+              algo_id: 21
+              tile_id: 19
+              split_k: 1
+              stages_id: 10
+              numerical_impl_flags: 66050
+            }
+          }
+        }
+      }
+    }
+    run_time {
+      nanos: 452266
+    }
+    scratch_bytes: 4194304
+  }
+  config_profiles {
+    config {
+      backend: CUBLASLT_FISSION
+      backend_config {
+        gemm {
+          algorithm: 2
+          autotune_workspace_size: 4194304
+          algorithm_proto {
+            library_version: 120903
+            cublaslt {
+              algo_id: 6
+              tile_id: 20
+              split_k: 1
+              cta_swizzling: 1
+              stages_id: 11
+              numerical_impl_flags: 66050
+            }
+          }
+        }
+      }
+    }
+    run_time {
+      nanos: 416085
+    }
+    scratch_bytes: 4194304
+  }
+  config_profiles {
+    config {
+      backend: CUBLASLT_FISSION
+      backend_config {
+        gemm {
+          algorithm: 3
+          autotune_workspace_size: 4194304
+          algorithm_proto {
+            library_version: 120903
+            cublaslt {
+              algo_id: 5
+              tile_id: 21
+              split_k: 1
+              cta_swizzling: 1
+              numerical_impl_flags: 66050
+            }
+          }
+        }
+      }
+    }
+    run_time {
+      nanos: 535552
+    }
+    scratch_bytes: 4194304
+  }
+  config_profiles {
+    config {
+      backend: CUBLASLT_FISSION
+      backend_config {
+        gemm {
+          algorithm: 4
+          autotune_workspace_size: 4194304
+          algorithm_proto {
+            library_version: 120903
+            cublaslt {
+              algo_id: 31
+              tile_id: 17
+              split_k: 1
+              stages_id: 15
+              numerical_impl_flags: 66050
+            }
+          }
+        }
+      }
+    }
+    run_time {
+      nanos: 684032
+    }
+    scratch_bytes: 4194304
+  }
+  config_profiles {
+    config {
+      backend: CUBLASLT_FISSION
+      backend_config {
+        gemm {
+          algorithm: 5
+          autotune_workspace_size: 4194304
+          algorithm_proto {
+            library_version: 120903
+            cublaslt {
+              algo_id: 6
+              tile_id: 15
+              split_k: 1
+              cta_swizzling: 1
+              numerical_impl_flags: 66050
+            }
+          }
+        }
+      }
+    }
+    run_time {
+      nanos: 576512
+    }
+    scratch_bytes: 4194304
+  }
+  config_profiles {
+    config {
+      backend: CUBLASLT_FISSION
+      backend_config {
+        gemm {
+          algorithm: 6
+          autotune_workspace_size: 4194304
+          algorithm_proto {
+            library_version: 120903
+            cublaslt {
+              algo_id: 6
+              tile_id: 24
+              split_k: 1
+              stages_id: 15
+              numerical_impl_flags: 66050
+            }
+          }
+        }
+      }
+    }
+    run_time {
+      nanos: 488106
+    }
+    scratch_bytes: 4194304
+  }
+  config_profiles {
+    config {
+      backend: CUBLASLT_FISSION
+      backend_config {
+        gemm {
+          algorithm: 7
+          autotune_workspace_size: 4194304
+          algorithm_proto {
+            library_version: 120903
+            cublaslt {
+              algo_id: 6
+              tile_id: 17
+              split_k: 1
+              cta_swizzling: 1
+              stages_id: 12
+              numerical_impl_flags: 66050
+            }
+          }
+        }
+      }
+    }
+    run_time {
+      nanos: 556032
+    }
+    scratch_bytes: 4194304
+  }
+  config_profiles {
+    config {
+      backend: CUBLASLT_FISSION
+      backend_config {
+        gemm {
+          algorithm: 8
+          autotune_workspace_size: 4194304
+          algorithm_proto {
+            library_version: 120903
+            cublaslt {
+              algo_id: 6
+              tile_id: 20
+              split_k: 1
+              stages_id: 11
+              numerical_impl_flags: 66050
+            }
+          }
+        }
+      }
+    }
+    run_time {
+      nanos: 422570
+    }
+    scratch_bytes: 4194304
+  }
+  config_profiles {
+    config {
+      backend: CUBLASLT_FISSION
+      backend_config {
+        gemm {
+          algorithm: 9
+          autotune_workspace_size: 4194304
+          algorithm_proto {
+            library_version: 120903
+            cublaslt {
+              algo_id: 31
+              tile_id: 15
+              split_k: 1
+              cta_swizzling: 1
+              stages_id: 17
+              numerical_impl_flags: 66050
+            }
+          }
+        }
+      }
+    }
+    run_time {
+      nanos: 844800
+    }
+    scratch_bytes: 4194304
+  }
+  hlo_text: "%gemm_fusion_dot.5 = f16[24,2048,2048]{2,1,0} fusion(%bitcast.18.0, %bitcast.19.0), kind=kCustom, calls=%fused_computation.1.gemm_fusion_dot.5_computation, metadata={source_file=\"-\" source_line=6 source_end_line=6 source_column=10 source_end_column=10}, backend_config={\"operation_queue_id\":\"0\",\"fusion_backend_config\":{\"kind\":\"__triton_gemm\"},\"force_earliest_schedule\":false,\"reification_cost\":[],\"device_type\":\"DEVICE_TYPE_INVALID\"}"
+}
+instruction_profiles {
+  hlo_fingerprint: "1e9315086a4abb971109abc3270eea19"
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 16
+          block_n: 8
+          block_k: 128
+          num_stages: 1
+          num_warps: 2
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 2541568
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 64
+          block_n: 64
+          block_k: 16
+          num_stages: 1
+          num_warps: 2
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 753322
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 64
+          block_n: 64
+          block_k: 32
+          num_stages: 1
+          num_warps: 2
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 556373
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 64
+          block_n: 64
+          block_k: 32
+          num_stages: 1
+          num_warps: 4
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 618154
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 64
+          block_n: 64
+          block_k: 32
+          num_stages: 3
+          num_warps: 4
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 449194
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 64
+          block_n: 128
+          block_k: 16
+          num_stages: 1
+          num_warps: 2
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 622250
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 64
+          block_n: 128
+          block_k: 16
+          num_stages: 3
+          num_warps: 2
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 536234
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 64
+          block_n: 128
+          block_k: 64
+          num_stages: 1
+          num_warps: 4
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 444416
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 64
+          block_n: 128
+          block_k: 128
+          num_stages: 1
+          num_warps: 4
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 430762
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 128
+          block_n: 64
+          block_k: 16
+          num_stages: 1
+          num_warps: 2
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 634197
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 128
+          block_n: 64
+          block_k: 16
+          num_stages: 3
+          num_warps: 2
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 544085
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 128
+          block_n: 128
+          block_k: 16
+          num_stages: 4
+          num_warps: 4
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 519168
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 128
+          block_n: 128
+          block_k: 32
+          num_stages: 4
+          num_warps: 4
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 359424
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 128
+          block_n: 128
+          block_k: 32
+          num_stages: 4
+          num_warps: 8
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 515072
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 128
+          block_n: 256
+          block_k: 16
+          num_stages: 4
+          num_warps: 8
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 594944
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 128
+          block_n: 256
+          block_k: 32
+          num_stages: 4
+          num_warps: 8
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 463530
+    }
+  }
+  config_profiles {
+    config {
+      backend: CUBLASLT_FISSION
+      backend_config {
+        gemm {
+          autotune_workspace_size: 4194304
+          algorithm_proto {
+            library_version: 120903
+            cublaslt {
+              algo_id: 5
+              tile_id: 24
+              split_k: 1
+              cta_swizzling: 1
+              stages_id: 7
+              numerical_impl_flags: 66050
+            }
+          }
+        }
+      }
+    }
+    run_time {
+      nanos: 516778
+    }
+    scratch_bytes: 4194304
+  }
+  config_profiles {
+    config {
+      backend: CUBLASLT_FISSION
+      backend_config {
+        gemm {
+          algorithm: 1
+          autotune_workspace_size: 4194304
+          algorithm_proto {
+            library_version: 120903
+            cublaslt {
+              algo_id: 21
+              tile_id: 19
+              split_k: 1
+              stages_id: 10
+              numerical_impl_flags: 66050
+            }
+          }
+        }
+      }
+    }
+    run_time {
+      nanos: 452266
+    }
+    scratch_bytes: 4194304
+  }
+  config_profiles {
+    config {
+      backend: CUBLASLT_FISSION
+      backend_config {
+        gemm {
+          algorithm: 2
+          autotune_workspace_size: 4194304
+          algorithm_proto {
+            library_version: 120903
+            cublaslt {
+              algo_id: 6
+              tile_id: 20
+              split_k: 1
+              cta_swizzling: 1
+              stages_id: 11
+              numerical_impl_flags: 66050
+            }
+          }
+        }
+      }
+    }
+    run_time {
+      nanos: 416085
+    }
+    scratch_bytes: 4194304
+  }
+  config_profiles {
+    config {
+      backend: CUBLASLT_FISSION
+      backend_config {
+        gemm {
+          algorithm: 3
+          autotune_workspace_size: 4194304
+          algorithm_proto {
+            library_version: 120903
+            cublaslt {
+              algo_id: 5
+              tile_id: 21
+              split_k: 1
+              cta_swizzling: 1
+              numerical_impl_flags: 66050
+            }
+          }
+        }
+      }
+    }
+    run_time {
+      nanos: 535893
+    }
+    scratch_bytes: 4194304
+  }
+  config_profiles {
+    config {
+      backend: CUBLASLT_FISSION
+      backend_config {
+        gemm {
+          algorithm: 4
+          autotune_workspace_size: 4194304
+          algorithm_proto {
+            library_version: 120903
+            cublaslt {
+              algo_id: 31
+              tile_id: 17
+              split_k: 1
+              stages_id: 15
+              numerical_impl_flags: 66050
+            }
+          }
+        }
+      }
+    }
+    run_time {
+      nanos: 684032
+    }
+    scratch_bytes: 4194304
+  }
+  config_profiles {
+    config {
+      backend: CUBLASLT_FISSION
+      backend_config {
+        gemm {
+          algorithm: 5
+          autotune_workspace_size: 4194304
+          algorithm_proto {
+            library_version: 120903
+            cublaslt {
+              algo_id: 6
+              tile_id: 15
+              split_k: 1
+              cta_swizzling: 1
+              numerical_impl_flags: 66050
+            }
+          }
+        }
+      }
+    }
+    run_time {
+      nanos: 572416
+    }
+    scratch_bytes: 4194304
+  }
+  config_profiles {
+    config {
+      backend: CUBLASLT_FISSION
+      backend_config {
+        gemm {
+          algorithm: 6
+          autotune_workspace_size: 4194304
+          algorithm_proto {
+            library_version: 120903
+            cublaslt {
+              algo_id: 6
+              tile_id: 24
+              split_k: 1
+              stages_id: 15
+              numerical_impl_flags: 66050
+            }
+          }
+        }
+      }
+    }
+    run_time {
+      nanos: 488106
+    }
+    scratch_bytes: 4194304
+  }
+  config_profiles {
+    config {
+      backend: CUBLASLT_FISSION
+      backend_config {
+        gemm {
+          algorithm: 7
+          autotune_workspace_size: 4194304
+          algorithm_proto {
+            library_version: 120903
+            cublaslt {
+              algo_id: 6
+              tile_id: 17
+              split_k: 1
+              cta_swizzling: 1
+              stages_id: 12
+              numerical_impl_flags: 66050
+            }
+          }
+        }
+      }
+    }
+    run_time {
+      nanos: 557056
+    }
+    scratch_bytes: 4194304
+  }
+  config_profiles {
+    config {
+      backend: CUBLASLT_FISSION
+      backend_config {
+        gemm {
+          algorithm: 8
+          autotune_workspace_size: 4194304
+          algorithm_proto {
+            library_version: 120903
+            cublaslt {
+              algo_id: 6
+              tile_id: 20
+              split_k: 1
+              stages_id: 11
+              numerical_impl_flags: 66050
+            }
+          }
+        }
+      }
+    }
+    run_time {
+      nanos: 422570
+    }
+    scratch_bytes: 4194304
+  }
+  config_profiles {
+    config {
+      backend: CUBLASLT_FISSION
+      backend_config {
+        gemm {
+          algorithm: 9
+          autotune_workspace_size: 4194304
+          algorithm_proto {
+            library_version: 120903
+            cublaslt {
+              algo_id: 31
+              tile_id: 15
+              split_k: 1
+              cta_swizzling: 1
+              stages_id: 17
+              numerical_impl_flags: 66050
+            }
+          }
+        }
+      }
+    }
+    run_time {
+      nanos: 845482
+    }
+    scratch_bytes: 4194304
+  }
+  hlo_text: "%gemm_fusion_dot.7 = f16[24,2048,2048]{2,1,0} fusion(%bitcast.20.0, %bitcast.21.0), kind=kCustom, calls=%fused_computation.gemm_fusion_dot.7_computation, metadata={source_file=\"-\" source_line=35 source_end_line=35 source_column=11 source_end_column=11}, backend_config={\"operation_queue_id\":\"0\",\"fusion_backend_config\":{\"kind\":\"__triton_gemm\"},\"force_earliest_schedule\":false,\"reification_cost\":[],\"device_type\":\"DEVICE_TYPE_INVALID\"}"
+}
+instruction_profiles {
+  hlo_fingerprint: "c144f2c353a50fb608ea2b3317e68769"
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 16
+          block_n: 8
+          block_k: 128
+          num_stages: 1
+          num_warps: 2
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 4656128
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 16
+          block_n: 32
+          block_k: 64
+          num_stages: 3
+          num_warps: 2
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 1062912
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 64
+          block_n: 64
+          block_k: 16
+          num_stages: 1
+          num_warps: 2
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 447488
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 64
+          block_n: 64
+          block_k: 32
+          num_stages: 1
+          num_warps: 2
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 452266
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 64
+          block_n: 64
+          block_k: 32
+          num_stages: 1
+          num_warps: 4
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 459434
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 64
+          block_n: 64
+          block_k: 32
+          num_stages: 3
+          num_warps: 4
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 354645
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 64
+          block_n: 128
+          block_k: 16
+          num_stages: 1
+          num_warps: 2
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 437930
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 64
+          block_n: 128
+          block_k: 16
+          num_stages: 3
+          num_warps: 2
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 290133
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 64
+          block_n: 128
+          block_k: 64
+          num_stages: 1
+          num_warps: 4
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 381269
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 64
+          block_n: 128
+          block_k: 64
+          num_stages: 3
+          num_warps: 4
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 290816
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 64
+          block_n: 128
+          block_k: 128
+          num_stages: 1
+          num_warps: 4
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 426666
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 128
+          block_n: 64
+          block_k: 16
+          num_stages: 1
+          num_warps: 2
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 462848
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 128
+          block_n: 64
+          block_k: 16
+          num_stages: 3
+          num_warps: 2
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 290816
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 128
+          block_n: 64
+          block_k: 128
+          num_stages: 3
+          num_warps: 4
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 310272
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 128
+          block_n: 128
+          block_k: 16
+          num_stages: 4
+          num_warps: 4
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 258730
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 128
+          block_n: 128
+          block_k: 32
+          num_stages: 4
+          num_warps: 4
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 219818
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 128
+          block_n: 128
+          block_k: 16
+          num_stages: 4
+          num_warps: 8
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 349525
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 128
+          block_n: 128
+          block_k: 32
+          num_stages: 4
+          num_warps: 8
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 275456
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 128
+          block_n: 128
+          block_k: 64
+          num_stages: 3
+          num_warps: 8
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 253610
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 128
+          block_n: 128
+          block_k: 64
+          num_stages: 4
+          num_warps: 8
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 252245
+    }
+  }
+  config_profiles {
+    config {
+      backend: CUBLASLT_FISSION
+      backend_config {
+        gemm {
+          autotune_workspace_size: 4194304
+          algorithm_proto {
+            library_version: 120903
+            cublaslt {
+              algo_id: 6
+              tile_id: 20
+              split_k: 1
+              stages_id: 11
+              numerical_impl_flags: 66050
+            }
+          }
+        }
+      }
+    }
+    run_time {
+      nanos: 535210
+    }
+    scratch_bytes: 4194304
+  }
+  config_profiles {
+    config {
+      backend: CUBLASLT_FISSION
+      backend_config {
+        gemm {
+          algorithm: 1
+          autotune_workspace_size: 4194304
+          algorithm_proto {
+            library_version: 120903
+            cublaslt {
+              algo_id: 6
+              tile_id: 23
+              split_k: 1
+              cta_swizzling: 1
+              stages_id: 15
+              numerical_impl_flags: 66050
+            }
+          }
+        }
+      }
+    }
+    run_time {
+      nanos: 526677
+    }
+    scratch_bytes: 4194304
+  }
+  config_profiles {
+    config {
+      backend: CUBLASLT_FISSION
+      backend_config {
+        gemm {
+          algorithm: 2
+          autotune_workspace_size: 4194304
+          algorithm_proto {
+            library_version: 120903
+            cublaslt {
+              algo_id: 6
+              tile_id: 18
+              split_k: 1
+              cta_swizzling: 1
+              stages_id: 12
+              numerical_impl_flags: 66050
+            }
+          }
+        }
+      }
+    }
+    run_time {
+      nanos: 575829
+    }
+    scratch_bytes: 4194304
+  }
+  config_profiles {
+    config {
+      backend: CUBLASLT_FISSION
+      backend_config {
+        gemm {
+          algorithm: 3
+          autotune_workspace_size: 4194304
+          algorithm_proto {
+            library_version: 120903
+            cublaslt {
+              algo_id: 6
+              tile_id: 20
+              split_k: 1
+              cta_swizzling: 1
+              stages_id: 11
+              numerical_impl_flags: 66050
+            }
+          }
+        }
+      }
+    }
+    run_time {
+      nanos: 534869
+    }
+    scratch_bytes: 4194304
+  }
+  config_profiles {
+    config {
+      backend: CUBLASLT_FISSION
+      backend_config {
+        gemm {
+          algorithm: 4
+          autotune_workspace_size: 4194304
+          algorithm_proto {
+            library_version: 120903
+            cublaslt {
+              algo_id: 6
+              tile_id: 18
+              split_k: 1
+              stages_id: 15
+              numerical_impl_flags: 66050
+            }
+          }
+        }
+      }
+    }
+    run_time {
+      nanos: 593578
+    }
+    scratch_bytes: 4194304
+  }
+  config_profiles {
+    config {
+      backend: CUBLASLT_FISSION
+      backend_config {
+        gemm {
+          algorithm: 5
+          autotune_workspace_size: 4194304
+          algorithm_proto {
+            library_version: 120903
+            cublaslt {
+              algo_id: 6
+              tile_id: 20
+              split_k: 1
+              cta_swizzling: 1
+              stages_id: 15
+              numerical_impl_flags: 66050
+            }
+          }
+        }
+      }
+    }
+    run_time {
+      nanos: 550229
+    }
+    scratch_bytes: 4194304
+  }
+  config_profiles {
+    config {
+      backend: CUBLASLT_FISSION
+      backend_config {
+        gemm {
+          algorithm: 6
+          autotune_workspace_size: 4194304
+          algorithm_proto {
+            library_version: 120903
+            cublaslt {
+              algo_id: 31
+              tile_id: 15
+              split_k: 1
+              cta_swizzling: 1
+              stages_id: 17
+              numerical_impl_flags: 66050
+            }
+          }
+        }
+      }
+    }
+    run_time {
+      nanos: 669354
+    }
+    scratch_bytes: 4194304
+  }
+  hlo_text: "%gemm_fusion_dot.6 = f16[24,2048,128]{2,1,0} fusion(%bitcast.20.0, %bitcast.27.0), kind=kCustom, calls=%fused_computation.gemm_fusion_dot.6_computation, metadata={source_file=\"-\" source_line=30 source_end_line=30 source_column=11 source_end_column=11}, backend_config={\"operation_queue_id\":\"0\",\"fusion_backend_config\":{\"kind\":\"__triton_gemm\"},\"force_earliest_schedule\":false,\"reification_cost\":[],\"device_type\":\"DEVICE_TYPE_INVALID\"}"
+}
+instruction_profiles {
+  hlo_fingerprint: "7f84bdfbb9c48d66da8419df957cf811"
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 16
+          block_n: 8
+          block_k: 128
+          num_stages: 1
+          num_warps: 2
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 4656810
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 16
+          block_n: 32
+          block_k: 64
+          num_stages: 3
+          num_warps: 2
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 1065301
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 64
+          block_n: 64
+          block_k: 16
+          num_stages: 1
+          num_warps: 2
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 447829
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 64
+          block_n: 64
+          block_k: 32
+          num_stages: 1
+          num_warps: 2
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 451584
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 64
+          block_n: 64
+          block_k: 32
+          num_stages: 1
+          num_warps: 4
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 459776
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 64
+          block_n: 64
+          block_k: 32
+          num_stages: 3
+          num_warps: 4
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 356352
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 64
+          block_n: 128
+          block_k: 16
+          num_stages: 1
+          num_warps: 2
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 439296
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 64
+          block_n: 128
+          block_k: 16
+          num_stages: 3
+          num_warps: 2
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 291498
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 64
+          block_n: 128
+          block_k: 64
+          num_stages: 1
+          num_warps: 4
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 380245
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 64
+          block_n: 128
+          block_k: 64
+          num_stages: 3
+          num_warps: 4
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 286720
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 64
+          block_n: 128
+          block_k: 128
+          num_stages: 1
+          num_warps: 4
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 424618
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 128
+          block_n: 64
+          block_k: 16
+          num_stages: 1
+          num_warps: 2
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 460458
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 128
+          block_n: 64
+          block_k: 16
+          num_stages: 3
+          num_warps: 2
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 291498
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 128
+          block_n: 64
+          block_k: 128
+          num_stages: 3
+          num_warps: 4
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 309930
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 128
+          block_n: 128
+          block_k: 16
+          num_stages: 4
+          num_warps: 4
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 259413
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 128
+          block_n: 128
+          block_k: 32
+          num_stages: 4
+          num_warps: 4
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 220501
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 128
+          block_n: 128
+          block_k: 16
+          num_stages: 4
+          num_warps: 8
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 349525
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 128
+          block_n: 128
+          block_k: 32
+          num_stages: 4
+          num_warps: 8
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 276138
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 128
+          block_n: 128
+          block_k: 64
+          num_stages: 3
+          num_warps: 8
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 253610
+    }
+  }
+  config_profiles {
+    config {
+      backend: TRITON
+      backend_config {
+        triton {
+          block_m: 128
+          block_n: 128
+          block_k: 64
+          num_stages: 4
+          num_warps: 8
+          num_ctas: 1
+          group_size: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 250880
+    }
+  }
+  config_profiles {
+    config {
+      backend: CUBLASLT_FISSION
+      backend_config {
+        gemm {
+          autotune_workspace_size: 4194304
+          algorithm_proto {
+            library_version: 120903
+            cublaslt {
+              algo_id: 6
+              tile_id: 20
+              split_k: 1
+              stages_id: 11
+              numerical_impl_flags: 66050
+            }
+          }
+        }
+      }
+    }
+    run_time {
+      nanos: 534528
+    }
+    scratch_bytes: 4194304
+  }
+  config_profiles {
+    config {
+      backend: CUBLASLT_FISSION
+      backend_config {
+        gemm {
+          algorithm: 1
+          autotune_workspace_size: 4194304
+          algorithm_proto {
+            library_version: 120903
+            cublaslt {
+              algo_id: 6
+              tile_id: 23
+              split_k: 1
+              cta_swizzling: 1
+              stages_id: 15
+              numerical_impl_flags: 66050
+            }
+          }
+        }
+      }
+    }
+    run_time {
+      nanos: 526677
+    }
+    scratch_bytes: 4194304
+  }
+  config_profiles {
+    config {
+      backend: CUBLASLT_FISSION
+      backend_config {
+        gemm {
+          algorithm: 2
+          autotune_workspace_size: 4194304
+          algorithm_proto {
+            library_version: 120903
+            cublaslt {
+              algo_id: 6
+              tile_id: 18
+              split_k: 1
+              cta_swizzling: 1
+              stages_id: 12
+              numerical_impl_flags: 66050
+            }
+          }
+        }
+      }
+    }
+    run_time {
+      nanos: 574464
+    }
+    scratch_bytes: 4194304
+  }
+  config_profiles {
+    config {
+      backend: CUBLASLT_FISSION
+      backend_config {
+        gemm {
+          algorithm: 3
+          autotune_workspace_size: 4194304
+          algorithm_proto {
+            library_version: 120903
+            cublaslt {
+              algo_id: 6
+              tile_id: 20
+              split_k: 1
+              cta_swizzling: 1
+              stages_id: 11
+              numerical_impl_flags: 66050
+            }
+          }
+        }
+      }
+    }
+    run_time {
+      nanos: 533504
+    }
+    scratch_bytes: 4194304
+  }
+  config_profiles {
+    config {
+      backend: CUBLASLT_FISSION
+      backend_config {
+        gemm {
+          algorithm: 4
+          autotune_workspace_size: 4194304
+          algorithm_proto {
+            library_version: 120903
+            cublaslt {
+              algo_id: 6
+              tile_id: 18
+              split_k: 1
+              stages_id: 15
+              numerical_impl_flags: 66050
+            }
+          }
+        }
+      }
+    }
+    run_time {
+      nanos: 593578
+    }
+    scratch_bytes: 4194304
+  }
+  config_profiles {
+    config {
+      backend: CUBLASLT_FISSION
+      backend_config {
+        gemm {
+          algorithm: 5
+          autotune_workspace_size: 4194304
+          algorithm_proto {
+            library_version: 120903
+            cublaslt {
+              algo_id: 6
+              tile_id: 20
+              split_k: 1
+              cta_swizzling: 1
+              stages_id: 15
+              numerical_impl_flags: 66050
+            }
+          }
+        }
+      }
+    }
+    run_time {
+      nanos: 552618
+    }
+    scratch_bytes: 4194304
+  }
+  config_profiles {
+    config {
+      backend: CUBLASLT_FISSION
+      backend_config {
+        gemm {
+          algorithm: 6
+          autotune_workspace_size: 4194304
+          algorithm_proto {
+            library_version: 120903
+            cublaslt {
+              algo_id: 31
+              tile_id: 15
+              split_k: 1
+              cta_swizzling: 1
+              stages_id: 17
+              numerical_impl_flags: 66050
+            }
+          }
+        }
+      }
+    }
+    run_time {
+      nanos: 667648
+    }
+    scratch_bytes: 4194304
+  }
+  hlo_text: "%gemm_fusion_dot.9 = f16[24,2048,128]{2,1,0} fusion(%bitcast.18.0, %bitcast.22.0), kind=kCustom, calls=%fused_computation.1.gemm_fusion_dot.9_computation, metadata={source_file=\"-\" source_line=59 source_end_line=59 source_column=11 source_end_column=11}, backend_config={\"operation_queue_id\":\"0\",\"fusion_backend_config\":{\"kind\":\"__triton_gemm\"},\"force_earliest_schedule\":false,\"reification_cost\":[],\"device_type\":\"DEVICE_TYPE_INVALID\"}"
+}
+instruction_profiles {
+  hlo_fingerprint: "c51dd6dfec65b628847406f495ad6789"
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 4
+          output_tiles {
+            sizes: 1
+            sizes: 1
+            sizes: 1
+            sizes: 2048
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 557397
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 4
+          output_tiles {
+            sizes: 1
+            sizes: 1
+            sizes: 2
+            sizes: 2048
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 340650
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 8
+          output_tiles {
+            sizes: 1
+            sizes: 1
+            sizes: 4
+            sizes: 2048
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 375466
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 8
+          output_tiles {
+            sizes: 1
+            sizes: 1
+            sizes: 8
+            sizes: 2048
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 382293
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 4
+          output_tiles {
+            sizes: 1
+            sizes: 2
+            sizes: 1
+            sizes: 2048
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 338944
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 8
+          output_tiles {
+            sizes: 1
+            sizes: 2
+            sizes: 2
+            sizes: 2048
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 366933
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 8
+          output_tiles {
+            sizes: 1
+            sizes: 2
+            sizes: 4
+            sizes: 2048
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 370005
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 4
+          output_tiles {
+            sizes: 2
+            sizes: 1
+            sizes: 1
+            sizes: 2048
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 331434
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 8
+          output_tiles {
+            sizes: 2
+            sizes: 1
+            sizes: 2
+            sizes: 2048
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 383317
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 8
+          output_tiles {
+            sizes: 2
+            sizes: 1
+            sizes: 4
+            sizes: 2048
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 364202
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 8
+          output_tiles {
+            sizes: 4
+            sizes: 1
+            sizes: 1
+            sizes: 2048
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 380586
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 8
+          output_tiles {
+            sizes: 4
+            sizes: 1
+            sizes: 2
+            sizes: 2048
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 366933
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 8
+          output_tiles {
+            sizes: 1
+            sizes: 4
+            sizes: 1
+            sizes: 2048
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 487765
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 8
+          output_tiles {
+            sizes: 1
+            sizes: 4
+            sizes: 2
+            sizes: 2048
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 485034
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 8
+          output_tiles {
+            sizes: 1
+            sizes: 8
+            sizes: 1
+            sizes: 2048
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 474453
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 4
+          output_tiles {
+            sizes: 1
+            sizes: 1
+            sizes: 1
+            sizes: 1024
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 697002
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 4
+          output_tiles {
+            sizes: 1
+            sizes: 1
+            sizes: 2
+            sizes: 1024
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 623616
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 8
+          output_tiles {
+            sizes: 1
+            sizes: 1
+            sizes: 4
+            sizes: 1024
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 822613
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 8
+          output_tiles {
+            sizes: 1
+            sizes: 1
+            sizes: 8
+            sizes: 1024
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 764245
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 4
+          output_tiles {
+            sizes: 1
+            sizes: 2
+            sizes: 1
+            sizes: 1024
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 622250
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 8
+          output_tiles {
+            sizes: 1
+            sizes: 2
+            sizes: 2
+            sizes: 1024
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 806229
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 8
+          output_tiles {
+            sizes: 1
+            sizes: 2
+            sizes: 4
+            sizes: 1024
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 794624
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 4
+          output_tiles {
+            sizes: 2
+            sizes: 1
+            sizes: 1
+            sizes: 1024
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 650581
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 8
+          output_tiles {
+            sizes: 2
+            sizes: 1
+            sizes: 2
+            sizes: 1024
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 819200
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 8
+          output_tiles {
+            sizes: 2
+            sizes: 1
+            sizes: 4
+            sizes: 1024
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 773461
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 8
+          output_tiles {
+            sizes: 4
+            sizes: 1
+            sizes: 1
+            sizes: 1024
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 869376
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 8
+          output_tiles {
+            sizes: 4
+            sizes: 1
+            sizes: 2
+            sizes: 1024
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 795648
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 8
+          output_tiles {
+            sizes: 1
+            sizes: 4
+            sizes: 1
+            sizes: 1024
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 1111381
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 8
+          output_tiles {
+            sizes: 1
+            sizes: 4
+            sizes: 2
+            sizes: 1024
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 1564330
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 8
+          output_tiles {
+            sizes: 1
+            sizes: 8
+            sizes: 1
+            sizes: 1024
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 1526101
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 4
+          output_tiles {
+            sizes: 1
+            sizes: 1
+            sizes: 1
+            sizes: 512
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 1263616
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 4
+          output_tiles {
+            sizes: 1
+            sizes: 1
+            sizes: 2
+            sizes: 512
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 1088853
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 8
+          output_tiles {
+            sizes: 1
+            sizes: 1
+            sizes: 4
+            sizes: 512
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 1397077
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 8
+          output_tiles {
+            sizes: 1
+            sizes: 1
+            sizes: 8
+            sizes: 512
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 1233578
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 4
+          output_tiles {
+            sizes: 1
+            sizes: 2
+            sizes: 1
+            sizes: 512
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 1071104
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 8
+          output_tiles {
+            sizes: 1
+            sizes: 2
+            sizes: 2
+            sizes: 512
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 1415850
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 8
+          output_tiles {
+            sizes: 1
+            sizes: 2
+            sizes: 4
+            sizes: 512
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 1230848
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 4
+          output_tiles {
+            sizes: 2
+            sizes: 1
+            sizes: 1
+            sizes: 512
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 1076565
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 8
+          output_tiles {
+            sizes: 2
+            sizes: 1
+            sizes: 2
+            sizes: 512
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 1467392
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 8
+          output_tiles {
+            sizes: 2
+            sizes: 1
+            sizes: 4
+            sizes: 512
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 1265322
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 8
+          output_tiles {
+            sizes: 4
+            sizes: 1
+            sizes: 1
+            sizes: 512
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 1159168
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 8
+          output_tiles {
+            sizes: 4
+            sizes: 1
+            sizes: 2
+            sizes: 512
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 1235968
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 8
+          output_tiles {
+            sizes: 1
+            sizes: 4
+            sizes: 1
+            sizes: 512
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 1878016
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 8
+          output_tiles {
+            sizes: 1
+            sizes: 4
+            sizes: 2
+            sizes: 512
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 2715648
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 8
+          output_tiles {
+            sizes: 1
+            sizes: 8
+            sizes: 1
+            sizes: 512
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 2617685
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 4
+          output_tiles {
+            sizes: 1
+            sizes: 1
+            sizes: 1
+            sizes: 256
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 2354517
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 4
+          output_tiles {
+            sizes: 1
+            sizes: 1
+            sizes: 2
+            sizes: 256
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 1816234
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 8
+          output_tiles {
+            sizes: 1
+            sizes: 1
+            sizes: 4
+            sizes: 256
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 2401621
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 8
+          output_tiles {
+            sizes: 1
+            sizes: 1
+            sizes: 8
+            sizes: 256
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 2130944
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 4
+          output_tiles {
+            sizes: 1
+            sizes: 2
+            sizes: 1
+            sizes: 256
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 1778346
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 8
+          output_tiles {
+            sizes: 1
+            sizes: 2
+            sizes: 2
+            sizes: 256
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 2374997
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 8
+          output_tiles {
+            sizes: 1
+            sizes: 2
+            sizes: 4
+            sizes: 256
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 2127189
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 4
+          output_tiles {
+            sizes: 2
+            sizes: 1
+            sizes: 1
+            sizes: 256
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 1904640
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 8
+          output_tiles {
+            sizes: 2
+            sizes: 1
+            sizes: 2
+            sizes: 256
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 2669568
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 8
+          output_tiles {
+            sizes: 2
+            sizes: 1
+            sizes: 4
+            sizes: 256
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 2173269
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 8
+          output_tiles {
+            sizes: 4
+            sizes: 1
+            sizes: 1
+            sizes: 256
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 1893376
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 8
+          output_tiles {
+            sizes: 4
+            sizes: 1
+            sizes: 2
+            sizes: 256
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 1793024
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 8
+          output_tiles {
+            sizes: 1
+            sizes: 4
+            sizes: 1
+            sizes: 256
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 2909866
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 8
+          output_tiles {
+            sizes: 1
+            sizes: 4
+            sizes: 2
+            sizes: 256
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 2531669
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 8
+          output_tiles {
+            sizes: 1
+            sizes: 8
+            sizes: 1
+            sizes: 256
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 2327552
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 4
+          output_tiles {
+            sizes: 1
+            sizes: 1
+            sizes: 1
+            sizes: 128
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 3605845
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 4
+          output_tiles {
+            sizes: 1
+            sizes: 1
+            sizes: 2
+            sizes: 128
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 2860714
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 8
+          output_tiles {
+            sizes: 1
+            sizes: 1
+            sizes: 4
+            sizes: 128
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 4070741
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 8
+          output_tiles {
+            sizes: 1
+            sizes: 1
+            sizes: 8
+            sizes: 128
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 3416746
+    }
+  }
+  hlo_text: "%fusion.14 = f16[4,6,2048,2048]{3,2,1,0} fusion(%gemm_fusion_dot.5), kind=kCustom, calls=%fused_computation.5, metadata={source_file=\"-\" source_line=26 source_end_line=26 source_column=11 source_end_column=11}, backend_config={\"operation_queue_id\":\"0\",\"fusion_backend_config\":{\"kind\":\"__triton\",\"block_level_fusion_config\":{\"num_warps\":\"4\",\"output_tiles\":[{\"sizes\":[\"1\",\"1\",\"1\",\"2048\"]}],\"num_ctas\":1,\"num_stages\":1,\"is_tma_allowed\":false,\"is_warp_specialization_allowed\":false,\"waves_per_eu\":0,\"num_tiles_per_pid\":0,\"group_size\":0,\"sequential_tile_sizes\":[],\"mfma_size\":0}},\"force_earliest_schedule\":false,\"reification_cost\":[],\"device_type\":\"DEVICE_TYPE_INVALID\"}"
+}
+instruction_profiles {
+  hlo_fingerprint: "f235d14889fe18e64cd4a5baa0531d5e"
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 4
+          output_tiles {
+            sizes: 1
+            sizes: 1
+            sizes: 1
+            sizes: 2048
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 460800
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 4
+          output_tiles {
+            sizes: 1
+            sizes: 1
+            sizes: 2
+            sizes: 2048
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 448853
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 8
+          output_tiles {
+            sizes: 1
+            sizes: 1
+            sizes: 4
+            sizes: 2048
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 456704
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 8
+          output_tiles {
+            sizes: 1
+            sizes: 1
+            sizes: 8
+            sizes: 2048
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 504149
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 4
+          output_tiles {
+            sizes: 1
+            sizes: 2
+            sizes: 1
+            sizes: 2048
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 446805
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 8
+          output_tiles {
+            sizes: 1
+            sizes: 2
+            sizes: 2
+            sizes: 2048
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 455680
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 8
+          output_tiles {
+            sizes: 1
+            sizes: 2
+            sizes: 4
+            sizes: 2048
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 501077
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 4
+          output_tiles {
+            sizes: 2
+            sizes: 1
+            sizes: 1
+            sizes: 2048
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 447488
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 8
+          output_tiles {
+            sizes: 2
+            sizes: 1
+            sizes: 2
+            sizes: 2048
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 454656
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 8
+          output_tiles {
+            sizes: 2
+            sizes: 1
+            sizes: 4
+            sizes: 2048
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 502442
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 8
+          output_tiles {
+            sizes: 4
+            sizes: 1
+            sizes: 1
+            sizes: 2048
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 454314
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 8
+          output_tiles {
+            sizes: 4
+            sizes: 1
+            sizes: 2
+            sizes: 2048
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 506880
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 8
+          output_tiles {
+            sizes: 1
+            sizes: 4
+            sizes: 1
+            sizes: 2048
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 544768
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 8
+          output_tiles {
+            sizes: 1
+            sizes: 4
+            sizes: 2
+            sizes: 2048
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 662528
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 8
+          output_tiles {
+            sizes: 1
+            sizes: 8
+            sizes: 1
+            sizes: 2048
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 535893
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 4
+          output_tiles {
+            sizes: 1
+            sizes: 1
+            sizes: 1
+            sizes: 1024
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 601770
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 4
+          output_tiles {
+            sizes: 1
+            sizes: 1
+            sizes: 2
+            sizes: 1024
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 574122
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 8
+          output_tiles {
+            sizes: 1
+            sizes: 1
+            sizes: 4
+            sizes: 1024
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 769365
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 8
+          output_tiles {
+            sizes: 1
+            sizes: 1
+            sizes: 8
+            sizes: 1024
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 1048576
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 4
+          output_tiles {
+            sizes: 1
+            sizes: 2
+            sizes: 1
+            sizes: 1024
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 579584
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 8
+          output_tiles {
+            sizes: 1
+            sizes: 2
+            sizes: 2
+            sizes: 1024
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 777898
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 8
+          output_tiles {
+            sizes: 1
+            sizes: 2
+            sizes: 4
+            sizes: 1024
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 1039701
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 4
+          output_tiles {
+            sizes: 2
+            sizes: 1
+            sizes: 1
+            sizes: 1024
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 593578
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 8
+          output_tiles {
+            sizes: 2
+            sizes: 1
+            sizes: 2
+            sizes: 1024
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 771413
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 8
+          output_tiles {
+            sizes: 2
+            sizes: 1
+            sizes: 4
+            sizes: 1024
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 1040042
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 8
+          output_tiles {
+            sizes: 4
+            sizes: 1
+            sizes: 1
+            sizes: 1024
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 759125
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 8
+          output_tiles {
+            sizes: 4
+            sizes: 1
+            sizes: 2
+            sizes: 1024
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 1074176
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 8
+          output_tiles {
+            sizes: 1
+            sizes: 4
+            sizes: 1
+            sizes: 1024
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 987818
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 8
+          output_tiles {
+            sizes: 1
+            sizes: 4
+            sizes: 2
+            sizes: 1024
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 1317888
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 8
+          output_tiles {
+            sizes: 1
+            sizes: 8
+            sizes: 1
+            sizes: 1024
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 1313792
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 4
+          output_tiles {
+            sizes: 1
+            sizes: 1
+            sizes: 1
+            sizes: 512
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 1034922
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 4
+          output_tiles {
+            sizes: 1
+            sizes: 1
+            sizes: 2
+            sizes: 512
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 958122
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 8
+          output_tiles {
+            sizes: 1
+            sizes: 1
+            sizes: 4
+            sizes: 512
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 1354069
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 8
+          output_tiles {
+            sizes: 1
+            sizes: 1
+            sizes: 8
+            sizes: 512
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 1283413
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 4
+          output_tiles {
+            sizes: 1
+            sizes: 2
+            sizes: 1
+            sizes: 512
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 975530
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 8
+          output_tiles {
+            sizes: 1
+            sizes: 2
+            sizes: 2
+            sizes: 512
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 1366698
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 8
+          output_tiles {
+            sizes: 1
+            sizes: 2
+            sizes: 4
+            sizes: 512
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 1236309
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 4
+          output_tiles {
+            sizes: 2
+            sizes: 1
+            sizes: 1
+            sizes: 512
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 1004202
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 8
+          output_tiles {
+            sizes: 2
+            sizes: 1
+            sizes: 2
+            sizes: 512
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 1315498
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 8
+          output_tiles {
+            sizes: 2
+            sizes: 1
+            sizes: 4
+            sizes: 512
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 1219584
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 8
+          output_tiles {
+            sizes: 4
+            sizes: 1
+            sizes: 1
+            sizes: 512
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 1310378
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 8
+          output_tiles {
+            sizes: 4
+            sizes: 1
+            sizes: 2
+            sizes: 512
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 1794730
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 8
+          output_tiles {
+            sizes: 1
+            sizes: 4
+            sizes: 1
+            sizes: 512
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 1685845
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 8
+          output_tiles {
+            sizes: 1
+            sizes: 4
+            sizes: 2
+            sizes: 512
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 2348032
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 8
+          output_tiles {
+            sizes: 1
+            sizes: 8
+            sizes: 1
+            sizes: 512
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 2279082
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 4
+          output_tiles {
+            sizes: 1
+            sizes: 1
+            sizes: 1
+            sizes: 256
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 1923754
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 4
+          output_tiles {
+            sizes: 1
+            sizes: 1
+            sizes: 2
+            sizes: 256
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 1696768
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 8
+          output_tiles {
+            sizes: 1
+            sizes: 1
+            sizes: 4
+            sizes: 256
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 2465109
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 8
+          output_tiles {
+            sizes: 1
+            sizes: 1
+            sizes: 8
+            sizes: 256
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 2095104
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 4
+          output_tiles {
+            sizes: 1
+            sizes: 2
+            sizes: 1
+            sizes: 256
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 1722026
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 8
+          output_tiles {
+            sizes: 1
+            sizes: 2
+            sizes: 2
+            sizes: 256
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 2255872
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 8
+          output_tiles {
+            sizes: 1
+            sizes: 2
+            sizes: 4
+            sizes: 256
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 2052778
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 4
+          output_tiles {
+            sizes: 2
+            sizes: 1
+            sizes: 1
+            sizes: 256
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 1647616
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 8
+          output_tiles {
+            sizes: 2
+            sizes: 1
+            sizes: 2
+            sizes: 256
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 2238464
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 8
+          output_tiles {
+            sizes: 2
+            sizes: 1
+            sizes: 4
+            sizes: 256
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 2130261
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 8
+          output_tiles {
+            sizes: 4
+            sizes: 1
+            sizes: 1
+            sizes: 256
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 2170880
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 8
+          output_tiles {
+            sizes: 4
+            sizes: 1
+            sizes: 2
+            sizes: 256
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 2070869
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 8
+          output_tiles {
+            sizes: 1
+            sizes: 4
+            sizes: 1
+            sizes: 256
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 2781184
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 8
+          output_tiles {
+            sizes: 1
+            sizes: 4
+            sizes: 2
+            sizes: 256
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 4044117
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 8
+          output_tiles {
+            sizes: 1
+            sizes: 8
+            sizes: 1
+            sizes: 256
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 3809962
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 4
+          output_tiles {
+            sizes: 1
+            sizes: 1
+            sizes: 1
+            sizes: 128
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 3395584
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 4
+          output_tiles {
+            sizes: 1
+            sizes: 1
+            sizes: 2
+            sizes: 128
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 2944682
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 8
+          output_tiles {
+            sizes: 1
+            sizes: 1
+            sizes: 4
+            sizes: 128
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 4214784
+    }
+  }
+  config_profiles {
+    config {
+      backend: BLOCK_LEVEL_EMITTER
+      backend_config {
+        block_level {
+          num_warps: 8
+          output_tiles {
+            sizes: 1
+            sizes: 1
+            sizes: 8
+            sizes: 128
+          }
+          num_ctas: 1
+          num_stages: 1
+        }
+      }
+    }
+    run_time {
+      nanos: 3722581
+    }
+  }
+  hlo_text: "%fusion.12 = f16[4,6,2048,2048]{3,2,1,0} fusion(%gemm_fusion_dot.5, %gemm_fusion_dot.7), kind=kCustom, calls=%fused_computation.3, metadata={source_file=\"-\" source_line=48 source_end_line=48 source_column=11 source_end_column=11}, backend_config={\"operation_queue_id\":\"0\",\"fusion_backend_config\":{\"kind\":\"__triton\",\"block_level_fusion_config\":{\"num_warps\":\"8\",\"output_tiles\":[{\"sizes\":[\"1\",\"1\",\"8\",\"2048\"]}],\"num_ctas\":1,\"num_stages\":1,\"is_tma_allowed\":false,\"is_warp_specialization_allowed\":false,\"waves_per_eu\":0,\"num_tiles_per_pid\":0,\"group_size\":0,\"sequential_tile_sizes\":[],\"mfma_size\":0}},\"force_earliest_schedule\":false,\"reification_cost\":[],\"device_type\":\"DEVICE_TYPE_INVALID\"}"
+}

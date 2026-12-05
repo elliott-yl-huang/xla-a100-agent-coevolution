@@ -1,0 +1,3 @@
+001: kCustomKernel   [source       | next=002 (1)] kernel=loop_transpose_fusion, profile_annotation=loop_transpose_fusion, launch dimensions=blocks: {376, 1, 1}, threads/block: {64, 1, 1}, cluster_dim=nullopt, shmem_bytes=512
+002: kCublasLtMatmul [prev=001 (1) | next=003 (1)] kCublasLtMatmul
+003: kCustomKernel   [prev=002 (1) | sink        ] kernel=loop_reduce_fusion, profile_annotation=loop_reduce_fusion, launch dimensions=blocks: {194, 1, 1}, threads/block: {128, 1, 1}, cluster_dim=nullopt, shmem_bytes=0

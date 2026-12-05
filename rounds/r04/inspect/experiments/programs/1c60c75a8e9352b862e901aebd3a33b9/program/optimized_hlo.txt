@@ -1,0 +1,14 @@
+HloModule jit_jax_func, is_scheduled=true, entry_computation_layout={(f32[3277,51]{1,0}, f32[51,181]{1,0})->f32[3277,181]{1,0}}, frontend_attributes={fingerprint_before_lhs="88148b24bc8ab7f91a540ec695639027"}
+
+%fused_computation.gemm_fusion_dot.1_computation (param_0: f32[3277,51], param_1: f32[51,181]) -> f32[3277,181] {
+  %param_0 = f32[3277,51]{1,0} parameter(0)
+  %param_1 = f32[51,181]{1,0} parameter(1)
+  ROOT %dot.0 = f32[3277,181]{1,0} dot(%param_0, %param_1), lhs_contracting_dims={1}, rhs_contracting_dims={0}, algorithm=dot_bf16_bf16_f32_x9, metadata={source_file="-" source_line=3 source_end_line=3 source_column=10 source_end_column=10}, backend_config={"sizes":["64"]}
+}
+
+ENTRY %main.1 (Arg_0.1: f32[3277,51], Arg_1.1: f32[51,181]) -> f32[3277,181] {
+  %Arg_1.1 = f32[51,181]{1,0} parameter(1)
+  %Arg_0.1 = f32[3277,51]{1,0} parameter(0)
+  ROOT %gemm_fusion_dot.1 = f32[3277,181]{1,0} fusion(%Arg_0.1, %Arg_1.1), kind=kCustom, calls=%fused_computation.gemm_fusion_dot.1_computation, metadata={source_file="-" source_line=3 source_end_line=3 source_column=10 source_end_column=10}, backend_config={"device_type":"DEVICE_TYPE_INVALID","force_earliest_schedule":false,"fusion_backend_config":{"block_level_fusion_config":{"group_size":0,"is_tma_allowed":false,"is_warp_specialization_allowed":false,"mfma_size":0,"num_ctas":1,"num_stages":1,"num_tiles_per_pid":0,"num_warps":"4","output_tiles":[{"sizes":["64","128"]}],"sequential_tile_sizes":[],"waves_per_eu":0},"kind":"__triton_nested_gemm_fusion"},"operation_queue_id":"0","reification_cost":[]}
+}
+

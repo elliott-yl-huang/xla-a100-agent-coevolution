@@ -1,0 +1,14 @@
+HloModule jit_jax_func, entry_computation_layout={(f32[949,227]{1,0}, f32[227,25]{1,0})->f32[949,25]{1,0}}
+
+%fused_computation.gemm_fusion_dot.1_computation (param_0: f32[949,227], param_1: f32[227,25]) -> f32[949,25] {
+  %param_0 = f32[949,227]{1,0} parameter(0)
+  %param_1 = f32[227,25]{1,0} parameter(1)
+  ROOT %dot.0 = f32[949,25]{1,0} dot(%param_0, %param_1), lhs_contracting_dims={1}, rhs_contracting_dims={0}, operand_precision={highest,highest}, metadata={source_file="-" source_line=3 source_end_line=3 source_column=10 source_end_column=10}
+}
+
+ENTRY %main.1 (Arg_0.1: f32[949,227], Arg_1.1: f32[227,25]) -> f32[949,25] {
+  %Arg_0.1 = f32[949,227]{1,0} parameter(0)
+  %Arg_1.1 = f32[227,25]{1,0} parameter(1)
+  ROOT %gemm_fusion_dot.1 = f32[949,25]{1,0} fusion(%Arg_0.1, %Arg_1.1), kind=kCustom, calls=%fused_computation.gemm_fusion_dot.1_computation, metadata={source_file="-" source_line=3 source_end_line=3 source_column=10 source_end_column=10}, backend_config={"device_type":"DEVICE_TYPE_INVALID","force_earliest_schedule":false,"fusion_backend_config":{"kind":"__triton_gemm"},"operation_queue_id":"0","reification_cost":[]}
+}
+

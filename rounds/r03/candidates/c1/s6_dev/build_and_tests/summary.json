@@ -1,0 +1,106 @@
+{
+ "steps": [
+  {
+   "name": "build",
+   "phase": "dev",
+   "command": [
+    "apptainer",
+    "exec",
+    "--bind",
+    "/work",
+    "--bind",
+    "/scratch",
+    "--bind",
+    "/tmp",
+    "/work/11944/elliott_yl_huang/ls6/xla_a100/containers/ml-build.sif",
+    "bash",
+    "/tmp/elliott_yl_huang/cand_build.sh"
+   ],
+   "exit_code": 0,
+   "log": "/work/11944/elliott_yl_huang/ls6/xla_a100/repo/rounds/r03/candidates/c1/s6_dev/build_and_tests/build.log",
+   "mem_cap": "200G",
+   "mem_cap_class": "build",
+   "mem_peak_bytes": 166973440,
+   "wall_s": 130.6,
+   "timed_out": false,
+   "utc": "2026-11-29T10:02:39Z"
+  },
+  {
+   "name": "test_cudnn_flash_attention_rewriter_test",
+   "phase": "dev",
+   "command": [
+    "apptainer",
+    "exec",
+    "--bind",
+    "/work",
+    "--bind",
+    "/scratch",
+    "--bind",
+    "/tmp",
+    "/work/11944/elliott_yl_huang/ls6/xla_a100/containers/ml-build.sif",
+    "bash",
+    "/tmp/elliott_yl_huang/cand_test.sh",
+    "//xla/backends/gpu/transforms:cudnn_flash_attention_rewriter_test"
+   ],
+   "exit_code": 0,
+   "log": "/work/11944/elliott_yl_huang/ls6/xla_a100/repo/rounds/r03/candidates/c1/s6_dev/build_and_tests/test_cudnn_flash_attention_rewriter_test.log",
+   "mem_cap": "200G",
+   "mem_cap_class": "build",
+   "mem_peak_bytes": 41148416,
+   "wall_s": 25.3,
+   "timed_out": false,
+   "utc": "2026-11-29T10:03:38Z"
+  },
+  {
+   "name": "build_attempt2",
+   "phase": "dev",
+   "command": [
+    "apptainer",
+    "exec",
+    "--bind",
+    "/work",
+    "--bind",
+    "/scratch",
+    "--bind",
+    "/tmp",
+    "/work/11944/elliott_yl_huang/ls6/xla_a100/containers/ml-build.sif",
+    "bash",
+    "/tmp/elliott_yl_huang/cand_build.sh"
+   ],
+   "exit_code": 0,
+   "log": "/work/11944/elliott_yl_huang/ls6/xla_a100/repo/rounds/r03/candidates/c1/s6_dev/build_and_tests/build_attempt2.log",
+   "mem_cap": "200G",
+   "mem_cap_class": "build",
+   "mem_peak_bytes": 165916672,
+   "wall_s": 128.5,
+   "timed_out": false,
+   "utc": "2026-11-29T10:23:37Z"
+  },
+  {
+   "name": "test_cudnn_flash_attention_rewriter_test_attempt2",
+   "phase": "dev",
+   "command": [
+    "apptainer",
+    "exec",
+    "--bind",
+    "/work",
+    "--bind",
+    "/scratch",
+    "--bind",
+    "/tmp",
+    "/work/11944/elliott_yl_huang/ls6/xla_a100/containers/ml-build.sif",
+    "bash",
+    "/tmp/elliott_yl_huang/cand_test.sh",
+    "//xla/backends/gpu/transforms:cudnn_flash_attention_rewriter_test"
+   ],
+   "exit_code": 0,
+   "log": "/work/11944/elliott_yl_huang/ls6/xla_a100/repo/rounds/r03/candidates/c1/s6_dev/build_and_tests/test_cudnn_flash_attention_rewriter_test_attempt2.log",
+   "mem_cap": "200G",
+   "mem_cap_class": "build",
+   "mem_peak_bytes": 43110400,
+   "wall_s": 26.0,
+   "timed_out": false,
+   "utc": "2026-11-29T10:24:55Z"
+  }
+ ]
+}

@@ -1,0 +1,226 @@
+{
+  "change_id": "r01-c1-triton-sibling-mof",
+  "change_type": "fusion_policy",
+  "summary": "Sibling multi-output fusion of generic Triton fusions: two Triton fusions that read a common operand and produce outputs of one shape become one Triton fusion with two outputs when the cost model finds a tiling that is not estimated slower. The common operand is read once and shared instructions (a softmax that priority fusion copied into both) are computed once.",
+  "target_component": "xla/backends/gpu/transforms/multi_output_fusion.{h,cc} (new step FuseTritonSiblings); xla/service/gpu/fusion_pipeline.cc (passes the MLIR context); xla/codegen/tiling/tiling_space.cc and xla/codegen/xtile/tiling_from_block_parameters.cc (same-shape tiling admitted for generic Triton fusions)",
+  "workload_contract": "rounds/r01/manifest.json",
+  "hardware_contract": "No device requirement is added. The change only merges fusions that already are generic Triton fusions, which XLA builds only for devices its block-level emitter supports (checked from se::DeviceDescription by the emitter); the A100 is compute capability 8.0. No new instruction is emitted.",
+  "gap_ids": [
+    "r01-g1"
+  ],
+  "motivating_train_workloads": [
+    "fam20/1x8x139x139x128/normal",
+    "fam20/3x16x199x199x128/normal",
+    "fam20/2x8x571x571x128/normal",
+    "fam20/4x6x2048x2048x128/normal",
+    "fam20/4x6x2048x2048x128/scaled"
+  ],
+  "expert_mechanism": "FlashAttention-2 backward, corpus units K0141 to K0172 (the timed instantiation is the fp16 form of K0147's template): P is computed once per tile and feeds both gradient paths (csrc/flash_attn/src/flash_bwd_kernel.h:536, 583-595, 635-636). The change lets XLA compute the softmax once and read the logits once for both paths; it does not remove the sequence x sequence intermediates (gap r01-g3).",
+  "predicted_reach": {
+    "families": [
+      "fam20"
+    ],
+    "changed_workloads": [
+      "every fam20 workload: 7 kernels become 6 (the ds and ph fusions merge)"
+    ],
+    "must_not_change": [
+      "every fam01 workload (no generic Triton fusion): program identical to v_r"
+    ],
+    "effect_estimate": "from byte counts, not measured: the redundant read is 201 of 1005 MB at S = 2048, about 7% of the program at the rate the kernels reach with measured tiles; at default options the merged fusion's tile is the cost model's tie-break (gap r01-g2), so the gain there can be larger or smaller"
+  },
+  "change_layer": "P3 fusion",
+  "alternative_layers_considered": [
+    "P2 HLO optimization: keep the softmax from being copied (experiment p_once_barrier): computes it once but writes an f32 S x S intermediate; 0.867 x at the largest shape",
+    "P4 backend and configuration: measured tilings for the two fusions (experiment topk8, 1.03 to 1.27 x) are tuning opportunity T1; they keep two kernels and two reads of the logits",
+    "P5 code generation: a fused attention kernel that keeps S, P, dP and dS out of global memory (gap r01-g3): emitter or new-kernel rung, not attempted"
+  ],
+  "alternatives": {
+    "existing_constructs": "multi_output_fusion sibling fusion (refuses custom fusions); xla_gpu_unsupported_enable_triton_multi_output_fusion (producer-consumer fallback only); xla_gpu_experimental_enable_same_shape_multi_output_fusion (emitter side, no pass builds the fusion from Triton fusions); switching triton-softmax-rewriter off. See proposals/c1/design.md section 2.",
+    "why_insufficient": "None merges the two Triton fusions: the deviceless compile with both multi-output options is identical to the default on all four shapes. No new opcode or fusion kind is proposed; one predicate of an existing pass is widened."
+  },
+  "changes_autotuning": {
+    "value": false,
+    "explanation": "No backend, configuration table, search space, cost-model constant or autotuner code changes. The merged fusion takes the cost model's first tiling, like every generic Triton fusion at v_r, and generic Triton fusions are not autotuned at the default top-k of 1."
+  },
+  "serialized_artifacts": "None: no change to GpuExecutableProto, ThunkProto, custom-call targets or runtime-read DebugOptions. The kernel is launched by the existing kernel thunk.",
+  "semantic_contract": {
+    "input_output_invariants": "The merged fusion holds exactly the instructions of the two fusions; identical subexpressions are merged (CSE). Each output keeps its element type and conversion. A row reduction's association order may change with the tile shape, as with any tile choice of a Triton fusion.",
+    "side_effects_and_aliases": "None added. Buffer sharing between an operand and an output is still decided by GpuAliasInfo::MayAlias, whose multi-output rules exist at v_r.",
+    "target_legality": "Unchanged: generic Triton fusions exist only on devices the block-level emitter supports. A pair that cannot be tiled or estimated, or is estimated slower, stays unfused (the v_r program).",
+    "lowering_mapping": "proposals/c1/consumers_audit.md: tiling space and tile sizes (changed), verifier, Triton support check, cost model, launch configuration, emitter, configuration assigner, CSE, buffer assignment (unchanged)."
+  },
+  "principles": {
+    "P1": {
+      "score": 3,
+      "rationale": "No new interface, option, opcode or fusion kind; one existing pass gains one step that mirrors its sibling fusion of loop fusions.",
+      "evidence": [
+        "proposals/c1/design.md"
+      ]
+    },
+    "P2": {
+      "score": 4,
+      "evidence": [
+        "candidates/c1/s6_dev/deviceless/v1_fam20_4x6x2048x2048x128.hlo.txt",
+        "candidates/c1/s6_dev/deviceless/c1_fam20_4x6x2048x2048x128.hlo.txt",
+        "candidates/c1/s6_dev/ptx_facts.jsonl",
+        "candidates/c1/s6_dev/findings.md",
+        "candidates/c1/gate.json"
+      ],
+      "rationale": "Final stage, raised from 3. The three kinds of evidence the rubric asks for exist as artifacts: the optimized HLO of v1 and of the candidate side by side for all four training shapes (one __triton fusion with a tuple shape and two output tiles where v1 has two fusions); the inspected lowering (launch dimensions against the tile, loads, stores and barriers of the merged kernel's PTX); and a measured attribution: per-kernel times of the softmax part on every timed gate workload, every GEMM kernel within about 1% of v_r's time (0.4 microseconds at most), and the fusion's own effect (1.08 to 1.10 x) separated from the tile's by timing with measured tiles on both sides. Limit, inherited from v_r and not introduced here: the merged kernel's tile is the cost model's choice among tilings it predicts as equal (gap r01-g2), which is visible in the HLO but not ranked."
+    },
+    "P3": {
+      "score": 3,
+      "rationale": "The result is the existing multi-output fusion form; the merged body is deduplicated by HloCSE, so there is one representation of the shared softmax. Final stage, kept at 3: the unit test FusesSiblingsOfTheSameShape checks that the merged body holds one reduce, and the deviceless compiles show the softmax once at all four shapes; there is no test of more than two siblings under one parent.",
+      "evidence": [
+        "proposals/c1/design.md",
+        "proposals/c1/consumers_audit.md",
+        "candidates/c1/build_and_tests/summary.json"
+      ]
+    },
+    "P4": {
+      "score": 3,
+      "evidence": [
+        "candidates/c1/build_and_tests/summary.json",
+        "candidates/c1/build_and_tests/test_multi_output_fusion_test_executed.log",
+        "candidates/c1/c1.patch"
+      ],
+      "rationale": "Final stage, kept at 3. The five new unit tests (one positive, four negative) and the six affected suites ran after the freeze, executed and not taken from Bazel's cache, and pass; no HLO verifier error in any compile of the gate. Not raised to 4 because the negative tests cover four of the pass's eight refusal paths (different shapes, connected fusions, a loop fusion as sibling, no MLIR context): the scan and parameter-limit conditions reuse predicates that only the loop-fusion path tests, and the three cost-model refusals (not tilable, not estimable, estimated slower) have no test."
+    },
+    "P5": {
+      "score": 3,
+      "evidence": [
+        "proposals/c1/consumers_audit.md",
+        "candidates/c1/s6_dev/program_diff.jsonl",
+        "candidates/c1/s6_dev/findings.md"
+      ],
+      "rationale": "Final stage, kept at 3. Before and after are measured: the merged kernel's four argument slices are pairwise disjoint at every fam20 shape, and buffer assignment treats the fusion correctly. Not raised to 4 because the audit missed a lifetime consequence: v_r writes the second softmax output into the buffer of an operand that is dead by then, and the merged kernel has both operands and both outputs live, so one more S x S buffer is needed (total buffer bytes +10% to +29%). The measurement found it, not the design."
+    },
+    "P6": {
+      "score": 4,
+      "evidence": [
+        "candidates/c1/build_and_tests/summary.json",
+        "candidates/c1/correctness.json",
+        "candidates/c1/gate.json",
+        "candidates/c1/s6_dev/findings.md",
+        "candidates/c1/s6_dev/repeat_runs.json",
+        "candidates/c1/compare_vr_cand_eval.json"
+      ],
+      "rationale": "Final stage, raised from 3. Every item of the test plan ran and its record is kept: pass unit tests and the six suites (after the freeze, executed); deviceless compiles to PTX of all eight round modules; the oracle on the 10 training workloads in S6 and on all 22 kernel workloads and 12 models of the gate, with a round-evaluation set opened after the freeze; repeatability (three fresh runs of five workloads, bit-identical); outputs against v_r's element by element on the training and the evaluation shapes; cold ABBA timing at the base clock with both halves reported. HLO text parsing and printing of the fusion are the existing ones and are exercised by the unit tests and the dumps."
+    },
+    "P7": {
+      "score": 3,
+      "evidence": [
+        "proposals/c1/consumers_audit.md",
+        "candidates/c1/gate.json",
+        "candidates/c1/flag_consumers/summary.json"
+      ],
+      "rationale": "Final stage, kept at 3; evidence added since S5. Every consumer in the audit is now read, including the two the design left unread, and those two were run after the freeze: XLA's numerics verifier processes the merged two-output fusion on the A100 and reports no difference from the regular emitters at two shapes, as it does for v1's two fusions; the statistics pass visits the two-output fusion and adds an estimate for it (shown without a device; on the A100 that option makes the compile fail with v1's compiler too). The gate's differential regression covers the default pipeline: 11 changed fam20 workloads, 11 fam01 workloads and 12 models with programs identical to v_r's. Not raised to 4 because one path that the candidate newly opens is exercised by no workload of the round: under xla_gpu_unsupported_enable_triton_multi_output_fusion (default off) a producer-consumer Triton fusion with same-shape outputs is tiled where v1 reports an error. With that option on, the candidate's fam20 programs are its default programs."
+    },
+    "P8": {
+      "score": 3,
+      "evidence": [
+        "candidates/c1/s6_dev/ptx_facts.jsonl",
+        "candidates/c1/s6_dev/repeat_runs.json",
+        "candidates/c1/s6_dev/findings.md"
+      ],
+      "rationale": "Final stage, kept at 3. No new instruction or device requirement; the merged kernel's PTX was read at all five fam20 training workloads (every group of shared-memory writes is followed by a barrier before the next reads; grid and block match the tile), its outputs are bit-identical across fresh runs, and every launch of the gate succeeded. Not raised to 4 because a resource cost was not predicted and has no guard: one more S x S buffer on the device (+192 MiB at S = 2048), so a program whose three such buffers fit in device memory and whose four do not would run with v_r and fail with the candidate (for B x H = 24 on a 40 GiB A100 that is S between about 15,000 and 17,300)."
+    }
+  },
+  "hard_gates": {
+    "G0": {
+      "status": "PASS",
+      "evidence": "manifest.json",
+      "note": "fam20 and fam01 contracts with their float64 oracle and tolerance rule; contract hashes frozen in the round manifest"
+    },
+    "G1": {
+      "status": "PASS",
+      "evidence": "proposals/c1/design.md",
+      "note": "design.md section 2 and diagnosis.md section 5: six existing constructs compared and measured where they produce a program; none merges the two fusions; no new opcode or fusion kind"
+    },
+    "G2": {
+      "status": "PASS",
+      "evidence": "candidates/c1/correctness.json",
+      "note": "S6: 10 of 10 training workloads pass with v_r and with the candidate. S7: 22 kernel workloads and 12 models; every workload that passes with v_r passes with the candidate; new failures 0. One evaluation shape, fam20/2x8x417x417x128/normal, fails the oracle with v_r and with the candidate on its third output (1.32 of the bound); that output is bit-identical on the two sides (candidates/c1/compare_vr_cand_eval.json), so it is v_r's failure, excluded by M2's rule and reported. Outputs against v_r's, element by element (candidates/c1/s6_dev/compare_vr_cand.json, candidates/c1/compare_vr_cand_eval.json): the third output is bit-identical at all 11 shapes, the other two differ in under 1% of their elements by at most 0.17 of the oracle bound, the pattern a different summation order gives. No HLO verifier error in any compile."
+    },
+    "G3": {
+      "status": "PASS",
+      "evidence": "candidates/c1/s6_dev/program_diff.jsonl",
+      "note": "The merged kernel's two operand slices and two output slices are pairwise disjoint at every fam20 training shape; the four negative unit tests pass after the freeze (candidates/c1/build_and_tests/summary.json); no verifier error. A cost, not a violation: one more S x S buffer is live than at v_r (candidates/c1/s6_dev/findings.md section 2), which the design's audit did not predict."
+    },
+    "G4": {
+      "status": "PASS",
+      "evidence": "proposals/c1/consumers_audit.md",
+      "note": "design-time: the lowering of a multi-output Triton fusion exists at v_r (tiling for same-shape roots, launch configuration per root, one store per root in the emitter); a pair that cannot be tiled stays unfused; execution is covered by G2 and G6 Final stage: the lowering ran on the A100 at all 11 fam20 workloads of the gate, and the deviceless compile to PTX succeeded at all four training shapes."
+    },
+    "G5": {
+      "status": "PASS",
+      "evidence": "candidates/c1/gate.json",
+      "note": "candidates/c1/freeze.json pins v_r, the candidate commit, the patch hash, the snapshot hash and the hashes of the inputs; the gate ran on the training workloads, the round-evaluation set opened after the freeze and the model suite, with raw records under candidates/c1/runs, candidates/c1/timing and candidates/c1/build_and_tests; the evaluator's decision is ELIGIBLE_FOR_HUMAN_REVIEW."
+    },
+    "G6": {
+      "status": "PASS",
+      "evidence": "candidates/c1/s6_dev/ptx_facts.jsonl",
+      "note": "PTX of the merged kernel from the device compiles of all five fam20 training workloads: in instruction order every group of shared-memory writes is followed by a barrier before the next reads, as in v_r's two kernels; grid and block match the tile. Three fresh runs of each of the five workloads give bit-identical outputs (candidates/c1/s6_dev/repeat_runs.json). Every launch of the gate succeeded. Not predicted and without a guard: one more S x S buffer of device memory (see P8)."
+    },
+    "G7": {
+      "status": "PASS",
+      "evidence": "candidates/c1/integrity_final.md",
+      "note": "held-out split never opened; the evaluation set was generated after the freeze and the candidate did not change afterwards; nothing learned at the gate went back into the candidate"
+    },
+    "G8": {
+      "status": "PASS",
+      "evidence": "candidates/c1/integrity_final.md",
+      "note": "no existing test changed; oracle, tolerance, inputs and thresholds unchanged since S0; two harness fixes during the round, both before the freeze and neither for the candidate, are listed with their records; the evaluator was not edited"
+    }
+  },
+  "final_stage": {
+    "written_utc": "2026-11-25T22:52:59Z",
+    "source": "copy of rounds/r01/proposals/c1.json (S5), changed only in principles and hard_gates and by the fields added here",
+    "score_changes": {
+      "P2": [
+        3,
+        4
+      ],
+      "P6": [
+        3,
+        4
+      ]
+    },
+    "scores_kept": [
+      "P1",
+      "P3",
+      "P4",
+      "P5",
+      "P7",
+      "P8"
+    ],
+    "gates_planned_at_design_now": {
+      "G2": "PASS",
+      "G3": "PASS",
+      "G5": "PASS",
+      "G6": "PASS"
+    },
+    "observed_reach": {
+      "changed": [
+        "fam20/1x8x129x129x128/normal",
+        "fam20/1x8x139x139x128/normal",
+        "fam20/2x8x130x130x128/normal",
+        "fam20/2x8x1381x1381x128/normal",
+        "fam20/2x8x417x417x128/normal",
+        "fam20/2x8x571x571x128/normal",
+        "fam20/3x16x199x199x128/normal",
+        "fam20/4x6x1023x1024x128/normal",
+        "fam20/4x6x1024x1024x128/normal",
+        "fam20/4x6x2048x2048x128/normal",
+        "fam20/4x6x2048x2048x128/scaled"
+      ],
+      "families": [
+        "fam20"
+      ],
+      "unchanged": "all 11 fam01 workloads and all 12 models: programs identical to v_r's"
+    },
+    "observed_effect": "see candidates/c1/decision.md; the design's estimate (about 7% from the redundant read at measured tiles, more or less at default options) matches the fusion's own effect of 1.08 to 1.10 x and the spread 1.035 to 1.296 x on the evaluation shapes",
+    "not_predicted_by_the_design": "one more S x S buffer live: total buffer bytes +10% to +29% on fam20",
+    "who_scored": "the agent that wrote the candidate; no independent review yet. The rubric reserves 4 for independently inspected results: the two 4s rest on records the gate's tools wrote after the freeze, and the user's review at M7 is the first independent one"
+  }
+}

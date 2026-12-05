@@ -1,0 +1,11 @@
+CAPPED start utc=2026-11-25T14:14:35Z cap=32G cmd=/work/11944/elliott_yl_huang/ls6/xla_a100/snapshots/v1/bin/hlo-opt --platform=gpu --stage=hlo --xla_gpu_target_config_filename=/work/11944/elliott_yl_huang/ls6/xla_a100/repo/rounds/r01/inspect/a100_gpu_target_config.pbtxt --xla_gpu_autotune_level=0 --xla_gpu_cuda_data_dir=/work/11944/elliott_yl_huang/ls6/xla_a100/venvs/xla/lib/python3.12/site-packages/nvidia/cuda_nvcc --xla_disable_hlo_passes=triton-softmax-rewriter --xla_gpu_experimental_enable_same_shape_multi_output_fusion=true --o=/work/11944/elliott_yl_huang/ls6/xla_a100/repo/rounds/r01/inspect/experiments/deviceless_v1/v1_s139_no_softmax_rewriter_mof.hlo.txt /work/11944/elliott_yl_huang/ls6/xla_a100/repo/rounds/r01/inspect/fam20/xla_v1/1x8x139x139x128/before_optimizations.txt
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+E0000 00:00:1795616076.118831  412462 cuda_platform.cc:57] failed call to cuInit: INTERNAL: CUDA error: Failed call to cuInit: UNKNOWN ERROR (303)
+=== Source Location Trace: ===
+xla/stream_executor/cuda/cuda_status.cc:50
+
+I0000 00:00:1795616076.692194  412462 subprocess_compilation.cc:349] ptxas warning : Registers are spilled to local memory in function 'gemm_fusion_dot_9', 8 bytes spill stores, 4 bytes spill loads
+
+I0000 00:00:1795616076.933850  412462 subprocess_compilation.cc:349] ptxas warning : Registers are spilled to local memory in function 'gemm_fusion_dot_6', 8 bytes spill stores, 4 bytes spill loads
+
+CAPPED cap=32G enforced=no exit_code=0 mem_peak_bytes=99471360 wall_s=1.1

@@ -1,0 +1,34 @@
+[
+ {
+  "gap_id": "r02-g1",
+  "class": "backend-selection/configuration",
+  "readable": true,
+  "families": [
+   "fam17"
+  ],
+  "workloads": [
+   "fam17/1x32x32x32x32x3/normal",
+   "fam17/1x32x32x32x32x3/scaled",
+   "fam17/1x131x131x24x56x3/normal",
+   "fam17/1x154x154x40x16x5/normal",
+   "fam17/30x11x11x120x168x5/normal"
+  ],
+  "corpus_units": [
+   "K0282",
+   "K0283",
+   "K0284",
+   "K0285",
+   "K0286",
+   "K0289"
+  ],
+  "phase": "P2 then P4",
+  "pass": "OperandUpcaster/ResultCaster GPU filter (gpu_compiler.cc:850-879); HIGHEST excludes TF32 in cuDNN algorithm selection; layout heuristic (layout_assignment.cc:137-175) picks NCHW for f32 below Hopper",
+  "rung": "analysis + target-gated policy",
+  "rule": "a convolution whose operands are both exact in TF32 (value-preserving chains from f16/bf16/narrower float) may use TF32 tensor-core algorithms under HIGHEST, and gets NHWC layouts on sm_80",
+  "predicted_changed": "fam17 workloads where the convolution's arithmetic dominates",
+  "predicted_unchanged": "every model of the suite (f32 or f64->f32 conv operands), fam01, fam20",
+  "experiment": "inspect/experiments X4, X4b, X5",
+  "changes_autotuning": true,
+  "source": "diagnosis.md sections 3-8"
+ }
+]

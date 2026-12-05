@@ -1,0 +1,10 @@
+[XLA:GPU] Probe cuDNN flash-attention support on a scratch module
+
+Build the candidate call in a module of its own before asking cuDNN, so a
+refusal leaves the module being compiled untouched. Creating the call in place
+and removing it after a refusal consumed instruction names, so the program
+came out functionally identical but renamed.
+
+Round r03 candidate c1, build-fix attempt 1 (found by the deviceless run).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

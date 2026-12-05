@@ -1,0 +1,133 @@
+{
+ "workload": "model/L3_3/h0",
+ "mode": "cold",
+ "halves": {
+  "a": {
+   "vr": [
+    9074.592,
+    9050.24,
+    9085.536,
+    9064.960000000001,
+    9083.648000000001,
+    9051.424,
+    9085.664,
+    9111.776,
+    9049.504,
+    9097.312
+   ],
+   "cand": [
+    8174.368,
+    8169.7919999999995,
+    8177.2480000000005,
+    8434.24,
+    8170.4,
+    8437.408,
+    8175.488,
+    8167.52,
+    8431.168,
+    8434.4
+   ]
+  },
+  "b": {
+   "vr": [
+    9080.768,
+    9115.52,
+    9052.192,
+    9062.720000000001,
+    9103.776,
+    9050.624,
+    9087.904,
+    9053.92,
+    9104.0,
+    9119.008
+   ],
+   "cand": [
+    8165.376,
+    8164.6720000000005,
+    8177.024,
+    8173.0560000000005,
+    8183.168,
+    8192.608,
+    8165.504000000001,
+    8173.6,
+    8432.512,
+    8172.8
+   ]
+  }
+ },
+ "aliases": [
+  [
+   "v1"
+  ],
+  [
+   "vr"
+  ],
+  [
+   "cand"
+  ]
+ ],
+ "k": {
+  "vr": 34,
+  "cand": 34
+ },
+ "timing_backend": "ncu",
+ "utc": "2026-11-28T18:28:55Z",
+ "ncu_clock_control": "base",
+ "reduced": {
+  "v1": {
+   "samples_us": [
+    8463.392,
+    8470.784,
+    8474.784
+   ],
+   "positions": [
+    "before_a",
+    "between",
+    "after_b"
+   ],
+   "launches_per_sample": 34,
+   "warmup_calls": 0,
+   "check_run_wall_s": 103.9,
+   "protocol": "MEASUREMENT.md section 7",
+   "sample_wall_s": [
+    12.6,
+    9.4,
+    12.3
+   ],
+   "unaccounted_s": [
+    12.592,
+    9.392,
+    12.292
+   ],
+   "wall_mismatch": false,
+   "per_kernel_us": [
+    {
+     "ampere_sgemm_32x32_sliced1x4_tn": 2096.0,
+     "loop_reduce_fusion": 12.768,
+     "fusion_18": 10.016,
+     "ampere_sgemm_128x64_tn": 3534.304,
+     "void cublasLt::globalKernel<8, 32, float, float, float, 1, 1, 1>(int, int, long, T3 *, cublasLtEpilogue_t, int, T4 *, long, void *, long, long, long, T5 *, long, int *)": 330.944,
+     "gemm_fusion_dot_33": 2479.36
+    },
+    {
+     "ampere_sgemm_32x32_sliced1x4_tn": 2094.496,
+     "loop_reduce_fusion": 12.896,
+     "fusion_18": 9.984,
+     "ampere_sgemm_128x64_tn": 3534.9120000000003,
+     "void cublasLt::globalKernel<8, 32, float, float, float, 1, 1, 1>(int, int, long, T3 *, cublasLtEpilogue_t, int, T4 *, long, void *, long, long, long, T5 *, long, int *)": 337.824,
+     "gemm_fusion_dot_33": 2480.672
+    },
+    {
+     "ampere_sgemm_32x32_sliced1x4_tn": 2097.664,
+     "loop_reduce_fusion": 12.96,
+     "fusion_18": 9.824,
+     "ampere_sgemm_128x64_tn": 3534.56,
+     "void cublasLt::globalKernel<8, 32, float, float, float, 1, 1, 1>(int, int, long, T3 *, cublasLtEpilogue_t, int, T4 *, long, void *, long, long, long, T5 *, long, int *)": 340.54400000000004,
+     "gemm_fusion_dot_33": 2479.232
+    }
+   ]
+  }
+ },
+ "lower_bounds": {},
+ "untimed": {}
+}

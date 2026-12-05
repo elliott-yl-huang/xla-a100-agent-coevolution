@@ -1,0 +1,82 @@
+{
+ "wid": "fam17/1x32x32x32x32x3/scaled",
+ "family": "fam17",
+ "shape": [
+  1,
+  32,
+  32,
+  32,
+  32,
+  3
+ ],
+ "kind": "scaled",
+ "utc_start": "2026-11-27T21:12:32Z",
+ "xla_snapshot": "/work/11944/elliott_yl_huang/ls6/xla_a100/snapshots/v2",
+ "gpu_timing_backend": "ncu",
+ "ncu_clock_control": "base",
+ "bytes_min": 215040,
+ "xla": {
+  "compiler_sha256": "ef227f210580f7a1f417214086f96e2661ee89e839484e4a4598116abef91aa4",
+  "program_sha256": "adde44faeb9220087068ab0deeec3509d38f214feaddcef56109d6d0a16658d2",
+  "compile_key": "85502b2f4d2b778cf79e0dac07fd5cb3c92de1193ae4f62901806034961e577f",
+  "G3_compile": true,
+  "compile_error": null,
+  "compile_wall_s": 128.6,
+  "G4_oracle": true,
+  "check": {
+   "passed": true,
+   "finite": true,
+   "rel_frobenius": 1.7948750777474293e-07,
+   "tol": 0.0001,
+   "max_abs_err": 0.0017580091953277588
+  },
+  "chose": {
+   "library_calls": [
+    "__cudnn$convForward"
+   ],
+   "fusion_kinds": [
+    "kCustom",
+    "kInput",
+    "kLoop"
+   ],
+   "n_fusions": 3,
+   "backend_configs": [
+    "{\"cudnn_conv_backend_config\":{\"activation_mode\":\"kNone\",\"algorithm\":{\"algo_id\":\"12\",\"is_cudnn_frontend\":false,\"math_type\":\"DEFAULT_MATH\",\"tuning_knobs\":{\"10\":\"0\",\"5\":\"1\",\"6\":\"0\",\"7\":\"1\"}",
+    "{\"device_type\":\"DEVICE_TYPE_INVALID\",\"force_earliest_schedule\":false,\"native_emitter_backend_config\":{\"type\":\"NATIVE_EMITTER_TYPE_INVALID\",\"unroll_factor\":0}"
+   ]
+  }
+ },
+ "not_built": [],
+ "sides": {
+  "V_cudnn": {
+   "kind": "vendor",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "finite": true,
+    "rel_frobenius": 1.7948750777474293e-07,
+    "tol": 0.0001,
+    "max_abs_err": 0.0017580091953277588
+   }
+  },
+  "E1_cutlass16": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "harness-instantiated template",
+   "corpus": "conv2d forward | 16-bit float; examples/16_ampere_tensorop_conv2dfprop (cutlass::arch::Sm80)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100/expert_builds/cutlass_pairing/libcutlass_fam17.so",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "finite": true,
+    "rel_frobenius": 5.230030467952013e-07,
+    "tol": 0.0001,
+    "max_abs_err": 0.007355585694313049
+   }
+  }
+ },
+ "timing": {},
+ "timing_skipped": "correctness-only kind (scaled adverse inputs)",
+ "utc_end": "2026-11-27T21:13:04Z"
+}

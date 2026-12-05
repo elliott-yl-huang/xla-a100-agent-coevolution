@@ -1,0 +1,39 @@
+{
+  "_comment": "Pinned sources of the XLA part. Each is a shallow clone at exactly this commit: `git init; git remote add origin <url>; git fetch --depth 1 origin <commit>; git checkout FETCH_HEAD` (tacc/setup_env.sh does this on the cluster). Expert sources are read-only, untrusted downloaded code.",
+  "xla": {
+    "url": "https://github.com/openxla/xla.git",
+    "commit": "97b8433b3ed82b78b742f751d2c7f510e5d78d25",
+    "commit_date": "2026-11-17",
+    "role": "the compiler under evolution: XLA v1. Pinned by jax and jaxlib 0.12.1. Not vendored in this folder; clone it where builds run (config/environment.json xla_source)",
+    "licence": "Apache-2.0"
+  },
+  "kernel_refs/cutlass": {
+    "url": "https://github.com/NVIDIA/cutlass.git",
+    "commit": "e13f5cd4142c43efc37c2f6339923eb4a57afb99",
+    "commit_date": "2026-10-28",
+    "role": "expert kernels: 1,660 units written for sm_80 (unit-test configurations and example programs)",
+    "licence": "BSD-3-Clause"
+  },
+  "kernel_refs/flash-attention": {
+    "url": "https://github.com/Dao-AILab/flash-attention.git",
+    "commit": "cc7b69d4b67145f3822bd75344e3877eccd3c34e",
+    "commit_date": "2026-11-21",
+    "role": "expert kernels: 236 instantiations named *_sm80 (FlashAttention-2 in csrc/flash_attn/src, and the sm80 instantiations under hopper/instantiations)",
+    "licence": "BSD-3-Clause"
+  },
+  "kernel_refs/cutlass-fa2": {
+    "url": "https://github.com/NVIDIA/cutlass.git",
+    "commit": "7127592069c2fe01b041e174ba4345ef9b279671",
+    "commit_date": "2026-01-05",
+    "role": "build dependency of the FlashAttention-2 expert, not a source of expert kernels: the CUTLASS revision that flash-attention@cc7b69d4 pins as its submodule csrc/cutlass (its CuTe headers). Cloned next to the other sources on the cluster only; the submodule inside the flash-attention clone stays unpopulated, so that nothing is written into the expert tree",
+    "licence": "BSD-3-Clause"
+  },
+  "kernel_refs/KernelBench": {
+    "url": "https://github.com/ScalingIntelligence/KernelBench.git",
+    "commit": "423217d9fda91e0c2d67e4a43bf62f96f6d104f1",
+    "commit_date": "2026-03-05",
+    "role": "problem definitions, not kernels: the model suite uses level 3 problems 1-50",
+    "licence": "MIT"
+  },
+  "same_pins_as": "the IREE part of the project (its third_party/kernel_refs submodules), so both stacks read the same expert sources"
+}

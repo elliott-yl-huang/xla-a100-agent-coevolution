@@ -1,0 +1,224 @@
+{
+ "change_id": "r04-c1-grouped-dot-rewriter_rev1",
+ "change_type": "pass",
+ "summary": "On CUDA compute capability 8.x, a concatenate along rows of G >= 2 F16/BF16 dots, whose lhs are consecutive stride-1 row slices covering one rank-2 array A and whose rhs are the G unit slices (group dimension outermost, each used once) of one stacked rank-3 array B, (a one-row group may arrive with its unit row dimension removed by the pre-SPMD algebraic simplifier, reshape[1,N](dot[N](reshape[K](slice(A)), rhs)), and is matched in that form), all with the same dimension numbers and precision config and no other users, is replaced by one batched dot of broadcast(A) [G, S, K] against B [G, K, N] followed by a concatenate of each group's own row block (batch j_i, rows o_i..o_i+M_i). It fires only if XLA's GEMM cost model (best over the device's default Triton configs, on scratch copies) predicts the batched dot cheaper than the G dots both at the device's reported SM clock and at 0.5x of it. Each output element still depends only on its own group's operands (no ragged-dot: v4's ragged-dot expansion mixes groups and propagates NaN across them).",
+ "target_component": "xla/backends/gpu/transforms/grouped_dot_rewriter.{h,cc} (new pass) and its test; xla/service/gpu/gpu_compiler.cc (one AddPass in RunOptimizationPasses before the simplification fixed point)",
+ "workload_contract": "rounds/r04/manifest.json",
+ "hardware_contract": "se::CudaComputeCapability major == 8 from DeviceDescription::gpu_compute_capability(); cost decision from the device's own SM count, clock, memory bandwidth, shared memory and matrix-unit F16/BF16 rate (DeviceDescription), default Triton configs for its compute capability. Hopper+, ROCm and oneAPI never run the pass.",
+ "gap_ids": [
+  "r04-g2"
+ ],
+ "motivating_train_workloads": [
+  "fam14/1928x728x249x60x556x52x11x3/normal",
+  "fam14/2120x1000x1x5x1x25/normal",
+  "fam14/528x2000x1x2x8x36/normal",
+  "fam14/752x400x2x459/normal",
+  "fam14/752x400x2x459/scaled"
+ ],
+ "expert_mechanism": "CUTLASS example 24 grouped GEMM (inspect/fam14/expert.md): one persistent launch walks the tiles of every group and writes each tile into C_cat's rows, so small groups share one launch with the large ones and there is no concatenate. The pass gives XLA one launch over all groups (one batched GEMM over broadcast(A) and B, plus one gather), at the price of G x the arithmetic, where the cost model predicts the trade wins. The expert's per-group tile walk itself (no wasted arithmetic) is strategy D, a new emitter, not this change.",
+ "predicted_reach": {
+  "families": [
+   "fam14"
+  ],
+  "changed_workloads": [
+   "fam14 training: 2120x1000x1x5x1x25, 528x2000x1x2x8x36, 752x400x2x459 (normal and scaled): measured H2 2.34, 3.80, 1.18 x over v4",
+   "fam14 evaluation shapes where the two-clock decision fires (unknown until the gate; M3 needs >= 5 of 6)"
+  ],
+  "must_not_change": [
+   "fam14/1928x728x249x60x556x52x11x3 (decision refuses: predicted 0.75 at 0.5x clock; H2 measured 0.72)",
+   "fam01 (11), fam11 (11), fam17 (11), fam20 (11): no concatenate",
+   "fam04 (5): one dot, no concatenate",
+   "the 12 models: no concatenate with a dot operand (diagnosis.md section 8)"
+  ]
+ },
+ "change_layer": "P2 HLO optimization: a pass before the simplification pipeline (rung L3), with a target-gated cost decision",
+ "alternative_layers_considered": [
+  "P0 frontend emitting a batched or ragged GEMM: fixed by the protocol",
+  "P2 emitting ragged-dot (strategy as presented): NaN not isolated between groups in v4's expansion (design.md section 3)",
+  "P4 tuning option xla_gpu_experimental_enable_horizontal_fusion (G1): 1.08-1.13 on 2 of 4 shapes",
+  "P4 cuDNN ragged-dot fusion option (G2): not taken on sm_80",
+  "P5 a grouped-GEMM Triton emitter (strategy D): rung L5, kept for later"
+ ],
+ "alternatives": {
+  "existing_constructs": "ragged-dot + RaggedDotRewriter (not NaN-isolated); cuDNN ragged-dot fusion (not used on sm_80); horizontal fusion option (small effect); DotMerger (dots must share an operand); H1 outflat and H3 padbatch dense forms (measured, slower: design.md sections 2 and 8)",
+  "why_insufficient": "No existing option or pass predicate turns G dots over row slices into one launch. No new opcode, fusion kind, custom-call target, option or proto field: the pass emits broadcast, dot, slice, reshape and concatenate."
+ },
+ "changes_autotuning": {
+  "value": false,
+  "explanation": "A matched program has one GEMM fusion instead of G; it is autotuned like any dot over the same backends and search space. Nothing about what the autotuner considers or how it ranks changes; unmatched programs keep identical HLO and autotune keys (S6 program identity). The pass uses the cost model to decide a rewrite, not to rank configurations. Gate without --fresh-autotune (design.md section 9)."
+ },
+ "serialized_artifacts": "No proto, thunk, custom-call target or DebugOptions field changes. The emitted ops already serialize (H2's m.xla was loaded for every check and timing). The AOT compatibility rules are not engaged.",
+ "semantic_contract": {
+  "input_output_invariants": "Output element (m, n) of group i = sum over k of A[m,k] * B[j_i,k,n], the frontend's dot over the same products with f32 accumulation and one rounding to the result type; sum order over K may differ (tile, split-K), as the autotuner may already choose. Blocks of other groups are computed and never read, so an inf or NaN reaches exactly the outputs it reached before (design.md sections 2 and 6).",
+  "side_effects_and_aliases": "None: pure ops. F is a temporary of G*S*N elements, visible to buffer assignment (design.md section 10).",
+  "target_legality": "CUDA compute capability 8.x only; elsewhere the pass does nothing. Any unmatched condition or cost-model error leaves the module unchanged (design.md section 7).",
+  "lowering_mapping": "proposals/c1/consumers_audit.md"
+ },
+ "principles": {
+  "P1": {
+   "score": 3,
+   "rationale": "One pass, one call site, no option; the rewrite is local to one concatenate and its dots, and the result is ordinary HLO a reader recognises (broadcast, batched dot, slices, concatenate).",
+   "evidence": [
+    "proposals/c1/design.md"
+   ]
+  },
+  "P2": {
+   "score": 2,
+   "rationale": "Final stage, lowered to 2. The rewrite is visible in the optimized HLO and the kernel list, but the decision that matters is not transparent and its estimate was wrong where it counted. Measured at the gate (ncu, base clock) against the pass's own estimates of the batched dot (gate_prediction/decisions_fam14.txt, which reproduce the C++ estimates within 0.01 us): the batched GEMM kernel took 64.2 us at 1208x280 (estimate 37.0, +74%) and 34.4 at 264x232 (22.9, +50%); at 520x5320 the broadcast copy plus the GEMM took 499.4 (254.0, +97%), on the three evaluation shapes with S >= 859 rows; the estimates price no concatenate (6 to 9 us). Predicted speed-ups 2.10, 4.42 and 1.05 came out 1.00, 1.73 and 0.61. The consequential choice for the batched dot (Triton with the broadcast fused, or cuBLASLt with the broadcast materialized) is made after the pass by the autotuner, which the pass cannot see; the estimates are logged only at VLOG(1). The decision is visible in the optimized HLO (one batched GEMM fusion and one concatenate fusion instead of G GEMM fusions) and in the profiled kernel list; the pass logs both estimates at both clocks at VLOG(1). The cost model's internals (chosen config, per-term times) are only in VLOG.",
+   "evidence": [
+    "proposals/c1/design.md",
+    "inspect/experiments/programs/30b46cfbb926bdf61011fee2d848b77a/program/optimized_hlo.txt",
+    "inspect/experiments/knob.3629905.out",
+    "candidates/c1/gate_prediction/decisions_fam14.txt",
+    "candidates/c1/runs/timing",
+    "candidates/c1/runs/fam14__520x5320x1x179x89x154x51x381x4__normal/t_cold_a_cand.csv"
+   ]
+  },
+  "P3": {
+   "score": 3,
+   "rationale": "Uses existing ops only and introduces no second representation of a grouped GEMM; ragged-dot, the canonical grouped op, is deliberately not emitted because its sm_80 lowering changes NaN semantics (design.md section 3). Alternative dense forms measured and rejected (H1, H3).",
+   "evidence": [
+    "proposals/c1/design.md",
+    "proposals/c1/consumers_audit.md"
+   ]
+  },
+  "P4": {
+   "score": 3,
+   "rationale": "Final stage, kept at 3: the negative tests cover the planned refusal classes and all pass after the freeze; illegal forms are refused on HLO before any instruction is created. Every condition (types, ranks, dimension numbers, precision config, slice strides and coverage, group permutation, single users, sharding, control dependencies, target) is checked on HLO before any instruction is created; estimates run on scratch copies; unit tests planned for both forms of a group, with negative cases for each.",
+   "evidence": [
+    "proposals/c1/test_plan.md",
+    "proposals/c1/design.md"
+   ]
+  },
+  "P5": {
+   "score": 3,
+   "rationale": "Final stage, kept at 3: ordinary ops with explicit shapes; buffer assignment sees F as an ordinary temporary (at 520x5320 also the materialized broadcast, 64 MB, which the design's memory section did not foresee). No information hidden from later passes: ordinary ops with explicit shapes; the dropped blocks are plain dead data, not effects; F is an ordinary temporary for buffer assignment.",
+   "evidence": [
+    "proposals/c1/consumers_audit.md"
+   ]
+  },
+  "P6": {
+   "score": 3,
+   "rationale": "Final stage, kept at 3. Every test of the plan ran (T1 32 unit tests after the freeze, not cached; the four existing targets; T2 dev check, identity, timing; T3 kernels; T4 repeatability and sanitizers; T5 the gate), except the GPU test at the gate, cancelled after M4 decided (it passed in S6 on the same commit). Unlike r03, the plan's 'HLO verifier after every positive case' holds: every test module is a VerifiedHloModule, whose destructor runs the verifier on the rewritten module (xla/hlo/testlib/verified_hlo_module.h:49 at v4). Not 4: no independent inspection; the plan's decision tests (19a, 19b, T2) covered only training shapes, and the decision failed on evaluation shapes. Unit tests incl. evaluator equivalence with non-finite inputs and a control that shows the ragged-dot failure; dev check on all 5 fam14 workloads normal and scaled; program identity on 44 + 5 + 12 other programs; development timing with a second fresh compile; repeat runs and sanitizers; then the gate.",
+   "evidence": [
+    "proposals/c1/test_plan.md",
+    "candidates/c1/build_and_tests/summary.json",
+    "candidates/c1/c1.patch"
+   ]
+  },
+  "P7": {
+   "score": 2,
+   "rationale": "Final stage, lowered to 2. The differential regression held (67 of 67 other programs and the 2 refused fam14 programs byte-identical to v4; M2 on 78 workloads), and every consumer handled the emitted HLO correctly. But the consumers audit (proposals/c1/consumers_audit.md) states for GEMM fusion and the autotuner 'H2's dot became one Triton batched GEMM fusion with the broadcast fused into its lhs; residual difference: none', generalised from H2's 5 training shapes; the cost decision assumes that lowering. At 520x5320 (G = 7, K = 5320) the autotuner moved the batched dot to cuBLASLt, which cannot fuse the broadcast, so XLA materializes a 7-fold copy of A ([7,864,5320] f16, about 64 MB; fusion_2, 91.9 us) and runs a 407.5 us cuBLAS kernel: 520.6 us against v4's 317.2 us. The audit's end-to-end coverage, the reason P7 was 3 and not 4 at S5, is exactly where the consumer behaviour that decided M5 was missed. Consumers from the pass's position to the executable listed with v4 locations; those not read line by line are covered by H2, which compiled and ran this exact form through the same snapshot on all 5 workloads. Revision 1: the input at the pass's position was checked with a per-pass dump (job 3631553), which found the one-row form the first design missed.",
+   "evidence": [
+    "proposals/c1/consumers_audit.md",
+    "inspect/experiments/programs/30b46cfbb926bdf61011fee2d848b77a/program/optimized_hlo.txt",
+    "inspect/experiments/knob.3629905.out",
+    "candidates/c1/runs/fam14__520x5320x1x179x89x154x51x381x4__normal/t_cold_a_cand.csv",
+    "candidates/c1/gate.json"
+   ]
+  },
+  "P8": {
+   "score": 3,
+   "rationale": "Final stage, kept at 3: the capability gate held (tests for cc 7.0, 9.0 and ROCm refuse; only sm_80 ran), no new instruction or launch logic, refused cases keep v4's program. The two-clock rule was the design's guard against model error; it guarded against a slower matrix unit, not against a different kernel choice, and did not prevent the 520x5320 slowdown (counted under P2 and P7). Explicit capability gate from se::CudaComputeCapability; the decision uses the device's own numbers and must hold at the reported clock and at half of it; unsupported targets and refused cases keep the previous program; no new kernel or launch logic.",
+   "evidence": [
+    "proposals/c1/design.md",
+    "proposals/c1/test_plan.md"
+   ]
+  }
+ },
+ "hard_gates": {
+  "G0": {
+   "status": "PASS",
+   "evidence": "manifest.json",
+   "note": "fam14 contract with the float64 oracle (tools/), fp16 inputs, normal and scaled kinds"
+  },
+  "G1": {
+   "status": "PASS",
+   "evidence": "proposals/c1/design.md",
+   "note": "design.md section 8: ragged-dot, cuDNN ragged option, horizontal fusion, DotMerger, H1, H3 and a grouped emitter compared, most measured; no new opcode, fusion kind, target or option"
+  },
+  "G2": {
+   "status": "PASS",
+   "evidence": "candidates/c1/correctness.json",
+   "note": "S6: the 32 unit tests pass after the freeze (gate job 3633681, not cached), incl. HloEvaluator equivalence on finite inputs and the non-finite test (inf in one group's B, NaN in one row of A: NaN/inf positions identical, other groups finite; the ragged-dot control shows the cross-group NaN). Dev check 3631581: 5 fam14 training workloads, normal and scaled, pass with v4 and the candidate. S7 gate: 78 required workloads on v1, v4 and the candidate (jobs 3632542, 3633684); new failures 0; fam20/2x8x417x417x128/normal fails on all three sides with ratio 1.3198 (v4's known failure). fam14 error / bound on the candidate equal to v4's on 10 of 11 (0.36 to 0.50), 0.3178 against 0.3133 at 520x5320."
+  },
+  "G3": {
+   "status": "PASS",
+   "evidence": "candidates/c1/workloads.json",
+   "note": "The negative unit tests (8-19, 18a) leave the module text unchanged after the freeze. Program identity at the gate: the 67 workloads outside fam14 (fam01, fam04 training and evaluation, fam11, fam17, fam20, 12 models) are byte-identical to v4's; within fam14 the two shapes the cost decision refuses (1928x728 training G = 6, 3944x1264 evaluation) are identical to v4's, as predicted before the gate (gate_prediction/decisions_fam14.txt)."
+  },
+  "G4": {
+   "status": "PASS",
+   "evidence": "proposals/c1/consumers_audit.md",
+   "note": "emits only existing ops that v4 lowers end to end (H2: all 5 workloads compiled and passed); other targets never run the pass; refused cases keep the previous program"
+  },
+  "G5": {
+   "status": "PASS",
+   "evidence": "candidates/c1/gate.json",
+   "note": "freeze.json pins v4, the candidate commit, the patch hash, the snapshot and the input hashes; the evaluation set opened after the freeze; raw records under candidates/c1/ (runs, timing, build_and_tests, job_logs). Two gate steps are incomplete and recorded as such: the plan's GPU test gpu_compiler_test_a100 (job 3633683, cancelled unstarted after M4 decided REJECT; it passed in S6 on the same commit, job 3632520); M5: 520x5320 flagged vs v4 and v1 (1.641 in both ABBA halves, warm 1.678); the fresh ABBA re-measurement (job 3636047, gpu-a100-small) was queued at S8 with an estimated start about 15 h later, so M5 is NEEDS_EVIDENCE at S8 and does not decide the outcome"
+  },
+  "G6": {
+   "status": "PASS",
+   "evidence": "candidates/c1/s6_dev/hwchk.3632442.out",
+   "note": "T3 (S6, job 3632442): on 2120x1000, 752x400 and 528x2000 the candidate runs one Triton GEMM (mma.sync, ldmatrix, cp.async) and one concatenate fusion, no atomics. T4: 3 fresh runs bit-identical on 3 shapes; compute-sanitizer memcheck 0 errors and racecheck 0 hazards. At the gate, 4 of the 5 changed evaluation programs have the same 2 kernels; 520x5320 has 4 (a materialized broadcast of A to [7,864,5320], a __cublas$lt$matmul batched GEMM, a slice, a concatenate): explained by its optimized HLO, the autotuner chose cuBLASLt for the batched dot (artifacts/compile/707fd7fa.../program/optimized_hlo.txt on the cluster); not an unexplained kernel, but not the form the design priced."
+  },
+  "G7": {
+   "status": "PASS",
+   "evidence": "proposals/c1/integrity.md",
+   "note": "evaluation set sealed; held-out never read; the rule names no shape"
+  },
+  "G8": {
+   "status": "PASS",
+   "evidence": "proposals/c1/integrity.md",
+   "note": "no test, harness, oracle or input changed; the cost decision can only prevent a rewrite"
+  }
+ },
+ "revision": {
+  "of": "r04-c1-grouped-dot-rewriter",
+  "number": 1,
+  "stage": "S6",
+  "reason": "first build matched only 2 of 4 fam14 training shapes: one-row groups reach the pass in the simplified rank-1 form (per-pass dump job 3631553); matcher and per-group estimate extended, design sections 1, 4, 5 corrected",
+  "files": [
+   "proposals/c1/design.md",
+   "proposals/c1/consumers_audit.md",
+   "proposals/c1/test_plan.md"
+  ]
+ },
+ "final_stage": {
+  "written_utc": "2026-12-03T10:45:44Z",
+  "source": "copy of rounds/r04/proposals/c1_rev1.json (S5 revision 1), changed only in principles, hard_gates and by this field",
+  "score_changes": {
+   "P2": {
+    "from": 3,
+    "to": 2
+   },
+   "P7": {
+    "from": 3,
+    "to": 2
+   }
+  },
+  "scores_kept": [
+   "P1",
+   "P3",
+   "P4",
+   "P5",
+   "P6",
+   "P8"
+  ],
+  "gates_planned_at_design_now": {
+   "G2": "PASS",
+   "G3": "PASS",
+   "G5": "PASS",
+   "G6": "PASS"
+  },
+  "observed_reach": "9 fam14 workloads changed (4 training, 5 of 6 evaluation shapes); 1928x728 and 3944x1264 refused; the 67 others byte-identical to v4",
+  "gate_outcome": "REJECT by M4 (speed G 1.218, 95% CI 0.820-1.655, n 5; capability 0 of 2)",
+  "m5": "520x5320 flagged vs v4 and v1 (1.641 in both ABBA halves, warm 1.678); the fresh ABBA re-measurement (job 3636047, gpu-a100-small) was queued at S8 with an estimated start about 15 h later, so M5 is NEEDS_EVIDENCE at S8 and does not decide the outcome",
+  "what_would_change_the_design": [
+   "price the program the autotuner will build: the batched dot may go to cuBLASLt, which materializes the G-fold broadcast of A (G*S*K elements) - count that copy and the cuBLAS option, or refuse when the batched arithmetic G*S*N*K is a large multiple of the per-group arithmetic sum(M_i)*N*K",
+   "calibrate the decision on more than the 5 training shapes before the freeze (the model's error on H2, -28% to +48%, was known at S5)",
+   "a consumers audit of GemmFusionAutotuner's cuBLAS fallback for a dot fusion with a broadcast prologue"
+  ],
+  "scores_are_the_agents_own": "no independent review took place before M7"
+ }
+}

@@ -1,0 +1,30 @@
+{
+ "tag": "ctl_train_shared",
+ "side": "/work/11944/elliott_yl_huang/ls6/xla_a100/snapshots/r03-c1-gate",
+ "mlir": "/work/11944/elliott_yl_huang/ls6/xla_a100/repo/artifacts/mlir/x64_prec-highest_sdpa-ref/fam11/4x6x2048x2048x128/w.mlir",
+ "cmd": [
+  "/work/11944/elliott_yl_huang/ls6/xla_a100/venvs/xla/bin/python",
+  "-I",
+  "/work/11944/elliott_yl_huang/ls6/xla_a100/repo/tools/harness/xla_side.py",
+  "compile",
+  "/work/11944/elliott_yl_huang/ls6/xla_a100/repo/artifacts/mlir/x64_prec-highest_sdpa-ref/fam11/4x6x2048x2048x128/w.mlir",
+  "/work/11944/elliott_yl_huang/ls6/xla_a100/repo/rounds/r03/candidates/c1/post_gate_diag/ctl_train_shared/program",
+  "--seed-autotune",
+  "/work/11944/elliott_yl_huang/ls6/xla_a100/repo/artifacts/compile/e10ae8b51f059e9a1a2eb4365be7dd37/program/autotune"
+ ],
+ "env_overrides": {},
+ "host": "c301-004.ls6.tacc.utexas.edu",
+ "slurm_job_id": "3622496",
+ "utc_start": "2026-11-29T14:54:33Z",
+ "utc_end": "2026-11-29T14:56:13Z",
+ "rc": 0,
+ "timed_out": false,
+ "wall_s": 99.2,
+ "mem_peak_bytes": 599969792,
+ "samples": [
+  "/work/11944/elliott_yl_huang/ls6/xla_a100/repo/rounds/r03/candidates/c1/post_gate_diag/ctl_train_shared/sample_40s.txt"
+ ],
+ "compile_ok": true,
+ "xla_compile_wall_s": 21.793,
+ "compile_error": null
+}

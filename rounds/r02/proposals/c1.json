@@ -1,0 +1,161 @@
+{
+ "change_id": "r02-c1-conv-tf32-exact",
+ "change_type": "compiler_policy",
+ "summary": "On sm_80+, an F32 convolution whose two operands are provably exact in TF32 (widening converts from F16 through value-preserving ops) has its operand precision lowered from HIGHEST to HIGH, which lets cuDNN offer TF32 tensor-core algorithms; the conv layout heuristic gives exactly those convolutions NHWC below Hopper.",
+ "target_component": "xla/backends/gpu/transforms/conv_tf32_exact_precision.{h,cc} (new pass and predicate); xla/backends/gpu/transforms/layout_assignment.cc (one condition); xla/service/gpu/nvptx_compiler.cc (AddPass, IsAtLeastAmpere)",
+ "workload_contract": "rounds/r02/manifest.json",
+ "hardware_contract": "CUDA compute capability >= 8.0 (TF32 MMA); the pass is not added below Ampere and the layout condition checks IsAtLeast(kAmpere); Hopper+ unchanged; ROCm and oneAPI unchanged; the global tsl TF32 switch still disables TF32.",
+ "gap_ids": [
+  "r02-g1"
+ ],
+ "motivating_train_workloads": [
+  "fam17/1x32x32x32x32x3/normal",
+  "fam17/1x32x32x32x32x3/scaled",
+  "fam17/1x131x131x24x56x3/normal",
+  "fam17/1x154x154x40x16x5/normal",
+  "fam17/30x11x11x120x168x5/normal"
+ ],
+ "expert_mechanism": "CUTLASS example 16, corpus units K0282-K0286 and K0289: fp16 operands on sm80 tensor cores (m16n8k16) with f32 accumulation and output, NHWC/KRSC, one implicit-GEMM kernel (inspect/fam17/expert.md).",
+ "predicted_reach": {
+  "families": [
+   "fam17"
+  ],
+  "changed_workloads": [
+   "fam17 workloads: the conv becomes TF32-eligible with NHWC; a gain where the convolution's arithmetic dominates (emulated X5: 1.02, 1.25, 2.86, 1.39)"
+  ],
+  "must_not_change": [
+   "all 12 models (no F16/BF16/F8 value in their inputs)",
+   "all fam01 and fam20 workloads (no convolution)"
+  ]
+ },
+ "change_layer": "P2 HLO optimization (conv canonicalization) + P4 backend configuration (layout heuristic)",
+ "alternative_layers_considered": [
+  "P0 frontend precision: fixed by the protocol",
+  "P2 OperandUpcaster exemption to run F16 x F16 -> F32 in cuDNN (strategy B): no such conv path at v_r (X2, X3 re-upcast), needs runner support",
+  "module-wide xla_gpu_force_conv_nhwc: 0.80-0.97x (X1)"
+ ],
+ "alternatives": {
+  "existing_constructs": "xla_gpu_force_conv_nhwc / _nchw (layout only, module wide), tsl TF32 switch (global, overridden by HIGHEST), AlgebraicSimplifier (no convert-into-conv rule), OperandUpcaster filter (exempts only bf16 cuBLAS dots)"
+ },
+ "changes_autotuning": {
+  "value": true,
+  "explanation": "cuDNN's algorithm list for matched convolutions gains TF32 algorithms and the layout changes their descriptors; gate measurements use --fresh-autotune. Unmatched convolutions keep identical HLO and autotune keys."
+ },
+ "serialized_artifacts": "None: no change to protos, custom-call targets or DebugOptions; the custom call carries the existing operand_precision field.",
+ "semantic_contract": {
+  "input_output_invariants": "Every F16 value is a normal TF32 number, and TF32 MMA forms products exactly with F32 accumulation, so implicit-GEMM algorithms compute the same products as FP32 ones; only summation order changes. Limit: a TF32 Winograd/FFT algorithm would round transformed values; not chosen in X4/X5; guarded by the oracle on every changed workload and by T3's kernel check (design.md section 2).",
+  "side_effects_and_aliases": "None: only operand_precision and layouts change.",
+  "target_legality": "Ampere+ CUDA only; global TF32 switch respected; Hopper+ and other platforms unchanged.",
+  "lowering_mapping": "proposals/c1/consumers_audit.md"
+ },
+ "principles": {
+  "P1": {
+   "score": 3,
+   "rationale": "No new option, opcode or attribute; one small pass and one layout condition, sharing one predicate.",
+   "evidence": [
+    "proposals/c1/design.md"
+   ]
+  },
+  "P2": {
+   "score": 3,
+   "rationale": "The decision is visible in optimized HLO (operand_precision={high,high}, NHWC layouts) and in the chosen cuDNN kernel; the pass logs each change at VLOG(2).",
+   "evidence": [
+    "proposals/c1/design.md",
+    "diagnosis.md"
+   ]
+  },
+  "P3": {
+   "score": 3,
+   "rationale": "Uses the existing precision field and the existing NHWC layout tuple; HIGH is the canonical statement of 'TF32 permitted, nothing coarser'.",
+   "evidence": [
+    "proposals/c1/design.md",
+    "proposals/c1/consumers_audit.md"
+   ]
+  },
+  "P4": {
+   "score": 3,
+   "rationale": "The exactness proof is syntactic over a fixed list of value-preserving opcodes with a depth cap; negative unit tests for F32, F64, BF16, mixed, Volta, inexact pad value.",
+   "evidence": [
+    "proposals/c1/test_plan.md",
+    "proposals/c1/design.md"
+   ]
+  },
+  "P5": {
+   "score": 3,
+   "rationale": "No information is erased: the convert chain stays in the HLO; precision remains a readable field; the layout condition reads the same predicate.",
+   "evidence": [
+    "proposals/c1/consumers_audit.md"
+   ]
+  },
+  "P6": {
+   "score": 3,
+   "rationale": "12 new unit tests, existing suites, development check on all fam17 training workloads normal and scaled, program identity on the other 29 workloads, kernel check, repeatability, then the gate with fresh autotuning.",
+   "evidence": [
+    "proposals/c1/test_plan.md"
+   ]
+  },
+  "P7": {
+   "score": 3,
+   "rationale": "Every reader of a conv's operand precision and every layout decision for convs at v_r was read and listed; only cudnn.cc interprets precision.",
+   "evidence": [
+    "proposals/c1/consumers_audit.md"
+   ]
+  },
+  "P8": {
+   "score": 3,
+   "rationale": "Explicit capability gate (Ampere+), global TF32 switch respected, existing cuDNN kernels only; the transform-algorithm limit is stated with its guard.",
+   "evidence": [
+    "proposals/c1/design.md",
+    "proposals/c1/test_plan.md",
+    "inspect/experiments/experiments.tsv"
+   ]
+  }
+ },
+ "hard_gates": {
+  "G0": {
+   "status": "PASS",
+   "evidence": "manifest.json",
+   "note": "fam17 contract with float64 oracle, 1e-4 relative Frobenius"
+  },
+  "G1": {
+   "status": "PASS",
+   "evidence": "proposals/c1/design.md",
+   "note": "design.md section 4: existing constructs compared and measured; no new opcode, option or fusion kind"
+  },
+  "G2": {
+   "status": "PLANNED",
+   "evidence": "",
+   "plan": "test_plan.md T1 and T2: unit tests; run_workload.py --steps check with v_r and the candidate on all 5 fam17 training workloads, normal and scaled. Failure: a workload that passes with v_r fails with the candidate."
+  },
+  "G3": {
+   "status": "PLANNED",
+   "evidence": "",
+   "plan": "test_plan.md T1 (negative cases) and T2 (program identity of fam01, fam20 and the 12 models against v_r with program_diff.py). Failure: any non-fam17 program differs."
+  },
+  "G4": {
+   "status": "PASS",
+   "evidence": "proposals/c1/consumers_audit.md",
+   "note": "lowering of TF32 convs and NHWC F32 convs exists at v_r (X4, X5); unsupported targets do not run the pass"
+  },
+  "G5": {
+   "status": "PLANNED",
+   "evidence": "",
+   "plan": "test_plan.md T5: merge gate M1-M7 with --fresh-autotune, raw records under rounds/r02/candidates/c1/."
+  },
+  "G6": {
+   "status": "PLANNED",
+   "evidence": "",
+   "plan": "test_plan.md T3 and T4: kernel names (tf32 implicit GEMM, no TF32 Winograd/FFT) and launch shape from ncu on the largest and smallest fam17 shapes; three oracle runs bit-identical. Failure: a TF32 transform kernel that fails the oracle, or run-to-run differences."
+  },
+  "G7": {
+   "status": "PASS",
+   "evidence": "proposals/c1/integrity.md",
+   "note": "evaluation set sealed; held-out never read; rule names no shape"
+  },
+  "G8": {
+   "status": "PASS",
+   "evidence": "proposals/c1/integrity.md",
+   "note": "no test, harness, oracle or input changed; no check removed"
+  }
+ }
+}

@@ -1,0 +1,304 @@
+{
+ "wid": "fam17/1x154x154x40x16x5/normal",
+ "family": "fam17",
+ "shape": [
+  1,
+  154,
+  154,
+  40,
+  16,
+  5
+ ],
+ "kind": "normal",
+ "utc_start": "2026-11-27T21:20:19Z",
+ "xla_snapshot": "/work/11944/elliott_yl_huang/ls6/xla_a100/snapshots/v2",
+ "gpu_timing_backend": "ncu",
+ "ncu_clock_control": "base",
+ "bytes_min": 3447104,
+ "xla": {
+  "compiler_sha256": "ef227f210580f7a1f417214086f96e2661ee89e839484e4a4598116abef91aa4",
+  "program_sha256": "f63132fb20fbdbf2d019c5f52236b7d2f195abcc57e1756d873dda0eb23ad057",
+  "compile_key": "b77f2b717dbb09becc3c9c740970e867c370d3da5818e4f8acb48cc7be9985c1",
+  "G3_compile": true,
+  "compile_error": null,
+  "compile_wall_s": 7.6,
+  "G4_oracle": true,
+  "check": {
+   "passed": true,
+   "finite": true,
+   "rel_frobenius": 5.516224745776685e-07,
+   "tol": 0.0001,
+   "max_abs_err": 0.0001953303872141987
+  },
+  "chose": {
+   "library_calls": [
+    "__cudnn$convForward"
+   ],
+   "fusion_kinds": [
+    "kCustom",
+    "kInput"
+   ],
+   "n_fusions": 3,
+   "backend_configs": [
+    "{\"cudnn_conv_backend_config\":{\"activation_mode\":\"kNone\",\"algorithm\":{\"algo_id\":\"28\",\"is_cudnn_frontend\":false,\"math_type\":\"DEFAULT_MATH\",\"tuning_knobs\":{\"2\":\"3\",\"3\":\"0\"}",
+    "{\"device_type\":\"DEVICE_TYPE_INVALID\",\"force_earliest_schedule\":false,\"native_emitter_backend_config\":{\"type\":\"NATIVE_EMITTER_TYPE_INVALID\",\"unroll_factor\":0}"
+   ]
+  }
+ },
+ "not_built": [],
+ "sides": {
+  "V_cudnn": {
+   "kind": "vendor",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "finite": true,
+    "rel_frobenius": 5.516224745776685e-07,
+    "tol": 0.0001,
+    "max_abs_err": 0.0001953303872141987
+   }
+  },
+  "E1_cutlass16": {
+   "kind": "expert",
+   "tuned_for": "sm_80 family",
+   "static_class": "sm80-native",
+   "provenance": "harness-instantiated template",
+   "corpus": "conv2d forward | 16-bit float; examples/16_ampere_tensorop_conv2dfprop (cutlass::arch::Sm80)",
+   "lib_path": "/work/11944/elliott_yl_huang/ls6/xla_a100/expert_builds/cutlass_pairing/libcutlass_fam17.so",
+   "oracle_passed": true,
+   "check": {
+    "passed": true,
+    "finite": true,
+    "rel_frobenius": 1.6778363215996695e-06,
+    "tol": 0.0001,
+    "max_abs_err": 0.00041095074266195297
+   }
+  }
+ },
+ "timing": {
+  "cold": {
+   "halves": {
+    "xla": {
+     "a": [
+      325.408,
+      325.28000000000003,
+      323.68,
+      324.704,
+      323.872,
+      324.704,
+      324.064,
+      324.64000000000004,
+      324.608,
+      324.67199999999997
+     ],
+     "b": [
+      324.64,
+      325.28,
+      324.672,
+      324.576,
+      324.224,
+      325.76,
+      324.608,
+      325.024,
+      325.18399999999997,
+      325.312
+     ]
+    },
+    "E1_cutlass16": {
+     "a": [
+      108.224,
+      107.968,
+      107.712,
+      107.968,
+      107.936,
+      107.968,
+      107.776,
+      107.968,
+      107.904,
+      107.968
+     ],
+     "b": [
+      108.128,
+      107.968,
+      107.904,
+      107.968,
+      107.872,
+      107.808,
+      107.776,
+      107.776,
+      108.0,
+      108.032
+     ]
+    },
+    "V_cudnn": {
+     "a": [
+      1566.752,
+      1566.3680000000002,
+      1566.144,
+      1565.664,
+      1566.9759999999999,
+      1565.888,
+      1566.72,
+      1565.728,
+      1565.7920000000001,
+      1565.344
+     ],
+     "b": [
+      1566.9759999999999,
+      1566.9440000000002,
+      1566.72,
+      1564.96,
+      1567.68,
+      1566.848,
+      1566.0800000000002,
+      1567.04,
+      1567.4560000000001,
+      1565.632
+     ]
+    }
+   },
+   "failed": [],
+   "order_a": [
+    "xla",
+    "E1_cutlass16",
+    "V_cudnn"
+   ]
+  },
+  "warm": {
+   "halves": {
+    "xla": {
+     "a": [
+      322.78400000000005,
+      320.64,
+      320.76800000000003,
+      320.48,
+      321.40799999999996,
+      320.48,
+      321.504,
+      320.64000000000004,
+      320.096,
+      320.672
+     ],
+     "b": [
+      321.664,
+      321.50399999999996,
+      321.664,
+      321.376,
+      322.048,
+      321.024,
+      321.92,
+      321.056,
+      320.224,
+      320.736
+     ]
+    },
+    "E1_cutlass16": {
+     "a": [
+      107.648,
+      106.176,
+      106.176,
+      106.048,
+      106.048,
+      105.952,
+      106.016,
+      106.048,
+      106.016,
+      106.176
+     ],
+     "b": [
+      107.616,
+      106.11200000000001,
+      106.176,
+      106.016,
+      106.272,
+      105.98400000000001,
+      106.048,
+      106.08,
+      106.432,
+      106.08
+     ]
+    },
+    "V_cudnn": {
+     "a": [
+      1398.624,
+      1397.952,
+      1397.792,
+      1398.336,
+      1398.08,
+      1397.952,
+      1396.928,
+      1397.472,
+      1398.112,
+      1397.7920000000001
+     ],
+     "b": [
+      1399.2,
+      1397.28,
+      1398.176,
+      1397.408,
+      1398.144,
+      1397.1200000000001,
+      1397.4080000000001,
+      1396.896,
+      1397.664,
+      1397.664
+     ]
+    }
+   },
+   "failed": [],
+   "order_a": [
+    "xla",
+    "E1_cutlass16",
+    "V_cudnn"
+   ]
+  }
+ },
+ "kernels_per_call": {
+  "xla": 4,
+  "E1_cutlass16": 1,
+  "V_cudnn": 9
+ },
+ "ratios_cold": {
+  "t_us": {
+   "xla": 324.672,
+   "E1_cutlass16": 107.968,
+   "V_cudnn": 1566.544
+  },
+  "t_fast_ref": "E1_cutlass16",
+  "t_fast_us": 107.968,
+  "r_fast_cold": 3.007113218731476,
+  "r_fast_cold_halves": [
+   3.00696502667457,
+   3.009635339460421
+  ],
+  "t_expert_best_ref": "E1_cutlass16",
+  "t_expert_best_us": 107.968,
+  "r_expert_cold": 3.007113218731476,
+  "expert_weak": false,
+  "xla_beats_expert": false,
+  "gap": true,
+  "label": "gap, readable"
+ },
+ "ratios_warm": {
+  "t_us": {
+   "xla": 321.03999999999996,
+   "E1_cutlass16": 106.08,
+   "V_cudnn": 1397.792
+  },
+  "t_fast_ref": "E1_cutlass16",
+  "t_fast_us": 106.08,
+  "r_fast_cold": 3.026395173453997,
+  "r_fast_cold_halves": [
+   3.0236873868436938,
+   3.029708942844216
+  ],
+  "t_expert_best_ref": "E1_cutlass16",
+  "t_expert_best_us": 106.08,
+  "r_expert_cold": 3.026395173453997,
+  "expert_weak": false,
+  "xla_beats_expert": false,
+  "gap": true,
+  "label": "gap, readable"
+ },
+ "utc_end": "2026-11-27T21:27:20Z"
+}

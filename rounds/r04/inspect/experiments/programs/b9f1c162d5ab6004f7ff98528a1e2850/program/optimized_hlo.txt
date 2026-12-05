@@ -1,0 +1,40 @@
+HloModule jit_jax_func, is_scheduled=true, entry_computation_layout={(f16[461,400]{1,0}, f16[2,400,752]{2,1,0})->f16[461,752]{1,0}}, frontend_attributes={fingerprint_before_lhs="bb85365f12414225bf831333f01c11f7"}
+
+%fused_concatenate (param_0.10: f16[461,1504]) -> f16[461,752] {
+  %param_0.10 = f16[461,1504]{1,0} parameter(0)
+  %bitcast.1.6 = f16[461,2,752]{2,1,0} bitcast(%param_0.10), metadata={source_file="-" source_line=3 source_end_line=3 source_column=13 source_end_column=13}
+  %slice.2.3 = f16[2,1,752]{2,1,0} slice(%bitcast.1.6), slice={[0:2], [0:1], [0:752]}, metadata={source_file="-" source_line=4 source_end_line=4 source_column=11 source_end_column=11}
+  %bitcast.2.1 = f16[2,752]{1,0} bitcast(%slice.2.3), metadata={source_file="-" source_line=4 source_end_line=4 source_column=11 source_end_column=11}
+  %slice.3.3 = f16[459,1,752]{2,1,0} slice(%bitcast.1.6), slice={[2:461], [1:2], [0:752]}, metadata={source_file="-" source_line=6 source_end_line=6 source_column=11 source_end_column=11}
+  %bitcast.3.1 = f16[459,752]{1,0} bitcast(%slice.3.3), metadata={source_file="-" source_line=6 source_end_line=6 source_column=11 source_end_column=11}
+  ROOT %concatenate.1.1 = f16[461,752]{1,0} concatenate(%bitcast.2.1, %bitcast.3.1), dimensions={0}, metadata={source_file="-" source_line=8 source_end_line=8 source_column=12 source_end_column=12}
+}
+
+%fused_computation.3 (param_0.11: f16[461,400]) -> f16[464,400] {
+  %param_0.11 = f16[461,400]{1,0} parameter(0)
+  %constant_3 = f16[] constant(0), metadata={source_file="-" source_line=3 source_end_line=3 source_column=13 source_end_column=13}
+  ROOT %pad.1 = f16[464,400]{1,0} pad(%param_0.11, %constant_3), padding=0_3x0_0, metadata={source_file="-" source_line=3 source_end_line=3 source_column=13 source_end_column=13}
+}
+
+%wrapped_transpose_computation (param_0.12: f16[2,400,752]) -> f16[400,2,752] {
+  %param_0.12 = f16[2,400,752]{2,1,0} parameter(0)
+  ROOT %transpose.4 = f16[400,2,752]{2,1,0} transpose(%param_0.12), dimensions={1,0,2}
+}
+
+%wrapped_slice_computation (param_0.13: f16[464,1504]) -> f16[461,1504] {
+  %param_0.13 = f16[464,1504]{1,0} parameter(0)
+  ROOT %slice.1 = f16[461,1504]{1,0} slice(%param_0.13), slice={[0:461], [0:1504]}, metadata={source_file="-" source_line=3 source_end_line=3 source_column=13 source_end_column=13}
+}
+
+ENTRY %main.1 (Arg_0.1: f16[461,400], Arg_1.1: f16[2,400,752]) -> f16[461,752] {
+  %Arg_1.1 = f16[2,400,752]{2,1,0} parameter(1)
+  %Arg_0.1 = f16[461,400]{1,0} parameter(0)
+  %fusion.4 = f16[464,400]{1,0} fusion(%Arg_0.1), kind=kLoop, calls=%fused_computation.3, metadata={source_file="-" source_line=3 source_end_line=3 source_column=13 source_end_column=13}
+  %wrapped_transpose = f16[400,2,752]{2,1,0} fusion(%Arg_1.1), kind=kLoop, calls=%wrapped_transpose_computation
+  %bitcast.6 = f16[400,1504]{1,0} bitcast(%wrapped_transpose)
+  %custom-call.1 = (f16[464,1504]{1,0}, s8[4194304]{0}) custom-call(%fusion.4, %bitcast.6), custom_call_target="__cublas$lt$matmul", metadata={source_file="-" source_line=3 source_end_line=3 source_column=13 source_end_column=13}, backend_config={"device_type":"DEVICE_TYPE_INVALID","force_earliest_schedule":false,"gemm_backend_config":{"algorithm_proto":{"cublaslt":{"algo_id":6,"cluster_shape_id":0,"cta_swizzling":0,"custom_option":0,"inner_shape_id":0,"numerical_impl_flags":"66050","reduction_scheme":0,"split_k":1,"stages_id":12,"tile_id":18},"library_version":"120903"},"alpha_imag":0,"alpha_real":1,"autotune_workspace_size":"4194304","beta":0,"damax_output":false,"dot_dimension_numbers":{"lhs_batch_dimensions":[],"lhs_contracting_dimensions":["1"],"rhs_batch_dimensions":[],"rhs_contracting_dimensions":["0"]},"epilogue":"DEFAULT","grad_x":false,"grad_y":false,"lhs_stride":"185600","precision_config":{"algorithm":"ALG_UNSET","operand_precision":["HIGHEST","HIGHEST"]},"rhs_stride":"601600","scale_mode":0,"selected_algorithm":"0"},"operation_queue_id":"0","reification_cost":[]}
+  %get-tuple-element = f16[464,1504]{1,0} get-tuple-element(%custom-call.1), index=0, metadata={source_file="-" source_line=3 source_end_line=3 source_column=13 source_end_column=13}
+  %wrapped_slice = f16[461,1504]{1,0} fusion(%get-tuple-element), kind=kLoop, calls=%wrapped_slice_computation, metadata={source_file="-" source_line=3 source_end_line=3 source_column=13 source_end_column=13}
+  ROOT %input_concatenate_fusion = f16[461,752]{1,0} fusion(%wrapped_slice), kind=kInput, calls=%fused_concatenate, metadata={source_file="-" source_line=8 source_end_line=8 source_column=12 source_end_column=12}, backend_config={"device_type":"DEVICE_TYPE_INVALID","force_earliest_schedule":false,"native_emitter_backend_config":{"type":"NATIVE_EMITTER_TYPE_INVALID","unroll_factor":0},"operation_queue_id":"0","reification_cost":[]}
+}
+

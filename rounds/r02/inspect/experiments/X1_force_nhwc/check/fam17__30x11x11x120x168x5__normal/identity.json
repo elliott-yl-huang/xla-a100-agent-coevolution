@@ -1,0 +1,46 @@
+{
+ "wid": "fam17/30x11x11x120x168x5/normal",
+ "sides": {
+  "v1": {
+   "program_sha256": "1c00201eb90e9ef37b45386da534971297daf474b1f119fd05acb7f7dc3997aa",
+   "xla_sha256": "918f0098ba4db95bc12d92fc20de7ef8397d4ac24035353b4ba148d21fd92085",
+   "executables": {
+    "hlo::fused_transpose": "02f8485ecfdd75226d83a9c890151fb0122acea99c284dcbdf1dc575ed293330",
+    "hlo::fused_transpose.1": "c9d03dd2ebc12471052fc754696bd151d5569061890acd13792b2dc823ec89bf",
+    "hlo::wrapped_transpose_computation": "edff04c2c05371502c3de9f71bd04f1263d505305b23a1c79525a251000862f1",
+    "hlo::ENTRY": "7129daf44a71795c5aab8cda49de054b73b24d30f7c2feea52ac40c490f67c8a",
+    "ptx::wrapped_transpose": "7af0b0e079ab4f808d2e0f4ff66c2d7c266a77f3bf18cc0dd5896d42f2fc3010",
+    "ptx::input_transpose_fusion": "ad5cea0d65ae1ecbb937958ad01441ce90154f659adf30c201f97b7b4792f480",
+    "ptx::input_transpose_fusion_1": "1912bda05cdd5c89d455decec33dcd8f3acd1536a8556c56afada9a24a70932e"
+   }
+  },
+  "exp": {
+   "program_sha256": "fac2144270336525c8a55c3cb09ea0c6c55e6d06e549075f41c7e0cf6aa38c9b",
+   "xla_sha256": "4c87dc05d1e68c98f1a5e839dc6a73048c635fd40f3acd9d5225efddf4e3de02",
+   "executables": {
+    "hlo::wrapped_convert_computation": "846127be5b7e5e4abd9f87c62a59dda97184f122d3fec2762545f6d39a8bdb7a",
+    "hlo::wrapped_convert_computation.1": "0507ef8d9e04839aa6823836f8571cdde48279f783a823b73680bc1ab78bb2d9",
+    "hlo::ENTRY": "6d78d38525d15e8a43ab0474a6fd45c66104b5cef144de2152e23513487a3d77",
+    "ptx::wrapped_convert_1": "52de781cf9b6de4ce12ee6249e9b10f7cb7f08fed9e36a6549f5e7ae04fe5176",
+    "ptx::wrapped_convert": "70d7c2e4943edf4d0736c5c7cd308061b2efeffd1233779c947f0904b09d0981"
+   }
+  }
+ },
+ "exp_program_identical_vs_v1": false,
+ "exp_both_failed_compile_vs_v1": false,
+ "exp_executables_identical_vs_v1": false,
+ "exp_changed_vs_v1": true,
+ "exp_changed_dispatches_vs_v1": [
+  "hlo::ENTRY",
+  "hlo::fused_transpose",
+  "hlo::fused_transpose.1",
+  "hlo::wrapped_convert_computation",
+  "hlo::wrapped_convert_computation.1",
+  "hlo::wrapped_transpose_computation",
+  "ptx::input_transpose_fusion",
+  "ptx::input_transpose_fusion_1",
+  "ptx::wrapped_convert",
+  "ptx::wrapped_convert_1",
+  "ptx::wrapped_transpose"
+ ]
+}

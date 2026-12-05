@@ -1,0 +1,20 @@
+[XLA:GPU] Let F32 convolutions of operands exact in TF32 use TF32 tensor cores
+
+On Ampere and newer, a convolution whose operands are F32 converts of F16
+values computes the same products in TF32 as in F32: every F16 value is a
+normal TF32 number and TF32 MMA forms products exactly with F32 accumulation.
+Such convolutions were still restricted to FP32 algorithms when the frontend
+asked for HIGHEST precision, because the GPU operand upcaster turns F16
+convolutions into F32 ones.
+
+ConvTf32ExactPrecision (new pass, conv canonicalization, Ampere+) proves the
+operands exact in TF32 (convert from F16 through transpose, reshape, bitcast,
+copy, broadcast, slice, reverse, or pad with an exact value) and lowers their
+precision from HIGHEST to HIGH, which permits TF32 and nothing coarser.
+
+The GPU layout heuristic gives those convolutions NHWC below Hopper, the
+layout cuDNN's tensor-core kernels read; other F32 convolutions keep NCHW.
+
+Round r02 candidate c1 (gap r02-g1).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

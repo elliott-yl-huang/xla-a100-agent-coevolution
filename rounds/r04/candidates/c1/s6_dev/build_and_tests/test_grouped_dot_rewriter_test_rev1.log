@@ -1,0 +1,10 @@
+CAPPED start utc=2026-12-02T06:53:16Z cap=200G cmd=apptainer exec --bind /work --bind /scratch --bind /tmp /work/11944/elliott_yl_huang/ls6/xla_a100/containers/ml-build.sif bash /tmp/elliott_yl_huang/cand_test.sh //xla/backends/gpu/transforms:grouped_dot_rewriter_test
+was parsing 6:3: error: expects name
+[  FAILED  ] GroupedDotRewriterTest.RewritesOneRowGroupsInSimplifiedForm (0 ms)
+[  PASSED  ] 31 tests.
+[  FAILED  ] 1 test, listed below:
+[  FAILED  ] GroupedDotRewriterTest.RewritesOneRowGroupsInSimplifiedForm
+//xla/backends/gpu/transforms:grouped_dot_rewriter_test                  FAILED in 0.4s
+Executed 1 out of 1 test: 1 fails locally.
+BAZEL_TEST rc=3
+CAPPED cap=200G enforced=no exit_code=3 mem_peak_bytes=43167744 wall_s=30.4

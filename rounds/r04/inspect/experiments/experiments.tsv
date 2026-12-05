@@ -1,0 +1,6 @@
+# r04 triage experiments (the "v1" side of these runs is v_r = v4; the exp side is v4 with the change). Module names carry the family, so each experiment runs on its own family only.
+F1_cublas	xla_gpu_enable_triton_gemm=false	rounds/r04/inspect/experiments/modules/fam04_{shape}_orig.mlir
+F2_x3	-	rounds/r04/inspect/experiments/modules/fam04_{shape}_x3.mlir
+G1_hfusion	xla_gpu_experimental_enable_horizontal_fusion=true	rounds/r04/inspect/experiments/modules/fam14_{shape}_orig.mlir
+G2_ragged_cudnn	xla_gpu_experimental_use_ragged_dot_fusion=true	rounds/r04/inspect/experiments/modules/fam14_{shape}_ragged.mlir
+G3_ragged_expand	-	rounds/r04/inspect/experiments/modules/fam14_{shape}_ragged.mlir

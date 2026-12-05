@@ -1,0 +1,30 @@
+{
+ "runs": "/work/11944/elliott_yl_huang/ls6/xla_a100/repo/rounds/r03/candidates/c1/s6_dev/runs",
+ "side": "cand",
+ "tag": "nsys_cand",
+ "wrap": "/opt/apps/cuda/12.8/bin/nsys profile --trace=cuda --sample=none --cpuctxsw=none --force-overwrite=true -o {stem}",
+ "post": "/opt/apps/cuda/12.8/bin/nsys stats --report cuda_gpu_mem_time_sum,cuda_gpu_kern_sum --format csv --force-export=true {stem}.nsys-rep",
+ "utc": "2026-11-29T11:07:00Z",
+ "workloads": [
+  {
+   "wid": "fam11/4x6x2048x2048x128/normal",
+   "program": "/work/11944/elliott_yl_huang/ls6/xla_a100/repo/artifacts/compile/b6b4b8abdba7425077d024906217110f/program",
+   "xla_sha256": "c8b167af5c79f83b84bf397a8cb56f72ba9c07d054398e4b498396808822383b",
+   "rc": 0,
+   "timed_out": false,
+   "wall_s": 6.1,
+   "log": "/work/11944/elliott_yl_huang/ls6/xla_a100/repo/rounds/r03/candidates/c1/s6_dev/hw_checks/nsys_cand/fam11__4x6x2048x2048x128__normal.log",
+   "post_rc": 0
+  },
+  {
+   "wid": "fam11/4x32x2871x2871x128/normal",
+   "program": "/work/11944/elliott_yl_huang/ls6/xla_a100/repo/artifacts/compile/77c082c9a8058a5f798efb2a865e73be/program",
+   "xla_sha256": "e1239d34b2cb700a3244447b06dd46d2a5fe5fa3593959ffb5877908793275d7",
+   "rc": 0,
+   "timed_out": false,
+   "wall_s": 8.4,
+   "log": "/work/11944/elliott_yl_huang/ls6/xla_a100/repo/rounds/r03/candidates/c1/s6_dev/hw_checks/nsys_cand/fam11__4x32x2871x2871x128__normal.log",
+   "post_rc": 0
+  }
+ ]
+}

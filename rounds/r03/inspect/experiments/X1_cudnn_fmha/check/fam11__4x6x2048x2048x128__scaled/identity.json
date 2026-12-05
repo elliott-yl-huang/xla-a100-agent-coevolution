@@ -1,0 +1,46 @@
+{
+ "wid": "fam11/4x6x2048x2048x128/scaled",
+ "sides": {
+  "v1": {
+   "program_sha256": "0dda228ef2dac71d0810345ce507fd88384ec2cf44a09d64e113b72f7149a083",
+   "xla_sha256": "fbfd1aa514eb38f992b5c3003b3538852a9ecebb49a4363f5a867d7023770636",
+   "executables": {
+    "hlo::fused_computation.gemm_fusion_dot.2_computation": "f2065532c5e8ab9c864da627f4beaf3b766db8fb9cd799ba53dba76aab37b9b5",
+    "hlo::fused_computation.gemm_fusion_dot.3_computation": "569cd446ce46890834f83726c66db70a7f6fee7e7049fcc4dc4d63a6873eb51d",
+    "hlo::region_1.2": "14f9ad8b6d9801f5e2ff275d60606eae53f1d96de33ae5e87527d655f4c3fe04",
+    "hlo::region_0.1": "e979bfe8477649255a1b28f4d86246c3a15a10e004bf2054893d491ada3b5e81",
+    "hlo::fused_computation.1": "a40d017d94b0028e9831b8be3937ea5ba5de5b74c47ae4879e1ae3510d5189b9",
+    "hlo::ENTRY": "1e2f1bfddcf313b95e6aedc36b1eb0003d4c9d843674a10f699fd108b8bea220",
+    "ptx::fusion_7": "bcf50de0d6e978dba084027ecd6a69a589dc4e8bfe381b6d9665e6f5eb080697",
+    "ptx::gemm_fusion_dot_2": "2f9bd1105cc91f0106ec9d9cde2e9fae5d3e239ffc3ce7dce06a8d9c38d80762",
+    "ptx::gemm_fusion_dot_3": "e68d7cbe8f2ab59f7a43ce4b3b40faf8fd876a4997957ab20f35a021780bc081"
+   }
+  },
+  "exp": {
+   "program_sha256": "b7758239282e33289f27cbf82479a4b47ee524cda3ce05ac7efed727d52a1c9c",
+   "xla_sha256": "b006c3fd2cb3eafc8d2e66c13e55c0a4ecfdf868001939b8e9e9ff4ce6938601",
+   "executables": {
+    "hlo::fused_multiply": "3c56757aa3ba9514b3c6262ea322a98201d129c4919854bfa4102fcd66377e68",
+    "hlo::ENTRY": "f39d2403207b56bd419c56d51dd8b7606c1b08936591971bb9ab4a7f907ec059",
+    "ptx::loop_multiply_fusion": "3bfb029999ab09edac3c4650f620445fbaec56015c208a1e46b0746094d3cd94"
+   }
+  }
+ },
+ "exp_program_identical_vs_v1": false,
+ "exp_both_failed_compile_vs_v1": false,
+ "exp_executables_identical_vs_v1": false,
+ "exp_changed_vs_v1": true,
+ "exp_changed_dispatches_vs_v1": [
+  "hlo::ENTRY",
+  "hlo::fused_computation.1",
+  "hlo::fused_computation.gemm_fusion_dot.2_computation",
+  "hlo::fused_computation.gemm_fusion_dot.3_computation",
+  "hlo::fused_multiply",
+  "hlo::region_0.1",
+  "hlo::region_1.2",
+  "ptx::fusion_7",
+  "ptx::gemm_fusion_dot_2",
+  "ptx::gemm_fusion_dot_3",
+  "ptx::loop_multiply_fusion"
+ ]
+}

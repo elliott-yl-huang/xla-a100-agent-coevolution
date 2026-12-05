@@ -1,0 +1,50 @@
+{
+ "note": "entries to append to known_regressions.json at integration (S9) if the user approves c1; not appended before M7, so that an unmerged candidate leaves no entry",
+ "entries": [
+  {
+   "key": "fam01/8102x184x3000/normal::warm",
+   "ratio_vs_v1": 1.0,
+   "ratio_vs_vr": 1.056,
+   "mechanism": "autotuner choice between independent fresh compiles: the candidate's gate program is byte-identical to v1's (timing aliases v1+cand); in the rule-5 repeat pair the candidate's program equals v_r's. Cold ratio 1.028, within M5.",
+   "evidence": [
+    "rounds/r02/candidates/c1/runs/fam01__8102x184x3000__normal/run.json",
+    "rounds/r02/candidates/c1/runs_confirm2/fam01__8102x184x3000__normal/run.json",
+    "rounds/r02/candidates/c1/timing/fam01__8102x184x3000__normal__warm.json"
+   ],
+   "from": "r02/c1"
+  },
+  {
+   "key": "model/L3_19/h0::conv2d_c1_k1_nchw_hw_packed",
+   "ratio_vs_v1": 1.0,
+   "ratio_vs_vr": 1.595,
+   "mechanism": "conv.9 (3x3): cuDNN algorithm 0 in v_r's gate compile, algorithm 5 in v_r's own repeat compile, in both candidate compiles and in v1; precision and dim_labels unchanged. An autotuner choice v_r also makes.",
+   "evidence": [
+    "rounds/r02/candidates/c1/m6_conv_algos.json",
+    "rounds/r02/candidates/c1/runs_confirm2/model__L3_19__h0/run.json"
+   ],
+   "from": "r02/c1"
+  },
+  {
+   "key": "model/L3_10/h0::_5x_cudnn_ampere_scudnn_128x64_relu_interior_nn_v1",
+   "ratio_vs_v1": 1.009,
+   "ratio_vs_vr": 1.107,
+   "mechanism": "v1 is as slow as the candidate on this kernel; v1 and the candidate share the tuning variant of algorithm 34 on convs 13, 17, 20 and 23, which v_r chooses in 3 of its 5 independent fresh compiles (2 of 5 the other variant); the candidate chooses it in 5 of 5. conv.1 (v_r 28 in 5 of 5, candidate 34 in 3 of 5 and 28 in 2 of 5) is not this kernel: v1 has 28 there and is slow too. Precision and dim_labels unchanged in every compile.",
+   "evidence": [
+    "rounds/r02/candidates/c1/m6_conv_algos.json",
+    "rounds/r02/candidates/c1/m6_sweep.json"
+   ],
+   "from": "r02/c1"
+  },
+  {
+   "key": "model/L3_29/h0::void implicit_convolve_sgemm<float, float, int, 1024, 5, 5, 3, 3, 3, 1, 0, 0, 1>(int, int, int, const T1 *, int, T2 *, const T1 *, kernel_conv_params, unsigned long long, T3, float, float, int, const T2 *, const T2 *, bool, bool, int, int)",
+   "ratio_vs_v1": 1.0,
+   "ratio_vs_vr": 1.071,
+   "mechanism": "conv-bias-activation.14 (1x1), unchanged by the rule (precision and dim_labels equal in all 11 compiles): over 5 independent fresh compiles each, v_r chooses cuDNN algorithm 20 four times and 11 once, the candidate 11 four times and 20 once, v1 11. Both binaries produce both choices, so the choice is an autotuner near-tie, not fixed per binary. The opposite lean (4:1 against 1:4) is not significant with 5 compiles per side (Fisher exact, two-sided p about 0.21); a small binary-dependent bias is not excluded.",
+   "evidence": [
+    "rounds/r02/candidates/c1/m6_conv_algos.json",
+    "rounds/r02/candidates/c1/m6_sweep.json"
+   ],
+   "from": "r02/c1"
+  }
+ ]
+}

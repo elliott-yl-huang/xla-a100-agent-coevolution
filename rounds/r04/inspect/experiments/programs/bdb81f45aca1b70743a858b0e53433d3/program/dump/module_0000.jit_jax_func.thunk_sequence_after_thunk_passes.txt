@@ -1,0 +1,6 @@
+000: kCommandBuffer [source | sink] 
+    001: kCustomKernel   [source       | next=002 (1)] kernel=loop_concatenate_fusion_1, profile_annotation=loop_concatenate_fusion.1, launch dimensions=blocks: {4744, 1, 1}, threads/block: {128, 1, 1}, cluster_dim=nullopt, shmem_bytes=0
+    002: kCustomKernel   [prev=001 (1) | next=003 (1)] kernel=fusion_3, profile_annotation=fusion.3, launch dimensions=blocks: {4778, 1, 1}, threads/block: {128, 1, 1}, cluster_dim=nullopt, shmem_bytes=0
+    003: kCublasLtMatmul [prev=002 (1) | next=004 (1)] kCublasLtMatmul
+    004: kCustomKernel   [prev=003 (1) | next=005 (1)] kernel=wrapped_slice, profile_annotation=wrapped_slice, launch dimensions=blocks: {12563, 1, 1}, threads/block: {128, 1, 1}, cluster_dim=nullopt, shmem_bytes=0
+    005: kCustomKernel   [prev=004 (1) | sink        ] kernel=loop_concatenate_fusion, profile_annotation=loop_concatenate_fusion, launch dimensions=blocks: {3506, 1, 1}, threads/block: {128, 1, 1}, cluster_dim=nullopt, shmem_bytes=0

@@ -1,0 +1,23 @@
+BufferAssignment:
+allocation 0: size 16960000, page 0, parameter 1, shape |f16[4,1000,2120]| at ShapeIndex {}:
+ value: <41 Arg_1.1 @0> (size=16960000,offset=0): f16[4,1000,2120]{2,1,0}
+allocation 1: size 135680, page 0, output shape is |f16[32,2120]|, maybe-live-out:
+ value: <45 input_concatenate_fusion @0> (size=135680,offset=0): f16[32,2120]{1,0}
+allocation 2: size 64000, page 0, parameter 0, shape |f16[32,1000]| at ShapeIndex {}:
+ value: <40 Arg_0.1 @0> (size=64000,offset=0): f16[32,1000]{1,0}
+allocation 3: size 4, page 0, thread-local:
+ value: <5 add.2.0 @0> (size=4,offset=0): f32[]
+allocation 4: size 4, page 0, thread-local:
+ value: <0 scalar_lhs @0> (size=4,offset=0): f32[]
+allocation 5: size 4, page 0, thread-local:
+ value: <1 scalar_rhs @0> (size=4,offset=0): f32[]
+allocation 6: size 4, page 0, thread-local:
+ value: <2 add.3 @0> (size=4,offset=0): f32[]
+allocation 7: size 4, page 0, thread-local:
+ value: <3 scalar_lhs.2 @0> (size=4,offset=0): f32[]
+allocation 8: size 4, page 0, thread-local:
+ value: <4 scalar_rhs.2 @0> (size=4,offset=0): f32[]
+allocation 9: size 131728, page 0, preallocated-temp:
+ value: <42 gemm_fusion_dot.5 @0> (size=21200,offset=106240): f16[5,2120]{1,0}
+ value: <43 gemm_fusion_dot.7 @0> (size=106000,offset=0): f16[25,2120]{1,0}
+ value: <44 input_reduce_fusion @0> (size=4240,offset=127488): f16[2120]{0}

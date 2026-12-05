@@ -1,0 +1,19 @@
+cores: 32 (nproc now says 32)
+
+######## node and GPU [10:04:02]
+v330-002.ls6.tacc.utexas.edu
+32
+Mem:             70           4          64           0           1          61
+NVIDIA A100-PCIE-40GB, 8.0, 40960 MiB, 570.195.03
+
+######## 12 cache lock across nodes: an ended job's lock is taken over, a running job's lock is left alone [10:04:02]
+{"waiting_for": "/work/11944/elliott_yl_huang/ls6/xla_a100/validation/3613432/lockcheck/taken.json.lock", "holder": {"host": "another-node.invalid", "pid": 1, "slurm_job_id": "3612928", "utc": "2026-11-25T10:04:03Z", "planted_by": "tacc/lock_check.py"}}
+{"waiting_for": "/work/11944/elliott_yl_huang/ls6/xla_a100/validation/3613432/lockcheck/kept.json.lock", "holder": {"host": "another-node.invalid", "pid": 1, "slurm_job_id": "3613432", "utc": "2026-11-25T10:04:03Z", "planted_by": "tacc/lock_check.py"}}
+{"node": "v330-002.ls6.tacc.utexas.edu", "squeue": "/usr/bin/squeue", "ended_job": "3612928", "running_job": "3613432", "ended_job_judged_alive": false, "running_job_judged_alive": true, "ended_holder": {"taken_over": true, "caller_stopped_naming_the_lock": false, "planted_holder_file_kept": false, "lock_left": false, "seconds": 0.0}, "running_holder": {"taken_over": false, "caller_stopped_naming_the_lock": true, "planted_holder_file_kept": true, "lock_left": true, "seconds": 40.3}, "lock_ok": true}
+rc=0
+
+######## 11 SU usage of this job so far [10:04:43]
+3613432        00:00:44                 billing=32,cpu=32,node=1 
+3613432.bat+   00:00:44                      cpu=32,mem=0,node=1 
+
+######## done [10:04:43]

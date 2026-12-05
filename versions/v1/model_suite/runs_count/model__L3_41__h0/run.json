@@ -1,0 +1,77 @@
+{
+ "wid": "model/L3_41/h0",
+ "utc_start": "2026-11-25T21:17:57Z",
+ "sides": {
+  "v1": {
+   "build": "/work/11944/elliott_yl_huang/ls6/xla_a100/snapshots/v1",
+   "compile_key": "449591320b3b97611062ab1cf1a56f7908fad2f358a760ae5ea3706f67a9c881",
+   "compile_rc": 0,
+   "compile_timed_out": false,
+   "compile_wall_s": 590.4,
+   "xla_sha256": "0dc663262d92c3a8b95ed1b76177718e19ba679b46337a7ebe007a28ecf7b7fc",
+   "program_sha256": "9bbd34df7d9845a6356b7ae76442584564f682eace1e2f4f6932e778eb9ce329",
+   "compile_error": null,
+   "autotune_seed": null,
+   "autotune": {
+    "autotune_seeded_files": 0,
+    "autotune_cache_files": 556,
+    "autotune_tuned_here": 556,
+    "autotune_kept_entries": 0
+   },
+   "check": {
+    "wid": "model/L3_41/h0",
+    "xla_sha256": "0dc663262d92c3a8b95ed1b76177718e19ba679b46337a7ebe007a28ecf7b7fc",
+    "compiler_sha256": "fdea05d68916ff779f3f6b92f80585ca8a29f1516ae8a7ee0378199ac6bc2cbb",
+    "cmd": [
+     "/work/11944/elliott_yl_huang/ls6/xla_a100/venvs/xla/bin/python",
+     "-I",
+     "/work/11944/elliott_yl_huang/ls6/xla_a100/repo/tools/harness/xla_side.py",
+     "run",
+     "/work/11944/elliott_yl_huang/ls6/xla_a100/repo/artifacts/compile/449591320b3b97611062ab1cf1a56f79/program",
+     "/work/11944/elliott_yl_huang/ls6/xla_a100/repo/artifacts/models/x64_prec-highest_sdpa-ref/L3_41/h0",
+     "/work/11944/elliott_yl_huang/ls6/xla_a100/repo/artifacts/checks/model__L3_41__h0/0dc663262d92c3a8_out"
+    ],
+    "rc": 0,
+    "timed_out": false,
+    "run_wall_s": 58.4,
+    "mem_peak_bytes": 2938798080,
+    "device_peak_mib": 757,
+    "device_peak_preallocation": "off (XLA_PYTHON_CLIENT_PREALLOCATE=false): the peak is what the program needed",
+    "log": "/work/11944/elliott_yl_huang/ls6/xla_a100/repo/artifacts/checks/model__L3_41__h0/0dc663262d92c3a8b95ed1b76177718e_fdea05d68916.run.log",
+    "check": {
+     "passed": true,
+     "rule": "finite and rel_fro <= 1.04e-05",
+     "per_output": [
+      {
+       "finite": true,
+       "rel_fro": 4.68115248914636e-07,
+       "max_abs_err": 3.279540156664318e-07
+      }
+     ]
+    },
+    "passed": true
+   },
+   "count": {
+    "wid": "model/L3_41/h0",
+    "xla_sha256": "0dc663262d92c3a8b95ed1b76177718e19ba679b46337a7ebe007a28ecf7b7fc",
+    "compiler_sha256": "fdea05d68916ff779f3f6b92f80585ca8a29f1516ae8a7ee0378199ac6bc2cbb",
+    "launches_1x": 12441,
+    "launches_2x": 24882,
+    "ok": true,
+    "k": 12441,
+    "setup": 0,
+    "backend": "ncu"
+   }
+  }
+ },
+ "case_dir": "/work/11944/elliott_yl_huang/ls6/xla_a100/repo/artifacts/models/x64_prec-highest_sdpa-ref/L3_41/h0",
+ "mlir": "/work/11944/elliott_yl_huang/ls6/xla_a100/repo/artifacts/models/x64_prec-highest_sdpa-ref/L3_41/h0/w.mlir",
+ "mlir_sha256": "7569ba37704a87842d205f345660246047a3173f45a3ab414df06e1b9871b12d",
+ "target_flags": [],
+ "timing_backend": "ncu",
+ "fresh_autotune": false,
+ "timing": {
+  "done": false
+ },
+ "utc_end": "2026-11-25T21:58:11Z"
+}

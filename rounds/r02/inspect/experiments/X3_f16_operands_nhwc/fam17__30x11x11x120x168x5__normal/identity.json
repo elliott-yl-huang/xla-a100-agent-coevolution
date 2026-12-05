@@ -1,0 +1,41 @@
+{
+ "wid": "fam17/30x11x11x120x168x5/normal",
+ "sides": {
+  "v1": {
+   "program_sha256": "1c00201eb90e9ef37b45386da534971297daf474b1f119fd05acb7f7dc3997aa",
+   "xla_sha256": "918f0098ba4db95bc12d92fc20de7ef8397d4ac24035353b4ba148d21fd92085",
+   "executables": {
+    "hlo::fused_transpose": "02f8485ecfdd75226d83a9c890151fb0122acea99c284dcbdf1dc575ed293330",
+    "hlo::fused_transpose.1": "c9d03dd2ebc12471052fc754696bd151d5569061890acd13792b2dc823ec89bf",
+    "hlo::wrapped_transpose_computation": "edff04c2c05371502c3de9f71bd04f1263d505305b23a1c79525a251000862f1",
+    "hlo::ENTRY": "7129daf44a71795c5aab8cda49de054b73b24d30f7c2feea52ac40c490f67c8a",
+    "ptx::wrapped_transpose": "7af0b0e079ab4f808d2e0f4ff66c2d7c266a77f3bf18cc0dd5896d42f2fc3010",
+    "ptx::input_transpose_fusion": "ad5cea0d65ae1ecbb937958ad01441ce90154f659adf30c201f97b7b4792f480",
+    "ptx::input_transpose_fusion_1": "1912bda05cdd5c89d455decec33dcd8f3acd1536a8556c56afada9a24a70932e"
+   }
+  },
+  "exp": {
+   "program_sha256": "6d21f31e42cc893370d923e83eee9bda5e15266a604aa788b5c66931b4c9c329",
+   "xla_sha256": "76c414e8b1154998ef657aeedec4fb0ba891937dad941d0bc32a7a9c059de747",
+   "executables": {
+    "hlo::fused_transpose": "bdfb63bae30f582a12df31ed515cf17afe79cd29f26b3ed0a602a8ec303bbbc2",
+    "hlo::fused_transpose.1": "08e5795beae552c43bbdcd4aa626404004fee395655a9d1a166d1732ad0b4210",
+    "hlo::wrapped_transpose_computation": "5d7d8eeae15fff4b517853da975e2183d3b74811ee0aa57b10111764f9a6c17e",
+    "hlo::ENTRY": "6e515174fd1f13ff9f4e9e8bb4f76f7bc9f35510b188620e504ed7f5b46697d5",
+    "ptx::input_transpose_fusion": "ad5cea0d65ae1ecbb937958ad01441ce90154f659adf30c201f97b7b4792f480",
+    "ptx::wrapped_transpose": "7af0b0e079ab4f808d2e0f4ff66c2d7c266a77f3bf18cc0dd5896d42f2fc3010",
+    "ptx::input_transpose_fusion_1": "1912bda05cdd5c89d455decec33dcd8f3acd1536a8556c56afada9a24a70932e"
+   }
+  }
+ },
+ "exp_program_identical_vs_v1": false,
+ "exp_both_failed_compile_vs_v1": false,
+ "exp_executables_identical_vs_v1": false,
+ "exp_changed_vs_v1": true,
+ "exp_changed_dispatches_vs_v1": [
+  "hlo::ENTRY",
+  "hlo::fused_transpose",
+  "hlo::fused_transpose.1",
+  "hlo::wrapped_transpose_computation"
+ ]
+}

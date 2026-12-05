@@ -1,0 +1,2148 @@
+=== Cost model top-1 candidates for: divide.3 = f32[8,139,139]{2,1,0} divide(parameter_0.2, broadcast.26) ===
+Candidate #0: block_config: {goo.gle/debugstr  num_warps: 2 output_tiles { sizes: 1 sizes: 4 sizes: 256 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 1716960
+ bytes_read: 622720
+ bytes_written: 618272
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 32
+ read_time: 401.75ns
+ write_time: 400.5ns
+ compute_time: 88ns
+ exec_time: 806.75ns
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+
+=== Cost model top-1 candidates for: subtract.5 = f32[8,139,139]{2,1,0} subtract(parameter_0.3, broadcast.27) ===
+Candidate #0: block_config: {goo.gle/debugstr  num_warps: 2 output_tiles { sizes: 1 sizes: 4 sizes: 256 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 1716960
+ bytes_read: 622720
+ bytes_written: 618272
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 32
+ read_time: 401.75ns
+ write_time: 400.5ns
+ compute_time: 88ns
+ exec_time: 806.75ns
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+
+=== Cost model top-1 candidates for: convert.3.0 = f16[8,139,139]{2,1,0} convert(triton_softmax.2) ===
+Candidate #0: block_config: {goo.gle/debugstr  num_warps: 4 output_tiles { sizes: 1 sizes: 8 sizes: 256 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 2650752
+ bytes_read: 640512
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 128
+ read_time: 406.25ns
+ write_time: 200.25ns
+ compute_time: 136ns
+ exec_time: 613.25ns
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+
+=== Cost model top-1 candidates for: divide.3 = f32[8,139,139]{2,1,0} divide(parameter_0.2, broadcast.26) ===
+Candidate #0: block_config: {goo.gle/debugstr  num_warps: 2 output_tiles { sizes: 1 sizes: 4 sizes: 256 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 2577120
+ bytes_read: 622720
+ bytes_written: 618272
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 32
+ read_time: 401.75ns
+ write_time: 400.5ns
+ compute_time: 132.25ns
+ exec_time: 808.75ns
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+
+=== Cost model top-1 candidates for: subtract.5 = f32[8,139,139]{2,1,0} subtract(parameter_0.3, broadcast.27) ===
+Candidate #0: block_config: {goo.gle/debugstr  num_warps: 4 output_tiles { sizes: 1 sizes: 8 sizes: 256 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 2650752
+ bytes_read: 320256
+ bytes_written: 618272
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 128
+ read_time: 203ns
+ write_time: 400.5ns
+ compute_time: 136ns
+ exec_time: 610.25ns
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+
+=== Cost model top-1 candidates for: exponential.0.0 = f32[8,139,139]{2,1,0} exponential(triton_softmax.3) ===
+Candidate #0: block_config: {goo.gle/debugstr  num_warps: 2 output_tiles { sizes: 1 sizes: 4 sizes: 256 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 2577120
+ bytes_read: 622720
+ bytes_written: 618272
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 32
+ read_time: 401.75ns
+ write_time: 400.5ns
+ compute_time: 132.25ns
+ exec_time: 808.75ns
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+
+=== Cost model top-1 candidates for: multiply.1.0 = f32[8,139,139]{2,1,0} multiply(convert.1.0, triton_softmax.2) ===
+Candidate #0: block_config: {goo.gle/debugstr  num_warps: 2 output_tiles { sizes: 1 sizes: 4 sizes: 256 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 2577120
+ bytes_read: 1245440
+ bytes_written: 618272
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 32
+ read_time: 803.5ns
+ write_time: 400.5ns
+ compute_time: 132.25ns
+ exec_time: 1.2105us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+
+=== Cost model top-1 candidates for: multiply.2.0 = f32[8,139,139]{2,1,0} multiply(triton_softmax.2, subtract.1.0) ===
+Candidate #0: block_config: {goo.gle/debugstr  num_warps: 2 output_tiles { sizes: 1 sizes: 4 sizes: 256 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 2577120
+ bytes_read: 1245440
+ bytes_written: 618272
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 32
+ read_time: 803.5ns
+ write_time: 400.5ns
+ compute_time: 132.25ns
+ exec_time: 1.2105us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+
+=== Cost model top-1 candidates for: multiply.1.1 = f32[8,139,139]{2,1,0} multiply(convert.1.2, param_0.8) ===
+Candidate #0: block_config: {goo.gle/debugstr  num_warps: 2 output_tiles { sizes: 1 sizes: 4 sizes: 256 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 3437280
+ bytes_read: 934080
+ bytes_written: 618272
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 32
+ read_time: 608.25ns
+ write_time: 400.5ns
+ compute_time: 176.25ns
+ exec_time: 1.0175us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+
+=== Cost model top-1 candidates for: convert.2.1 = f16[8,139,139]{2,1,0} convert(multiply.2.1) ===
+Candidate #0: block_config: {goo.gle/debugstr  num_warps: 2 output_tiles { sizes: 1 sizes: 4 sizes: 256 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 3437280
+ bytes_read: 1245440
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 32
+ read_time: 803.5ns
+ write_time: 206ns
+ compute_time: 176.25ns
+ exec_time: 1.01825us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+
+=== Cost model top-1 candidates for: reduce.2.1 = f32[8,139]{1,0} reduce(multiply.1.3, param_0.13), dimensions={2}, to_apply=region_1.2.clone ===
+Candidate #0: block_config: {goo.gle/debugstr  num_warps: 4 output_tiles { sizes: 1 sizes: 8 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 4416768
+ bytes_read: 961344
+ bytes_written: 4448
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 128
+ read_time: 609.25ns
+ write_time: 5.75ns
+ compute_time: 226.5ns
+ exec_time: 626.25ns
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+
+=== Cost model top-1 candidates for: convert.2.1 = f16[8,139,139]{2,1,0} convert(multiply.2.1) ===
+Candidate #0: block_config: {goo.gle/debugstr  num_warps: 4 output_tiles { sizes: 1 sizes: 8 sizes: 256 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 5304960
+ bytes_read: 965376
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 128
+ read_time: 615ns
+ write_time: 200.25ns
+ compute_time: 272.25ns
+ exec_time: 828.75ns
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+
+=== Cost model top-1 candidates for: divide.3 = f32[8,139,139]{2,1,0} divide(parameter_0.2, broadcast.26) ===
+Candidate #0: block_config: {goo.gle/debugstr  num_warps: 2 output_tiles { sizes: 1 sizes: 4 sizes: 256 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 4294080
+ bytes_read: 622720
+ bytes_written: 618272
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 32
+ read_time: 401.75ns
+ write_time: 400.5ns
+ compute_time: 220.25ns
+ exec_time: 813.25ns
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+
+=== Cost model top-1 candidates for: exponential.0.1 = f32[8,139,139]{2,1,0} exponential(subtract.7) ===
+Candidate #0: block_config: {goo.gle/debugstr  num_warps: 4 output_tiles { sizes: 1 sizes: 8 sizes: 256 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 3535488
+ bytes_read: 320256
+ bytes_written: 618272
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 128
+ read_time: 203ns
+ write_time: 400.5ns
+ compute_time: 181.5ns
+ exec_time: 612.5ns
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+
+=== Cost model top-1 candidates for: divide.3 = f32[8,139,139]{2,1,0} divide(exponential.0.3, broadcast.26) ===
+Candidate #0: block_config: {goo.gle/debugstr  num_warps: 4 output_tiles { sizes: 1 sizes: 8 sizes: 256 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 5301504
+ bytes_read: 320256
+ bytes_written: 618272
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 128
+ read_time: 203ns
+ write_time: 400.5ns
+ compute_time: 272ns
+ exec_time: 617ns
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+
+=== Cost model top-1 candidates for: convert.3.0 = f16[8,139,139]{2,1,0} convert(triton_softmax.2) ===
+Candidate #0: block_config: {goo.gle/debugstr  num_warps: 4 output_tiles { sizes: 1 sizes: 8 sizes: 256 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 5301504
+ bytes_read: 640512
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 128
+ read_time: 406.25ns
+ write_time: 200.25ns
+ compute_time: 272ns
+ exec_time: 620ns
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+
+=== Cost model top-1 candidates for: reduce.2.1 = f32[8,139]{1,0} reduce(multiply.1.3, param_0.13), dimensions={2}, to_apply=region_1.2.clone ===
+Candidate #0: block_config: {goo.gle/debugstr  num_warps: 4 output_tiles { sizes: 1 sizes: 8 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 7067520
+ bytes_read: 961344
+ bytes_written: 4448
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 128
+ read_time: 609.25ns
+ write_time: 5.75ns
+ compute_time: 362.5ns
+ exec_time: 633ns
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+
+=== Cost model top-1 candidates for: convert.2.1 = f16[8,139,139]{2,1,0} convert(multiply.2.1) ===
+Candidate #0: block_config: {goo.gle/debugstr  num_warps: 4 output_tiles { sizes: 1 sizes: 8 sizes: 256 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 7955712
+ bytes_read: 965376
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 128
+ read_time: 615ns
+ write_time: 200.25ns
+ compute_time: 408.25ns
+ exec_time: 835.75ns
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+
+=== Cost model top-1 candidates for: convert.3.0 = f16[8,139,139]{2,1,0} convert(triton_softmax.2) ===
+Candidate #0: block_config: {goo.gle/debugstr  num_warps: 4 output_tiles { sizes: 1 sizes: 8 sizes: 256 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 6186240
+ bytes_read: 320256
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 128
+ read_time: 203ns
+ write_time: 200.25ns
+ compute_time: 317.5ns
+ exec_time: 419ns
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+
+=== Cost model top-1 candidates for: reduce.2.1 = f32[8,139]{1,0} reduce(multiply.1.3, param_0.13), dimensions={2}, to_apply=region_1.2.clone ===
+Candidate #0: block_config: {goo.gle/debugstr  num_warps: 4 output_tiles { sizes: 1 sizes: 8 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 7952256
+ bytes_read: 641088
+ bytes_written: 4448
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 128
+ read_time: 406ns
+ write_time: 5.75ns
+ compute_time: 408ns
+ exec_time: 432.25ns
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+
+=== Cost model top-1 candidates for: convert.2.1 = f16[8,139,139]{2,1,0} convert(multiply.2.1) ===
+Candidate #0: block_config: {goo.gle/debugstr  num_warps: 4 output_tiles { sizes: 1 sizes: 8 sizes: 256 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 8840448
+ bytes_read: 645120
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 128
+ read_time: 411.75ns
+ write_time: 200.25ns
+ compute_time: 453.5ns
+ exec_time: 634.75ns
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+
+=== Cost model top-1 candidates for: convert.2.1 = f16[8,139,139]{2,1,0} convert(multiply.2.1) ===
+Candidate #0: block_config: {goo.gle/debugstr  num_warps: 2 output_tiles { sizes: 2 sizes: 1 sizes: 256 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 16209624
+ bytes_read: 620496
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 16
+ read_time: 457.5ns
+ write_time: 228.75ns
+ compute_time: 831.75ns
+ exec_time: 866ns
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+
+=== Cost model top-64 candidates for: convert.3.1 = f16[8,139,139]{2,1,0} convert(divide.5) ===
+Candidate #0: block_config: {goo.gle/debugstr  num_warps: 4 output_tiles { sizes: 1 sizes: 8 sizes: 256 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 6186240
+ bytes_read: 320256
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 128
+ read_time: 203ns
+ write_time: 200.25ns
+ compute_time: 317.5ns
+ exec_time: 419ns
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #1: block_config: {goo.gle/debugstr  num_warps: 2 output_tiles { sizes: 1 sizes: 2 sizes: 256 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 6014400
+ bytes_read: 311360
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 16
+ read_time: 206.5ns
+ write_time: 206ns
+ compute_time: 308.5ns
+ exec_time: 428ns
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #2: block_config: {goo.gle/debugstr  num_warps: 2 output_tiles { sizes: 1 sizes: 4 sizes: 256 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 6014400
+ bytes_read: 311360
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 32
+ read_time: 206.5ns
+ write_time: 206ns
+ compute_time: 308.5ns
+ exec_time: 428ns
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #3: block_config: {goo.gle/debugstr  num_warps: 2 output_tiles { sizes: 2 sizes: 2 sizes: 256 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 6014400
+ bytes_read: 311360
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 32
+ read_time: 206.5ns
+ write_time: 206ns
+ compute_time: 308.5ns
+ exec_time: 428ns
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #4: block_config: {goo.gle/debugstr  num_warps: 4 output_tiles { sizes: 2 sizes: 4 sizes: 256 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 6014400
+ bytes_read: 311360
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 128
+ read_time: 206.5ns
+ write_time: 206ns
+ compute_time: 308.5ns
+ exec_time: 428ns
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #5: block_config: {goo.gle/debugstr  num_warps: 4 output_tiles { sizes: 4 sizes: 2 sizes: 256 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 6014400
+ bytes_read: 311360
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 128
+ read_time: 206.5ns
+ write_time: 206ns
+ compute_time: 308.5ns
+ exec_time: 428ns
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #6: block_config: {goo.gle/debugstr  num_warps: 2 output_tiles { sizes: 2 sizes: 1 sizes: 256 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 5971440
+ bytes_read: 309136
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 16
+ read_time: 228.75ns
+ write_time: 228.75ns
+ compute_time: 306.25ns
+ exec_time: 472.75ns
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #7: block_config: {goo.gle/debugstr  num_warps: 2 output_tiles { sizes: 4 sizes: 1 sizes: 256 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 5971440
+ bytes_read: 309136
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 32
+ read_time: 228.75ns
+ write_time: 228.75ns
+ compute_time: 306.25ns
+ exec_time: 472.75ns
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #8: block_config: {goo.gle/debugstr  num_warps: 4 output_tiles { sizes: 8 sizes: 1 sizes: 256 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 5971440
+ bytes_read: 309136
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 128
+ read_time: 228.75ns
+ write_time: 228.75ns
+ compute_time: 306.25ns
+ exec_time: 472.75ns
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #9: block_config: {goo.gle/debugstr  num_warps: 4 output_tiles { sizes: 1 sizes: 16 sizes: 256 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 6186240
+ bytes_read: 320256
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 256
+ read_time: 203.75ns
+ write_time: 200.25ns
+ compute_time: 476ns
+ exec_time: 496.25ns
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #10: block_config: {goo.gle/debugstr  num_warps: 4 output_tiles { sizes: 2 sizes: 8 sizes: 256 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 6186240
+ bytes_read: 320256
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 256
+ read_time: 203.75ns
+ write_time: 200.25ns
+ compute_time: 476ns
+ exec_time: 496.25ns
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #11: block_config: {goo.gle/debugstr  num_warps: 4 output_tiles { sizes: 4 sizes: 4 sizes: 256 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 6014400
+ bytes_read: 311360
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 256
+ read_time: 206.75ns
+ write_time: 206ns
+ compute_time: 476ns
+ exec_time: 496.75ns
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #12: block_config: {goo.gle/debugstr  num_warps: 4 output_tiles { sizes: 8 sizes: 2 sizes: 256 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 6014400
+ bytes_read: 311360
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 256
+ read_time: 206.75ns
+ write_time: 206ns
+ compute_time: 476ns
+ exec_time: 496.75ns
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #13: block_config: {goo.gle/debugstr  num_warps: 1 output_tiles { sizes: 1 sizes: 1 sizes: 256 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 5971440
+ bytes_read: 309136
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 4
+ read_time: 228.75ns
+ write_time: 228.75ns
+ compute_time: 612.75ns
+ exec_time: 635.5ns
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #14: block_config: {goo.gle/debugstr  num_warps: 2 output_tiles { sizes: 2 sizes: 1 sizes: 128 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 12796896
+ bytes_read: 1187616
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 16
+ read_time: 454.75ns
+ write_time: 198.75ns
+ compute_time: 656.5ns
+ exec_time: 689.25ns
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #15: block_config: {goo.gle/debugstr  num_warps: 2 output_tiles { sizes: 4 sizes: 1 sizes: 128 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 12796896
+ bytes_read: 1187616
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 32
+ read_time: 454.75ns
+ write_time: 198.75ns
+ compute_time: 656.5ns
+ exec_time: 689.25ns
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #16: block_config: {goo.gle/debugstr  num_warps: 4 output_tiles { sizes: 8 sizes: 1 sizes: 128 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 12796896
+ bytes_read: 1187616
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 128
+ read_time: 454.75ns
+ write_time: 198.75ns
+ compute_time: 656.5ns
+ exec_time: 689.25ns
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #17: block_config: {goo.gle/debugstr  num_warps: 2 output_tiles { sizes: 1 sizes: 2 sizes: 128 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 12888960
+ bytes_read: 1196160
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 16
+ read_time: 434.25ns
+ write_time: 198.75ns
+ compute_time: 661.25ns
+ exec_time: 693ns
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #18: block_config: {goo.gle/debugstr  num_warps: 2 output_tiles { sizes: 1 sizes: 4 sizes: 128 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 12888960
+ bytes_read: 1196160
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 32
+ read_time: 434.25ns
+ write_time: 198.75ns
+ compute_time: 661.25ns
+ exec_time: 693ns
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #19: block_config: {goo.gle/debugstr  num_warps: 2 output_tiles { sizes: 2 sizes: 2 sizes: 128 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 12888960
+ bytes_read: 1196160
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 32
+ read_time: 434.25ns
+ write_time: 198.75ns
+ compute_time: 661.25ns
+ exec_time: 693ns
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #20: block_config: {goo.gle/debugstr  num_warps: 4 output_tiles { sizes: 2 sizes: 4 sizes: 128 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 12888960
+ bytes_read: 1196160
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 128
+ read_time: 434.25ns
+ write_time: 198.75ns
+ compute_time: 661.25ns
+ exec_time: 693ns
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #21: block_config: {goo.gle/debugstr  num_warps: 4 output_tiles { sizes: 4 sizes: 2 sizes: 128 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 12888960
+ bytes_read: 1196160
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 128
+ read_time: 434.25ns
+ write_time: 198.75ns
+ compute_time: 661.25ns
+ exec_time: 693ns
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #22: block_config: {goo.gle/debugstr  num_warps: 4 output_tiles { sizes: 4 sizes: 4 sizes: 128 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 12888960
+ bytes_read: 1196160
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 256
+ read_time: 434.25ns
+ write_time: 198.75ns
+ compute_time: 661.25ns
+ exec_time: 693ns
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #23: block_config: {goo.gle/debugstr  num_warps: 4 output_tiles { sizes: 8 sizes: 2 sizes: 128 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 12888960
+ bytes_read: 1196160
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 256
+ read_time: 434.25ns
+ write_time: 198.75ns
+ compute_time: 661.25ns
+ exec_time: 693ns
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #24: block_config: {goo.gle/debugstr  num_warps: 4 output_tiles { sizes: 1 sizes: 8 sizes: 128 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 13257216
+ bytes_read: 1230336
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 128
+ read_time: 437.25ns
+ write_time: 198.75ns
+ compute_time: 680.25ns
+ exec_time: 712ns
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #25: block_config: {goo.gle/debugstr  num_warps: 4 output_tiles { sizes: 1 sizes: 16 sizes: 128 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 13257216
+ bytes_read: 1230336
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 256
+ read_time: 437.25ns
+ write_time: 198.75ns
+ compute_time: 680.25ns
+ exec_time: 712ns
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #26: block_config: {goo.gle/debugstr  num_warps: 4 output_tiles { sizes: 2 sizes: 8 sizes: 128 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 13257216
+ bytes_read: 1230336
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 256
+ read_time: 437.25ns
+ write_time: 198.75ns
+ compute_time: 680.25ns
+ exec_time: 712ns
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #27: block_config: {goo.gle/debugstr  num_warps: 2 output_tiles { sizes: 2 sizes: 1 sizes: 64 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 15992784
+ bytes_read: 1354416
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 16
+ read_time: 497.5ns
+ write_time: 198.75ns
+ compute_time: 820.5ns
+ exec_time: 855.25ns
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #28: block_config: {goo.gle/debugstr  num_warps: 2 output_tiles { sizes: 4 sizes: 1 sizes: 64 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 15992784
+ bytes_read: 1354416
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 32
+ read_time: 497.5ns
+ write_time: 198.75ns
+ compute_time: 820.5ns
+ exec_time: 855.25ns
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #29: block_config: {goo.gle/debugstr  num_warps: 4 output_tiles { sizes: 8 sizes: 1 sizes: 64 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 15992784
+ bytes_read: 1354416
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 128
+ read_time: 497.5ns
+ write_time: 198.75ns
+ compute_time: 820.5ns
+ exec_time: 855.25ns
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #30: block_config: {goo.gle/debugstr  num_warps: 2 output_tiles { sizes: 1 sizes: 2 sizes: 64 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 16107840
+ bytes_read: 1364160
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 16
+ read_time: 477.25ns
+ write_time: 198.75ns
+ compute_time: 826.5ns
+ exec_time: 860.25ns
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #31: block_config: {goo.gle/debugstr  num_warps: 2 output_tiles { sizes: 1 sizes: 4 sizes: 64 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 16107840
+ bytes_read: 1364160
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 32
+ read_time: 477.25ns
+ write_time: 198.75ns
+ compute_time: 826.5ns
+ exec_time: 860.25ns
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #32: block_config: {goo.gle/debugstr  num_warps: 2 output_tiles { sizes: 2 sizes: 2 sizes: 64 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 16107840
+ bytes_read: 1364160
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 32
+ read_time: 477.25ns
+ write_time: 198.75ns
+ compute_time: 826.5ns
+ exec_time: 860.25ns
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #33: block_config: {goo.gle/debugstr  num_warps: 4 output_tiles { sizes: 2 sizes: 4 sizes: 64 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 16107840
+ bytes_read: 1364160
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 128
+ read_time: 477.25ns
+ write_time: 198.75ns
+ compute_time: 826.5ns
+ exec_time: 860.25ns
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #34: block_config: {goo.gle/debugstr  num_warps: 4 output_tiles { sizes: 4 sizes: 2 sizes: 64 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 16107840
+ bytes_read: 1364160
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 128
+ read_time: 477.25ns
+ write_time: 198.75ns
+ compute_time: 826.5ns
+ exec_time: 860.25ns
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #35: block_config: {goo.gle/debugstr  num_warps: 4 output_tiles { sizes: 4 sizes: 4 sizes: 64 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 16107840
+ bytes_read: 1364160
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 256
+ read_time: 477.25ns
+ write_time: 198.75ns
+ compute_time: 826.5ns
+ exec_time: 860.25ns
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #36: block_config: {goo.gle/debugstr  num_warps: 4 output_tiles { sizes: 8 sizes: 2 sizes: 64 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 16107840
+ bytes_read: 1364160
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 256
+ read_time: 477.25ns
+ write_time: 198.75ns
+ compute_time: 826.5ns
+ exec_time: 860.25ns
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #37: block_config: {goo.gle/debugstr  num_warps: 8 output_tiles { sizes: 8 sizes: 4 sizes: 64 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 16107840
+ bytes_read: 1364160
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 1024
+ read_time: 477.25ns
+ write_time: 198.75ns
+ compute_time: 850ns
+ exec_time: 883.75ns
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #38: block_config: {goo.gle/debugstr  num_warps: 4 output_tiles { sizes: 1 sizes: 8 sizes: 64 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 16568064
+ bytes_read: 1403136
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 128
+ read_time: 481.75ns
+ write_time: 198.75ns
+ compute_time: 850ns
+ exec_time: 884ns
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #39: block_config: {goo.gle/debugstr  num_warps: 4 output_tiles { sizes: 1 sizes: 16 sizes: 64 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 16568064
+ bytes_read: 1403136
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 256
+ read_time: 481.75ns
+ write_time: 198.75ns
+ compute_time: 850ns
+ exec_time: 884ns
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #40: block_config: {goo.gle/debugstr  num_warps: 4 output_tiles { sizes: 2 sizes: 8 sizes: 64 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 16568064
+ bytes_read: 1403136
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 256
+ read_time: 481.75ns
+ write_time: 198.75ns
+ compute_time: 850ns
+ exec_time: 884ns
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #41: block_config: {goo.gle/debugstr  num_warps: 8 output_tiles { sizes: 2 sizes: 16 sizes: 64 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 16568064
+ bytes_read: 1403136
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 1024
+ read_time: 481.75ns
+ write_time: 198.75ns
+ compute_time: 850ns
+ exec_time: 884ns
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #42: block_config: {goo.gle/debugstr  num_warps: 8 output_tiles { sizes: 4 sizes: 8 sizes: 64 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 16568064
+ bytes_read: 1403136
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 1024
+ read_time: 481.75ns
+ write_time: 198.75ns
+ compute_time: 850ns
+ exec_time: 884ns
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #43: block_config: {goo.gle/debugstr  num_warps: 8 output_tiles { sizes: 2 sizes: 16 sizes: 256 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 6186240
+ bytes_read: 320256
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 1024
+ read_time: 207ns
+ write_time: 200.25ns
+ compute_time: 952.25ns
+ exec_time: 972.5ns
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #44: block_config: {goo.gle/debugstr  num_warps: 8 output_tiles { sizes: 4 sizes: 8 sizes: 256 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 6186240
+ bytes_read: 320256
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 1024
+ read_time: 207ns
+ write_time: 200.25ns
+ compute_time: 952.25ns
+ exec_time: 972.5ns
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #45: block_config: {goo.gle/debugstr  num_warps: 8 output_tiles { sizes: 8 sizes: 4 sizes: 256 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 6014400
+ bytes_read: 311360
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 1024
+ read_time: 207.5ns
+ write_time: 206ns
+ compute_time: 952.25ns
+ exec_time: 973ns
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #46: block_config: {goo.gle/debugstr  num_warps: 8 output_tiles { sizes: 1 sizes: 32 sizes: 256 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 6873600
+ bytes_read: 355840
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 1024
+ read_time: 224.75ns
+ write_time: 198.75ns
+ compute_time: 952.25ns
+ exec_time: 973.5ns
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #47: block_config: {goo.gle/debugstr  num_warps: 8 output_tiles { sizes: 1 sizes: 32 sizes: 64 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 18408960
+ bytes_read: 1559040
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 1024
+ read_time: 520.25ns
+ write_time: 198.75ns
+ compute_time: 944.5ns
+ exec_time: 980.5ns
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #48: block_config: {goo.gle/debugstr  num_warps: 8 output_tiles { sizes: 2 sizes: 16 sizes: 128 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 13257216
+ bytes_read: 1230336
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 1024
+ read_time: 483.75ns
+ write_time: 198.75ns
+ compute_time: 1.02025us
+ exec_time: 1.05425us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #49: block_config: {goo.gle/debugstr  num_warps: 8 output_tiles { sizes: 4 sizes: 8 sizes: 128 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 13257216
+ bytes_read: 1230336
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 1024
+ read_time: 483.75ns
+ write_time: 198.75ns
+ compute_time: 1.02025us
+ exec_time: 1.05425us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #50: block_config: {goo.gle/debugstr  num_warps: 8 output_tiles { sizes: 8 sizes: 4 sizes: 128 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 12888960
+ bytes_read: 1196160
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 1024
+ read_time: 486.75ns
+ write_time: 198.75ns
+ compute_time: 1.02025us
+ exec_time: 1.0545us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #51: block_config: {goo.gle/debugstr  num_warps: 8 output_tiles { sizes: 1 sizes: 32 sizes: 128 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 14730240
+ bytes_read: 1367040
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 1024
+ read_time: 491.75ns
+ write_time: 198.75ns
+ compute_time: 1.02025us
+ exec_time: 1.05475us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #52: block_config: {goo.gle/debugstr  num_warps: 2 output_tiles { sizes: 2 sizes: 1 sizes: 32 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 23985840
+ bytes_read: 1901520
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 16
+ read_time: 638.25ns
+ write_time: 198.75ns
+ compute_time: 1.2305us
+ exec_time: 1.27225us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #53: block_config: {goo.gle/debugstr  num_warps: 2 output_tiles { sizes: 4 sizes: 1 sizes: 32 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 23985840
+ bytes_read: 1901520
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 32
+ read_time: 638.25ns
+ write_time: 198.75ns
+ compute_time: 1.2305us
+ exec_time: 1.27225us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #54: block_config: {goo.gle/debugstr  num_warps: 4 output_tiles { sizes: 8 sizes: 1 sizes: 32 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 23985840
+ bytes_read: 1901520
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 128
+ read_time: 638.25ns
+ write_time: 198.75ns
+ compute_time: 1.2305us
+ exec_time: 1.27225us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #55: block_config: {goo.gle/debugstr  num_warps: 2 output_tiles { sizes: 1 sizes: 2 sizes: 32 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 24158400
+ bytes_read: 1915200
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 16
+ read_time: 619ns
+ write_time: 198.75ns
+ compute_time: 1.2395us
+ exec_time: 1.2805us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #56: block_config: {goo.gle/debugstr  num_warps: 2 output_tiles { sizes: 1 sizes: 4 sizes: 32 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 24158400
+ bytes_read: 1915200
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 32
+ read_time: 619ns
+ write_time: 198.75ns
+ compute_time: 1.2395us
+ exec_time: 1.2805us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #57: block_config: {goo.gle/debugstr  num_warps: 2 output_tiles { sizes: 2 sizes: 2 sizes: 32 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 24158400
+ bytes_read: 1915200
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 32
+ read_time: 619ns
+ write_time: 198.75ns
+ compute_time: 1.2395us
+ exec_time: 1.2805us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #58: block_config: {goo.gle/debugstr  num_warps: 4 output_tiles { sizes: 2 sizes: 4 sizes: 32 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 24158400
+ bytes_read: 1915200
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 128
+ read_time: 619ns
+ write_time: 198.75ns
+ compute_time: 1.2395us
+ exec_time: 1.2805us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #59: block_config: {goo.gle/debugstr  num_warps: 4 output_tiles { sizes: 4 sizes: 2 sizes: 32 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 24158400
+ bytes_read: 1915200
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 128
+ read_time: 619ns
+ write_time: 198.75ns
+ compute_time: 1.2395us
+ exec_time: 1.2805us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #60: block_config: {goo.gle/debugstr  num_warps: 4 output_tiles { sizes: 4 sizes: 4 sizes: 32 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 24158400
+ bytes_read: 1915200
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 256
+ read_time: 619ns
+ write_time: 198.75ns
+ compute_time: 1.2395us
+ exec_time: 1.2805us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #61: block_config: {goo.gle/debugstr  num_warps: 4 output_tiles { sizes: 8 sizes: 2 sizes: 32 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 24158400
+ bytes_read: 1915200
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 256
+ read_time: 619ns
+ write_time: 198.75ns
+ compute_time: 1.2395us
+ exec_time: 1.2805us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #62: block_config: {goo.gle/debugstr  num_warps: 8 output_tiles { sizes: 8 sizes: 4 sizes: 32 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 24158400
+ bytes_read: 1915200
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 1024
+ read_time: 619ns
+ write_time: 198.75ns
+ compute_time: 1.2395us
+ exec_time: 1.2805us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #63: block_config: {goo.gle/debugstr  num_warps: 4 output_tiles { sizes: 1 sizes: 8 sizes: 32 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 24848640
+ bytes_read: 1969920
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 128
+ read_time: 627.5ns
+ write_time: 198.75ns
+ compute_time: 1.275us
+ exec_time: 1.31625us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+
+=== Cost model top-64 candidates for: convert.2.1 = f16[8,139,139]{2,1,0} convert(multiply.2.1) ===
+Candidate #0: block_config: {goo.gle/debugstr  num_warps: 4 output_tiles { sizes: 1 sizes: 8 sizes: 256 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 10606464
+ bytes_read: 640512
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 128
+ read_time: 406ns
+ write_time: 200.25ns
+ compute_time: 544.25ns
+ exec_time: 633.5ns
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #1: block_config: {goo.gle/debugstr  num_warps: 2 output_tiles { sizes: 1 sizes: 2 sizes: 256 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 10311840
+ bytes_read: 622720
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 16
+ read_time: 413ns
+ write_time: 206ns
+ compute_time: 529ns
+ exec_time: 645.5ns
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #2: block_config: {goo.gle/debugstr  num_warps: 2 output_tiles { sizes: 1 sizes: 4 sizes: 256 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 10311840
+ bytes_read: 622720
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 32
+ read_time: 413ns
+ write_time: 206ns
+ compute_time: 529ns
+ exec_time: 645.5ns
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #3: block_config: {goo.gle/debugstr  num_warps: 2 output_tiles { sizes: 2 sizes: 2 sizes: 256 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 10311840
+ bytes_read: 622720
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 32
+ read_time: 413ns
+ write_time: 206ns
+ compute_time: 529ns
+ exec_time: 645.5ns
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #4: block_config: {goo.gle/debugstr  num_warps: 4 output_tiles { sizes: 2 sizes: 4 sizes: 256 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 10311840
+ bytes_read: 622720
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 128
+ read_time: 413ns
+ write_time: 206ns
+ compute_time: 529ns
+ exec_time: 645.5ns
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #5: block_config: {goo.gle/debugstr  num_warps: 4 output_tiles { sizes: 4 sizes: 2 sizes: 256 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 10311840
+ bytes_read: 622720
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 128
+ read_time: 413ns
+ write_time: 206ns
+ compute_time: 529ns
+ exec_time: 645.5ns
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #6: block_config: {goo.gle/debugstr  num_warps: 2 output_tiles { sizes: 2 sizes: 1 sizes: 256 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 10238184
+ bytes_read: 618272
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 16
+ read_time: 457.5ns
+ write_time: 228.75ns
+ compute_time: 525.25ns
+ exec_time: 712.5ns
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #7: block_config: {goo.gle/debugstr  num_warps: 2 output_tiles { sizes: 4 sizes: 1 sizes: 256 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 10238184
+ bytes_read: 618272
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 32
+ read_time: 457.5ns
+ write_time: 228.75ns
+ compute_time: 525.25ns
+ exec_time: 712.5ns
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #8: block_config: {goo.gle/debugstr  num_warps: 4 output_tiles { sizes: 8 sizes: 1 sizes: 256 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 10238184
+ bytes_read: 618272
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 128
+ read_time: 457.5ns
+ write_time: 228.75ns
+ compute_time: 525.25ns
+ exec_time: 712.5ns
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #9: block_config: {goo.gle/debugstr  num_warps: 4 output_tiles { sizes: 1 sizes: 16 sizes: 256 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 10606464
+ bytes_read: 640512
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 256
+ read_time: 407.5ns
+ write_time: 200.25ns
+ compute_time: 816.25ns
+ exec_time: 846.75ns
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #10: block_config: {goo.gle/debugstr  num_warps: 4 output_tiles { sizes: 2 sizes: 8 sizes: 256 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 10606464
+ bytes_read: 640512
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 256
+ read_time: 407.5ns
+ write_time: 200.25ns
+ compute_time: 816.25ns
+ exec_time: 846.75ns
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #11: block_config: {goo.gle/debugstr  num_warps: 4 output_tiles { sizes: 4 sizes: 4 sizes: 256 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 10311840
+ bytes_read: 622720
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 256
+ read_time: 413.5ns
+ write_time: 206ns
+ compute_time: 816.25ns
+ exec_time: 847.25ns
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #12: block_config: {goo.gle/debugstr  num_warps: 4 output_tiles { sizes: 8 sizes: 2 sizes: 256 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 10311840
+ bytes_read: 622720
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 256
+ read_time: 413.5ns
+ write_time: 206ns
+ compute_time: 816.25ns
+ exec_time: 847.25ns
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #13: block_config: {goo.gle/debugstr  num_warps: 1 output_tiles { sizes: 1 sizes: 1 sizes: 256 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 10238184
+ bytes_read: 618272
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 4
+ read_time: 457.5ns
+ write_time: 228.75ns
+ compute_time: 1.0505us
+ exec_time: 1.08475us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #14: block_config: {goo.gle/debugstr  num_warps: 2 output_tiles { sizes: 2 sizes: 1 sizes: 128 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 22184400
+ bytes_read: 2375232
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 16
+ read_time: 909.5ns
+ write_time: 198.75ns
+ compute_time: 1.13825us
+ exec_time: 1.19375us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #15: block_config: {goo.gle/debugstr  num_warps: 2 output_tiles { sizes: 4 sizes: 1 sizes: 128 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 22184400
+ bytes_read: 2375232
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 32
+ read_time: 909.5ns
+ write_time: 198.75ns
+ compute_time: 1.13825us
+ exec_time: 1.19375us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #16: block_config: {goo.gle/debugstr  num_warps: 4 output_tiles { sizes: 8 sizes: 1 sizes: 128 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 22184400
+ bytes_read: 2375232
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 128
+ read_time: 909.5ns
+ write_time: 198.75ns
+ compute_time: 1.13825us
+ exec_time: 1.19375us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #17: block_config: {goo.gle/debugstr  num_warps: 2 output_tiles { sizes: 1 sizes: 2 sizes: 128 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 22344000
+ bytes_read: 2392320
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 16
+ read_time: 868.5ns
+ write_time: 198.75ns
+ compute_time: 1.1465us
+ exec_time: 1.19975us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #18: block_config: {goo.gle/debugstr  num_warps: 2 output_tiles { sizes: 1 sizes: 4 sizes: 128 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 22344000
+ bytes_read: 2392320
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 32
+ read_time: 868.5ns
+ write_time: 198.75ns
+ compute_time: 1.1465us
+ exec_time: 1.19975us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #19: block_config: {goo.gle/debugstr  num_warps: 2 output_tiles { sizes: 2 sizes: 2 sizes: 128 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 22344000
+ bytes_read: 2392320
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 32
+ read_time: 868.5ns
+ write_time: 198.75ns
+ compute_time: 1.1465us
+ exec_time: 1.19975us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #20: block_config: {goo.gle/debugstr  num_warps: 4 output_tiles { sizes: 2 sizes: 4 sizes: 128 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 22344000
+ bytes_read: 2392320
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 128
+ read_time: 868.5ns
+ write_time: 198.75ns
+ compute_time: 1.1465us
+ exec_time: 1.19975us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #21: block_config: {goo.gle/debugstr  num_warps: 4 output_tiles { sizes: 4 sizes: 2 sizes: 128 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 22344000
+ bytes_read: 2392320
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 128
+ read_time: 868.5ns
+ write_time: 198.75ns
+ compute_time: 1.1465us
+ exec_time: 1.19975us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #22: block_config: {goo.gle/debugstr  num_warps: 4 output_tiles { sizes: 4 sizes: 4 sizes: 128 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 22344000
+ bytes_read: 2392320
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 256
+ read_time: 868.5ns
+ write_time: 198.75ns
+ compute_time: 1.1465us
+ exec_time: 1.19975us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #23: block_config: {goo.gle/debugstr  num_warps: 4 output_tiles { sizes: 8 sizes: 2 sizes: 128 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 22344000
+ bytes_read: 2392320
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 256
+ read_time: 868.5ns
+ write_time: 198.75ns
+ compute_time: 1.1465us
+ exec_time: 1.19975us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #24: block_config: {goo.gle/debugstr  num_warps: 4 output_tiles { sizes: 1 sizes: 8 sizes: 128 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 22982400
+ bytes_read: 2460672
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 128
+ read_time: 874.5ns
+ write_time: 198.75ns
+ compute_time: 1.17925us
+ exec_time: 1.233us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #25: block_config: {goo.gle/debugstr  num_warps: 4 output_tiles { sizes: 1 sizes: 16 sizes: 128 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 22982400
+ bytes_read: 2460672
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 256
+ read_time: 874.5ns
+ write_time: 198.75ns
+ compute_time: 1.17925us
+ exec_time: 1.233us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #26: block_config: {goo.gle/debugstr  num_warps: 4 output_tiles { sizes: 2 sizes: 8 sizes: 128 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 22982400
+ bytes_read: 2460672
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 256
+ read_time: 874.5ns
+ write_time: 198.75ns
+ compute_time: 1.17925us
+ exec_time: 1.233us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #27: block_config: {goo.gle/debugstr  num_warps: 2 output_tiles { sizes: 2 sizes: 1 sizes: 64 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 28152504
+ bytes_read: 2708832
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 16
+ read_time: 995ns
+ write_time: 198.75ns
+ compute_time: 1.4445us
+ exec_time: 1.50425us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #28: block_config: {goo.gle/debugstr  num_warps: 2 output_tiles { sizes: 4 sizes: 1 sizes: 64 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 28152504
+ bytes_read: 2708832
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 32
+ read_time: 995ns
+ write_time: 198.75ns
+ compute_time: 1.4445us
+ exec_time: 1.50425us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #29: block_config: {goo.gle/debugstr  num_warps: 4 output_tiles { sizes: 8 sizes: 1 sizes: 64 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 28152504
+ bytes_read: 2708832
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 128
+ read_time: 995ns
+ write_time: 198.75ns
+ compute_time: 1.4445us
+ exec_time: 1.50425us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #30: block_config: {goo.gle/debugstr  num_warps: 2 output_tiles { sizes: 1 sizes: 2 sizes: 64 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 28355040
+ bytes_read: 2728320
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 16
+ read_time: 954.5ns
+ write_time: 198.75ns
+ compute_time: 1.45475us
+ exec_time: 1.5125us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #31: block_config: {goo.gle/debugstr  num_warps: 2 output_tiles { sizes: 1 sizes: 4 sizes: 64 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 28355040
+ bytes_read: 2728320
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 32
+ read_time: 954.5ns
+ write_time: 198.75ns
+ compute_time: 1.45475us
+ exec_time: 1.5125us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #32: block_config: {goo.gle/debugstr  num_warps: 2 output_tiles { sizes: 2 sizes: 2 sizes: 64 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 28355040
+ bytes_read: 2728320
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 32
+ read_time: 954.5ns
+ write_time: 198.75ns
+ compute_time: 1.45475us
+ exec_time: 1.5125us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #33: block_config: {goo.gle/debugstr  num_warps: 4 output_tiles { sizes: 2 sizes: 4 sizes: 64 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 28355040
+ bytes_read: 2728320
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 128
+ read_time: 954.5ns
+ write_time: 198.75ns
+ compute_time: 1.45475us
+ exec_time: 1.5125us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #34: block_config: {goo.gle/debugstr  num_warps: 4 output_tiles { sizes: 4 sizes: 2 sizes: 64 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 28355040
+ bytes_read: 2728320
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 128
+ read_time: 954.5ns
+ write_time: 198.75ns
+ compute_time: 1.45475us
+ exec_time: 1.5125us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #35: block_config: {goo.gle/debugstr  num_warps: 4 output_tiles { sizes: 4 sizes: 4 sizes: 64 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 28355040
+ bytes_read: 2728320
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 256
+ read_time: 954.5ns
+ write_time: 198.75ns
+ compute_time: 1.45475us
+ exec_time: 1.5125us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #36: block_config: {goo.gle/debugstr  num_warps: 4 output_tiles { sizes: 8 sizes: 2 sizes: 64 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 28355040
+ bytes_read: 2728320
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 256
+ read_time: 954.5ns
+ write_time: 198.75ns
+ compute_time: 1.45475us
+ exec_time: 1.5125us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #37: block_config: {goo.gle/debugstr  num_warps: 8 output_tiles { sizes: 8 sizes: 4 sizes: 64 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 28355040
+ bytes_read: 2728320
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 1024
+ read_time: 954.5ns
+ write_time: 198.75ns
+ compute_time: 1.49625us
+ exec_time: 1.554us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #38: block_config: {goo.gle/debugstr  num_warps: 4 output_tiles { sizes: 1 sizes: 8 sizes: 64 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 29165184
+ bytes_read: 2806272
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 128
+ read_time: 963.5ns
+ write_time: 198.75ns
+ compute_time: 1.49625us
+ exec_time: 1.55425us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #39: block_config: {goo.gle/debugstr  num_warps: 4 output_tiles { sizes: 1 sizes: 16 sizes: 64 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 29165184
+ bytes_read: 2806272
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 256
+ read_time: 963.5ns
+ write_time: 198.75ns
+ compute_time: 1.49625us
+ exec_time: 1.55425us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #40: block_config: {goo.gle/debugstr  num_warps: 4 output_tiles { sizes: 2 sizes: 8 sizes: 64 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 29165184
+ bytes_read: 2806272
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 256
+ read_time: 963.5ns
+ write_time: 198.75ns
+ compute_time: 1.49625us
+ exec_time: 1.55425us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #41: block_config: {goo.gle/debugstr  num_warps: 8 output_tiles { sizes: 2 sizes: 16 sizes: 64 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 29165184
+ bytes_read: 2806272
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 1024
+ read_time: 963.5ns
+ write_time: 198.75ns
+ compute_time: 1.49625us
+ exec_time: 1.55425us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #42: block_config: {goo.gle/debugstr  num_warps: 8 output_tiles { sizes: 4 sizes: 8 sizes: 64 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 29165184
+ bytes_read: 2806272
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 1024
+ read_time: 963.5ns
+ write_time: 198.75ns
+ compute_time: 1.49625us
+ exec_time: 1.55425us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #43: block_config: {goo.gle/debugstr  num_warps: 8 output_tiles { sizes: 2 sizes: 16 sizes: 256 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 10606464
+ bytes_read: 640512
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 1024
+ read_time: 414ns
+ write_time: 200.25ns
+ compute_time: 1.6325us
+ exec_time: 1.66325us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #44: block_config: {goo.gle/debugstr  num_warps: 8 output_tiles { sizes: 4 sizes: 8 sizes: 256 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 10606464
+ bytes_read: 640512
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 1024
+ read_time: 414ns
+ write_time: 200.25ns
+ compute_time: 1.6325us
+ exec_time: 1.66325us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #45: block_config: {goo.gle/debugstr  num_warps: 8 output_tiles { sizes: 8 sizes: 4 sizes: 256 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 10311840
+ bytes_read: 622720
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 1024
+ read_time: 415ns
+ write_time: 206ns
+ compute_time: 1.63275us
+ exec_time: 1.66375us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #46: block_config: {goo.gle/debugstr  num_warps: 8 output_tiles { sizes: 1 sizes: 32 sizes: 256 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 11784960
+ bytes_read: 711680
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 1024
+ read_time: 449.5ns
+ write_time: 198.75ns
+ compute_time: 1.6325us
+ exec_time: 1.665us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #47: block_config: {goo.gle/debugstr  num_warps: 8 output_tiles { sizes: 1 sizes: 32 sizes: 64 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 32405760
+ bytes_read: 3118080
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 1024
+ read_time: 1.0405us
+ write_time: 198.75ns
+ compute_time: 1.6625us
+ exec_time: 1.7245us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #48: block_config: {goo.gle/debugstr  num_warps: 8 output_tiles { sizes: 2 sizes: 16 sizes: 128 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 22982400
+ bytes_read: 2460672
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 1024
+ read_time: 967.5ns
+ write_time: 198.75ns
+ compute_time: 1.76875us
+ exec_time: 1.827us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #49: block_config: {goo.gle/debugstr  num_warps: 8 output_tiles { sizes: 4 sizes: 8 sizes: 128 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 22982400
+ bytes_read: 2460672
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 1024
+ read_time: 967.5ns
+ write_time: 198.75ns
+ compute_time: 1.76875us
+ exec_time: 1.827us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #50: block_config: {goo.gle/debugstr  num_warps: 8 output_tiles { sizes: 8 sizes: 4 sizes: 128 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 22344000
+ bytes_read: 2392320
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 1024
+ read_time: 973.5ns
+ write_time: 198.75ns
+ compute_time: 1.76875us
+ exec_time: 1.82725us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #51: block_config: {goo.gle/debugstr  num_warps: 8 output_tiles { sizes: 1 sizes: 32 sizes: 128 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 25536000
+ bytes_read: 2734080
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 1024
+ read_time: 983.5ns
+ write_time: 198.75ns
+ compute_time: 1.76875us
+ exec_time: 1.82775us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #52: block_config: {goo.gle/debugstr  num_warps: 2 output_tiles { sizes: 2 sizes: 1 sizes: 32 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 42650760
+ bytes_read: 3803040
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 16
+ read_time: 1.2765us
+ write_time: 198.75ns
+ compute_time: 2.18825us
+ exec_time: 2.262us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #53: block_config: {goo.gle/debugstr  num_warps: 2 output_tiles { sizes: 4 sizes: 1 sizes: 32 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 42650760
+ bytes_read: 3803040
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 32
+ read_time: 1.2765us
+ write_time: 198.75ns
+ compute_time: 2.18825us
+ exec_time: 2.262us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #54: block_config: {goo.gle/debugstr  num_warps: 4 output_tiles { sizes: 8 sizes: 1 sizes: 32 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 42650760
+ bytes_read: 3803040
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 128
+ read_time: 1.2765us
+ write_time: 198.75ns
+ compute_time: 2.18825us
+ exec_time: 2.262us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #55: block_config: {goo.gle/debugstr  num_warps: 2 output_tiles { sizes: 1 sizes: 2 sizes: 32 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 42957600
+ bytes_read: 3830400
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 16
+ read_time: 1.238us
+ write_time: 198.75ns
+ compute_time: 2.204us
+ exec_time: 2.27575us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #56: block_config: {goo.gle/debugstr  num_warps: 2 output_tiles { sizes: 1 sizes: 4 sizes: 32 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 42957600
+ bytes_read: 3830400
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 32
+ read_time: 1.238us
+ write_time: 198.75ns
+ compute_time: 2.204us
+ exec_time: 2.27575us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #57: block_config: {goo.gle/debugstr  num_warps: 2 output_tiles { sizes: 2 sizes: 2 sizes: 32 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 42957600
+ bytes_read: 3830400
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 32
+ read_time: 1.238us
+ write_time: 198.75ns
+ compute_time: 2.204us
+ exec_time: 2.27575us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #58: block_config: {goo.gle/debugstr  num_warps: 4 output_tiles { sizes: 2 sizes: 4 sizes: 32 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 42957600
+ bytes_read: 3830400
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 128
+ read_time: 1.238us
+ write_time: 198.75ns
+ compute_time: 2.204us
+ exec_time: 2.27575us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #59: block_config: {goo.gle/debugstr  num_warps: 4 output_tiles { sizes: 4 sizes: 2 sizes: 32 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 42957600
+ bytes_read: 3830400
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 128
+ read_time: 1.238us
+ write_time: 198.75ns
+ compute_time: 2.204us
+ exec_time: 2.27575us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #60: block_config: {goo.gle/debugstr  num_warps: 4 output_tiles { sizes: 4 sizes: 4 sizes: 32 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 42957600
+ bytes_read: 3830400
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 256
+ read_time: 1.238us
+ write_time: 198.75ns
+ compute_time: 2.204us
+ exec_time: 2.27575us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #61: block_config: {goo.gle/debugstr  num_warps: 4 output_tiles { sizes: 8 sizes: 2 sizes: 32 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 42957600
+ bytes_read: 3830400
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 256
+ read_time: 1.238us
+ write_time: 198.75ns
+ compute_time: 2.204us
+ exec_time: 2.27575us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #62: block_config: {goo.gle/debugstr  num_warps: 8 output_tiles { sizes: 8 sizes: 4 sizes: 32 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 42957600
+ bytes_read: 3830400
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 1024
+ read_time: 1.238us
+ write_time: 198.75ns
+ compute_time: 2.204us
+ exec_time: 2.27575us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+Candidate #63: block_config: {goo.gle/debugstr  num_warps: 1 output_tiles { sizes: 1 sizes: 1 sizes: 128 } num_ctas: 1 num_stages: 1}, EstimateRunTimeData{
+ flops: 22184400
+ bytes_read: 2375232
+ bytes_written: 309136
+ l2_bytes_read: 0
+ shared_memory_per_block_bytes: 4
+ read_time: 909.5ns
+ write_time: 198.75ns
+ compute_time: 2.2765us
+ exec_time: 2.332us
+ registers_per_thread: 0
+ compute_utilization: 0.00
+ memory_utilization: 0.00
+}
+

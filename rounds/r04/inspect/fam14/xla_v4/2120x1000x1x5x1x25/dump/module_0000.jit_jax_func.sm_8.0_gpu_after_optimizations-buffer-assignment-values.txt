@@ -1,0 +1,82 @@
+
+Total bytes used: 17291432 (16.49MiB)
+
+Used values:
+<0 scalar_lhs @0>
+ positions:
+  scalar_lhs
+ uses:
+  add.3, operand 0
+ from instruction: %scalar_lhs = f32[] parameter(0)
+<1 scalar_rhs @0>
+ positions:
+  scalar_rhs
+ uses:
+  add.3, operand 1
+ from instruction: %scalar_rhs = f32[] parameter(1)
+<2 add.3 @0>
+ positions:
+  add.3
+ uses:
+  (none)
+ from instruction: %add.3 = f32[] add(%scalar_lhs, %scalar_rhs)
+<3 scalar_lhs.2 @0>
+ positions:
+  scalar_lhs.2
+ uses:
+  add.2.0, operand 0
+ from instruction: %scalar_lhs.2 = f32[] parameter(0)
+<4 scalar_rhs.2 @0>
+ positions:
+  scalar_rhs.2
+ uses:
+  add.2.0, operand 1
+ from instruction: %scalar_rhs.2 = f32[] parameter(1)
+<5 add.2.0 @0>
+ positions:
+  add.2.0
+ uses:
+  (none)
+ from instruction: %add.2.0 = f32[] add(%scalar_lhs.2, %scalar_rhs.2)
+<40 Arg_0.1 @0>
+ positions:
+  Arg_0.1
+ uses:
+  input_concatenate_fusion, operand 4
+  gemm_fusion_dot.5, operand 0
+  input_reduce_fusion, operand 1
+  gemm_fusion_dot.7, operand 0
+ from instruction: %Arg_0.1 = f16[32,1000]{1,0} parameter(0)
+<41 Arg_1.1 @0>
+ positions:
+  Arg_1.1
+ uses:
+  input_concatenate_fusion, operand 3
+  gemm_fusion_dot.5, operand 1
+  input_reduce_fusion, operand 0
+  gemm_fusion_dot.7, operand 1
+ from instruction: %Arg_1.1 = f16[4,1000,2120]{2,1,0} parameter(1)
+<42 gemm_fusion_dot.5 @0>
+ positions:
+  gemm_fusion_dot.5
+ uses:
+  input_concatenate_fusion, operand 0
+ from instruction: %gemm_fusion_dot.5 = f16[5,2120]{1,0} fusion(%Arg_0.1, %Arg_1.1), kind=kCustom, calls=%fused_computation.gemm_fusion_dot.5_computation, metadata={source_file="-" source_line=16 source_end_line=16 source_column=11 source_end_column=11}, backend_config={"operation_queue_id":"0","fusion_backend_config":{"kind":"__triton_nested_gemm_fusion","block_level_fusion_config":{"num_warps":"4","output_tiles":[{"sizes":["8","64"]}],"num_ctas":1,"num_stages":3,"is_tma_allowed":false,"is_warp_specialization_allowed":false,"waves_per_eu":0,"num_tiles_per_pid":0,"group_size":0,"sequential_tile_sizes":[],"mfma_size":0}},"force_earliest_schedule":false,"reification_cost":[],"device_type":"DEVICE_TYPE_INVALID"}
+<43 gemm_fusion_dot.7 @0>
+ positions:
+  gemm_fusion_dot.7
+ uses:
+  input_concatenate_fusion, operand 1
+ from instruction: %gemm_fusion_dot.7 = f16[25,2120]{1,0} fusion(%Arg_0.1, %Arg_1.1), kind=kCustom, calls=%fused_computation.gemm_fusion_dot.7_computation, metadata={source_file="-" source_line=30 source_end_line=30 source_column=11 source_end_column=11}, backend_config={"operation_queue_id":"0","fusion_backend_config":{"kind":"__triton_nested_gemm_fusion","block_level_fusion_config":{"num_warps":"2","output_tiles":[{"sizes":["32","16"]}],"num_ctas":1,"num_stages":3,"is_tma_allowed":false,"is_warp_specialization_allowed":false,"waves_per_eu":0,"num_tiles_per_pid":0,"group_size":0,"sequential_tile_sizes":[],"mfma_size":0}},"force_earliest_schedule":false,"reification_cost":[],"device_type":"DEVICE_TYPE_INVALID"}
+<44 input_reduce_fusion @0>
+ positions:
+  input_reduce_fusion
+ uses:
+  input_concatenate_fusion, operand 2
+ from instruction: %input_reduce_fusion = f16[2120]{0} fusion(%Arg_1.1, %Arg_0.1), kind=kCustom, calls=%fused_reduce, metadata={source_file="-" source_line=23 source_end_line=23 source_column=11 source_end_column=11}, backend_config={"operation_queue_id":"0","fusion_backend_config":{"kind":"__triton","block_level_fusion_config":{"num_warps":"8","output_tiles":[{"sizes":["16"]}],"num_ctas":1,"num_stages":1,"is_tma_allowed":false,"is_warp_specialization_allowed":false,"waves_per_eu":0,"num_tiles_per_pid":0,"group_size":0,"sequential_tile_sizes":[],"mfma_size":0}},"force_earliest_schedule":false,"reification_cost":[],"device_type":"DEVICE_TYPE_INVALID"}
+<45 input_concatenate_fusion @0>
+ positions:
+  input_concatenate_fusion
+ uses:
+  (none)
+ from instruction: %input_concatenate_fusion = f16[32,2120]{1,0} fusion(%gemm_fusion_dot.5, %gemm_fusion_dot.7, %input_reduce_fusion, %Arg_1.1, %Arg_0.1), kind=kInput, calls=%fused_concatenate, metadata={source_file="-" source_line=31 source_end_line=31 source_column=11 source_end_column=11}, backend_config={"operation_queue_id":"0","force_earliest_schedule":false,"reification_cost":[],"device_type":"DEVICE_TYPE_INVALID","native_emitter_backend_config":{"type":"NATIVE_EMITTER_TYPE_INVALID","unroll_factor":0}}

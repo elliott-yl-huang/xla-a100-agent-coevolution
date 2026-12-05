@@ -1,0 +1,68 @@
+
+######## node [18:38:55]
+c301-001.ls6.tacc.utexas.edu
+NVIDIA A100-PCIE-40GB, 8.0, 570.195.03
+NVIDIA A100-PCIE-40GB, 8.0, 570.195.03
+NVIDIA A100-PCIE-40GB, 8.0, 570.195.03
+Version 2025.1.0.0 (build 35351055) (public-release)
+NVIDIA Nsight Systems version 2024.6.2.225-246235244400v0
+
+######## 4. nsys CUDA trace, side cand [18:38:55]
+{"wid": "fam11/4x6x1024x1024x128/normal", "rc": 0, "timed_out": false, "wall_s": 84.4}
+{"wid": "fam11/3x32x1019x1019x128/normal", "rc": 0, "timed_out": false, "wall_s": 5.9}
+{"wid": "fam11/5x32x339x339x128/normal", "rc": 0, "timed_out": false, "wall_s": 5.9}
+{"wid": "fam11/1x8x1899x1899x128/normal", "rc": 0, "timed_out": false, "wall_s": 5.7}
+{"wid": "fam11/4x6x1023x1024x128/normal", "rc": 0, "timed_out": false, "wall_s": 5.7}
+{"wid": "fam11/8x32x594x594x128/normal", "rc": 0, "timed_out": false, "wall_s": 6.3}
+--- fam11/4x6x1024x1024x128/normal
+70.9,1007302,3,335767.3,328578.0,326082,352642,14667.1,[CUDA memcpy Host-to-Device]
+27.4,389762,1,389762.0,389762.0,389762,389762,0.0,[CUDA memcpy Device-to-Host]
+1.6,23264,5,4652.8,4192.0,1888,10688,3591.2,[CUDA memset]
+--- fam11/3x32x1019x1019x128/normal
+72.5,4154553,3,1384851.0,1288360.0,1287912,1578281,167515.4,[CUDA memcpy Host-to-Device]
+26.8,1539529,1,1539529.0,1539529.0,1539529,1539529,0.0,[CUDA memcpy Device-to-Host]
+0.7,39744,5,7948.8,4192.0,1856,27168,10816.1,[CUDA memset]
+--- fam11/5x32x339x339x128/normal
+89.6,7709422,3,2569807.3,1313736.0,1226247,5169439,2251772.0,[CUDA memcpy Host-to-Device]
+10.1,868869,1,868869.0,868869.0,868869,868869,0.0,[CUDA memcpy Device-to-Host]
+0.3,29504,5,5900.8,4224.0,1888,16896,6269.8,[CUDA memset]
+--- fam11/1x8x1899x1899x128/normal
+92.9,3550485,3,1183495.0,1619657.0,203234,1727594,850644.6,[CUDA memcpy Host-to-Device]
+6.6,251106,1,251106.0,251106.0,251106,251106,0.0,[CUDA memcpy Device-to-Host]
+0.5,20896,5,4179.2,4224.0,1888,8320,2620.5,[CUDA memset]
+--- fam11/4x6x1023x1024x128/normal
+70.2,980710,3,326903.3,327074.0,326338,327298,502.2,[CUDA memcpy Host-to-Device]
+28.1,392194,1,392194.0,392194.0,392194,392194,0.0,[CUDA memcpy Device-to-Host]
+1.7,23328,5,4665.6,4288.0,1888,10592,3547.8,[CUDA memset]
+--- fam11/8x32x594x594x128/normal
+71.0,6000419,3,2000139.7,2000300.0,1999660,2000459,422.9,[CUDA memcpy Host-to-Device]
+28.4,2403534,1,2403534.0,2403534.0,2403534,2403534,0.0,[CUDA memcpy Device-to-Host]
+0.6,51777,5,10355.4,4320.0,1856,39105,16121.4,[CUDA memset]
+
+######## 4. nsys CUDA trace, side vr [18:40:52]
+{"wid": "fam11/4x6x1024x1024x128/normal", "rc": 0, "timed_out": false, "wall_s": 16.4}
+{"wid": "fam11/3x32x1019x1019x128/normal", "rc": 0, "timed_out": false, "wall_s": 5.8}
+{"wid": "fam11/5x32x339x339x128/normal", "rc": 0, "timed_out": false, "wall_s": 5.9}
+{"wid": "fam11/1x8x1899x1899x128/normal", "rc": 0, "timed_out": false, "wall_s": 5.6}
+{"wid": "fam11/4x6x1023x1024x128/normal", "rc": 0, "timed_out": false, "wall_s": 5.8}
+{"wid": "fam11/8x32x594x594x128/normal", "rc": 0, "timed_out": false, "wall_s": 6.2}
+--- fam11/4x6x1024x1024x128/normal
+80.9,1686057,3,562019.0,537155.0,527234,621668,51895.2,[CUDA memcpy Host-to-Device]
+19.1,397186,1,397186.0,397186.0,397186,397186,0.0,[CUDA memcpy Device-to-Host]
+--- fam11/3x32x1019x1019x128/normal
+72.3,4067094,3,1355698.0,1289063.0,1288135,1489896,116219.8,[CUDA memcpy Host-to-Device]
+27.7,1560809,1,1560809.0,1560809.0,1560809,1560809,0.0,[CUDA memcpy Device-to-Host]
+--- fam11/5x32x339x339x128/normal
+88.0,6409250,3,2136416.7,721316.0,716100,4971834,2455544.8,[CUDA memcpy Host-to-Device]
+12.0,870821,1,870821.0,870821.0,870821,870821,0.0,[CUDA memcpy Device-to-Host]
+--- fam11/1x8x1899x1899x128/normal
+70.6,614371,3,204790.3,204353.0,203233,206785,1815.9,[CUDA memcpy Host-to-Device]
+29.4,256130,1,256130.0,256130.0,256130,256130,0.0,[CUDA memcpy Device-to-Host]
+--- fam11/4x6x1023x1024x128/normal
+83.4,1993931,3,664643.7,651460.0,621476,720995,51052.6,[CUDA memcpy Host-to-Device]
+16.6,397378,1,397378.0,397378.0,397378,397378,0.0,[CUDA memcpy Device-to-Host]
+--- fam11/8x32x594x594x128/normal
+71.5,5998590,3,1999530.0,1999658.0,1999050,1999882,430.5,[CUDA memcpy Host-to-Device]
+28.5,2396812,1,2396812.0,2396812.0,2396812,2396812,0.0,[CUDA memcpy Device-to-Host]
+
+######## done [18:41:39]

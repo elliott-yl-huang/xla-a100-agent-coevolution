@@ -1,0 +1,31 @@
+HloLiveRange (max 8):
+  InstructionSequence:
+    0:Arg_1.1
+    1:Arg_0.1
+    2:loop_concatenate_fusion.1
+    3:fusion.3
+    4:custom-call.1
+    5:get-tuple-element
+    6:wrapped_slice
+    7:loop_concatenate_fusion
+  BufferLiveRange:
+    Arg_0.1{}:0-8
+    loop_concatenate_fusion.1{}:2-3
+    fusion.3{}:3-4
+    Arg_1.1{}:0-8
+    custom-call.1{}:4-5
+    custom-call.1{0}:4-6
+    custom-call.1{1}:4-4
+    wrapped_slice{}:6-7
+    loop_concatenate_fusion{}:7-8
+  Live ranges at 7 (peak):
+    Arg_1.1{}: 16843008 bytes (cumulative: 16843008 bytes)
+    wrapped_slice{}: 12863616 bytes (cumulative: 29706624 bytes)
+    loop_concatenate_fusion{}: 3589936 bytes (cumulative: 33296560 bytes)
+    Arg_0.1{}: 1355536 bytes (cumulative: 34652096 bytes)
+  Stack trace breakdown for peak usage: 34 652 096 bytes
+    main.1 (100.0%, total: 34 652 096 bytes, current: 0 bytes, remaining: 34 652 096 bytes)
+      ├── Arg_1.1 (48.6%, total: 16 843 008 bytes, current: 16 843 008 bytes, remaining: 17 809 088 bytes)
+      ├── wrapped_slice (37.1%, total: 12 863 616 bytes, current: 12 863 616 bytes, remaining: 4 945 472 bytes)
+      ├── loop_concatenate_fusion (10.4%, total: 3 589 936 bytes, current: 3 589 936 bytes, remaining: 1 355 536 bytes)
+      └── Arg_0.1 (3.9%, total: 1 355 536 bytes, current: 1 355 536 bytes, remaining: 0 bytes)

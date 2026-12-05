@@ -1,0 +1,138 @@
+{
+ "what": "T3 at the gate: distinct kernel names in the candidate's cold half-a ncu profile of each timed fam17 workload (gate runs, rounds/r02/candidates/c1/runs)",
+ "workloads": {
+  "fam17__1x131x131x24x56x3__normal": {
+   "source": "runs/fam17__1x131x131x24x56x3__normal/t_cold_a_cand.csv",
+   "kernels": [
+    "void cudnn::convertTensor_kernel<float, float, float, 2>(T3, const T1 *, T3, T2 *, unsigned long)",
+    "void cutlass__5x_cudnn::Kernel<cutlass_tensorop_s1688fprop_optimized_tf32_256x64_16x4_nhwc_align4>(T1::Params)",
+    "wrapped_convert",
+    "wrapped_convert_1"
+   ],
+   "tf32_tensorcore_conv": [
+    "void cutlass__5x_cudnn::Kernel<cutlass_tensorop_s1688fprop_optimized_tf32_256x64_16x4_nhwc_align4>(T1::Params)"
+   ],
+   "winograd_or_fft": []
+  },
+  "fam17__1x154x154x40x16x5__normal": {
+   "source": "runs/fam17__1x154x154x40x16x5__normal/t_cold_a_cand.csv",
+   "kernels": [
+    "sm80_xmma_fprop_implicit_gemm_indexed_wo_smem_tf32f32_tf32f32_f32_nhwckrsc_nhwc_tilesize128x16x64_stage1_warpsize4x1x1_g1_tensor16x8x8_alignc4_execute_kernel__5x_cudnn",
+    "void cudnn::convertTensor_kernel<float, float, float, 2>(T3, const T1 *, T3, T2 *, unsigned long)",
+    "wrapped_convert",
+    "wrapped_convert_1"
+   ],
+   "tf32_tensorcore_conv": [
+    "sm80_xmma_fprop_implicit_gemm_indexed_wo_smem_tf32f32_tf32f32_f32_nhwckrsc_nhwc_tilesize128x16x64_stage1_warpsize4x1x1_g1_tensor16x8x8_alignc4_execute_kernel__5x_cudnn"
+   ],
+   "winograd_or_fft": []
+  },
+  "fam17__1x32x32x32x32x3__normal": {
+   "source": "runs/fam17__1x32x32x32x32x3__normal/t_cold_a_cand.csv",
+   "kernels": [
+    "void cudnn::convertTensor_kernel<float, float, float, 2>(T3, const T1 *, T3, T2 *, unsigned long)",
+    "void cutlass__5x_cudnn::Kernel<cutlass_tensorop_s1688fprop_optimized_tf32_64x64_32x5_nhwc_align4>(T1::Params)",
+    "wrapped_convert",
+    "wrapped_convert_1"
+   ],
+   "tf32_tensorcore_conv": [
+    "void cutlass__5x_cudnn::Kernel<cutlass_tensorop_s1688fprop_optimized_tf32_64x64_32x5_nhwc_align4>(T1::Params)"
+   ],
+   "winograd_or_fft": []
+  },
+  "fam17__1x9x9x136x328x3__normal": {
+   "source": "runs/fam17__1x9x9x136x328x3__normal/t_cold_a_cand.csv",
+   "kernels": [
+    "void cudnn::convertTensor_kernel<float, float, float, 2>(T3, const T1 *, T3, T2 *, unsigned long)",
+    "void cutlass__5x_cudnn::Kernel<cutlass_tensorop_s1688fprop_optimized_tf32_64x64_32x5_nhwc_align4>(T1::Params)",
+    "wrapped_convert",
+    "wrapped_convert_1"
+   ],
+   "tf32_tensorcore_conv": [
+    "void cutlass__5x_cudnn::Kernel<cutlass_tensorop_s1688fprop_optimized_tf32_64x64_32x5_nhwc_align4>(T1::Params)"
+   ],
+   "winograd_or_fft": []
+  },
+  "fam17__2x14x14x216x40x5__normal": {
+   "source": "runs/fam17__2x14x14x216x40x5__normal/t_cold_a_cand.csv",
+   "kernels": [
+    "sm80_xmma_fprop_implicit_gemm_tf32f32_tf32f32_f32_nhwckrsc_nchw_tilesize64x32x64_stage5_warpsize2x2x1_g1_tensor16x8x8_alignc4_execute_kernel__5x_cudnn",
+    "void cudnn::convertTensor_kernel<float, float, float, 2>(T3, const T1 *, T3, T2 *, unsigned long)",
+    "void cudnn::nchwToNhwcKernel<float, float, float, 0, 1, 0>(cudnn::nchw2nhwc_params_t<T3>, const T1 *, T2 *)",
+    "wrapped_convert",
+    "wrapped_convert_1"
+   ],
+   "tf32_tensorcore_conv": [
+    "sm80_xmma_fprop_implicit_gemm_tf32f32_tf32f32_f32_nhwckrsc_nchw_tilesize64x32x64_stage5_warpsize2x2x1_g1_tensor16x8x8_alignc4_execute_kernel__5x_cudnn"
+   ],
+   "winograd_or_fft": []
+  },
+  "fam17__30x11x11x120x168x5__normal": {
+   "source": "runs/fam17__30x11x11x120x168x5__normal/t_cold_a_cand.csv",
+   "kernels": [
+    "void cudnn::convertTensor_kernel<float, float, float, 2>(T3, const T1 *, T3, T2 *, unsigned long)",
+    "void cutlass__5x_cudnn::Kernel<cutlass_tensorop_s1688fprop_optimized_tf32_64x64_32x5_nhwc_align4>(T1::Params)",
+    "wrapped_convert",
+    "wrapped_convert_1"
+   ],
+   "tf32_tensorcore_conv": [
+    "void cutlass__5x_cudnn::Kernel<cutlass_tensorop_s1688fprop_optimized_tf32_64x64_32x5_nhwc_align4>(T1::Params)"
+   ],
+   "winograd_or_fft": []
+  },
+  "fam17__3x242x242x120x104x3__normal": {
+   "source": "runs/fam17__3x242x242x120x104x3__normal/t_cold_a_cand.csv",
+   "kernels": [
+    "sm80_xmma_fprop_implicit_gemm_indexed_tf32f32_tf32f32_f32_nhwckrsc_nchw_tilesize128x128x16_stage4_warpsize2x2x1_g1_tensor16x8x8_execute_kernel__5x_cudnn",
+    "void cudnn::convertTensor_kernel<float, float, float, 2>(T3, const T1 *, T3, T2 *, unsigned long)",
+    "void cudnn::nchwToNhwcKernel<float, float, float, 0, 1, 0>(cudnn::nchw2nhwc_params_t<T3>, const T1 *, T2 *)",
+    "wrapped_convert",
+    "wrapped_convert_1"
+   ],
+   "tf32_tensorcore_conv": [
+    "sm80_xmma_fprop_implicit_gemm_indexed_tf32f32_tf32f32_f32_nhwckrsc_nchw_tilesize128x128x16_stage4_warpsize2x2x1_g1_tensor16x8x8_execute_kernel__5x_cudnn"
+   ],
+   "winograd_or_fft": []
+  },
+  "fam17__3x39x39x248x88x3__normal": {
+   "source": "runs/fam17__3x39x39x248x88x3__normal/t_cold_a_cand.csv",
+   "kernels": [
+    "sm80_xmma_fprop_implicit_gemm_tf32f32_tf32f32_f32_nhwckrsc_nhwc_tilesize64x128x32_stage5_warpsize2x2x1_g1_tensor16x8x8_t1r3s3_execute_kernel__5x_cudnn",
+    "void cudnn::convertTensor_kernel<float, float, float, 2>(T3, const T1 *, T3, T2 *, unsigned long)",
+    "wrapped_convert",
+    "wrapped_convert_1"
+   ],
+   "tf32_tensorcore_conv": [
+    "sm80_xmma_fprop_implicit_gemm_tf32f32_tf32f32_f32_nhwckrsc_nhwc_tilesize64x128x32_stage5_warpsize2x2x1_g1_tensor16x8x8_t1r3s3_execute_kernel__5x_cudnn"
+   ],
+   "winograd_or_fft": []
+  },
+  "fam17__6x197x197x96x16x3__normal": {
+   "source": "runs/fam17__6x197x197x96x16x3__normal/t_cold_a_cand.csv",
+   "kernels": [
+    "void cudnn::convertTensor_kernel<float, float, float, 2>(T3, const T1 *, T3, T2 *, unsigned long)",
+    "void cutlass__5x_cudnn::Kernel<cutlass_tensorop_s1688fprop_optimized_tf32_256x64_16x4_nhwc_align4>(T1::Params)",
+    "wrapped_convert",
+    "wrapped_convert_1"
+   ],
+   "tf32_tensorcore_conv": [
+    "void cutlass__5x_cudnn::Kernel<cutlass_tensorop_s1688fprop_optimized_tf32_256x64_16x4_nhwc_align4>(T1::Params)"
+   ],
+   "winograd_or_fft": []
+  },
+  "fam17__7x51x51x312x256x3__normal": {
+   "source": "runs/fam17__7x51x51x312x256x3__normal/t_cold_a_cand.csv",
+   "kernels": [
+    "sm80_xmma_fprop_implicit_gemm_indexed_tf32f32_tf32f32_f32_nhwckrsc_nchw_tilesize128x128x16_stage4_warpsize2x2x1_g1_tensor16x8x8_alignc4_execute_kernel__5x_cudnn",
+    "void cudnn::convertTensor_kernel<float, float, float, 2>(T3, const T1 *, T3, T2 *, unsigned long)",
+    "void cudnn::nchwToNhwcKernel<float, float, float, 0, 1, 0>(cudnn::nchw2nhwc_params_t<T3>, const T1 *, T2 *)",
+    "wrapped_convert",
+    "wrapped_convert_1"
+   ],
+   "tf32_tensorcore_conv": [
+    "sm80_xmma_fprop_implicit_gemm_indexed_tf32f32_tf32f32_f32_nhwckrsc_nchw_tilesize128x128x16_stage4_warpsize2x2x1_g1_tensor16x8x8_alignc4_execute_kernel__5x_cudnn"
+   ],
+   "winograd_or_fft": []
+  }
+ }
+}

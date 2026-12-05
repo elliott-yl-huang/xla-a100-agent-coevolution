@@ -1,0 +1,32 @@
+HloModule jit_jax_func, entry_computation_layout={(f16[931,728]{1,0}, f16[6,728,1928]{2,1,0})->f16[931,1928]{1,0}}
+
+ENTRY %main.1 (Arg_0.1: f16[931,728], Arg_1.1: f16[6,728,1928]) -> f16[931,1928] {
+  %Arg_0.1 = f16[931,728]{1,0} parameter(0)
+  %slice.12 = f16[249,728]{1,0} slice(%Arg_0.1), slice={[0:249], [0:728]}, metadata={source_file="-" source_line=6 source_end_line=6 source_column=10 source_end_column=10}
+  %Arg_1.1 = f16[6,728,1928]{2,1,0} parameter(1)
+  %slice.13 = f16[1,728,1928]{2,1,0} slice(%Arg_1.1), slice={[0:1], [0:728], [0:1928]}, metadata={source_file="-" source_line=7 source_end_line=7 source_column=10 source_end_column=10}
+  %reshape.6 = f16[728,1928]{1,0} reshape(%slice.13), metadata={source_file="-" source_line=8 source_end_line=8 source_column=10 source_end_column=10}
+  %dot.6 = f16[249,1928]{1,0} dot(%slice.12, %reshape.6), lhs_contracting_dims={1}, rhs_contracting_dims={0}, operand_precision={highest,highest}, metadata={source_file="-" source_line=9 source_end_line=9 source_column=10 source_end_column=10}
+  %slice.14 = f16[60,728]{1,0} slice(%Arg_0.1), slice={[249:309], [0:728]}, metadata={source_file="-" source_line=13 source_end_line=13 source_column=11 source_end_column=11}
+  %slice.15 = f16[1,728,1928]{2,1,0} slice(%Arg_1.1), slice={[1:2], [0:728], [0:1928]}, metadata={source_file="-" source_line=14 source_end_line=14 source_column=11 source_end_column=11}
+  %reshape.7 = f16[728,1928]{1,0} reshape(%slice.15), metadata={source_file="-" source_line=15 source_end_line=15 source_column=11 source_end_column=11}
+  %dot.7 = f16[60,1928]{1,0} dot(%slice.14, %reshape.7), lhs_contracting_dims={1}, rhs_contracting_dims={0}, operand_precision={highest,highest}, metadata={source_file="-" source_line=16 source_end_line=16 source_column=11 source_end_column=11}
+  %slice.16 = f16[556,728]{1,0} slice(%Arg_0.1), slice={[309:865], [0:728]}, metadata={source_file="-" source_line=20 source_end_line=20 source_column=11 source_end_column=11}
+  %slice.17 = f16[1,728,1928]{2,1,0} slice(%Arg_1.1), slice={[2:3], [0:728], [0:1928]}, metadata={source_file="-" source_line=21 source_end_line=21 source_column=11 source_end_column=11}
+  %reshape.8 = f16[728,1928]{1,0} reshape(%slice.17), metadata={source_file="-" source_line=22 source_end_line=22 source_column=11 source_end_column=11}
+  %dot.8 = f16[556,1928]{1,0} dot(%slice.16, %reshape.8), lhs_contracting_dims={1}, rhs_contracting_dims={0}, operand_precision={highest,highest}, metadata={source_file="-" source_line=23 source_end_line=23 source_column=11 source_end_column=11}
+  %slice.18 = f16[52,728]{1,0} slice(%Arg_0.1), slice={[865:917], [0:728]}, metadata={source_file="-" source_line=27 source_end_line=27 source_column=11 source_end_column=11}
+  %slice.19 = f16[1,728,1928]{2,1,0} slice(%Arg_1.1), slice={[3:4], [0:728], [0:1928]}, metadata={source_file="-" source_line=28 source_end_line=28 source_column=11 source_end_column=11}
+  %reshape.9 = f16[728,1928]{1,0} reshape(%slice.19), metadata={source_file="-" source_line=29 source_end_line=29 source_column=11 source_end_column=11}
+  %dot.9 = f16[52,1928]{1,0} dot(%slice.18, %reshape.9), lhs_contracting_dims={1}, rhs_contracting_dims={0}, operand_precision={highest,highest}, metadata={source_file="-" source_line=30 source_end_line=30 source_column=11 source_end_column=11}
+  %slice.20 = f16[11,728]{1,0} slice(%Arg_0.1), slice={[917:928], [0:728]}, metadata={source_file="-" source_line=34 source_end_line=34 source_column=11 source_end_column=11}
+  %slice.21 = f16[1,728,1928]{2,1,0} slice(%Arg_1.1), slice={[4:5], [0:728], [0:1928]}, metadata={source_file="-" source_line=35 source_end_line=35 source_column=11 source_end_column=11}
+  %reshape.10 = f16[728,1928]{1,0} reshape(%slice.21), metadata={source_file="-" source_line=36 source_end_line=36 source_column=11 source_end_column=11}
+  %dot.10 = f16[11,1928]{1,0} dot(%slice.20, %reshape.10), lhs_contracting_dims={1}, rhs_contracting_dims={0}, operand_precision={highest,highest}, metadata={source_file="-" source_line=37 source_end_line=37 source_column=11 source_end_column=11}
+  %slice.22 = f16[3,728]{1,0} slice(%Arg_0.1), slice={[928:931], [0:728]}, metadata={source_file="-" source_line=41 source_end_line=41 source_column=11 source_end_column=11}
+  %slice.23 = f16[1,728,1928]{2,1,0} slice(%Arg_1.1), slice={[5:6], [0:728], [0:1928]}, metadata={source_file="-" source_line=42 source_end_line=42 source_column=11 source_end_column=11}
+  %reshape.11 = f16[728,1928]{1,0} reshape(%slice.23), metadata={source_file="-" source_line=43 source_end_line=43 source_column=11 source_end_column=11}
+  %dot.11 = f16[3,1928]{1,0} dot(%slice.22, %reshape.11), lhs_contracting_dims={1}, rhs_contracting_dims={0}, operand_precision={highest,highest}, metadata={source_file="-" source_line=44 source_end_line=44 source_column=11 source_end_column=11}
+  ROOT %concatenate.1 = f16[931,1928]{1,0} concatenate(%dot.6, %dot.7, %dot.8, %dot.9, %dot.10, /*index=5*/%dot.11), dimensions={0}, metadata={source_file="-" source_line=45 source_end_line=45 source_column=11 source_end_column=11}
+}
+

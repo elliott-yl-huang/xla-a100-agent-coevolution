@@ -1,0 +1,57 @@
+
+######## node [16:10:11]
+c301-002.ls6.tacc.utexas.edu
+cores 128
+Mem:            250           4         245           0           1         242
+/dev/mapper/rootvg01-tmp  288G  2.1G  286G   1% /tmp
+
+######## candidate [16:10:13]
+fa3eb73b40736deaf6d2b3d9032a1073d7330426 [XLA:GPU] GroupedDotRewriter test: do not name an instruction s8
+changed against v1:
+ .../gpu/transforms/layout_assignment_test.cc       |  85 ++
+ xla/backends/gpu/transforms/multi_output_fusion.cc | 265 ++++++-
+ xla/backends/gpu/transforms/multi_output_fusion.h  |  34 +-
+ .../gpu/transforms/multi_output_fusion_test.cc     | 198 +++++
+ xla/codegen/tiling/BUILD                           |   1 +
+ xla/codegen/tiling/tiling_space.cc                 |  37 +-
+ xla/codegen/xtile/tiling_from_block_parameters.cc  |   7 +-
+ xla/service/gpu/BUILD                              |   4 +
+ xla/service/gpu/fusion_pipeline.cc                 |   3 +-
+ xla/service/gpu/gpu_compiler.cc                    |   7 +
+ xla/service/gpu/nvptx_compiler.cc                  |  24 +
+ 24 files changed, 4409 insertions(+), 15 deletions(-)
+GPU 0: NVIDIA A100-PCIE-40GB (UUID: GPU-6bb2536d-5714-6221-78d1-2d47b24a93b0)
+GPU 1: NVIDIA A100-PCIE-40GB (UUID: GPU-f16cb56f-aaa7-fa33-ecca-fed0c2b1c2b5)
+GPU 2: NVIDIA A100-PCIE-40GB (UUID: GPU-ddd9cd58-554e-7987-93ff-b66ca982d2de)
+GPU tests: --strategy=TestRunner=local --test_env=LD_LIBRARY_PATH=/.singularity.d/libs:/work/11944/elliott_yl_huang/ls6/xla_a100/venvs/xla/lib/python3.12/site-packages/nvidia/cublas/lib:/work/11944/elliott_yl_huang/ls6/xla_a100/venvs/xla/lib/python3.12/site-packages/nvidia/cuda_cccl/lib:/work/11944/elliott_yl_huang/ls6/xla_a100/venvs/xla/lib/python3.12/site-packages/nvidia/cuda_cupti/lib:/work/11944/elliott_yl_huang/ls6/xla_a100/venvs/xla/lib/python3.12/site-packages/nvidia/cuda_nvrtc/lib:/work/11944/elliott_yl_huang/ls6/xla_a100/venvs/xla/lib/python3.12/site-packages/nvidia/cuda_runtime/lib:/work/11944/elliott_yl_huang/ls6/xla_a100/venvs/xla/lib/python3.12/site-packages/nvidia/cudnn/lib:/work/11944/elliott_yl_huang/ls6/xla_a100/venvs/xla/lib/python3.12/site-packages/nvidia/cufft/lib:/work/11944/elliott_yl_huang/ls6/xla_a100/venvs/xla/lib/python3.12/site-packages/nvidia/cusolver/lib:/work/11944/elliott_yl_huang/ls6/xla_a100/venvs/xla/lib/python3.12/site-packages/nvidia/cusparse/lib:/work/11944/elliott_yl_huang/ls6/xla_a100/venvs/xla/lib/python3.12/site-packages/nvidia/nccl/lib:/work/11944/elliott_yl_huang/ls6/xla_a100/venvs/xla/lib/python3.12/site-packages/nvidia/nvjitlink/lib:/work/11944/elliott_yl_huang/ls6/xla_a100/venvs/xla/lib/python3.12/site-packages/nvidia/nvshmem/lib --test_env=CUDA_VISIBLE_DEVICES=0
+
+######## tests only: no build step, no snapshot (test flags: none) [16:10:14]
+
+######## tests [16:10:14]
+--- //xla/service/gpu:gpu_compiler_test_a100 (dev step test_gpu_compiler_test_a100_gpu)
+MemAvailable before: 242.3 GiB
+file cache dropped for 1585 of 1585 files
+MemAvailable after:  242.0 GiB
+{"name": "test_gpu_compiler_test_a100_gpu", "phase": "dev", "command": ["apptainer", "exec", "--nv", "--bind", "/work", "--bind", "/scratch", "--bind", "/tmp", "/work/11944/elliott_yl_huang/ls6/xla_a100/containers/ml-build.sif", "bash", "/tmp/elliott_yl_huang/cand_test.sh", "//xla/service/gpu:gpu_compiler_test_a100"], "exit_code": 0, "log": "/work/11944/elliott_yl_huang/ls6/xla_a100/repo/rounds/r0
+exit code: 0
+//xla/service/gpu:gpu_compiler_test_a100                                 PASSED in 85.9s
+BAZEL_TEST rc=0
+
+######## steps recorded [16:16:22]
+{'name': 'build', 'exit_code': 0, 'wall_s': 164.9, 'mem_peak_bytes': 167325696}
+{'name': 'test_grouped_dot_rewriter_test', 'exit_code': 0, 'wall_s': 30.9, 'mem_peak_bytes': 44871680}
+{'name': 'test_ragged_dot_rewriter_test', 'exit_code': 0, 'wall_s': 22.7, 'mem_peak_bytes': 45297664}
+{'name': 'test_gpu_dot_fusion_cost_model_test', 'exit_code': 0, 'wall_s': 32.2, 'mem_peak_bytes': 41533440}
+{'name': 'test_triton_configs_test', 'exit_code': 0, 'wall_s': 20.8, 'mem_peak_bytes': 43581440}
+{'name': 'build_rev1', 'exit_code': 0, 'wall_s': 131.3, 'mem_peak_bytes': 166772736}
+{'name': 'test_grouped_dot_rewriter_test_rev1', 'exit_code': 3, 'wall_s': 30.4, 'mem_peak_bytes': 43167744}
+{'name': 'test_ragged_dot_rewriter_test_rev1', 'exit_code': 0, 'wall_s': 12.6, 'mem_peak_bytes': 44163072}
+{'name': 'test_gpu_dot_fusion_cost_model_test_rev1', 'exit_code': 0, 'wall_s': 16.6, 'mem_peak_bytes': 40587264}
+{'name': 'test_triton_configs_test_rev1', 'exit_code': 0, 'wall_s': 13.0, 'mem_peak_bytes': 39067648}
+{'name': 'test_grouped_dot_rewriter_test_attempt1', 'exit_code': 0, 'wall_s': 122.7, 'mem_peak_bytes': 167411712}
+{'name': 'test_gpu_compiler_test_a100_gpu', 'exit_code': 0, 'wall_s': 267.0, 'mem_peak_bytes': 166055936}
+
+######## SU usage of this job so far [16:16:22]
+3632520        00:06:12               billing=128,cpu=128,node=1 
+3632520.bat+   00:06:12                     cpu=128,mem=0,node=1 
+CAND_S6_DONE build_rc=0

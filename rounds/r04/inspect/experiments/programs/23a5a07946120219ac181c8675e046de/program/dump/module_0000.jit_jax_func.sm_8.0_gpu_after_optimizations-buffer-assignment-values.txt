@@ -1,0 +1,28 @@
+
+Total bytes used: 43328096 (41.32MiB)
+
+Used values:
+<12 Arg_1.1 @0>
+ positions:
+  Arg_1.1
+ uses:
+  gemm_fusion_dot.1, operand 0
+ from instruction: %Arg_1.1 = f16[6,728,1928]{2,1,0} parameter(1)
+<13 Arg_0.1 @0>
+ positions:
+  Arg_0.1
+ uses:
+  gemm_fusion_dot.1, operand 1
+ from instruction: %Arg_0.1 = f16[931,728]{1,0} parameter(0)
+<14 gemm_fusion_dot.1 @0>
+ positions:
+  gemm_fusion_dot.1
+ uses:
+  loop_concatenate_fusion, operand 0
+ from instruction: %gemm_fusion_dot.1 = f16[6,931,1928]{2,1,0} fusion(%Arg_1.1, %Arg_0.1), kind=kCustom, calls=%fused_computation.gemm_fusion_dot.1_computation, metadata={source_file="-" source_line=4 source_end_line=4 source_column=13 source_end_column=13}, backend_config={"operation_queue_id":"0","fusion_backend_config":{"kind":"__triton_nested_gemm_fusion","block_level_fusion_config":{"num_warps":"4","output_tiles":[{"sizes":["1","128","128"]}],"num_ctas":1,"num_stages":4,"is_tma_allowed":false,"is_warp_specialization_allowed":false,"waves_per_eu":0,"num_tiles_per_pid":0,"group_size":0,"sequential_tile_sizes":[],"mfma_size":0}},"force_earliest_schedule":false,"reification_cost":[],"device_type":"DEVICE_TYPE_INVALID"}
+<15 loop_concatenate_fusion @0>
+ positions:
+  loop_concatenate_fusion
+ uses:
+  (none)
+ from instruction: %loop_concatenate_fusion = f16[931,1928]{1,0} fusion(%gemm_fusion_dot.1), kind=kLoop, calls=%fused_concatenate, metadata={source_file="-" source_line=17 source_end_line=17 source_column=12 source_end_column=12}, backend_config={"operation_queue_id":"0","force_earliest_schedule":false,"reification_cost":[],"device_type":"DEVICE_TYPE_INVALID","native_emitter_backend_config":{"type":"NATIVE_EMITTER_TYPE_INVALID","unroll_factor":0}}

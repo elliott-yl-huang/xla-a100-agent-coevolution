@@ -1,0 +1,100 @@
+
+Total bytes used: 8873636 (8.46MiB)
+
+Used values:
+<0 scalar_lhs @0>
+ positions:
+  scalar_lhs
+ uses:
+  add.3, operand 0
+ from instruction: %scalar_lhs = f32[] parameter(0)
+<1 scalar_rhs @0>
+ positions:
+  scalar_rhs
+ uses:
+  add.3, operand 1
+ from instruction: %scalar_rhs = f32[] parameter(1)
+<2 add.3 @0>
+ positions:
+  add.3
+ uses:
+  (none)
+ from instruction: %add.3 = f32[] add(%scalar_lhs, %scalar_rhs)
+<3 lhs @0>
+ positions:
+  lhs
+ uses:
+  add.1.0, operand 0
+ from instruction: %lhs = f32[] parameter(0)
+<4 rhs @0>
+ positions:
+  rhs
+ uses:
+  add.1.0, operand 1
+ from instruction: %rhs = f32[] parameter(1)
+<5 add.1.0 @0>
+ positions:
+  add.1.0
+ uses:
+  (none)
+ from instruction: %add.1.0 = f32[] add(%lhs, %rhs)
+<6 lhs.1 @0>
+ positions:
+  lhs.1
+ uses:
+  add.2.0, operand 0
+ from instruction: %lhs.1 = f32[] parameter(0)
+<7 rhs.1 @0>
+ positions:
+  rhs.1
+ uses:
+  add.2.0, operand 1
+ from instruction: %rhs.1 = f32[] parameter(1)
+<8 add.2.0 @0>
+ positions:
+  add.2.0
+ uses:
+  (none)
+ from instruction: %add.2.0 = f32[] add(%lhs.1, %rhs.1)
+<44 Arg_0.1 @0>
+ positions:
+  Arg_0.1
+ uses:
+  input_concatenate_fusion, operand 4
+  gemm_fusion_dot.5, operand 0
+  gemm_fusion_dot.1, operand 0
+  gemm_fusion_dot.2, operand 0
+ from instruction: %Arg_0.1 = f16[47,2000]{1,0} parameter(0)
+<45 Arg_1.1 @0>
+ positions:
+  Arg_1.1
+ uses:
+  input_concatenate_fusion, operand 3
+  gemm_fusion_dot.5, operand 1
+  gemm_fusion_dot.1, operand 1
+  gemm_fusion_dot.2, operand 1
+ from instruction: %Arg_1.1 = f16[4,2000,528]{2,1,0} parameter(1)
+<46 gemm_fusion_dot.5 @0>
+ positions:
+  gemm_fusion_dot.5
+ uses:
+  input_concatenate_fusion, operand 0
+ from instruction: %gemm_fusion_dot.5 = f16[2,528]{1,0} fusion(%Arg_0.1, %Arg_1.1), kind=kCustom, calls=%fused_computation.gemm_fusion_dot.5_computation, metadata={source_file="-" source_line=16 source_end_line=16 source_column=11 source_end_column=11}, backend_config={"operation_queue_id":"0","fusion_backend_config":{"kind":"__triton_nested_gemm_fusion","block_level_fusion_config":{"num_warps":"4","output_tiles":[{"sizes":["8","64"]}],"num_ctas":1,"num_stages":3,"is_tma_allowed":false,"is_warp_specialization_allowed":false,"waves_per_eu":0,"num_tiles_per_pid":0,"group_size":0,"sequential_tile_sizes":[],"mfma_size":0}},"force_earliest_schedule":false,"reification_cost":[],"device_type":"DEVICE_TYPE_INVALID"}
+<47 gemm_fusion_dot.2 @0>
+ positions:
+  gemm_fusion_dot.2
+ uses:
+  input_concatenate_fusion, operand 1
+ from instruction: %gemm_fusion_dot.2 = f32[2,36,528]{2,1,0} fusion(%Arg_0.1, %Arg_1.1), kind=kCustom, calls=%fused_computation.gemm_fusion_dot.2_computation, metadata={source_file="-" source_line=30 source_end_line=30 source_column=11 source_end_column=11}, backend_config={"operation_queue_id":"0","fusion_backend_config":{"kind":"__triton_nested_gemm_fusion","block_level_fusion_config":{"num_warps":"2","output_tiles":[{"sizes":["1","32","16"]}],"num_ctas":1,"num_stages":3,"is_tma_allowed":false,"is_warp_specialization_allowed":false,"waves_per_eu":0,"num_tiles_per_pid":0,"group_size":0,"sequential_tile_sizes":[],"mfma_size":0}},"force_earliest_schedule":false,"reification_cost":[],"device_type":"DEVICE_TYPE_INVALID"}
+<48 gemm_fusion_dot.1 @0>
+ positions:
+  gemm_fusion_dot.1
+ uses:
+  input_concatenate_fusion, operand 2
+ from instruction: %gemm_fusion_dot.1 = f32[2,8,528]{2,1,0} fusion(%Arg_0.1, %Arg_1.1), kind=kCustom, calls=%fused_computation.gemm_fusion_dot.1_computation, metadata={source_file="-" source_line=23 source_end_line=23 source_column=11 source_end_column=11}, backend_config={"operation_queue_id":"0","fusion_backend_config":{"kind":"__triton_nested_gemm_fusion","block_level_fusion_config":{"num_warps":"4","output_tiles":[{"sizes":["1","8","64"]}],"num_ctas":1,"num_stages":3,"is_tma_allowed":false,"is_warp_specialization_allowed":false,"waves_per_eu":0,"num_tiles_per_pid":0,"group_size":0,"sequential_tile_sizes":[],"mfma_size":0}},"force_earliest_schedule":false,"reification_cost":[],"device_type":"DEVICE_TYPE_INVALID"}
+<49 input_concatenate_fusion @0>
+ positions:
+  input_concatenate_fusion
+ uses:
+  (none)
+ from instruction: %input_concatenate_fusion = f16[47,528]{1,0} fusion(%gemm_fusion_dot.5, %gemm_fusion_dot.2, %gemm_fusion_dot.1, %Arg_1.1, %Arg_0.1), kind=kInput, calls=%fused_concatenate, metadata={source_file="-" source_line=31 source_end_line=31 source_column=11 source_end_column=11}, backend_config={"operation_queue_id":"0","force_earliest_schedule":false,"reification_cost":[],"device_type":"DEVICE_TYPE_INVALID","native_emitter_backend_config":{"type":"NATIVE_EMITTER_TYPE_INVALID","unroll_factor":0}}

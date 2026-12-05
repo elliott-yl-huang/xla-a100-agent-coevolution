@@ -1,0 +1,81 @@
+{
+ "context": {
+  "compute_data_type": null,
+  "intermediate_data_type": "FLOAT",
+  "io_data_type": null,
+  "is_dynamic_shape_enabled": false,
+  "is_override_shape_enabled": false,
+  "name": "",
+  "sm_count": -1
+ },
+ "cudnn_backend_version": "9.28.1",
+ "cudnn_frontend_version": 12600,
+ "graph_uid": 1,
+ "json_version": "1.0",
+ "nodes": [
+  {
+   "inputs": {
+    "FirstTokenOffset": 3,
+    "Token": 1,
+    "Weight": 2
+   },
+   "mode": "NONE",
+   "name": "0",
+   "outputs": {
+    "Output": 4
+   },
+   "tag": "MOE_GROUPED_MATMUL",
+   "top_k": 1
+  }
+ ],
+ "tensors": {
+  "1": {
+   "data_type": "HALF",
+   "dim": [1,461,400],
+   "is_pass_by_value": false,
+   "is_virtual": false,
+   "name": "Arg_0.0",
+   "pass_by_value": null,
+   "reordering_type": "NONE",
+   "stride": [184400,400,1],
+   "uid": 1,
+   "uid_assigned": true
+  },
+  "2": {
+   "data_type": "HALF",
+   "dim": [2,400,752],
+   "is_pass_by_value": false,
+   "is_virtual": false,
+   "name": "Arg_1.0",
+   "pass_by_value": null,
+   "reordering_type": "NONE",
+   "stride": [300800,752,1],
+   "uid": 2,
+   "uid_assigned": true
+  },
+  "3": {
+   "data_type": "INT32",
+   "dim": [2,1,1],
+   "is_pass_by_value": false,
+   "is_virtual": false,
+   "name": "subtract.1",
+   "pass_by_value": null,
+   "reordering_type": "NONE",
+   "stride": [1,1,1],
+   "uid": 3,
+   "uid_assigned": true
+  },
+  "4": {
+   "data_type": "HALF",
+   "dim": [1,461,752],
+   "is_pass_by_value": false,
+   "is_virtual": false,
+   "name": "ragged-dot.0",
+   "pass_by_value": null,
+   "reordering_type": "NONE",
+   "stride": [346672,752,1],
+   "uid": 4,
+   "uid_assigned": true
+  }
+ }
+}

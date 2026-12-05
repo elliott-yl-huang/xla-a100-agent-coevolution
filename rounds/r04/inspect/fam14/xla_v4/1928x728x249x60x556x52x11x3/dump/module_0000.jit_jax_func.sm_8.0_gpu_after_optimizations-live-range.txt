@@ -1,0 +1,42 @@
+HloLiveRange (max 9):
+  InstructionSequence:
+    0:Arg_1.1
+    1:Arg_0.1
+    2:gemm_fusion_dot.11
+    3:gemm_fusion_dot.10
+    4:gemm_fusion_dot.9
+    5:gemm_fusion_dot.7
+    6:gemm_fusion_dot.6
+    7:gemm_fusion_dot.8
+    8:wrapped_concatenate
+  BufferLiveRange:
+    Arg_0.1{}:0-9
+    Arg_1.1{}:0-9
+    gemm_fusion_dot.6{}:6-8
+    gemm_fusion_dot.7{}:5-8
+    gemm_fusion_dot.8{}:7-8
+    gemm_fusion_dot.9{}:4-8
+    gemm_fusion_dot.10{}:3-8
+    gemm_fusion_dot.11{}:2-8
+    wrapped_concatenate{}:8-9
+  Live ranges at 8 (peak):
+    Arg_1.1{}: 16843008 bytes (cumulative: 16843008 bytes)
+    wrapped_concatenate{}: 3589936 bytes (cumulative: 20432944 bytes)
+    gemm_fusion_dot.8{}: 2143936 bytes (cumulative: 22576880 bytes)
+    Arg_0.1{}: 1355536 bytes (cumulative: 23932416 bytes)
+    gemm_fusion_dot.6{}: 960144 bytes (cumulative: 24892560 bytes)
+    gemm_fusion_dot.7{}: 231360 bytes (cumulative: 25123920 bytes)
+    gemm_fusion_dot.9{}: 200512 bytes (cumulative: 25324432 bytes)
+    gemm_fusion_dot.10{}: 42416 bytes (cumulative: 25366848 bytes)
+    gemm_fusion_dot.11{}: 11568 bytes (cumulative: 25378416 bytes)
+  Stack trace breakdown for peak usage: 25 378 416 bytes
+    main.1 (100.0%, total: 25 378 416 bytes, current: 0 bytes, remaining: 25 378 416 bytes)
+      ├── Arg_1.1 (66.4%, total: 16 843 008 bytes, current: 16 843 008 bytes, remaining: 8 535 408 bytes)
+      ├── wrapped_concatenate (14.1%, total: 3 589 936 bytes, current: 3 589 936 bytes, remaining: 4 945 472 bytes)
+      ├── gemm_fusion_dot.8 (8.4%, total: 2 143 936 bytes, current: 2 143 936 bytes, remaining: 2 801 536 bytes)
+      ├── Arg_0.1 (5.3%, total: 1 355 536 bytes, current: 1 355 536 bytes, remaining: 1 446 000 bytes)
+      ├── gemm_fusion_dot.6 (3.8%, total: 960 144 bytes, current: 960 144 bytes, remaining: 485 856 bytes)
+      ├── gemm_fusion_dot.7 (0.9%, total: 231 360 bytes, current: 231 360 bytes, remaining: 254 496 bytes)
+      ├── gemm_fusion_dot.9 (0.8%, total: 200 512 bytes, current: 200 512 bytes, remaining: 53 984 bytes)
+      ├── gemm_fusion_dot.10 (0.2%, total: 42 416 bytes, current: 42 416 bytes, remaining: 11 568 bytes)
+      └── gemm_fusion_dot.11 (0.0%, total: 11 568 bytes, current: 11 568 bytes, remaining: 0 bytes)

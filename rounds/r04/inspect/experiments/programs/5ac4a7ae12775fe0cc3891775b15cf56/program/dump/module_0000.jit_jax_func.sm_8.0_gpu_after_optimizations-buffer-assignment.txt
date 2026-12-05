@@ -1,0 +1,10 @@
+BufferAssignment:
+allocation 0: size 16960000, page 0, parameter 1, shape |f16[4,1000,2120]| at ShapeIndex {}:
+ value: <21 Arg_1.1 @0> (size=16960000,offset=0): f16[4,1000,2120]{2,1,0}
+allocation 1: size 135680, page 0, output shape is |f16[32,2120]|, maybe-live-out:
+ value: <23 input_concatenate_fusion @0> (size=135680,offset=0): f16[32,2120]{1,0}
+allocation 2: size 64000, page 0, parameter 0, shape |f16[32,1000]| at ShapeIndex {}:
+ value: <19 Arg_0.1 @0> (size=64000,offset=0): f16[32,1000]{1,0}
+allocation 3: size 624192, page 0, preallocated-temp:
+ value: <20 input_concatenate_fusion.1 @0> (size=200000,offset=424192): f16[4,25,1000]{2,1,0}
+ value: <22 gemm_fusion_dot.1 @0> (size=424000,offset=0): f16[4,25,2120]{2,1,0}

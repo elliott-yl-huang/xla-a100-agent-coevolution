@@ -1,0 +1,41 @@
+{"backfill": true, "category": "pre_run", "note": "everything before S0: analysis of the IREE framework, the XLA/A100 port, its validation on Lonestar6, the held-out draw and the decisions before round 1", "utc": "2026-11-01T00:00:00Z"}
+{"category": "evolution", "note": "S0 starts (unit tests, input manifest, intake r01, GPU jobs)", "utc": "2026-11-25T10:33:53Z"}
+{"category": "framework", "note": "while the S0 jobs wait in the queue: notes, memory, skill wording, and wiring the FlashAttention expert into the harness", "utc": "2026-11-25T10:37:34Z"}
+{"category": "evolution", "note": "S0: preflight read, registering v1", "utc": "2026-11-25T10:49:06Z"}
+{"backfill": true, "category": "framework", "note": "model-suite selection stalled on the memory precheck: diagnosis (memory probe jobs) and the harness fix (drop_file_cache), prepared locally", "utc": "2026-11-25T11:53:45Z"}
+{"backfill": true, "category": "evolution", "note": "S1b while the pairing job runs: reading XLA v1's program for fam20 and FlashAttention's sources ahead of triage; then the pairing result", "utc": "2026-11-25T12:01:00Z"}
+{"category": "framework", "note": "pushing the harness fix (file cache dropped after large writes and reads), its ledger record, unit tests on the cluster, resubmitting the model-suite selection", "utc": "2026-11-25T13:49:39Z"}
+{"category": "evolution", "note": "S2 to S4 of r01: triage (Inspect, Diagnose, Attribute) on fam20 and fam01", "utc": "2026-11-25T13:50:48Z"}
+{"backfill": true, "category": "framework", "note": "tacc/knob_experiments.slurm and the experiment list (times approximate, from file and job times)", "utc": "2026-11-25T13:57:00Z"}
+{"backfill": true, "category": "evolution", "note": "triage: XLA fusion source, deviceless plan", "utc": "2026-11-25T14:04:00Z"}
+{"backfill": true, "category": "framework", "note": "tacc/hlo_opt_cpu.slurm (deviceless inspection job; approximate)", "utc": "2026-11-25T14:09:00Z"}
+{"backfill": true, "category": "evolution", "note": "triage: deviceless results, expert and XLA notes, candidate c1 draft and its design record", "utc": "2026-11-25T14:15:00Z"}
+{"backfill": true, "category": "framework", "note": "tacc/candidate_s6.slurm (build, tests and deviceless check of a candidate in one job; approximate)", "utc": "2026-11-25T14:33:00Z"}
+{"backfill": true, "category": "evolution", "note": "triage and design record of c1 (diagnosis draft, proposal, test audit)", "utc": "2026-11-25T14:42:00Z"}
+{"backfill": true, "category": "framework", "note": "tacc/knob_summary.py (approximate)", "utc": "2026-11-25T14:47:00Z"}
+{"category": "evolution", "note": "S2 to S4 of r01 continue: waiting for the triage experiment jobs", "utc": "2026-11-25T14:49:12Z"}
+{"category": "framework", "note": "harness mistake found in S0's model-suite selection: device memory read with jax's preallocated pool (E4 refused every model); fix, tests, records moved aside", "utc": "2026-11-25T15:46:05Z"}
+{"category": "evolution", "note": "S3/S4 of r01: experiment results, tuning opportunity, gaps, diagnosis", "utc": "2026-11-25T15:52:47Z"}
+{"backfill": true, "category": "framework", "note": "tacc/repeat_runs.py and .slurm, gate phase of tacc/candidate_s6.slurm, EXP_SNAP of tacc/knob_experiments.slurm (approximate)", "utc": "2026-11-25T16:11:00Z"}
+{"category": "evolution", "note": "S6 of r01/c1: build and test results, development check, waiting for jobs", "utc": "2026-11-25T16:11:08Z"}
+{"backfill": true, "category": "framework", "note": "start of the script work recorded at 16:11:00Z (gate phase of candidate_s6.slurm, EXP_SNAP, repeat_runs); approximate", "utc": "2026-11-25T16:02:00Z"}
+{"backfill": true, "category": "framework", "note": "tacc/program_diff.py (kernels matched by content, buffer slices, buffer bytes of two sides); approximate start", "utc": "2026-11-25T16:22:00Z"}
+{"category": "evolution", "note": "S6 of r01/c1: development-check result, buffer check (test plan T4), ledger", "utc": "2026-11-25T16:28:45Z"}
+{"category": "framework", "note": "pushing the device-memory fix of check runs (check_env), unit tests on the cluster, model-suite selection restarted", "utc": "2026-11-25T16:29:02Z"}
+{"backfill": true, "category": "evolution", "note": "S6 of r01/c1: job submissions, late experiment results into the diagnosis and tuning records (approximate start)", "utc": "2026-11-25T16:34:00Z"}
+{"backfill": true, "category": "framework", "note": "tacc/compare_sides.py and .slurm with local tests (approximate)", "utc": "2026-11-25T16:36:30Z"}
+{"backfill": true, "category": "evolution", "note": "S6 of r01/c1: ledger records, findings, PTX reading, gate preparation, waiting for jobs (approximate start; tacc/ptx_facts.py written inside this period)", "utc": "2026-11-25T16:40:00Z"}
+{"category": "evolution", "note": "S7 of r01/c1: connection to the cluster lost at about 17:50Z; local work on the gate scripts and the strategy comparison", "utc": "2026-11-25T17:52:16Z"}
+{"backfill": true, "category": "framework", "note": "tacc/flag_consumers.slurm written (approximate)", "utc": "2026-11-25T22:16:30Z"}
+{"backfill": true, "category": "evolution", "note": "S7 of r01/c1: informative jobs after the freeze, ledger records, final design review (approximate start)", "utc": "2026-11-25T22:20:00Z"}
+{"backfill": true, "category": "framework", "note": "tacc/wall_probe.py and .slurm written (approximate)", "utc": "2026-11-25T22:41:00Z"}
+{"backfill": true, "category": "evolution", "note": "S7 and S8 of r01/c1: gate evaluation, decision record, strategy comparison (approximate start)", "utc": "2026-11-25T22:45:00Z"}
+{"backfill": true, "category": "review_qa", "note": "questions from the user about the strategies of r01, the two discussion briefs, the push to the group's repository (approximate start)", "utc": "2026-11-25T23:05:00Z"}
+{"backfill": true, "category": "evolution", "note": "round r01 at the user's instruction of 2026-11-26: correct-cohort evaluation of the strategies and second triage pass with a hardware lens (approximate start)", "utc": "2026-11-26T05:40:00Z"}
+{"backfill": true, "category": "framework", "note": "tacc/ncu_profile.py and .slurm written (approximate)", "utc": "2026-11-26T05:45:00Z"}
+{"backfill": true, "category": "evolution", "note": "cohort jobs submitted; hardware profile read; triage addendum (approximate)", "utc": "2026-11-26T05:58:00Z"}
+{"backfill": true, "category": "framework", "note": "tacc/cohort_table.py written (approximate)", "utc": "2026-11-26T07:40:00Z"}
+{"backfill": true, "category": "evolution", "note": "cohort results, 64-tiling analysis, gap r01-g4, strategy records (approximate)", "utc": "2026-11-26T07:48:00Z"}
+{"category": "evolution", "note": "cohort evaluation finished: model timing of B and A+B, kernel-class split, records written, hand-over", "utc": "2026-11-26T12:07:58Z"}
+{"category": "evolution", "note": "", "utc": "2026-11-27T04:22:43Z"}
+{"category": "evolution", "note": "", "utc": "2026-11-29T09:25:26Z"}

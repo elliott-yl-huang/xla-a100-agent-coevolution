@@ -1,0 +1,137 @@
+{
+ "written_utc": "2026-11-25T10:49:38Z",
+ "what": "S0 step 3, cross-check of the source-built v1 against the stock jax plugin (same XLA commit, built by the jax release process)",
+ "taken_by": "Slurm job 3613246 (gpu-a100-small, 2026-11-25, before S0 was started), with tools/run_workload.py --side vr=snapshots/v1 --side cand=snapshots/v1-stock; copied here unchanged from $WORK/xla_a100/validation/crosscheck",
+ "why_not_run_again": "the same tools, snapshots and frontend definition; running it again would spend GPU time on a result that is already recorded",
+ "workloads": {
+  "fam01/2048x2048x2048/normal": {
+   "changed_vs_vr": false,
+   "program_identical_vs_vr": true,
+   "sides": {
+    "vr": {
+     "passed": true,
+     "tuned_here": 1,
+     "seeded": 0
+    },
+    "cand": {
+     "passed": true,
+     "tuned_here": 0,
+     "seeded": 1
+    }
+   }
+  },
+  "fam04/1775x4322x952/normal": {
+   "changed_vs_vr": false,
+   "program_identical_vs_vr": true,
+   "sides": {
+    "vr": {
+     "passed": true,
+     "tuned_here": 1,
+     "seeded": 0
+    },
+    "cand": {
+     "passed": true,
+     "tuned_here": 0,
+     "seeded": 1
+    }
+   }
+  },
+  "fam04/949x25x227/normal": {
+   "changed_vs_vr": false,
+   "program_identical_vs_vr": true,
+   "sides": {
+    "vr": {
+     "passed": true,
+     "tuned_here": 1,
+     "seeded": 0
+    },
+    "cand": {
+     "passed": true,
+     "tuned_here": 0,
+     "seeded": 1
+    }
+   }
+  },
+  "fam07/5x3072/normal": {
+   "changed_vs_vr": false,
+   "program_identical_vs_vr": true,
+   "sides": {
+    "vr": {
+     "passed": true,
+     "tuned_here": 0,
+     "seeded": 0
+    },
+    "cand": {
+     "passed": true,
+     "tuned_here": 0,
+     "seeded": 0
+    }
+   }
+  },
+  "fam11/3x8x233x233x128/normal": {
+   "changed_vs_vr": false,
+   "program_identical_vs_vr": true,
+   "sides": {
+    "vr": {
+     "passed": true,
+     "tuned_here": 2,
+     "seeded": 0
+    },
+    "cand": {
+     "passed": true,
+     "tuned_here": 0,
+     "seeded": 2
+    }
+   }
+  },
+  "fam17/1x32x32x32x32x3/normal": {
+   "changed_vs_vr": false,
+   "program_identical_vs_vr": true,
+   "sides": {
+    "vr": {
+     "passed": true,
+     "tuned_here": 4,
+     "seeded": 0
+    },
+    "cand": {
+     "passed": true,
+     "tuned_here": 0,
+     "seeded": 4
+    }
+   }
+  },
+  "fam21/113x8835x1/normal": {
+   "changed_vs_vr": false,
+   "program_identical_vs_vr": true,
+   "sides": {
+    "vr": {
+     "passed": true,
+     "tuned_here": 1,
+     "seeded": 0
+    },
+    "cand": {
+     "passed": true,
+     "tuned_here": 0,
+     "seeded": 1
+    }
+   }
+  },
+  "model/L3_9/h0": {
+   "changed_vs_vr": false,
+   "program_identical_vs_vr": true,
+   "sides": {
+    "vr": {
+     "passed": true,
+     "tuned_here": 24,
+     "seeded": 0
+    },
+    "cand": {
+     "passed": true,
+     "tuned_here": 0,
+     "seeded": 24
+    }
+   }
+  }
+ },
+ "all_programs_identical": true
+}

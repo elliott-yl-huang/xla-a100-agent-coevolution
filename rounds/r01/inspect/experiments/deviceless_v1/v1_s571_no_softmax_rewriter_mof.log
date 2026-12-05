@@ -1,0 +1,7 @@
+CAPPED start utc=2026-11-25T14:14:27Z cap=32G cmd=/work/11944/elliott_yl_huang/ls6/xla_a100/snapshots/v1/bin/hlo-opt --platform=gpu --stage=hlo --xla_gpu_target_config_filename=/work/11944/elliott_yl_huang/ls6/xla_a100/repo/rounds/r01/inspect/a100_gpu_target_config.pbtxt --xla_gpu_autotune_level=0 --xla_gpu_cuda_data_dir=/work/11944/elliott_yl_huang/ls6/xla_a100/venvs/xla/lib/python3.12/site-packages/nvidia/cuda_nvcc --xla_disable_hlo_passes=triton-softmax-rewriter --xla_gpu_experimental_enable_same_shape_multi_output_fusion=true --o=/work/11944/elliott_yl_huang/ls6/xla_a100/repo/rounds/r01/inspect/experiments/deviceless_v1/v1_s571_no_softmax_rewriter_mof.hlo.txt /work/11944/elliott_yl_huang/ls6/xla_a100/repo/rounds/r01/inspect/fam20/xla_v1/2x8x571x571x128/before_optimizations.txt
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+E0000 00:00:1795616067.807594  411184 cuda_platform.cc:57] failed call to cuInit: INTERNAL: CUDA error: Failed call to cuInit: UNKNOWN ERROR (303)
+=== Source Location Trace: === 
+xla/stream_executor/cuda/cuda_status.cc:50
+
+CAPPED cap=32G enforced=no exit_code=0 mem_peak_bytes=98668544 wall_s=0.7

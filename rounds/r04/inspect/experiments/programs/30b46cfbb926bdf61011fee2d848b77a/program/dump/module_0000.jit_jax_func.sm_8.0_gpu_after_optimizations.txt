@@ -1,0 +1,25 @@
+HloModule jit_jax_func, is_scheduled=true, entry_computation_layout={(f16[461,400]{1,0}, f16[2,400,752]{2,1,0})->f16[461,752]{1,0}}, frontend_attributes={fingerprint_before_lhs="3c4540993208f0c2fc1466a0402a2e48"}
+
+%fused_computation.gemm_fusion_dot.1_computation (param_0.1: f16[2,400,752], param_1.1: f16[461,400]) -> f16[2,461,752] {
+  %param_1.1 = f16[461,400]{1,0} parameter(1)
+  %broadcast.0 = f16[2,461,400]{2,1,0} broadcast(%param_1.1), dimensions={1,2}, metadata={source_file="-" source_line=3 source_end_line=3 source_column=11 source_end_column=11}
+  %param_0.1 = f16[2,400,752]{2,1,0} parameter(0)
+  ROOT %dot.0 = f16[2,461,752]{2,1,0} dot(%broadcast.0, %param_0.1), lhs_batch_dims={0}, lhs_contracting_dims={2}, rhs_batch_dims={0}, rhs_contracting_dims={1}, operand_precision={highest,highest}, metadata={source_file="-" source_line=4 source_end_line=4 source_column=13 source_end_column=13}, backend_config={"sizes":["32"]}
+}
+
+%fused_concatenate (param_0.4: f16[2,461,752]) -> f16[461,752] {
+  %param_0.4 = f16[2,461,752]{2,1,0} parameter(0)
+  %slice.2.1 = f16[1,2,752]{2,1,0} slice(%param_0.4), slice={[0:1], [0:2], [0:752]}, metadata={source_file="-" source_line=5 source_end_line=5 source_column=11 source_end_column=11}
+  %bitcast.3 = f16[2,752]{1,0} bitcast(%slice.2.1), metadata={source_file="-" source_line=5 source_end_line=5 source_column=11 source_end_column=11}
+  %slice.3.1 = f16[1,459,752]{2,1,0} slice(%param_0.4), slice={[1:2], [2:461], [0:752]}, metadata={source_file="-" source_line=7 source_end_line=7 source_column=11 source_end_column=11}
+  %bitcast.1.1 = f16[459,752]{1,0} bitcast(%slice.3.1), metadata={source_file="-" source_line=7 source_end_line=7 source_column=11 source_end_column=11}
+  ROOT %concatenate.1.1 = f16[461,752]{1,0} concatenate(%bitcast.3, %bitcast.1.1), dimensions={0}, metadata={source_file="-" source_line=9 source_end_line=9 source_column=12 source_end_column=12}
+}
+
+ENTRY %main.1 (Arg_0.1: f16[461,400], Arg_1.1: f16[2,400,752]) -> f16[461,752] {
+  %Arg_1.1 = f16[2,400,752]{2,1,0} parameter(1)
+  %Arg_0.1 = f16[461,400]{1,0} parameter(0)
+  %gemm_fusion_dot.1 = f16[2,461,752]{2,1,0} fusion(%Arg_1.1, %Arg_0.1), kind=kCustom, calls=%fused_computation.gemm_fusion_dot.1_computation, metadata={source_file="-" source_line=4 source_end_line=4 source_column=13 source_end_column=13}, backend_config={"device_type":"DEVICE_TYPE_INVALID","force_earliest_schedule":false,"fusion_backend_config":{"block_level_fusion_config":{"group_size":0,"is_tma_allowed":false,"is_warp_specialization_allowed":false,"mfma_size":0,"num_ctas":1,"num_stages":3,"num_tiles_per_pid":0,"num_warps":"4","output_tiles":[{"sizes":["1","64","64"]}],"sequential_tile_sizes":[],"waves_per_eu":0},"kind":"__triton_nested_gemm_fusion"},"operation_queue_id":"0","reification_cost":[]}
+  ROOT %input_concatenate_fusion = f16[461,752]{1,0} fusion(%gemm_fusion_dot.1), kind=kInput, calls=%fused_concatenate, metadata={source_file="-" source_line=9 source_end_line=9 source_column=12 source_end_column=12}, backend_config={"device_type":"DEVICE_TYPE_INVALID","force_earliest_schedule":false,"native_emitter_backend_config":{"type":"NATIVE_EMITTER_TYPE_INVALID","unroll_factor":0},"operation_queue_id":"0","reification_cost":[]}
+}
+

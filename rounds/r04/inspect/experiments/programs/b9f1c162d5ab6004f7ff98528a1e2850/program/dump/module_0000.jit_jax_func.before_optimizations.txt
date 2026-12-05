@@ -1,0 +1,13 @@
+HloModule jit_jax_func, entry_computation_layout={(f16[461,400]{1,0}, f16[2,400,752]{2,1,0})->f16[461,752]{1,0}}
+
+ENTRY %main.1 (Arg_0.1: f16[461,400], Arg_1.1: f16[2,400,752]) -> f16[461,752] {
+  %Arg_0.1 = f16[461,400]{1,0} parameter(0)
+  %Arg_1.1 = f16[2,400,752]{2,1,0} parameter(1)
+  %dot.1 = f16[461,2,752]{2,1,0} dot(%Arg_0.1, %Arg_1.1), lhs_contracting_dims={1}, rhs_contracting_dims={1}, operand_precision={highest,highest}, metadata={source_file="-" source_line=3 source_end_line=3 source_column=13 source_end_column=13}
+  %slice.2 = f16[2,1,752]{2,1,0} slice(%dot.1), slice={[0:2], [0:1], [0:752]}, metadata={source_file="-" source_line=4 source_end_line=4 source_column=11 source_end_column=11}
+  %reshape.2 = f16[2,752]{1,0} reshape(%slice.2), metadata={source_file="-" source_line=5 source_end_line=5 source_column=11 source_end_column=11}
+  %slice.3 = f16[459,1,752]{2,1,0} slice(%dot.1), slice={[2:461], [1:2], [0:752]}, metadata={source_file="-" source_line=6 source_end_line=6 source_column=11 source_end_column=11}
+  %reshape.3 = f16[459,752]{1,0} reshape(%slice.3), metadata={source_file="-" source_line=7 source_end_line=7 source_column=11 source_end_column=11}
+  ROOT %concatenate.1 = f16[461,752]{1,0} concatenate(%reshape.2, %reshape.3), dimensions={0}, metadata={source_file="-" source_line=8 source_end_line=8 source_column=12 source_end_column=12}
+}
+
