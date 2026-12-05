@@ -9,14 +9,14 @@ This is the XLA part of a group final project for CS 395T (Foundations of Machin
 UT Austin, Fall 2026. The method is inspired by CAKE, which co-evolves a kernel agent with its compiler
 ([Ye et al., 2026](https://arxiv.org/abs/2608.12629)). This repository covers only the XLA part.
 
-**You are on branch `v1`: the first run** (1,000-kernel corpus, one or two workload families per round). The second run is on branch [`v2`](../../tree/v2).
+**You are on branch `v1`: the first run** (1,000-kernel corpus, one or two workload families per round). The second run is on branch [`v2`](https://github.com/elliott-yl-huang/xla-a100-agent-coevolution/tree/v2).
 
 ## Two runs, two branches
 
 | Branch | Expert corpus | Rounds | Versions merged into XLA |
 |---|---|---|---|
-| [`v1`](../../tree/v1) | 1,000 kernel units written for sm_80, mapped to 9 workload families. 7 families are trained on over 5 rounds, and 2 are a hidden held-out set | r01 to r04 closed, r05 in progress (2026-12-03) | **v2** sibling softmax fusion, **v3** TF32 + NHWC convolutions, **v4** cuDNN fused attention |
-| [`v2`](../../tree/v2) | 250 of those units, chosen for likely gains, in 5 themed batches of 50 (transformer forward, training backward, convolution forward, dense GEMM, beyond dense GEMM) | r01 to r04 closed, r05 at the merge decision (2026-12-03) | **v2** fused attention forward, **v3** fused attention backward, **v4** int8 GEMMs on tensor cores |
+| [`v1`](https://github.com/elliott-yl-huang/xla-a100-agent-coevolution/tree/v1) | 1,000 kernel units written for sm_80, mapped to 9 workload families. 7 families are trained on over 5 rounds, and 2 are a hidden held-out set | r01 to r04 closed, r05 in progress (2026-12-03) | **v2** sibling softmax fusion, **v3** TF32 + NHWC convolutions, **v4** cuDNN fused attention |
+| [`v2`](https://github.com/elliott-yl-huang/xla-a100-agent-coevolution/tree/v2) | 250 of those units, chosen for likely gains, in 5 themed batches of 50 (transformer forward, training backward, convolution forward, dense GEMM, beyond dense GEMM) | r01 to r04 closed, r05 at the merge decision (2026-12-03) | **v2** fused attention forward, **v3** fused attention backward, **v4** int8 GEMMs on tensor cores |
 
 Both runs start from the same XLA v1, `openxla/xla@97b8433b` (the commit that jax 0.12.1 ships), and run on an
 NVIDIA A100-PCIE-40GB of TACC Lonestar6.
